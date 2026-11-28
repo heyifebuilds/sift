@@ -13,3 +13,4 @@ dist
 # built agent tool (npm run agent:build) and local MCP config with machine paths
 dist-agent
 .mcp.json
+*.tsbuildinfo
