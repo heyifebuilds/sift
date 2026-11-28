@@ -1,0 +1,120 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <meta name="theme-color" content="#0a0a0a" />
+    <title>Clean trade show leads before importing to your CRM, free</title>
+    <meta
+      name="description"
+      content="Clean trade show leads before importing to HubSpot or any CRM: fix ALL-CAPS names, dedupe the same person scanned at two booths into one record, normalize phones and countries, tag the list with the event name, and check import readiness. Free, in your browser, nothing uploaded."
+    />
+    <link rel="canonical" href="https://siftdata.app/clean-trade-show-leads/" />
+    <meta name="robots" content="index, follow, max-snippet:-1" />
+    <meta property="og:type" content="article" />
+    <meta property="og:url" content="https://siftdata.app/clean-trade-show-leads/" />
+    <meta property="og:title" content="Clean trade show leads before importing to your CRM" />
+    <meta property="og:description" content="Fix ALL-CAPS badge scans, dedupe duplicate booth scans into one record, tag the event, and check import readiness. Free, in your browser, nothing uploaded." />
+    <link rel="stylesheet" href="/site.css" />
+    <link rel="stylesheet" href="/page.css" />
+    <link rel="icon" href="/favicon.ico" sizes="any" />
+    <link rel="icon" type="image/svg+xml" href="/favicon.svg" />
+    <link rel="apple-touch-icon" sizes="180x180" href="/apple-touch-icon.png" />
+    <link rel="manifest" href="/site.webmanifest" />
+    <meta property="og:image" content="https://siftdata.app/og-image.png" />
+    <meta name="twitter:card" content="summary_large_image" />
+    <meta name="twitter:image" content="https://siftdata.app/og-image.png" />
+    <script type="application/ld+json">
+    {
+      "@context": "https://schema.org",
+      "@type": "FAQPage",
+      "mainEntity": [
+        { "@type": "Question", "name": "How do I clean trade show leads before importing them to my CRM?", "acceptedAnswer": { "@type": "Answer", "text": "Load the badge-scan CSV into Sift, fix casing and trim stray spaces, dedupe the same person scanned at more than one booth into a single golden record, normalize phone numbers and countries, tag the whole list with a constant column for the event name and lead source, then map to your CRM's import template and run the readiness check. Export a clean file in minutes. Sift runs in your browser, so the list is never uploaded." } },
+        { "@type": "Question", "name": "Why are badge scan exports so messy?", "acceptedAnswer": { "@type": "Answer", "text": "Badge scanners capture whatever the attendee registered with, so names come back in ALL-CAPS, fields like company or email are often blank, and the same person can be scanned at two different booths and land in the file twice. None of that imports cleanly. Fix the casing, dedupe the repeat scans into one record, and flag the genuinely blank fields before you touch your CRM." } },
+        { "@type": "Question", "name": "How do I dedupe the same lead scanned at multiple booths?", "acceptedAnswer": { "@type": "Answer", "text": "Sift dedupes both exact and fuzzy matches, so two scans of the same person collapse into one golden record. Survivorship rules keep the best value from each scan, so if one booth captured the phone number and another captured the company, the merged record keeps both instead of you picking one row and deleting the other." } },
+        { "@type": "Question", "name": "Is it safe to clean trade show lead data in an online tool?", "acceptedAnswer": { "@type": "Answer", "text": "With Sift there is no online upload: it runs entirely in your browser, so the lead list never leaves your device. You can verify this by disconnecting your internet after the page loads; the cleaning still works offline." } }
+      ]
+    }
+    </script>
+  </head>
+  <body>
+    <div class="wrap">
+      <header class="hdr">
+<a class="logo" href="/" aria-label="Sift home"><svg class="sm" viewBox="80 80 300 140" role="img" aria-label="Sift" shape-rendering="crispEdges"><g class="sw" fill="#ecebe6"><rect x="100" y="120" width="60" height="20"/><rect x="80" y="140" width="20" height="20"/><rect x="100" y="160" width="40" height="20"/><rect x="140" y="180" width="20" height="20"/><rect x="80" y="200" width="60" height="20"/><rect x="180" y="120" width="20" height="100"/><rect x="260" y="80" width="40" height="20"/><rect x="240" y="100" width="20" height="20"/><rect x="220" y="120" width="80" height="20"/><rect x="240" y="140" width="20" height="80"/><rect x="340" y="100" width="20" height="20"/><rect x="320" y="120" width="60" height="20"/><rect x="340" y="140" width="20" height="60"/><rect x="340" y="200" width="40" height="20"/><g class="sd" fill="#ff7a45"><rect x="180" y="80" width="20" height="20"/></g></g></svg></a>
+<nav class="hdr-nav" aria-label="Main"><a class="navl" href="/docs/">Docs</a><a class="navl" href="/proof/">Proof</a><a class="navl" href="/guides/">Guides</a><a class="navl" href="https://github.com/heyifebuilds/sift">GitHub ↗</a></nav>
+<a class="hdr-cta" href="/app/">Open cleaner</a>
+</header>
+
+      <p class="eyebrow">Event leads</p>
+      <h1>How to clean trade show leads before importing to your CRM</h1>
+      <p class="lede">
+        Leads contacted within 48 hours of a show are 5x more likely to convert, yet exhibitors
+        routinely spend two weeks sorting through them first. The reason is the badge-scan export:
+        names come back in ALL-CAPS, fields like company or email are missing, and the same person
+        gets scanned at two booths and lands in the file twice. Here is how to clean that list fast,
+        so you are following up inside the window instead of untangling a spreadsheet.
+      </p>
+      <p><a class="btn primary cta" href="/app/">Clean your lead list in Sift, free →</a></p>
+
+      <h2>The manual way (fix by hand, or let it roll)</h2>
+      <p>
+        The honest options once the show ends are laid out plainly in one HubSpot-agency guide to
+        trade-show imports: "Fix upper/lower case by hand, de-dupe email addresses by hand... Or
+        just let it roll." Fixing by hand is where the two weeks go, one ALL-CAPS name and one
+        duplicate scan at a time. Letting it roll is faster, but it imports the mess straight into
+        your CRM, where every duplicate and every "JOHN SMITH" now lives permanently. There is a
+        third option: clean the whole list in one deterministic pass before it ever reaches the CRM.
+      </p>
+
+      <div class="ba">
+        <div class="ba-row ba-head"><span>What the badge scan gives you</span><span></span><span>What your CRM needs</span></div>
+        <div class="ba-row"><span class="ba-before">JOHN SMITH</span><span class="ba-arrow">→</span><span class="ba-after">John Smith</span></div>
+        <div class="ba-row"><span class="ba-before">Same person scanned at two booths (2 rows)</span><span class="ba-arrow">→</span><span class="ba-after">One merged record, best fields kept</span></div>
+        <div class="ba-row"><span class="ba-before">Company left blank on the scan</span><span class="ba-arrow">→</span><span class="ba-after">Flagged to the needs-your-eyes list</span></div>
+      </div>
+
+      <h2>Clean the list in Sift</h2>
+      <ol>
+        <li><strong>Load the badge-scan CSV</strong> (or Excel export) into Sift. It profiles every column in your browser; nothing is uploaded.</li>
+        <li><strong>Fix casing and trim</strong> stray spaces, so "JOHN SMITH" and "  john " both become "John Smith", each with a before/after diff you approve.</li>
+        <li><strong>Dedupe exact and fuzzy</strong> across scanners, merging the same person scanned at two booths into one golden record with survivorship rules, so the phone from one scan and the company from another both survive instead of one row being deleted.</li>
+        <li><strong>Normalize phones and countries</strong> to a consistent E.164-style and standard country names.</li>
+        <li><strong>Tag the whole list</strong> with a constant column for the event name and lead source, so every record carries where it came from.</li>
+        <li><strong>Map to your CRM template</strong> (HubSpot, Salesforce, Pipedrive, Dynamics 365, Zoho) and run the import-readiness pre-flight: required fields, types, and allowed values, flagged before you import.</li>
+        <li><strong>Export</strong> a clean file in minutes, not two weeks, and import it while the 48-hour window is still open.</li>
+      </ol>
+
+      <div class="note">
+        Privacy note: Sift is a static web app with no backend. Your lead list is processed entirely
+        on your device, never uploaded, and it keeps working offline once the page has loaded, which
+        you can verify by disconnecting your internet before you start.
+      </div>
+
+      <h2>What Sift can't fix</h2>
+      <p>
+        Sift is deterministic, not magic. A badge scan that never captured an email or a company
+        leaves a genuinely blank field, and Sift will not invent one. There is no enrichment, no
+        lookup, and no AI guessing. What Sift does instead is flag every empty required field to the
+        needs-your-eyes list, so you know exactly which records to chase or set aside, rather than
+        discovering the gap after a failed import. It also does not verify that an email address
+        actually delivers; it can standardize and dedupe what the scanner captured, but confirming a
+        mailbox is a separate step.
+      </p>
+
+      <h2>Related guides</h2>
+      <div class="related">
+        <a href="/clean-apollo-zoominfo-sales-navigator-export/">Clean an Apollo, ZoomInfo, or Sales Navigator export</a>
+        <a href="/crm-list-upload-checklist/">The CRM list upload checklist</a>
+        <a href="/how-to-clean-a-csv-for-hubspot/">How to clean a CSV for HubSpot</a>
+        <a href="/dedupe-contacts-golden-record/">Dedupe contacts into a golden record</a>
+        <a href="/guides/">All guides</a>
+      </div>
+
+      <footer class="foot">
+<a class="by" href="https://heyife.io" aria-label="By heyife">by <svg class="hm" viewBox="80 80 520 180" role="img" aria-label="heyife" shape-rendering="crispEdges"><g class="lh" fill="#ecebe6"><rect x="80" y="80" width="20" height="20"/><rect x="80" y="100" width="20" height="20"/><rect x="80" y="120" width="60" height="20"/><rect x="80" y="140" width="20" height="20"/><rect x="140" y="140" width="20" height="20"/><rect x="80" y="160" width="20" height="20"/><rect x="140" y="160" width="20" height="20"/><rect x="80" y="180" width="20" height="20"/><rect x="140" y="180" width="20" height="20"/><rect x="80" y="200" width="20" height="20"/><rect x="140" y="200" width="20" height="20"/></g><g class="lo" fill="#ecebe6"><rect x="460" y="80" width="40" height="20"/><rect x="440" y="100" width="20" height="20"/><rect x="200" y="120" width="40" height="20"/><rect x="280" y="120" width="20" height="20"/><rect x="340" y="120" width="20" height="20"/><rect x="420" y="120" width="80" height="20"/><rect x="540" y="120" width="40" height="20"/><rect x="180" y="140" width="20" height="20"/><rect x="240" y="140" width="20" height="20"/><rect x="280" y="140" width="20" height="20"/><rect x="340" y="140" width="20" height="20"/><rect x="440" y="140" width="20" height="20"/><rect x="520" y="140" width="20" height="20"/><rect x="580" y="140" width="20" height="20"/><rect x="180" y="160" width="80" height="20"/><rect x="280" y="160" width="20" height="20"/><rect x="340" y="160" width="20" height="20"/><rect x="440" y="160" width="20" height="20"/><rect x="520" y="160" width="80" height="20"/><rect x="180" y="180" width="20" height="20"/><rect x="280" y="180" width="20" height="20"/><rect x="340" y="180" width="20" height="20"/><rect x="440" y="180" width="20" height="20"/><rect x="520" y="180" width="20" height="20"/><rect x="200" y="200" width="60" height="20"/><rect x="300" y="200" width="60" height="20"/><rect x="440" y="200" width="20" height="20"/><rect x="540" y="200" width="60" height="20"/><rect x="340" y="220" width="20" height="20"/><rect x="300" y="240" width="40" height="20"/></g><g class="li" fill="#ecebe6"><rect x="380" y="120" width="20" height="20"/><rect x="380" y="140" width="20" height="20"/><rect x="380" y="160" width="20" height="20"/><rect x="380" y="180" width="20" height="20"/><rect x="380" y="200" width="20" height="20"/><g class="ld" fill="#ff7a45"><rect x="380" y="80" width="20" height="20"/></g></g></svg></a>
+<span class="links"><a href="/docs/">Docs</a><a href="/proof/">Proof</a><a href="https://github.com/heyifebuilds/sift">GitHub</a><a href="/guides/">Guides</a><a href="/llms.txt">llms.txt</a><a href="/privacy/">Privacy</a><a href="/terms/">Terms</a></span>
+</footer>
+    </div>
+    <script src="/site.js" defer></script>
+  </body>
+</html>

@@ -1,0 +1,133 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <meta name="theme-color" content="#0a0a0a" />
+    <title>Remove duplicates from a CSV, free and in your browser</title>
+    <meta
+      name="description"
+      content="Remove duplicates from a CSV or mailing list, free and in your browser with nothing uploaded. Exact and fuzzy dedupe on email, phone, or a name and company fingerprint, merged into one golden record instead of just deleting rows."
+    />
+    <link rel="canonical" href="https://siftdata.app/remove-duplicates-csv/" />
+    <meta name="robots" content="index, follow, max-snippet:-1" />
+    <meta property="og:type" content="article" />
+    <meta property="og:url" content="https://siftdata.app/remove-duplicates-csv/" />
+    <meta property="og:title" content="Remove duplicates from a CSV or mailing list, free" />
+    <meta property="og:description" content="Dedupe a CSV or mailing list exactly or fuzzily on email, phone, or a name and company fingerprint, then merge into one golden record. Free, in your browser, nothing uploaded." />
+    <link rel="stylesheet" href="/site.css" />
+    <link rel="stylesheet" href="/page.css" />
+    <link rel="icon" href="/favicon.ico" sizes="any" />
+    <link rel="icon" type="image/svg+xml" href="/favicon.svg" />
+    <link rel="apple-touch-icon" sizes="180x180" href="/apple-touch-icon.png" />
+    <link rel="manifest" href="/site.webmanifest" />
+    <meta property="og:image" content="https://siftdata.app/og-image.png" />
+    <meta name="twitter:card" content="summary_large_image" />
+    <meta name="twitter:image" content="https://siftdata.app/og-image.png" />
+    <script type="application/ld+json">
+    {
+      "@context": "https://schema.org",
+      "@type": "FAQPage",
+      "mainEntity": [
+        { "@type": "Question", "name": "How do I remove duplicates from a CSV online for free?", "acceptedAnswer": { "@type": "Answer", "text": "Open the CSV in Sift, pick a match key (email, phone, or a name and company fingerprint), choose exact or fuzzy matching, review the duplicate clusters with a before and after diff, and merge each cluster into one record. Then export the clean file. Sift is free and runs entirely in your browser, so the file is never uploaded." } },
+        { "@type": "Question", "name": "How do I remove duplicate emails from a mailing list?", "acceptedAnswer": { "@type": "Answer", "text": "Load the list into Sift and dedupe on the email column. Exact matching catches identical addresses, including the same address in two casings. Fuzzy matching plus a name and company fingerprint also catches the same person under two addresses. Mailchimp hard-rejects duplicate rows, so cleaning the list first is required before you import." } },
+        { "@type": "Question", "name": "Does Excel Remove Duplicates catch all duplicates?", "acceptedAnswer": { "@type": "Answer", "text": "No. Excel's Remove Duplicates and Google Sheets UNIQUE only catch exact, character-for-character matches. They keep Bob and Robert, Jon Smith and Jonathan Smith, and the same email in two casings. They also delete the duplicate row rather than merging two half-complete rows into one record. As one CRM admin put it, dedupe done with Excel and building formulas will end up missing quite a few." } },
+        { "@type": "Question", "name": "Is it safe to dedupe a contact list in an online tool?", "acceptedAnswer": { "@type": "Answer", "text": "With Sift there is no online upload: it runs 100% in your browser, so your list never leaves your device. You can verify this by disconnecting your internet after the page loads; the dedupe still works. That makes it safe for customer data you could not paste into a web tool or an AI chatbot." } }
+      ]
+    }
+    </script>
+  </head>
+  <body>
+    <div class="wrap">
+      <header class="hdr">
+<a class="logo" href="/" aria-label="Sift home"><svg class="sm" viewBox="80 80 300 140" role="img" aria-label="Sift" shape-rendering="crispEdges"><g class="sw" fill="#ecebe6"><rect x="100" y="120" width="60" height="20"/><rect x="80" y="140" width="20" height="20"/><rect x="100" y="160" width="40" height="20"/><rect x="140" y="180" width="20" height="20"/><rect x="80" y="200" width="60" height="20"/><rect x="180" y="120" width="20" height="100"/><rect x="260" y="80" width="40" height="20"/><rect x="240" y="100" width="20" height="20"/><rect x="220" y="120" width="80" height="20"/><rect x="240" y="140" width="20" height="80"/><rect x="340" y="100" width="20" height="20"/><rect x="320" y="120" width="60" height="20"/><rect x="340" y="140" width="20" height="60"/><rect x="340" y="200" width="40" height="20"/><g class="sd" fill="#ff7a45"><rect x="180" y="80" width="20" height="20"/></g></g></svg></a>
+<nav class="hdr-nav" aria-label="Main"><a class="navl" href="/docs/">Docs</a><a class="navl" href="/proof/">Proof</a><a class="navl" href="/guides/">Guides</a><a class="navl" href="https://github.com/heyifebuilds/sift">GitHub ↗</a></nav>
+<a class="hdr-cta" href="/app/">Open cleaner</a>
+</header>
+
+      <p class="eyebrow">Dedupe</p>
+      <h1>Remove duplicates from a CSV or mailing list, free</h1>
+      <p class="lede">
+        To remove duplicates from a CSV or mailing list: open the file in Sift, pick a match key
+        (email, phone, or a name and company fingerprint), choose exact or fuzzy matching, review
+        the duplicate clusters with a before and after diff, and merge each into one record. Then
+        export a clean file. It's free, it runs entirely in your browser, and nothing is uploaded.
+      </p>
+      <p><a class="btn primary cta" href="/app/">Dedupe your CSV in Sift, free →</a></p>
+
+      <h2>The manual fix (and where it stops)</h2>
+      <p>
+        Excel and Google Sheets both have a built-in way to strip duplicate rows, and for a truly
+        clean list they work. In Excel it's <strong>Data → Remove Duplicates</strong>: pick the
+        columns to compare on, and it deletes any row that repeats. In Google Sheets the equivalent
+        is <strong>=UNIQUE(range)</strong>, which returns only the distinct rows.
+      </p>
+      <p>
+        Both share the same two limits. First, they only catch <strong>exact, character-for-character
+        matches</strong>. The duplicates that actually pollute a mailing list are rarely exact: the
+        same person shows up as "Bob" and "Robert", as "Jon Smith" and "Jonathan Smith" on the same
+        phone number, and the same email in two different casings. Exact-match dedupe keeps every one
+        of them. As one CRM admin described the manual approach on Reddit, companies handle dedupe
+        "with Excel and building formulas... you are going to end up missing quite a few if you use
+        Excel."
+      </p>
+      <p>
+        Second, when they do find a duplicate, they <strong>delete the duplicate row</strong>. If one
+        row has the phone number and the other has the job title, you lose whichever row Excel drops.
+        There's no merging two half-complete rows into a single, more-complete record.
+      </p>
+
+      <div class="ba">
+        <div class="ba-row ba-head"><span>What exact-match dedupe keeps</span><span></span><span>What you actually wanted merged</span></div>
+        <div class="ba-row"><span class="ba-before">Bob Jones / Robert Jones (2 rows kept)</span><span class="ba-arrow">→</span><span class="ba-after">One record for Robert Jones</span></div>
+        <div class="ba-row"><span class="ba-before">Jon Smith / Jonathan Smith, same phone</span><span class="ba-arrow">→</span><span class="ba-after">One record, phone and title kept</span></div>
+        <div class="ba-row"><span class="ba-before">jane@acme.com / JANE@ACME.COM</span><span class="ba-arrow">→</span><span class="ba-after">One record, one email</span></div>
+        <div class="ba-row"><span class="ba-before">Row A has phone, Row B has job title</span><span class="ba-arrow">→</span><span class="ba-after">One record with phone and job title</span></div>
+      </div>
+
+      <h2>Remove duplicates in Sift</h2>
+      <ol>
+        <li><strong>Load the file.</strong> Drop your CSV or Excel file in and Sift profiles every column in your browser; nothing is uploaded.</li>
+        <li><strong>Pick a match key:</strong> email, phone, or a name and company fingerprint, whichever best identifies the same person or account.</li>
+        <li><strong>Choose exact or fuzzy.</strong> Exact catches identical values; fuzzy also catches near-matches like Bob and Robert or Jon Smith and Jonathan Smith.</li>
+        <li><strong>Review the clusters.</strong> Sift groups suspected duplicates together and shows a before and after diff so you decide what actually merges.</li>
+        <li><strong>Merge into one golden record</strong> with survivorship rules, so the best value from each row is kept instead of deleting a row and losing its fields.</li>
+        <li><strong>Export</strong> the clean file, and if you like, save the whole dedupe as a reusable pipeline.</li>
+      </ol>
+
+      <div class="note">
+        Privacy note: Sift is a static web app with no backend. Your file is processed entirely on
+        your device and is never uploaded, and it keeps working offline once the page has loaded. You
+        can verify this by disconnecting your internet after the page loads; the dedupe still runs.
+      </div>
+
+      <h2>When a simple exact-match tool is enough</h2>
+      <p>Not every list needs fuzzy matching or survivorship. Reach for Excel's Remove Duplicates or Google Sheets UNIQUE when:</p>
+      <ul>
+        <li>The duplicates really are exact, character-for-character copies of the same row.</li>
+        <li>The list is small enough that you can eyeball it and confirm nothing is being lost.</li>
+        <li>You don't need to merge fields from two rows; deleting one of them is fine.</li>
+      </ul>
+      <p>
+        Once the duplicates are near-matches, or two rows each hold a field you want to keep, an
+        exact-match tool stops short. That's the point where fuzzy dedupe and golden-record merging
+        earn their place.
+      </p>
+
+      <h2>Related guides</h2>
+      <div class="related">
+        <a href="/fuzzy-duplicates-excel/">Find fuzzy and near-duplicate contacts</a>
+        <a href="/dedupe-contacts-golden-record/">Dedupe contacts into a golden record</a>
+        <a href="/sift-vs-excel/">Cleaning a contact list in Excel vs Sift</a>
+        <a href="/prepare-a-list-for-crm-import/">Prepare a list for a CRM import</a>
+        <a href="/guides/">All guides</a>
+      </div>
+
+      <footer class="foot">
+<a class="by" href="https://heyife.io" aria-label="By heyife">by <svg class="hm" viewBox="80 80 520 180" role="img" aria-label="heyife" shape-rendering="crispEdges"><g class="lh" fill="#ecebe6"><rect x="80" y="80" width="20" height="20"/><rect x="80" y="100" width="20" height="20"/><rect x="80" y="120" width="60" height="20"/><rect x="80" y="140" width="20" height="20"/><rect x="140" y="140" width="20" height="20"/><rect x="80" y="160" width="20" height="20"/><rect x="140" y="160" width="20" height="20"/><rect x="80" y="180" width="20" height="20"/><rect x="140" y="180" width="20" height="20"/><rect x="80" y="200" width="20" height="20"/><rect x="140" y="200" width="20" height="20"/></g><g class="lo" fill="#ecebe6"><rect x="460" y="80" width="40" height="20"/><rect x="440" y="100" width="20" height="20"/><rect x="200" y="120" width="40" height="20"/><rect x="280" y="120" width="20" height="20"/><rect x="340" y="120" width="20" height="20"/><rect x="420" y="120" width="80" height="20"/><rect x="540" y="120" width="40" height="20"/><rect x="180" y="140" width="20" height="20"/><rect x="240" y="140" width="20" height="20"/><rect x="280" y="140" width="20" height="20"/><rect x="340" y="140" width="20" height="20"/><rect x="440" y="140" width="20" height="20"/><rect x="520" y="140" width="20" height="20"/><rect x="580" y="140" width="20" height="20"/><rect x="180" y="160" width="80" height="20"/><rect x="280" y="160" width="20" height="20"/><rect x="340" y="160" width="20" height="20"/><rect x="440" y="160" width="20" height="20"/><rect x="520" y="160" width="80" height="20"/><rect x="180" y="180" width="20" height="20"/><rect x="280" y="180" width="20" height="20"/><rect x="340" y="180" width="20" height="20"/><rect x="440" y="180" width="20" height="20"/><rect x="520" y="180" width="20" height="20"/><rect x="200" y="200" width="60" height="20"/><rect x="300" y="200" width="60" height="20"/><rect x="440" y="200" width="20" height="20"/><rect x="540" y="200" width="60" height="20"/><rect x="340" y="220" width="20" height="20"/><rect x="300" y="240" width="40" height="20"/></g><g class="li" fill="#ecebe6"><rect x="380" y="120" width="20" height="20"/><rect x="380" y="140" width="20" height="20"/><rect x="380" y="160" width="20" height="20"/><rect x="380" y="180" width="20" height="20"/><rect x="380" y="200" width="20" height="20"/><g class="ld" fill="#ff7a45"><rect x="380" y="80" width="20" height="20"/></g></g></svg></a>
+<span class="links"><a href="/docs/">Docs</a><a href="/proof/">Proof</a><a href="https://github.com/heyifebuilds/sift">GitHub</a><a href="/guides/">Guides</a><a href="/llms.txt">llms.txt</a><a href="/privacy/">Privacy</a><a href="/terms/">Terms</a></span>
+</footer>
+    </div>
+    <script src="/site.js" defer></script>
+  </body>
+</html>

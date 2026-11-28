@@ -1,0 +1,129 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <meta name="theme-color" content="#0a0a0a" />
+    <title>Convert phone numbers to E.164 for a CRM import, free, in your browser</title>
+    <meta
+      name="description"
+      content="Convert phone numbers to E.164 for Salesforce, HubSpot, and any CRM import: normalize messy shapes, keep existing + prefixes, add +1 for North American numbers, and capture extensions. Free, runs in your browser, nothing uploaded."
+    />
+    <link rel="canonical" href="https://siftdata.app/phone-numbers-e164-crm/" />
+    <meta name="robots" content="index, follow, max-snippet:-1" />
+    <meta property="og:type" content="article" />
+    <meta property="og:url" content="https://siftdata.app/phone-numbers-e164-crm/" />
+    <meta property="og:title" content="Convert phone numbers to E.164 for your CRM, in the browser" />
+    <meta property="og:description" content="Normalize messy phone numbers to E.164 for Salesforce and HubSpot imports, keep existing + prefixes, capture extensions. Free, in your browser, nothing uploaded." />
+    <link rel="stylesheet" href="/site.css" />
+    <link rel="stylesheet" href="/page.css" />
+    <link rel="icon" href="/favicon.ico" sizes="any" />
+    <link rel="icon" type="image/svg+xml" href="/favicon.svg" />
+    <link rel="apple-touch-icon" sizes="180x180" href="/apple-touch-icon.png" />
+    <link rel="manifest" href="/site.webmanifest" />
+    <meta property="og:image" content="https://siftdata.app/og-image.png" />
+    <meta name="twitter:card" content="summary_large_image" />
+    <meta name="twitter:image" content="https://siftdata.app/og-image.png" />
+    <script type="application/ld+json">
+    {
+      "@context": "https://schema.org",
+      "@type": "FAQPage",
+      "mainEntity": [
+        { "@type": "Question", "name": "How do I convert phone numbers to E.164 in Excel?", "acceptedAnswer": { "@type": "Answer", "text": "The common Excel answer is a nested SUBSTITUTE formula that strips brackets, spaces, dots, and dashes, but it is written for US numbers and only prepends +1, so it mangles anything international. It is also fragile: the moment you save and reopen the CSV, Excel reads the leading + as a formula or drops it, so the E.164 prefix vanishes. Sift avoids the round-trip: open the CSV, let it detect the phone column, and it normalizes each number to an E.164-style form in your browser, keeping any existing + prefix and adding +1 for 11-digit North American numbers that start with 1." } },
+        { "@type": "Question", "name": "Why do my phone numbers not import into HubSpot or Salesforce?", "acceptedAnswer": { "@type": "Answer", "text": "Most CRMs and click-to-call or SMS integrations expect E.164: a leading + then the country code then the national number, with no spaces, brackets, or dots. Inconsistent shapes like (522) 382-8559 or 449.977.1729 x282 either fail validation or dial incorrectly. Sift normalizes the shapes to an E.164-style form and keeps extensions so the numbers are consistent before you import." } },
+        { "@type": "Question", "name": "Does Excel remove the plus sign from phone numbers?", "acceptedAnswer": { "@type": "Answer", "text": "Yes. A cell beginning with + is treated as the start of a formula, so Excel either errors or silently drops the +, and reopening a saved CSV strips it again. That is why an E.164 column built in Excel keeps losing its country-code prefix. Clean the file outside Excel and import it directly, so the + survives." } },
+        { "@type": "Question", "name": "Will Sift guess the country code for a phone number that has none?", "acceptedAnswer": { "@type": "Answer", "text": "No, and that is deliberate. If a number already has a + prefix Sift keeps it, and for an 11-digit North American number starting with 1 it produces +1 followed by the rest. But for a bare national number with no country context, Sift leaves the digits as they are rather than inventing a country code, because guessing would silently corrupt the data. Supply the country, or map to a CRM template that expects the national format." } }
+      ]
+    }
+    </script>
+  </head>
+  <body>
+    <div class="wrap">
+      <header class="hdr">
+<a class="logo" href="/" aria-label="Sift home"><svg class="sm" viewBox="80 80 300 140" role="img" aria-label="Sift" shape-rendering="crispEdges"><g class="sw" fill="#ecebe6"><rect x="100" y="120" width="60" height="20"/><rect x="80" y="140" width="20" height="20"/><rect x="100" y="160" width="40" height="20"/><rect x="140" y="180" width="20" height="20"/><rect x="80" y="200" width="60" height="20"/><rect x="180" y="120" width="20" height="100"/><rect x="260" y="80" width="40" height="20"/><rect x="240" y="100" width="20" height="20"/><rect x="220" y="120" width="80" height="20"/><rect x="240" y="140" width="20" height="80"/><rect x="340" y="100" width="20" height="20"/><rect x="320" y="120" width="60" height="20"/><rect x="340" y="140" width="20" height="60"/><rect x="340" y="200" width="40" height="20"/><g class="sd" fill="#ff7a45"><rect x="180" y="80" width="20" height="20"/></g></g></svg></a>
+<nav class="hdr-nav" aria-label="Main"><a class="navl" href="/docs/">Docs</a><a class="navl" href="/proof/">Proof</a><a class="navl" href="/guides/">Guides</a><a class="navl" href="https://github.com/heyifebuilds/sift">GitHub ↗</a></nav>
+<a class="hdr-cta" href="/app/">Open cleaner</a>
+</header>
+
+      <p class="eyebrow">Phone numbers</p>
+      <h1>Convert phone numbers to E.164 for your CRM, in the browser</h1>
+      <p class="lede">
+        E.164 is the international standard shape for a phone number: a leading +, then the country
+        code, then the national number, with no spaces, brackets, or dots. CRMs like Salesforce and
+        HubSpot, and every click-to-call and SMS integration on top of them, want numbers in this
+        form so they dial and text correctly. Sift converts your messy column to an E.164-style form
+        in your browser, so the file is never uploaded.
+      </p>
+      <p><a class="btn primary cta" href="/app/">Convert your phone numbers in Sift →</a></p>
+
+      <h2>The manual fix (and why it fights you)</h2>
+      <p>
+        Search for "convert phone numbers to E.164 in Excel" and the incumbent answer is a five-deep
+        nested SUBSTITUTE formula: it strips the brackets, spaces, dots, and dashes, then glues a +1
+        on the front. It works, for exactly one country. That +1 is hard-coded, so a UK, German, or
+        any non-US number comes out wrong, and there is no branch in the formula that knows the
+        difference. For a mixed-country list, the US-only formula is the wrong tool.
+      </p>
+
+      <h3>Excel strips the + sign</h3>
+      <p>
+        Even when you get the formula right, Excel fights the result. A cell that starts with + reads
+        as the beginning of a formula, so Excel either throws an error or quietly drops the +. And
+        when you save the file as a CSV and reopen it, the guessing starts over and the leading + is
+        stripped again. So the very character that makes a number E.164, the country-code +, is the
+        one Excel keeps deleting. The durable fix is to build the E.164 column outside Excel and
+        import the file directly, so the + is never round-tripped through a spreadsheet.
+      </p>
+
+      <div class="ba">
+        <div class="ba-row ba-head"><span>Messy input</span><span></span><span>E.164-style output</span></div>
+        <div class="ba-row"><span class="ba-before">(522) 382-8559</span><span class="ba-arrow">→</span><span class="ba-after">5223828559 (national digits kept, no country invented)</span></div>
+        <div class="ba-row"><span class="ba-before">449.977.1729x282</span><span class="ba-arrow">→</span><span class="ba-after">449977 1729 ext 282 (extension captured)</span></div>
+        <div class="ba-row"><span class="ba-before">1 (268) 822-6332</span><span class="ba-arrow">→</span><span class="ba-after">+12688226332 (11-digit NANP starting 1 gets +1)</span></div>
+        <div class="ba-row"><span class="ba-before">+1-268-822-6332x26814</span><span class="ba-arrow">→</span><span class="ba-after">+12688226332 ext 26814 (existing + kept, extension captured)</span></div>
+      </div>
+
+      <h2>Convert phones in Sift</h2>
+      <ol>
+        <li><strong>Load the CSV or Excel file</strong> into Sift. It profiles every column in your browser.</li>
+        <li><strong>Sift detects the phone column</strong> and proposes the normalization as a suggested fix.</li>
+        <li><strong>It normalizes the shapes to an E.164-style form:</strong> it keeps any existing + prefix, adds +1 for an 11-digit North American number that starts with 1, and captures extensions written as ext or x.</li>
+        <li><strong>Review the before/after diff</strong> row by row, then approve, so nothing changes without your say-so.</li>
+        <li><strong>Export</strong> the clean file and import it straight into your CRM, no Excel round-trip in between.</li>
+      </ol>
+
+      <div class="note">
+        Sift is a static web app with no backend: your file is processed entirely on your device and
+        never uploaded. Once the page has loaded it even works offline, so you can disconnect from
+        the network and watch it keep working, an easy way to verify the privacy claim for yourself.
+      </div>
+
+      <h2>What Sift can't fix</h2>
+      <p>
+        Sift will not invent a country code. If a number already carries a + it is kept, and an
+        11-digit North American number starting with 1 becomes +1 followed by the rest. But when a
+        number is a bare national string with no country context, Sift leaves the digits as they are
+        rather than guessing, because a wrong +country prefix is worse than none: it would send
+        click-to-call and SMS to the wrong place, silently. So for a list of unknown-origin national
+        numbers, supply the country yourself, or map to a CRM template that expects the national
+        format. Sift also cannot restore digits that Excel already discarded to scientific notation
+        or a stripped +; for that, go back to the source export.
+      </p>
+
+      <h2>Related guides</h2>
+      <div class="related">
+        <a href="/excel-ruined-my-csv/">Excel ruined your CSV: the damage, and the fix that sticks</a>
+        <a href="/how-to-clean-a-csv-for-salesforce/">Clean a CSV for a Salesforce import</a>
+        <a href="/how-to-clean-a-csv-for-hubspot/">Clean a CSV for a HubSpot import</a>
+        <a href="/prepare-a-list-for-crm-import/">Prepare a list for a CRM import</a>
+        <a href="/guides/">All guides</a>
+      </div>
+
+      <footer class="foot">
+<a class="by" href="https://heyife.io" aria-label="By heyife">by <svg class="hm" viewBox="80 80 520 180" role="img" aria-label="heyife" shape-rendering="crispEdges"><g class="lh" fill="#ecebe6"><rect x="80" y="80" width="20" height="20"/><rect x="80" y="100" width="20" height="20"/><rect x="80" y="120" width="60" height="20"/><rect x="80" y="140" width="20" height="20"/><rect x="140" y="140" width="20" height="20"/><rect x="80" y="160" width="20" height="20"/><rect x="140" y="160" width="20" height="20"/><rect x="80" y="180" width="20" height="20"/><rect x="140" y="180" width="20" height="20"/><rect x="80" y="200" width="20" height="20"/><rect x="140" y="200" width="20" height="20"/></g><g class="lo" fill="#ecebe6"><rect x="460" y="80" width="40" height="20"/><rect x="440" y="100" width="20" height="20"/><rect x="200" y="120" width="40" height="20"/><rect x="280" y="120" width="20" height="20"/><rect x="340" y="120" width="20" height="20"/><rect x="420" y="120" width="80" height="20"/><rect x="540" y="120" width="40" height="20"/><rect x="180" y="140" width="20" height="20"/><rect x="240" y="140" width="20" height="20"/><rect x="280" y="140" width="20" height="20"/><rect x="340" y="140" width="20" height="20"/><rect x="440" y="140" width="20" height="20"/><rect x="520" y="140" width="20" height="20"/><rect x="580" y="140" width="20" height="20"/><rect x="180" y="160" width="80" height="20"/><rect x="280" y="160" width="20" height="20"/><rect x="340" y="160" width="20" height="20"/><rect x="440" y="160" width="20" height="20"/><rect x="520" y="160" width="80" height="20"/><rect x="180" y="180" width="20" height="20"/><rect x="280" y="180" width="20" height="20"/><rect x="340" y="180" width="20" height="20"/><rect x="440" y="180" width="20" height="20"/><rect x="520" y="180" width="20" height="20"/><rect x="200" y="200" width="60" height="20"/><rect x="300" y="200" width="60" height="20"/><rect x="440" y="200" width="20" height="20"/><rect x="540" y="200" width="60" height="20"/><rect x="340" y="220" width="20" height="20"/><rect x="300" y="240" width="40" height="20"/></g><g class="li" fill="#ecebe6"><rect x="380" y="120" width="20" height="20"/><rect x="380" y="140" width="20" height="20"/><rect x="380" y="160" width="20" height="20"/><rect x="380" y="180" width="20" height="20"/><rect x="380" y="200" width="20" height="20"/><g class="ld" fill="#ff7a45"><rect x="380" y="80" width="20" height="20"/></g></g></svg></a>
+<span class="links"><a href="/docs/">Docs</a><a href="/proof/">Proof</a><a href="https://github.com/heyifebuilds/sift">GitHub</a><a href="/guides/">Guides</a><a href="/llms.txt">llms.txt</a><a href="/privacy/">Privacy</a><a href="/terms/">Terms</a></span>
+</footer>
+    </div>
+    <script src="/site.js" defer></script>
+  </body>
+</html>

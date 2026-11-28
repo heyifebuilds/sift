@@ -1,0 +1,195 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <meta name="theme-color" content="#0a0a0a" />
+    <title>How to use Sift: clean a CSV and get it import-ready (step by step)</title>
+    <meta
+      name="description"
+      content="A step-by-step guide to using Sift: load a CSV or Excel file, clean it, reshape and dedupe it, score leads, map it to your CRM's import template, check it will import, and export. Runs entirely in your browser."
+    />
+    <link rel="canonical" href="https://siftdata.app/guide/" />
+    <meta name="robots" content="index, follow, max-snippet:-1" />
+    <meta property="og:type" content="article" />
+    <meta property="og:url" content="https://siftdata.app/guide/" />
+    <meta property="og:title" content="How to use Sift: clean a CSV and get it import-ready" />
+    <meta property="og:description" content="Step by step: load, clean, reshape, dedupe, score, map to your CRM, check it will import, and export. 100% in your browser." />
+    <link rel="stylesheet" href="/site.css" />
+    <link rel="stylesheet" href="/page.css" />
+    <link rel="icon" href="/favicon.ico" sizes="any" />
+    <link rel="icon" type="image/svg+xml" href="/favicon.svg" />
+    <link rel="apple-touch-icon" sizes="180x180" href="/apple-touch-icon.png" />
+    <link rel="manifest" href="/site.webmanifest" />
+    <meta property="og:image" content="https://siftdata.app/og-image.png" />
+    <meta name="twitter:card" content="summary_large_image" />
+    <meta name="twitter:image" content="https://siftdata.app/og-image.png" />
+    <script type="application/ld+json">
+    {
+      "@context": "https://schema.org",
+      "@type": "HowTo",
+      "name": "How to clean a CSV and get it import-ready for a CRM with Sift",
+      "description": "Load a messy CSV or Excel file, clean and dedupe it, map it to your CRM's import template, check it will import, and export, entirely in your browser.",
+      "totalTime": "PT10M",
+      "tool": [{ "@type": "HowToTool", "name": "Sift (siftdata.app)" }],
+      "step": [
+        { "@type": "HowToStep", "name": "Load your file", "text": "Drop a CSV or Excel file into Sift. It is read and processed entirely in your browser; nothing is uploaded." },
+        { "@type": "HowToStep", "name": "Audit", "text": "Review the hygiene score, the per-column profile, and the outliers log to see what is wrong with the file." },
+        { "@type": "HowToStep", "name": "Clean", "text": "Approve deterministic fixes one by one, trim, casing, dedupe, fix emails, normalize phones, countries, postcodes, dates, each with a before-and-after diff." },
+        { "@type": "HowToStep", "name": "Reshape", "text": "Combine or split columns, look up and join a second file, dedupe to a golden record, filter rows, or add a constant column." },
+        { "@type": "HowToStep", "name": "Score and qualify", "text": "Optionally build a persona to score leads and extract the segment you want." },
+        { "@type": "HowToStep", "name": "Map and check", "text": "Pick a built-in CRM template (HubSpot, Salesforce, Pipedrive, Dynamics 365, Mailchimp) or drop your own, then run the import-readiness check for required fields, types, and allowed values." },
+        { "@type": "HowToStep", "name": "Export", "text": "Download a clean CSV or Excel file, or a deduped accounts file, ready to import." }
+      ]
+    }
+    </script>
+  </head>
+  <body>
+    <div class="wrap">
+      <header class="hdr">
+<a class="logo" href="/" aria-label="Sift home"><svg class="sm" viewBox="80 80 300 140" role="img" aria-label="Sift" shape-rendering="crispEdges"><g class="sw" fill="#ecebe6"><rect x="100" y="120" width="60" height="20"/><rect x="80" y="140" width="20" height="20"/><rect x="100" y="160" width="40" height="20"/><rect x="140" y="180" width="20" height="20"/><rect x="80" y="200" width="60" height="20"/><rect x="180" y="120" width="20" height="100"/><rect x="260" y="80" width="40" height="20"/><rect x="240" y="100" width="20" height="20"/><rect x="220" y="120" width="80" height="20"/><rect x="240" y="140" width="20" height="80"/><rect x="340" y="100" width="20" height="20"/><rect x="320" y="120" width="60" height="20"/><rect x="340" y="140" width="20" height="60"/><rect x="340" y="200" width="40" height="20"/><g class="sd" fill="#ff7a45"><rect x="180" y="80" width="20" height="20"/></g></g></svg></a>
+<nav class="hdr-nav" aria-label="Main"><a class="navl" href="/docs/">Docs</a><a class="navl" href="/proof/">Proof</a><a class="navl" href="/guides/">Guides</a><a class="navl" href="https://github.com/heyifebuilds/sift">GitHub ↗</a></nav>
+<a class="hdr-cta" href="/app/">Open cleaner</a>
+</header>
+
+      <p class="eyebrow">Guide</p>
+      <h1>How to use Sift: clean a CSV and get it import-ready</h1>
+      <p class="lede">
+        Sift cleans a messy CSV or Excel file and gets it ready to import into a CRM, entirely in
+        your browser. This guide walks through a full run: load, clean, reshape, score, map to your
+        target, check it will import, and export. Nothing is uploaded, and you approve every change.
+      </p>
+      <p><a class="btn primary cta" href="/app/">Open Sift and follow along →</a></p>
+
+      <div class="flow" role="img" aria-label="Sift pipeline: Load, Clean, Reshape, Score, Match, Export">
+        <div class="flow-step"><span class="fn">1</span><span class="ft">Load</span></div>
+        <div class="flow-step"><span class="fn">2</span><span class="ft">Clean</span></div>
+        <div class="flow-step"><span class="fn">3</span><span class="ft">Reshape</span></div>
+        <div class="flow-step"><span class="fn">4</span><span class="ft">Score</span></div>
+        <div class="flow-step"><span class="fn">5</span><span class="ft">Match</span></div>
+        <div class="flow-step"><span class="fn">6</span><span class="ft">Export</span></div>
+      </div>
+
+      <div class="ba">
+        <div class="ba-row ba-head"><span>Before</span><span></span><span>After</span></div>
+        <div class="ba-row"><span class="ba-before">mARIA</span><span class="ba-arrow">→</span><span class="ba-after">Maria</span></div>
+        <div class="ba-row"><span class="ba-before">us</span><span class="ba-arrow">→</span><span class="ba-after">United States</span></div>
+        <div class="ba-row"><span class="ba-before">sarah@@acme.com</span><span class="ba-arrow">→</span><span class="ba-after">sarah@acme.com</span></div>
+        <div class="ba-row"><span class="ba-before">1,000</span><span class="ba-arrow">→</span><span class="ba-after">1000</span></div>
+      </div>
+
+      <h2>Before you start</h2>
+      <p>
+        Sift runs 100% on your device, there is no account and nothing to install. Your rows never
+        leave the browser, so it is safe to use with customer data you could not paste into an online
+        tool or an AI chatbot. If you want to try it without your own data, use the built-in example
+        dataset on the home screen.
+      </p>
+
+      <h2>Step by step</h2>
+
+      <div class="step">
+        <p class="n">Step 1</p>
+        <h3>Load your file</h3>
+        <p>
+          Drag a CSV, TSV, or Excel (.xlsx) file onto the drop zone, or click to browse. Sift parses
+          and profiles it in your browser. For very large files (hundreds of thousands of rows), use
+          Large file mode, which runs an in-browser database engine.
+        </p>
+      </div>
+
+      <div class="step">
+        <p class="n">Step 2</p>
+        <h3>Audit, see what is wrong</h3>
+        <p>
+          The Audit tab shows a hygiene score (the share of cells that are present and have no
+          detected issue), a per-column profile with the detected type (email, phone, country,
+          postcode, date, number), and an outliers log listing values that do not fit their column.
+          This is your before picture.
+        </p>
+      </div>
+
+      <div class="step">
+        <p class="n">Step 3</p>
+        <h3>Clean, approve fixes</h3>
+        <p>
+          The Clean tab proposes deterministic fixes, grouped by column, each with an exact count
+          and a before-and-after diff you can review before applying: trim whitespace, standardize
+          casing, normalize placeholder blanks, repair broken emails and broken accents (Jos&Atilde;&copy;
+          becomes Jos&eacute;), normalize phone numbers and postcodes, standardize countries and dates,
+          remove empty and duplicate rows. "Approve safe fixes" takes everything except opt-in fixes
+          (like nickname standardisation), which need an individual tick; nothing changes until you
+          approve it.
+        </p>
+      </div>
+
+      <div class="step">
+        <p class="n">Step 4</p>
+        <h3>Reshape, get the structure right</h3>
+        <p>
+          The Reshape tab restructures the data: combine columns (First + Last into Full Name), split
+          a column by a delimiter, look up and join columns from a second file (e.g. add account IDs),
+          filter rows, add a constant column to tag a whole list, or run fuzzy dedupe with
+          survivorship to merge duplicate people into one golden record.
+        </p>
+      </div>
+
+      <div class="step">
+        <p class="n">Step 5 (optional)</p>
+        <h3>Score and qualify leads</h3>
+        <p>
+          The Score tab lets you build a persona from weighted rules (role or seniority, industry,
+          priority accounts, a numeric or recency window). Sift adds a Lead Score column and a
+          transparent reasons column, then you extract the score range you want. Every number is
+          explainable, no black box.
+        </p>
+      </div>
+
+      <div class="step">
+        <p class="n">Step 6</p>
+        <h3>Map to your CRM and check it will import</h3>
+        <p>
+          In Match &amp; check, pick a built-in destination template (HubSpot, Salesforce, Pipedrive,
+          Dynamics 365, Mailchimp) or drop your own (its column headers, ideally with a few sample
+          rows). Sift auto-maps your columns to the target, and the readiness check flags blockers
+          and warnings, required fields left empty, wrong types, values outside an allowed picklist,
+          <em>before</em> you import, so you import once instead of three times.
+        </p>
+      </div>
+
+      <div class="step">
+        <p class="n">Step 7</p>
+        <h3>Export</h3>
+        <p>
+          Preview the cleaned table, check the "needs your eyes" list (values no automatic fix can
+          repair, so they ship as-is), then download a clean CSV or Excel file, plus a cell-level
+          change log if you need an audit record. For CRMs that need accounts to exist before
+          contacts (such as Microsoft Dynamics and Salesforce), generate a deduped
+          accounts/companies file and import it first, then the contacts.
+        </p>
+      </div>
+
+      <div class="step">
+        <p class="n">Step 8</p>
+        <h3>Save it as a pipeline</h3>
+        <p>
+          Save everything you did as a named pipeline, then replay it on next month's list in one
+          click. Pipelines match by column name, so the same clean-up runs again without redoing it.
+        </p>
+      </div>
+
+      <h2>Related guides</h2>
+      <div class="related">
+        <a href="/how-to-clean-a-csv-for-hubspot/">How to clean a CSV before importing into HubSpot</a>
+        <a href="/dedupe-contacts-golden-record/">How to dedupe contacts into a golden record</a>
+        <a href="/prepare-a-list-for-crm-import/">How to prepare a list for a CRM import</a>
+      </div>
+
+      <footer class="foot">
+<a class="by" href="https://heyife.io" aria-label="By heyife">by <svg class="hm" viewBox="80 80 520 180" role="img" aria-label="heyife" shape-rendering="crispEdges"><g class="lh" fill="#ecebe6"><rect x="80" y="80" width="20" height="20"/><rect x="80" y="100" width="20" height="20"/><rect x="80" y="120" width="60" height="20"/><rect x="80" y="140" width="20" height="20"/><rect x="140" y="140" width="20" height="20"/><rect x="80" y="160" width="20" height="20"/><rect x="140" y="160" width="20" height="20"/><rect x="80" y="180" width="20" height="20"/><rect x="140" y="180" width="20" height="20"/><rect x="80" y="200" width="20" height="20"/><rect x="140" y="200" width="20" height="20"/></g><g class="lo" fill="#ecebe6"><rect x="460" y="80" width="40" height="20"/><rect x="440" y="100" width="20" height="20"/><rect x="200" y="120" width="40" height="20"/><rect x="280" y="120" width="20" height="20"/><rect x="340" y="120" width="20" height="20"/><rect x="420" y="120" width="80" height="20"/><rect x="540" y="120" width="40" height="20"/><rect x="180" y="140" width="20" height="20"/><rect x="240" y="140" width="20" height="20"/><rect x="280" y="140" width="20" height="20"/><rect x="340" y="140" width="20" height="20"/><rect x="440" y="140" width="20" height="20"/><rect x="520" y="140" width="20" height="20"/><rect x="580" y="140" width="20" height="20"/><rect x="180" y="160" width="80" height="20"/><rect x="280" y="160" width="20" height="20"/><rect x="340" y="160" width="20" height="20"/><rect x="440" y="160" width="20" height="20"/><rect x="520" y="160" width="80" height="20"/><rect x="180" y="180" width="20" height="20"/><rect x="280" y="180" width="20" height="20"/><rect x="340" y="180" width="20" height="20"/><rect x="440" y="180" width="20" height="20"/><rect x="520" y="180" width="20" height="20"/><rect x="200" y="200" width="60" height="20"/><rect x="300" y="200" width="60" height="20"/><rect x="440" y="200" width="20" height="20"/><rect x="540" y="200" width="60" height="20"/><rect x="340" y="220" width="20" height="20"/><rect x="300" y="240" width="40" height="20"/></g><g class="li" fill="#ecebe6"><rect x="380" y="120" width="20" height="20"/><rect x="380" y="140" width="20" height="20"/><rect x="380" y="160" width="20" height="20"/><rect x="380" y="180" width="20" height="20"/><rect x="380" y="200" width="20" height="20"/><g class="ld" fill="#ff7a45"><rect x="380" y="80" width="20" height="20"/></g></g></svg></a>
+<span class="links"><a href="/docs/">Docs</a><a href="/proof/">Proof</a><a href="https://github.com/heyifebuilds/sift">GitHub</a><a href="/guides/">Guides</a><a href="/llms.txt">llms.txt</a><a href="/privacy/">Privacy</a><a href="/terms/">Terms</a></span>
+</footer>
+    </div>
+    <script src="/site.js" defer></script>
+  </body>
+</html>

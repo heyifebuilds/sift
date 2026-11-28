@@ -1,0 +1,96 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <meta name="theme-color" content="#0a0a0a" />
+    <title>How to prepare a list for a CRM import (without failed imports)</title>
+    <meta
+      name="description"
+      content="Prepare a contact list for a CRM import: clean and dedupe it, map columns to the target's fields, check required fields, types and picklist values, and import parent accounts first. Done in your browser with Sift, nothing uploaded."
+    />
+    <link rel="canonical" href="https://siftdata.app/prepare-a-list-for-crm-import/" />
+    <meta name="robots" content="index, follow, max-snippet:-1" />
+    <meta property="og:type" content="article" />
+    <meta property="og:url" content="https://siftdata.app/prepare-a-list-for-crm-import/" />
+    <meta property="og:title" content="How to prepare a list for a CRM import" />
+    <meta property="og:description" content="Clean, dedupe, map to the target schema, and pre-flight required fields and picklists before you import. Free, in your browser." />
+    <link rel="stylesheet" href="/site.css" />
+    <link rel="stylesheet" href="/page.css" />
+    <link rel="icon" href="/favicon.ico" sizes="any" />
+    <link rel="icon" type="image/svg+xml" href="/favicon.svg" />
+    <link rel="apple-touch-icon" sizes="180x180" href="/apple-touch-icon.png" />
+    <link rel="manifest" href="/site.webmanifest" />
+    <meta property="og:image" content="https://siftdata.app/og-image.png" />
+    <meta name="twitter:card" content="summary_large_image" />
+    <meta name="twitter:image" content="https://siftdata.app/og-image.png" />
+    <script type="application/ld+json">
+    {
+      "@context": "https://schema.org",
+      "@type": "FAQPage",
+      "mainEntity": [
+        { "@type": "Question", "name": "How do I prepare a list for a CRM import?", "acceptedAnswer": { "@type": "Answer", "text": "Clean the list (casing, whitespace, blanks, emails, phones), dedupe it, map your columns to the CRM's import fields, and check required fields, data types, and allowed picklist values before importing. For CRMs that need accounts before contacts, import the accounts file first. Sift does all of this in your browser." } },
+        { "@type": "Question", "name": "How do I avoid failed CRM imports?", "acceptedAnswer": { "@type": "Answer", "text": "Run an import-readiness check first: confirm every required field is filled, every value matches the target's type and allowed options, and there are no duplicates. Sift flags blockers and warnings before you import, so you import once instead of repeatedly fixing and re-importing." } },
+        { "@type": "Question", "name": "Which CRMs does this work for?", "acceptedAnswer": { "@type": "Answer", "text": "The approach works for any CRM that imports a CSV or Excel file, including Salesforce, HubSpot, Microsoft Dynamics, Zoho, and Pipedrive. Sift maps to whatever import template you provide." } }
+      ]
+    }
+    </script>
+  </head>
+  <body>
+    <div class="wrap">
+      <header class="hdr">
+<a class="logo" href="/" aria-label="Sift home"><svg class="sm" viewBox="80 80 300 140" role="img" aria-label="Sift" shape-rendering="crispEdges"><g class="sw" fill="#ecebe6"><rect x="100" y="120" width="60" height="20"/><rect x="80" y="140" width="20" height="20"/><rect x="100" y="160" width="40" height="20"/><rect x="140" y="180" width="20" height="20"/><rect x="80" y="200" width="60" height="20"/><rect x="180" y="120" width="20" height="100"/><rect x="260" y="80" width="40" height="20"/><rect x="240" y="100" width="20" height="20"/><rect x="220" y="120" width="80" height="20"/><rect x="240" y="140" width="20" height="80"/><rect x="340" y="100" width="20" height="20"/><rect x="320" y="120" width="60" height="20"/><rect x="340" y="140" width="20" height="60"/><rect x="340" y="200" width="40" height="20"/><g class="sd" fill="#ff7a45"><rect x="180" y="80" width="20" height="20"/></g></g></svg></a>
+<nav class="hdr-nav" aria-label="Main"><a class="navl" href="/docs/">Docs</a><a class="navl" href="/proof/">Proof</a><a class="navl" href="/guides/">Guides</a><a class="navl" href="https://github.com/heyifebuilds/sift">GitHub ↗</a></nav>
+<a class="hdr-cta" href="/app/">Open cleaner</a>
+</header>
+
+      <p class="eyebrow">CRM migration</p>
+      <h1>How to prepare a list for a CRM import</h1>
+      <p class="lede">
+        To prepare a list for a CRM import: clean and dedupe it, map your columns to the target's
+        import fields, and check required fields, data types, and allowed picklist values before you
+        import. For CRMs that need accounts before contacts, import the accounts file first. Sift does
+        all of this in your browser, so the data never leaves your device.
+      </p>
+      <p><a class="btn primary cta" href="/app/">Prepare your list in Sift →</a></p>
+
+      <h2>The checklist that prevents failed imports</h2>
+      <ul>
+        <li><strong>Clean the values</strong>, trim whitespace, standardize casing, repair emails, normalize phones, countries, postcodes, and dates.</li>
+        <li><strong>Dedupe</strong>, one record per person or company, so the import doesn't create duplicates.</li>
+        <li><strong>Map to the target</strong>, line your columns up with the CRM's import fields.</li>
+        <li><strong>Check required fields</strong>, nothing mandatory left blank.</li>
+        <li><strong>Check types and picklists</strong>, dates, numbers, and dropdown values match what the CRM accepts.</li>
+        <li><strong>Accounts before contacts</strong>, for Dynamics and Salesforce, create parent accounts first, then contacts link to them.</li>
+      </ul>
+
+      <h2>How Sift does it</h2>
+      <p>
+        Drop the CRM's import template (its headers, ideally with a few sample rows) and Sift auto-maps
+        your columns and runs a readiness pre-flight: it reports blockers (a required field empty or
+        unmapped) and warnings (a wrong type, or a value outside the allowed set) so you fix them
+        before importing, not after. Then export a clean file, plus a deduped accounts file if you
+        need to import parents first.
+      </p>
+
+      <div class="note">
+        Why this matters: most CRM data problems are cheapest to fix before the import. Catching a bad
+        value in Sift takes seconds; fixing it after it is spread across thousands of CRM records does
+        not.
+      </div>
+
+      <h2>Related guides</h2>
+      <div class="related">
+        <a href="/guide/">The full Sift guide: clean a CSV and get it import-ready</a>
+        <a href="/how-to-clean-a-csv-for-hubspot/">Clean a CSV before importing into HubSpot</a>
+        <a href="/dedupe-contacts-golden-record/">Dedupe contacts into a golden record</a>
+      </div>
+
+      <footer class="foot">
+<a class="by" href="https://heyife.io" aria-label="By heyife">by <svg class="hm" viewBox="80 80 520 180" role="img" aria-label="heyife" shape-rendering="crispEdges"><g class="lh" fill="#ecebe6"><rect x="80" y="80" width="20" height="20"/><rect x="80" y="100" width="20" height="20"/><rect x="80" y="120" width="60" height="20"/><rect x="80" y="140" width="20" height="20"/><rect x="140" y="140" width="20" height="20"/><rect x="80" y="160" width="20" height="20"/><rect x="140" y="160" width="20" height="20"/><rect x="80" y="180" width="20" height="20"/><rect x="140" y="180" width="20" height="20"/><rect x="80" y="200" width="20" height="20"/><rect x="140" y="200" width="20" height="20"/></g><g class="lo" fill="#ecebe6"><rect x="460" y="80" width="40" height="20"/><rect x="440" y="100" width="20" height="20"/><rect x="200" y="120" width="40" height="20"/><rect x="280" y="120" width="20" height="20"/><rect x="340" y="120" width="20" height="20"/><rect x="420" y="120" width="80" height="20"/><rect x="540" y="120" width="40" height="20"/><rect x="180" y="140" width="20" height="20"/><rect x="240" y="140" width="20" height="20"/><rect x="280" y="140" width="20" height="20"/><rect x="340" y="140" width="20" height="20"/><rect x="440" y="140" width="20" height="20"/><rect x="520" y="140" width="20" height="20"/><rect x="580" y="140" width="20" height="20"/><rect x="180" y="160" width="80" height="20"/><rect x="280" y="160" width="20" height="20"/><rect x="340" y="160" width="20" height="20"/><rect x="440" y="160" width="20" height="20"/><rect x="520" y="160" width="80" height="20"/><rect x="180" y="180" width="20" height="20"/><rect x="280" y="180" width="20" height="20"/><rect x="340" y="180" width="20" height="20"/><rect x="440" y="180" width="20" height="20"/><rect x="520" y="180" width="20" height="20"/><rect x="200" y="200" width="60" height="20"/><rect x="300" y="200" width="60" height="20"/><rect x="440" y="200" width="20" height="20"/><rect x="540" y="200" width="60" height="20"/><rect x="340" y="220" width="20" height="20"/><rect x="300" y="240" width="40" height="20"/></g><g class="li" fill="#ecebe6"><rect x="380" y="120" width="20" height="20"/><rect x="380" y="140" width="20" height="20"/><rect x="380" y="160" width="20" height="20"/><rect x="380" y="180" width="20" height="20"/><rect x="380" y="200" width="20" height="20"/><g class="ld" fill="#ff7a45"><rect x="380" y="80" width="20" height="20"/></g></g></svg></a>
+<span class="links"><a href="/docs/">Docs</a><a href="/proof/">Proof</a><a href="https://github.com/heyifebuilds/sift">GitHub</a><a href="/guides/">Guides</a><a href="/llms.txt">llms.txt</a><a href="/privacy/">Privacy</a><a href="/terms/">Terms</a></span>
+</footer>
+    </div>
+    <script src="/site.js" defer></script>
+  </body>
+</html>

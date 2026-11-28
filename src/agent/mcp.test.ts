@@ -1,0 +1,157 @@
+// Slice 6: the MCP wrapper. Drives the server the way an agent would and checks
+// the slice 3 numbers from test-data/ANSWERS.md come back through it.
+import { afterAll, describe, expect, it } from "vitest";
+import { copyFileSync, mkdtempSync, readFileSync, rmSync } from "node:fs";
+import { tmpdir } from "node:os";
+import { join } from "node:path";
+import { fileURLToPath } from "node:url";
+import { handleMessage } from "./mcp";
+
+const at = (f: string) => fileURLToPath(new URL(`../../test-data/${f}`, import.meta.url));
+const RULES = fileURLToPath(new URL("../../rules.companies.json", import.meta.url));
+let nextId = 1;
+const call = (name: string, args: Record<string, unknown>) => {
+  const reply = handleMessage({ jsonrpc: "2.0", id: nextId++, method: "tools/call", params: { name, arguments: args } }) as {
+    result: { content: Array<{ text: string }>; structuredContent?: Record<string, any>; isError: boolean };
+  };
+  return reply.result;
+};
+
+describe("MCP handshake", () => {
+  it("initialises and lists the six tools", () => {
+    const init = handleMessage({ jsonrpc: "2.0", id: 0, method: "initialize", params: { protocolVersion: "2025-06-18", capabilities: {}, clientInfo: { name: "test", version: "1" } } }) as any;
+    expect(init.result.protocolVersion).toBe("2025-06-18");
+    expect(init.result.capabilities.tools).toBeDefined();
+    expect(handleMessage({ jsonrpc: "2.0", method: "notifications/initialized" })).toBeNull();
+    const list = handleMessage({ jsonrpc: "2.0", id: 1, method: "tools/list" }) as any;
+    expect(list.result.tools.map((t: any) => t.name)).toEqual([
+      "sift_profile", "sift_count", "sift_match", "sift_fix_dry_run", "sift_fix_apply", "sift_fix_undo",
+    ]);
+  });
+
+  it("every tool description tells the agent when to pick Sift", () => {
+    const list = handleMessage({ jsonrpc: "2.0", id: 1, method: "tools/list" }) as any;
+    for (const t of list.result.tools) {
+      expect(t.description).toMatch(/over a few hundred rows/);
+      expect(t.description).toMatch(/count that will be quoted/);
+      expect(t.description).toMatch(/any change to customer data/);
+      expect(t.inputSchema.type).toBe("object");
+    }
+  });
+
+  it("unknown methods and tools are errors, not crashes", () => {
+    expect((handleMessage({ jsonrpc: "2.0", id: 9, method: "nope" }) as any).error.code).toBe(-32601);
+    expect((handleMessage({ jsonrpc: "2.0", id: 9, method: "tools/call", params: { name: "nope" } }) as any).error.code).toBe(-32602);
+  });
+});
+
+describe("slice 3 through MCP: the agent gets the right numbers", () => {
+  it("CRM to product", () => {
+    const r = call("sift_match", {
+      left: { file: at("crm_companies.csv"), key: "customer_id" },
+      right: { file: at("product_accounts.csv"), key: "account_id" },
+      rules: RULES,
+      checks: [
+        { name: "never ordered", rows: "right", where: { field: "right.order_count", op: "eq", value: 0 } },
+        { name: "never ordered, in CRM", rows: "right", where: { all: [{ field: "right.order_count", op: "eq", value: 0 }, { matched: true }] } },
+        { name: "active, stale", rows: "left", where: { all: [
+          { field: "left.stage", op: "eq", value: "Active" },
+          { any: [{ field: "right.last_order_date", op: "blank" }, { field: "right.last_order_date", op: "older_than_days", value: 90 }] },
+        ] } },
+      ],
+    });
+    expect(r.isError).toBe(false);
+    const m = r.structuredContent!;
+    expect(m.right.rows).toBe(1150);
+    expect(m.left.distinctKeys).toBe(1051);
+    expect([m.matched, m.leftOnly, m.rightOnly, m.matchRatePct]).toEqual([1010, 41, 140, "96.1%"]);
+    expect(m.checks.map((c: any) => c.count)).toEqual([290, 250, 64]);
+    expect(JSON.parse(r.content[0].text)).toEqual(m);
+  });
+
+  it("CRM to comms", () => {
+    const r = call("sift_match", {
+      left: { file: at("crm_companies.csv"), key: "customer_id" },
+      right: { file: at("comms_contacts.csv"), key: "customer_id" },
+      rules: RULES,
+      checks: [
+        { name: "sent 30d, Lost", rows: "right", where: { all: [{ field: "right.last_sent_date", op: "within_days", value: 30 }, { field: "left.stage", op: "eq", value: "Lost" }] } },
+        { name: "sent 30d, unsubscribed", rows: "right", where: { all: [{ field: "right.last_sent_date", op: "within_days", value: 30 }, { field: "right.subscribed", op: "eq", value: "no" }] } },
+      ],
+    });
+    const m = r.structuredContent!;
+    expect(m.right.rows).toBe(975);
+    expect(m.rightOnly).toBe(75);
+    expect(m.checks.map((c: any) => c.count)).toEqual([23, 12]);
+  });
+
+  it("sum and average on a check", () => {
+    const r = call("sift_match", {
+      left: { file: at("crm_companies.csv"), key: "customer_id" },
+      right: { file: at("product_accounts.csv"), key: "account_id" },
+      rules: RULES,
+      checks: [{ name: "not in the CRM", rows: "right", sum: "right.total_value", where: { matched: false } }],
+    });
+    expect(r.isError).toBe(false);
+    expect(r.structuredContent!.checks[0].sum).toEqual({
+      field: "right.total_value", total: 723259.49, average: 5166.14, values: 140, skipped: 0,
+    });
+  });
+
+  it("days between sign-up and first order", () => {
+    const gap = ["right.signup_date", "right.first_order_date"];
+    const r = call("sift_match", {
+      left: { file: at("crm_companies.csv"), key: "customer_id" },
+      right: { file: at("product_accounts.csv"), key: "account_id" },
+      rules: RULES,
+      checks: [
+        { name: "activated in 30 days", rows: "right", where: { all: [
+          { field: "right.signup_date", op: "older_than_days", value: 30 },
+          { days_between: gap, op: "gte", value: 0 },
+          { days_between: gap, op: "lte", value: 30 },
+        ] } },
+        { name: "gaps", rows: "right", days: gap, where: { field: "right.account_id", op: "not_blank" } },
+      ],
+    });
+    expect(r.isError).toBe(false);
+    expect(r.structuredContent!.checks[0].count).toBe(172);
+    expect(r.structuredContent!.checks[1].days.median).toBe(130);
+  });
+
+  it("a bad field comes back as a readable tool error", () => {
+    const r = call("sift_match", {
+      left: { file: at("crm_companies.csv"), key: "cust_id" },
+      right: { file: at("comms_contacts.csv"), key: "customer_id" },
+    });
+    expect(r.isError).toBe(true);
+    expect(r.content[0].text).toMatch(/no column called cust_id/);
+  });
+});
+
+describe("the other tools through MCP", () => {
+  const dir = mkdtempSync(join(tmpdir(), "sift-mcp-"));
+  const file = join(dir, "crm_companies.csv");
+  copyFileSync(at("crm_companies.csv"), file);
+  afterAll(() => rmSync(dir, { recursive: true, force: true }));
+
+  it("profile and count", () => {
+    const p = call("sift_profile", { file, rules: RULES }).structuredContent!;
+    expect([p.rows, p.formats.phone.fixable, p.formats.phone.flagOnly]).toEqual([1200, 260, 15]);
+    const c = call("sift_count", { file, rules: RULES }).structuredContent!;
+    expect([c.duplicates.exact.duplicateRows, c.duplicates.normalised.duplicateRows, c.invalid.stage.invalid]).toEqual([27, 37, 9]);
+  });
+
+  it("dry run, stop at the guardrail, apply with the raised limit, undo", () => {
+    const d = call("sift_fix_dry_run", { file, fix: "phone", rules: RULES }).structuredContent!;
+    expect([d.wouldChange, d.flagged]).toEqual([260, 15]);
+    const stopped = call("sift_fix_apply", { file, fix: "phone", rules: RULES, dryRunId: d.dryRunId }).structuredContent!;
+    expect(stopped.status).toBe("stopped");
+    expect(stopped.reason).toMatch(/21\.7%/);
+    const applied = call("sift_fix_apply", { file, fix: "phone", rules: RULES, dryRunId: d.dryRunId, maxShareChanged: 0.25 }).structuredContent!;
+    expect(applied.status).toBe("applied");
+    expect(applied.receiptId).toMatch(/^rcpt_/);
+    const u = call("sift_fix_undo", { receipt: applied.receiptPath }).structuredContent!;
+    expect(u.matchesOriginal).toBe(true);
+    expect(readFileSync(u.restoredPath).equals(readFileSync(at("crm_companies.csv")))).toBe(true);
+  });
+});

@@ -1,0 +1,130 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <meta name="theme-color" content="#0a0a0a" />
+    <title>Fix DUPLICATES_DETECTED on a Salesforce import, free, in-browser</title>
+    <meta
+      name="description"
+      content="DUPLICATES_DETECTED (Use one of these records?) means a Salesforce duplicate rule blocked your import because a row matches another row in your file or a record already in the org. Dedupe the file first with a free, browser-based tool. Nothing is uploaded."
+    />
+    <link rel="canonical" href="https://siftdata.app/salesforce-duplicates-detected/" />
+    <meta name="robots" content="index, follow, max-snippet:-1" />
+    <meta property="og:type" content="article" />
+    <meta property="og:url" content="https://siftdata.app/salesforce-duplicates-detected/" />
+    <meta property="og:title" content="Fix DUPLICATES_DETECTED on a Salesforce import, free, in-browser" />
+    <meta property="og:description" content="What the DUPLICATES_DETECTED error means, why the duplicate rule fires, the manual fix, and how to dedupe your file into golden records first. Free, browser-based, nothing uploaded." />
+    <link rel="stylesheet" href="/site.css" />
+    <link rel="stylesheet" href="/page.css" />
+    <link rel="icon" href="/favicon.ico" sizes="any" />
+    <link rel="icon" type="image/svg+xml" href="/favicon.svg" />
+    <link rel="apple-touch-icon" sizes="180x180" href="/apple-touch-icon.png" />
+    <link rel="manifest" href="/site.webmanifest" />
+    <meta property="og:image" content="https://siftdata.app/og-image.png" />
+    <meta name="twitter:card" content="summary_large_image" />
+    <meta name="twitter:image" content="https://siftdata.app/og-image.png" />
+    <script type="application/ld+json">
+    {
+      "@context": "https://schema.org",
+      "@type": "FAQPage",
+      "mainEntity": [
+        { "@type": "Question", "name": "What does DUPLICATES_DETECTED mean in a Salesforce import?", "acceptedAnswer": { "@type": "Answer", "text": "It means a Salesforce duplicate rule fired while importing a row. Salesforce runs your file rows through matching rules and finds either another row in the same file or a record already in the org that looks like the same person or company. The wizard shows the prompt Use one of these records? and blocks the row until you decide. Salesforce documents this in help articles id=000390009 and id=000391118." } },
+        { "@type": "Question", "name": "Why does Salesforce say Use one of these records when I import?", "acceptedAnswer": { "@type": "Answer", "text": "The active duplicate and matching rules found a likely match. Matches include exact repeats, near-duplicates like Jon and Jonathan or ACME and Acme Ltd, and the same email in different case. The match can be against another row in your file or a record that already exists in the org, so the same file can trip the rule even after you remove the in-file repeats." } },
+        { "@type": "Question", "name": "How do I stop a Salesforce duplicate rule from blocking my import?", "acceptedAnswer": { "@type": "Answer", "text": "Dedupe the file before you import so fewer rows trip the rule. Merge repeated rows into one golden record instead of importing two. For matches against records already in the org, either make the merge decision at import or set the duplicate rule action to Allow with an alert, accepting that it will let more possible duplicates through. Sift dedupes the file for free in your browser and never uploads it." } }
+      ]
+    }
+    </script>
+  </head>
+  <body>
+    <div class="wrap">
+      <header class="hdr">
+<a class="logo" href="/" aria-label="Sift home"><svg class="sm" viewBox="80 80 300 140" role="img" aria-label="Sift" shape-rendering="crispEdges"><g class="sw" fill="#ecebe6"><rect x="100" y="120" width="60" height="20"/><rect x="80" y="140" width="20" height="20"/><rect x="100" y="160" width="40" height="20"/><rect x="140" y="180" width="20" height="20"/><rect x="80" y="200" width="60" height="20"/><rect x="180" y="120" width="20" height="100"/><rect x="260" y="80" width="40" height="20"/><rect x="240" y="100" width="20" height="20"/><rect x="220" y="120" width="80" height="20"/><rect x="240" y="140" width="20" height="80"/><rect x="340" y="100" width="20" height="20"/><rect x="320" y="120" width="60" height="20"/><rect x="340" y="140" width="20" height="60"/><rect x="340" y="200" width="40" height="20"/><g class="sd" fill="#ff7a45"><rect x="180" y="80" width="20" height="20"/></g></g></svg></a>
+<nav class="hdr-nav" aria-label="Main"><a class="navl" href="/docs/">Docs</a><a class="navl" href="/proof/">Proof</a><a class="navl" href="/guides/">Guides</a><a class="navl" href="https://github.com/heyifebuilds/sift">GitHub ↗</a></nav>
+<a class="hdr-cta" href="/app/">Open cleaner</a>
+</header>
+
+      <p class="eyebrow">Salesforce import errors</p>
+      <h1>Fix "DUPLICATES_DETECTED" on a Salesforce import ("Use one of these records?")</h1>
+      <p class="lede">
+        This error means a Salesforce duplicate rule fired while importing a row. Salesforce runs
+        your rows through its matching rules and finds a likely match, either against another row in
+        the same file or against a record that already exists in the org, then shows "Use one of
+        these records?" and blocks the row. The durable fix is to dedupe your file first, so far
+        fewer rows trip the rule, and merge the real duplicates into one clean record instead of
+        importing two.
+      </p>
+      <p><a class="btn primary cta" href="/app/">Dedupe your file in Sift, free →</a></p>
+
+      <h2>What the error looks like</h2>
+      <div class="ba">
+        <div class="ba-row ba-head"><span>Error</span><span></span><span>Meaning</span></div>
+        <div class="ba-row"><span class="ba-before">DUPLICATES_DETECTED</span><span class="ba-arrow">→</span><span class="ba-after">A duplicate rule blocked the row on import</span></div>
+        <div class="ba-row"><span class="ba-before">Use one of these records?</span><span class="ba-arrow">→</span><span class="ba-after">Salesforce found a likely match and wants you to pick</span></div>
+        <div class="ba-row"><span class="ba-before">"You're creating a duplicate record"</span><span class="ba-arrow">→</span><span class="ba-after">A matching rule matched a record already in the org</span></div>
+      </div>
+      <p>
+        Salesforce documents this behaviour in its help articles id=000390009 and id=000391118. The
+        duplicate and matching rules fire on import, so a file that loads fine in one org can be
+        blocked in another with stricter rules.
+      </p>
+
+      <h2>Why it happens</h2>
+      <ul>
+        <li><strong>Duplicates inside your file.</strong> The same contact or account appears on two or more rows, so Salesforce matches them against each other during the load.</li>
+        <li><strong>Matches against records already in the org.</strong> A row in your file looks like a person or company Salesforce already has, and the matching rules flag it before it is created.</li>
+        <li><strong>Near-duplicates, not exact repeats.</strong> "Jon" and "Jonathan", "ACME" and "Acme Ltd", or a name with an extra initial can all match under fuzzy matching rules even though the text is not identical.</li>
+        <li><strong>Same email, different case.</strong> Sam@acme.com and sam@acme.com are the same address to a matching rule, so both trip it.</li>
+        <li><strong>Whitespace and formatting noise.</strong> Trailing spaces and inconsistent casing hide duplicates from your eye while the rule still catches them.</li>
+      </ul>
+
+      <h2>The manual fix</h2>
+      <ol>
+        <li>Find the duplicates inside your file: sort or filter on email, phone, and name plus company, and scan for the near-duplicates a simple sort misses.</li>
+        <li>For each cluster, decide whether to merge the rows into one or skip the extras, and pick which value wins when two rows disagree.</li>
+        <li>For rows the rule matches against records already in the org, decide at the "Use one of these records?" prompt whether to update the existing record or create a new one.</li>
+        <li>If you would rather import first and clean later, an admin can change the duplicate rule action from Block to Allow with an alert, but understand the tradeoff: it lets more possible duplicates into the org, which is the exact mess you were trying to avoid.</li>
+      </ol>
+
+      <h2>The Sift fix</h2>
+      <ol>
+        <li>Drop your CSV or Excel file into <a href="/">Sift</a>. It runs in your browser; the file is never uploaded.</li>
+        <li>Run the dedupe pass. Sift finds duplicates with an exact and fuzzy match on an email, phone, and name plus company fingerprint, so Jon and Jonathan or ACME and Acme Ltd land in the same cluster.</li>
+        <li>Merge each cluster into one <strong>golden record</strong> with survivorship, keeping the best value per field, instead of importing two rows that would trip the rule.</li>
+        <li>Review each cluster with a diff before you accept it, so nothing is merged behind your back.</li>
+        <li>Export a clean, deduped file. Far fewer rows now match each other, so far fewer rows trip the duplicate rule when you import.</li>
+      </ol>
+
+      <div class="note">
+        Sift runs entirely on your device. Your file is never uploaded, works offline once the page
+        has loaded, and you can verify that by disconnecting from the internet before you clean.
+      </div>
+
+      <h2>What Sift can't fix</h2>
+      <p>
+        Honesty matters here, and this one is important. DUPLICATES_DETECTED also fires when a row in
+        your file matches a record that already exists in Salesforce. Sift cleans your file, but it
+        cannot see inside your org, it has no live connection to Salesforce, so it cannot predict
+        every match against records you already have. It removes the duplicates within your file and
+        reduces the surface that trips the rule, but the org-side matches still need your merge
+        decision at import time or a change to the duplicate-rule setting. Sift also does not enrich,
+        guess, or verify data: it cleans what is in the file, deterministically.
+      </p>
+
+      <h2>Related guides</h2>
+      <div class="related">
+        <a href="/salesforce-required-field-missing/">Fix REQUIRED_FIELD_MISSING on a Salesforce import</a>
+        <a href="/salesforce-restricted-picklist-error/">Fix the restricted picklist error on a Salesforce import</a>
+        <a href="/dedupe-contacts-golden-record/">Dedupe contacts into a golden record</a>
+        <a href="/how-to-clean-a-csv-for-salesforce/">Clean a CSV before importing into Salesforce</a>
+        <a href="/guides/">All guides</a>
+      </div>
+
+      <footer class="foot">
+<a class="by" href="https://heyife.io" aria-label="By heyife">by <svg class="hm" viewBox="80 80 520 180" role="img" aria-label="heyife" shape-rendering="crispEdges"><g class="lh" fill="#ecebe6"><rect x="80" y="80" width="20" height="20"/><rect x="80" y="100" width="20" height="20"/><rect x="80" y="120" width="60" height="20"/><rect x="80" y="140" width="20" height="20"/><rect x="140" y="140" width="20" height="20"/><rect x="80" y="160" width="20" height="20"/><rect x="140" y="160" width="20" height="20"/><rect x="80" y="180" width="20" height="20"/><rect x="140" y="180" width="20" height="20"/><rect x="80" y="200" width="20" height="20"/><rect x="140" y="200" width="20" height="20"/></g><g class="lo" fill="#ecebe6"><rect x="460" y="80" width="40" height="20"/><rect x="440" y="100" width="20" height="20"/><rect x="200" y="120" width="40" height="20"/><rect x="280" y="120" width="20" height="20"/><rect x="340" y="120" width="20" height="20"/><rect x="420" y="120" width="80" height="20"/><rect x="540" y="120" width="40" height="20"/><rect x="180" y="140" width="20" height="20"/><rect x="240" y="140" width="20" height="20"/><rect x="280" y="140" width="20" height="20"/><rect x="340" y="140" width="20" height="20"/><rect x="440" y="140" width="20" height="20"/><rect x="520" y="140" width="20" height="20"/><rect x="580" y="140" width="20" height="20"/><rect x="180" y="160" width="80" height="20"/><rect x="280" y="160" width="20" height="20"/><rect x="340" y="160" width="20" height="20"/><rect x="440" y="160" width="20" height="20"/><rect x="520" y="160" width="80" height="20"/><rect x="180" y="180" width="20" height="20"/><rect x="280" y="180" width="20" height="20"/><rect x="340" y="180" width="20" height="20"/><rect x="440" y="180" width="20" height="20"/><rect x="520" y="180" width="20" height="20"/><rect x="200" y="200" width="60" height="20"/><rect x="300" y="200" width="60" height="20"/><rect x="440" y="200" width="20" height="20"/><rect x="540" y="200" width="60" height="20"/><rect x="340" y="220" width="20" height="20"/><rect x="300" y="240" width="40" height="20"/></g><g class="li" fill="#ecebe6"><rect x="380" y="120" width="20" height="20"/><rect x="380" y="140" width="20" height="20"/><rect x="380" y="160" width="20" height="20"/><rect x="380" y="180" width="20" height="20"/><rect x="380" y="200" width="20" height="20"/><g class="ld" fill="#ff7a45"><rect x="380" y="80" width="20" height="20"/></g></g></svg></a>
+<span class="links"><a href="/docs/">Docs</a><a href="/proof/">Proof</a><a href="https://github.com/heyifebuilds/sift">GitHub</a><a href="/guides/">Guides</a><a href="/llms.txt">llms.txt</a><a href="/privacy/">Privacy</a><a href="/terms/">Terms</a></span>
+</footer>
+    </div>
+    <script src="/site.js" defer></script>
+  </body>
+</html>

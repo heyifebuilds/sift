@@ -1,0 +1,11 @@
+First Name,Last Name,Email,Company,Country,Signup Date,Status
+ John ,Smith,JOHN@acme.com,Acme Inc,United States,09/03/2024,active
+Jane,Doe ,jane@globex.com,globex,UK,2024-01-15,Active
+jane,doe,jane@globex.com,Globex,uk,15/01/2024,active
+Bob,Jones,bob@initech.com,Initech,N/A,3 Mar 2024,ACTIVE
+,,,,,,
+Sarah,O'Brien,sarah@umbrella.com,Umbrella  Corp,United States,Mar 22 2024,inactive
+Mike,Brown,mike@hooli.com,Hooli,US,22/03/2024,Active
+Bob,Jones,bob@initech.com,Initech,N/A,3 Mar 2024,ACTIVE
+Lisa,Wong,LISA@stark.com ,Stark Industries,United Kingdom,2024-02-30,active
+Tom,Hardy,tom@wayne.com,Wayne Enterprises,-,07/11/2024,Inactive

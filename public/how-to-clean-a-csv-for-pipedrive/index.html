@@ -1,0 +1,85 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <meta name="theme-color" content="#0a0a0a" />
+    <title>How to clean a CSV before importing into Pipedrive</title>
+    <meta name="description" content="Clean a CSV before importing into Pipedrive: dedupe people, normalize phones and countries, map columns to Pipedrive's People fields, and check the file will import, all in your browser with Sift, nothing uploaded." />
+    <link rel="canonical" href="https://siftdata.app/how-to-clean-a-csv-for-pipedrive/" />
+    <meta name="robots" content="index, follow, max-snippet:-1" />
+    <meta property="og:type" content="article" />
+    <meta property="og:url" content="https://siftdata.app/how-to-clean-a-csv-for-pipedrive/" />
+    <meta property="og:title" content="How to clean a CSV before importing into Pipedrive" />
+    <meta property="og:description" content="Dedupe, normalize, map to Pipedrive People fields, and check the file before you import. Free, in your browser." />
+    <link rel="stylesheet" href="/site.css" />
+    <link rel="stylesheet" href="/page.css" />
+    <link rel="icon" href="/favicon.ico" sizes="any" />
+    <link rel="icon" type="image/svg+xml" href="/favicon.svg" />
+    <link rel="apple-touch-icon" sizes="180x180" href="/apple-touch-icon.png" />
+    <link rel="manifest" href="/site.webmanifest" />
+    <meta property="og:image" content="https://siftdata.app/og-image.png" />
+    <meta name="twitter:card" content="summary_large_image" />
+    <meta name="twitter:image" content="https://siftdata.app/og-image.png" />
+    <script type="application/ld+json">
+    {
+      "@context": "https://schema.org",
+      "@type": "FAQPage",
+      "mainEntity": [
+        { "@type": "Question", "name": "How do I clean a CSV before importing into Pipedrive?", "acceptedAnswer": { "@type": "Answer", "text": "Open the CSV in Sift, approve the suggested fixes, merge near-duplicate organization names, dedupe people by email, map your columns to Pipedrive's People fields with the built-in template, then export and import. Sift runs in your browser, nothing is uploaded." } },
+        { "@type": "Question", "name": "Why did my Pipedrive import create duplicate organizations?", "acceptedAnswer": { "@type": "Answer", "text": "Because the same company appears under different spellings (Acme Inc, Acme, Inc., ACME INC). Pipedrive treats each spelling as a new organization. Sift's merge collapses them to one canonical spelling before you import." } },
+        { "@type": "Question", "name": "Is it safe to clean Pipedrive data in an online tool?", "acceptedAnswer": { "@type": "Answer", "text": "With Sift there is no upload: it runs 100% in your browser, so your pipeline data never leaves your device." } }
+      ]
+    }
+    </script>
+  </head>
+  <body>
+    <div class="wrap">
+      <header class="hdr">
+<a class="logo" href="/" aria-label="Sift home"><svg class="sm" viewBox="80 80 300 140" role="img" aria-label="Sift" shape-rendering="crispEdges"><g class="sw" fill="#ecebe6"><rect x="100" y="120" width="60" height="20"/><rect x="80" y="140" width="20" height="20"/><rect x="100" y="160" width="40" height="20"/><rect x="140" y="180" width="20" height="20"/><rect x="80" y="200" width="60" height="20"/><rect x="180" y="120" width="20" height="100"/><rect x="260" y="80" width="40" height="20"/><rect x="240" y="100" width="20" height="20"/><rect x="220" y="120" width="80" height="20"/><rect x="240" y="140" width="20" height="80"/><rect x="340" y="100" width="20" height="20"/><rect x="320" y="120" width="60" height="20"/><rect x="340" y="140" width="20" height="60"/><rect x="340" y="200" width="40" height="20"/><g class="sd" fill="#ff7a45"><rect x="180" y="80" width="20" height="20"/></g></g></svg></a>
+<nav class="hdr-nav" aria-label="Main"><a class="navl" href="/docs/">Docs</a><a class="navl" href="/proof/">Proof</a><a class="navl" href="/guides/">Guides</a><a class="navl" href="https://github.com/heyifebuilds/sift">GitHub ↗</a></nav>
+<a class="hdr-cta" href="/app/">Open cleaner</a>
+</header>
+
+      <p class="eyebrow">Pipedrive</p>
+      <h1>How to clean a CSV before importing into Pipedrive</h1>
+      <p class="lede">To clean a CSV for Pipedrive: open it in Sift, approve the suggested fixes, dedupe people by email, normalize phones, pick the built-in Pipedrive template in Match &amp; check to map your columns, and export a clean file for Pipedrive's import. Sift runs entirely in your browser, so the file is never uploaded.</p>
+      <p><a class="btn primary cta" href="/app/">Clean your CSV in Sift →</a></p>
+
+      <h2>Why Pipedrive imports go wrong</h2>
+      <p>Most failed or messy Pipedrive imports come down to a handful of issues:</p>
+      <ul>
+        <li><strong>Duplicate people</strong>, the same person under two spellings or emails becomes two records.</li>
+        <li><strong>Organizations spelled differently</strong>, "Acme Inc" and "Acme, Inc." become two organizations.</li>
+        <li><strong>Custom fields that don't exist yet</strong>, Pipedrive can only map to fields that already exist.</li>
+        <li><strong>Format noise</strong>, inconsistent phones, casing and whitespace make matching and search worse.</li>
+      </ul>
+
+      <h2>Step by step</h2>
+      <ol>
+        <li><strong>Load the CSV</strong> into Sift. It profiles every column in your browser.</li>
+        <li><strong>Clean:</strong> approve trim, casing, fix-emails and normalize-phones with a before/after diff.</li>
+        <li><strong>Merge near-duplicate organization names</strong> so each company imports once.</li>
+        <li><strong>Dedupe</strong> people by email, keeping the most complete record.</li>
+        <li><strong>Map columns:</strong> pick the built-in <em>Pipedrive &middot; People</em> template in Match &amp; check.</li>
+        <li><strong>Export</strong> a clean CSV and import it (account menu → Tools and apps → Import data).</li>
+      </ol>
+
+      <div class="note">Tip: Pipedrive links People to Organizations by name during import, so run Sift's merge on the organization column first; one canonical spelling per company means one organization per company.</div>
+
+      <h2>Related guides</h2>
+      <div class="related">
+        <a href="/guide/">The full Sift guide: clean a CSV and get it import-ready</a>
+        <a href="/dedupe-contacts-golden-record/">Dedupe contacts into a golden record</a>
+        <a href="/pipedrive-import-skipped/">Why Pipedrive skipped rows on import</a>
+        <a href="/prepare-a-list-for-crm-import/">Prepare a list for a CRM import</a>
+      </div>
+
+      <footer class="foot">
+<a class="by" href="https://heyife.io" aria-label="By heyife">by <svg class="hm" viewBox="80 80 520 180" role="img" aria-label="heyife" shape-rendering="crispEdges"><g class="lh" fill="#ecebe6"><rect x="80" y="80" width="20" height="20"/><rect x="80" y="100" width="20" height="20"/><rect x="80" y="120" width="60" height="20"/><rect x="80" y="140" width="20" height="20"/><rect x="140" y="140" width="20" height="20"/><rect x="80" y="160" width="20" height="20"/><rect x="140" y="160" width="20" height="20"/><rect x="80" y="180" width="20" height="20"/><rect x="140" y="180" width="20" height="20"/><rect x="80" y="200" width="20" height="20"/><rect x="140" y="200" width="20" height="20"/></g><g class="lo" fill="#ecebe6"><rect x="460" y="80" width="40" height="20"/><rect x="440" y="100" width="20" height="20"/><rect x="200" y="120" width="40" height="20"/><rect x="280" y="120" width="20" height="20"/><rect x="340" y="120" width="20" height="20"/><rect x="420" y="120" width="80" height="20"/><rect x="540" y="120" width="40" height="20"/><rect x="180" y="140" width="20" height="20"/><rect x="240" y="140" width="20" height="20"/><rect x="280" y="140" width="20" height="20"/><rect x="340" y="140" width="20" height="20"/><rect x="440" y="140" width="20" height="20"/><rect x="520" y="140" width="20" height="20"/><rect x="580" y="140" width="20" height="20"/><rect x="180" y="160" width="80" height="20"/><rect x="280" y="160" width="20" height="20"/><rect x="340" y="160" width="20" height="20"/><rect x="440" y="160" width="20" height="20"/><rect x="520" y="160" width="80" height="20"/><rect x="180" y="180" width="20" height="20"/><rect x="280" y="180" width="20" height="20"/><rect x="340" y="180" width="20" height="20"/><rect x="440" y="180" width="20" height="20"/><rect x="520" y="180" width="20" height="20"/><rect x="200" y="200" width="60" height="20"/><rect x="300" y="200" width="60" height="20"/><rect x="440" y="200" width="20" height="20"/><rect x="540" y="200" width="60" height="20"/><rect x="340" y="220" width="20" height="20"/><rect x="300" y="240" width="40" height="20"/></g><g class="li" fill="#ecebe6"><rect x="380" y="120" width="20" height="20"/><rect x="380" y="140" width="20" height="20"/><rect x="380" y="160" width="20" height="20"/><rect x="380" y="180" width="20" height="20"/><rect x="380" y="200" width="20" height="20"/><g class="ld" fill="#ff7a45"><rect x="380" y="80" width="20" height="20"/></g></g></svg></a>
+<span class="links"><a href="/docs/">Docs</a><a href="/proof/">Proof</a><a href="https://github.com/heyifebuilds/sift">GitHub</a><a href="/guides/">Guides</a><a href="/llms.txt">llms.txt</a><a href="/privacy/">Privacy</a><a href="/terms/">Terms</a></span>
+</footer>
+    </div>
+    <script src="/site.js" defer></script>
+  </body>
+</html>

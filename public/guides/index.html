@@ -1,0 +1,196 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <meta name="theme-color" content="#0a0a0a" />
+    <title>Guides: clean, dedupe, and import CSV data into your CRM</title>
+    <meta
+      name="description"
+      content="Every Sift guide in one place: fix failed CRM imports, repair files Excel mangled, dedupe contact lists, clean a CSV for HubSpot, Salesforce, Pipedrive, Zoho, or Dynamics 365, and compare Sift to the alternatives. All free, all in your browser."
+    />
+    <link rel="canonical" href="https://siftdata.app/guides/" />
+    <meta name="robots" content="index, follow, max-snippet:-1" />
+    <meta property="og:type" content="website" />
+    <meta property="og:url" content="https://siftdata.app/guides/" />
+    <meta property="og:title" content="Sift guides: clean, dedupe, and import CSV data into your CRM" />
+    <meta property="og:description" content="Fix failed imports, repair Excel-mangled files, dedupe lists, and get a CSV import-ready for your CRM. Free, in your browser." />
+    <link rel="stylesheet" href="/site.css" />
+    <link rel="stylesheet" href="/page.css" />
+    <link rel="icon" href="/favicon.ico" sizes="any" />
+    <link rel="icon" type="image/svg+xml" href="/favicon.svg" />
+    <link rel="apple-touch-icon" sizes="180x180" href="/apple-touch-icon.png" />
+    <link rel="manifest" href="/site.webmanifest" />
+    <meta property="og:image" content="https://siftdata.app/og-image.png" />
+    <meta name="twitter:card" content="summary_large_image" />
+    <meta name="twitter:image" content="https://siftdata.app/og-image.png" />
+    <script type="application/ld+json">
+    {
+      "@context": "https://schema.org",
+      "@type": "CollectionPage",
+      "name": "Sift guides",
+      "url": "https://siftdata.app/guides/",
+      "description": "Guides to cleaning, deduping, and importing CSV and Excel data into a CRM: fix failed imports, repair Excel-mangled files, and prepare lists, all in the browser.",
+      "isPartOf": { "@type": "WebSite", "name": "Sift", "url": "https://siftdata.app/" }
+    }
+    </script>
+  </head>
+  <body>
+    <div class="wrap">
+      <header class="hdr">
+<a class="logo" href="/" aria-label="Sift home"><svg class="sm" viewBox="80 80 300 140" role="img" aria-label="Sift" shape-rendering="crispEdges"><g class="sw" fill="#ecebe6"><rect x="100" y="120" width="60" height="20"/><rect x="80" y="140" width="20" height="20"/><rect x="100" y="160" width="40" height="20"/><rect x="140" y="180" width="20" height="20"/><rect x="80" y="200" width="60" height="20"/><rect x="180" y="120" width="20" height="100"/><rect x="260" y="80" width="40" height="20"/><rect x="240" y="100" width="20" height="20"/><rect x="220" y="120" width="80" height="20"/><rect x="240" y="140" width="20" height="80"/><rect x="340" y="100" width="20" height="20"/><rect x="320" y="120" width="60" height="20"/><rect x="340" y="140" width="20" height="60"/><rect x="340" y="200" width="40" height="20"/><g class="sd" fill="#ff7a45"><rect x="180" y="80" width="20" height="20"/></g></g></svg></a>
+<nav class="hdr-nav" aria-label="Main"><a class="navl" href="/docs/">Docs</a><a class="navl" href="/proof/">Proof</a><a class="navl" href="/guides/">Guides</a><a class="navl" href="https://github.com/heyifebuilds/sift">GitHub ↗</a></nav>
+<a class="hdr-cta" href="/app/">Open cleaner</a>
+</header>
+
+      <p class="eyebrow">Library</p>
+      <h1>Guides</h1>
+      <p class="lede">
+        Everything we've written about getting a messy CSV or Excel file import-ready: fixing failed
+        imports, repairing files Excel mangled, deduping contacts, and prepping lists for your CRM.
+        Every fix here can be done free in Sift, entirely in your browser, with nothing uploaded.
+      </p>
+
+      <div class="guide-toolbar">
+        <input
+          type="search"
+          id="guide-search"
+          class="guide-search"
+          placeholder="Search guides, e.g. duplicates, salesforce, dates, postcodes"
+          aria-label="Search guides"
+          autocomplete="off"
+        />
+        <div class="guide-chips" id="guide-chips" aria-label="Filter guides by topic">
+          <button type="button" class="chip is-active" data-cat="all" aria-pressed="true">All</button>
+          <button type="button" class="chip" data-cat="start" aria-pressed="false">Start here</button>
+          <button type="button" class="chip" data-cat="crm" aria-pressed="false">By CRM</button>
+          <button type="button" class="chip" data-cat="errors" aria-pressed="false">Import errors</button>
+          <button type="button" class="chip" data-cat="excel" aria-pressed="false">Excel damage</button>
+          <button type="button" class="chip" data-cat="dedupe" aria-pressed="false">Dedupe</button>
+          <button type="button" class="chip" data-cat="format" aria-pressed="false">Formatting</button>
+          <button type="button" class="chip" data-cat="events" aria-pressed="false">Events and sales</button>
+          <button type="button" class="chip" data-cat="score" aria-pressed="false">Scoring</button>
+          <button type="button" class="chip" data-cat="compare" aria-pressed="false">Comparisons</button>
+          <button type="button" class="chip" data-cat="privacy" aria-pressed="false">Privacy and GDPR</button>
+        </div>
+      </div>
+      <p class="guide-noresults" id="guide-noresults" hidden>
+        No guides match that. Try a different word, or
+        <button type="button" class="linklike" id="guide-clear">clear the filters</button>.
+      </p>
+
+      <section class="guide-section" data-cat="start">
+        <h2>Start here</h2>
+        <div class="related">
+          <a href="/guide/">How to use Sift: clean a CSV and get it import-ready (step by step)</a>
+          <a href="/prepare-a-list-for-crm-import/">How to prepare a list for a CRM import (without failed imports)</a>
+        </div>
+      </section>
+
+      <section class="guide-section" data-cat="crm">
+        <h2>Clean a CSV for your CRM</h2>
+        <div class="related">
+          <a href="/how-to-clean-a-csv-for-hubspot/">Clean a CSV before importing into HubSpot</a>
+          <a href="/how-to-clean-a-csv-for-salesforce/">Clean a CSV before importing into Salesforce</a>
+          <a href="/how-to-clean-a-csv-for-pipedrive/">Clean a CSV before importing into Pipedrive</a>
+          <a href="/how-to-clean-a-csv-for-zoho-crm/">Clean a CSV before importing into Zoho CRM</a>
+          <a href="/how-to-clean-a-csv-for-dynamics-365/">Clean a CSV before importing into Dynamics 365</a>
+        </div>
+      </section>
+
+      <section class="guide-section" data-cat="errors">
+        <h2>Fix a failed import</h2>
+        <div class="related">
+          <a href="/salesforce-required-field-missing/">Salesforce: REQUIRED_FIELD_MISSING, what it means and the fix</a>
+          <a href="/salesforce-restricted-picklist-error/">Salesforce: bad value for a restricted picklist</a>
+          <a href="/salesforce-duplicates-detected/">Salesforce: DUPLICATES_DETECTED on import</a>
+          <a href="/salesforce-invalid-email-address/">Salesforce: INVALID_EMAIL_ADDRESS on import</a>
+          <a href="/salesforce-data-loader-date-format/">Salesforce Data Loader date format (and off-by-one-day)</a>
+          <a href="/salesforce-malformed-id/">Salesforce: MALFORMED_ID on import</a>
+          <a href="/hubspot-import-errors/">HubSpot import errors: what they mean and how to fix them</a>
+          <a href="/hubspot-incorrect-number-of-columns/">HubSpot: incorrect number of columns</a>
+          <a href="/hubspot-could-not-parse-date/">HubSpot: could not parse date</a>
+          <a href="/dynamics-365-source-data-not-in-required-format/">Dynamics 365: source data is not in the required format</a>
+          <a href="/pipedrive-import-skipped/">Pipedrive: why rows were skipped on import</a>
+          <a href="/mailchimp-contacts-didnt-import/">Mailchimp: why your contacts didn't import</a>
+        </div>
+      </section>
+
+      <section class="guide-section" data-cat="excel">
+        <h2>Excel broke my file</h2>
+        <div class="related">
+          <a href="/excel-ruined-my-csv/">Excel ruined your CSV: leading zeros, dates, huge numbers, and the fix that sticks</a>
+        </div>
+      </section>
+
+      <section class="guide-section" data-cat="dedupe">
+        <h2>Dedupe and merge</h2>
+        <div class="related">
+          <a href="/dedupe-contacts-golden-record/">Dedupe contacts into a golden record</a>
+          <a href="/remove-duplicates-csv/">Remove duplicates from a CSV or mailing list, free</a>
+          <a href="/fuzzy-duplicates-excel/">Find the fuzzy duplicates Excel can't see</a>
+        </div>
+      </section>
+
+      <section class="guide-section" data-cat="format">
+        <h2>Format fields for import</h2>
+        <div class="related">
+          <a href="/phone-numbers-e164-crm/">Convert phone numbers to E.164 for your CRM</a>
+          <a href="/csv-date-format-crm-import/">CSV date format for a CRM import (dd/mm vs mm/dd)</a>
+          <a href="/format-uk-postcodes/">Format UK postcodes in a CSV (Canadian too)</a>
+          <a href="/standardize-country-names/">Standardize country names ('USA' is not a valid Country)</a>
+          <a href="/split-full-names/">Split a full name into first and last name</a>
+        </div>
+      </section>
+
+      <section class="guide-section" data-cat="events">
+        <h2>Events and sales lists</h2>
+        <div class="related">
+          <a href="/clean-trade-show-leads/">Clean trade show leads before importing to your CRM</a>
+          <a href="/clean-apollo-zoominfo-sales-navigator-export/">Clean an Apollo, ZoomInfo, or Sales Navigator export</a>
+          <a href="/import-zoom-webinar-attendees/">Import Zoom webinar attendees (fix the CSV first)</a>
+          <a href="/crm-list-upload-checklist/">The CRM list upload checklist</a>
+        </div>
+      </section>
+
+      <section class="guide-section" data-cat="score">
+        <h2>Score and segment</h2>
+        <div class="related">
+          <a href="/score-and-qualify-leads/">Score and qualify a lead list (without a black box)</a>
+        </div>
+      </section>
+
+      <section class="guide-section" data-cat="compare">
+        <h2>Comparisons</h2>
+        <div class="related">
+          <a href="/sift-vs-excel/">Cleaning a contact list in Excel vs Sift</a>
+          <a href="/chatgpt-csv-cleaning/">Should you paste your contact list into ChatGPT?</a>
+          <a href="/flatfile-alternative/">Looking for a Flatfile alternative?</a>
+          <a href="/insycle-alternative/">Looking for a free Insycle alternative?</a>
+          <a href="/openrefine-alternative/">Looking for an easier alternative to OpenRefine?</a>
+          <a href="/demandtools-cloudingo-alternative/">A free alternative to DemandTools and Cloudingo</a>
+          <a href="/email-verification-vs-list-cleaning/">Email verification vs list cleaning: what each does</a>
+        </div>
+      </section>
+
+      <section class="guide-section" data-cat="privacy">
+        <h2>Privacy and GDPR</h2>
+        <div class="related">
+          <a href="/is-sift-gdpr-compliant/">Is Sift GDPR-compliant? How browser-based cleaning works</a>
+          <a href="/gdpr-compliant-data-cleaning/">How to clean customer data without breaking GDPR</a>
+          <a href="/local-vs-cloud-data-cleaner/">Local vs cloud data cleaners: the privacy difference</a>
+          <a href="/proof/">Proof: verify Sift yourself</a>
+          <a href="/privacy/">Privacy policy: your files never leave your browser</a>
+          <a href="/terms/">Terms of service</a>
+        </div>
+      </section>
+
+      <footer class="foot">
+<a class="by" href="https://heyife.io" aria-label="By heyife">by <svg class="hm" viewBox="80 80 520 180" role="img" aria-label="heyife" shape-rendering="crispEdges"><g class="lh" fill="#ecebe6"><rect x="80" y="80" width="20" height="20"/><rect x="80" y="100" width="20" height="20"/><rect x="80" y="120" width="60" height="20"/><rect x="80" y="140" width="20" height="20"/><rect x="140" y="140" width="20" height="20"/><rect x="80" y="160" width="20" height="20"/><rect x="140" y="160" width="20" height="20"/><rect x="80" y="180" width="20" height="20"/><rect x="140" y="180" width="20" height="20"/><rect x="80" y="200" width="20" height="20"/><rect x="140" y="200" width="20" height="20"/></g><g class="lo" fill="#ecebe6"><rect x="460" y="80" width="40" height="20"/><rect x="440" y="100" width="20" height="20"/><rect x="200" y="120" width="40" height="20"/><rect x="280" y="120" width="20" height="20"/><rect x="340" y="120" width="20" height="20"/><rect x="420" y="120" width="80" height="20"/><rect x="540" y="120" width="40" height="20"/><rect x="180" y="140" width="20" height="20"/><rect x="240" y="140" width="20" height="20"/><rect x="280" y="140" width="20" height="20"/><rect x="340" y="140" width="20" height="20"/><rect x="440" y="140" width="20" height="20"/><rect x="520" y="140" width="20" height="20"/><rect x="580" y="140" width="20" height="20"/><rect x="180" y="160" width="80" height="20"/><rect x="280" y="160" width="20" height="20"/><rect x="340" y="160" width="20" height="20"/><rect x="440" y="160" width="20" height="20"/><rect x="520" y="160" width="80" height="20"/><rect x="180" y="180" width="20" height="20"/><rect x="280" y="180" width="20" height="20"/><rect x="340" y="180" width="20" height="20"/><rect x="440" y="180" width="20" height="20"/><rect x="520" y="180" width="20" height="20"/><rect x="200" y="200" width="60" height="20"/><rect x="300" y="200" width="60" height="20"/><rect x="440" y="200" width="20" height="20"/><rect x="540" y="200" width="60" height="20"/><rect x="340" y="220" width="20" height="20"/><rect x="300" y="240" width="40" height="20"/></g><g class="li" fill="#ecebe6"><rect x="380" y="120" width="20" height="20"/><rect x="380" y="140" width="20" height="20"/><rect x="380" y="160" width="20" height="20"/><rect x="380" y="180" width="20" height="20"/><rect x="380" y="200" width="20" height="20"/><g class="ld" fill="#ff7a45"><rect x="380" y="80" width="20" height="20"/></g></g></svg></a>
+<span class="links"><a href="/docs/">Docs</a><a href="/proof/">Proof</a><a href="https://github.com/heyifebuilds/sift">GitHub</a><a href="/guides/">Guides</a><a href="/llms.txt">llms.txt</a><a href="/privacy/">Privacy</a><a href="/terms/">Terms</a></span>
+</footer>
+    </div>
+    <script src="/guides.js" defer></script>
+    <script src="/site.js" defer></script>
+  </body>
+</html>

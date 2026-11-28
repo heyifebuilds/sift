@@ -1,0 +1,128 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <meta name="theme-color" content="#0a0a0a" />
+    <title>Fix "The source data is not in the required format" in a Dynamics 365 import (free, in your browser)</title>
+    <meta
+      name="description"
+      content="&quot;The source data is not in the required format&quot; in a Dynamics 365 import usually means a date or number does not match your org's locale, like dd/mm read as mm/dd or a comma decimal separator. Here is what the error means, the manual fix, and how to standardize dates and numbers before you import. Free, runs in your browser, nothing uploaded."
+    />
+    <link rel="canonical" href="https://siftdata.app/dynamics-365-source-data-not-in-required-format/" />
+    <meta name="robots" content="index, follow, max-snippet:-1" />
+    <meta property="og:type" content="article" />
+    <meta property="og:url" content="https://siftdata.app/dynamics-365-source-data-not-in-required-format/" />
+    <meta property="og:title" content="Fix &quot;The source data is not in the required format&quot; in a Dynamics 365 import" />
+    <meta property="og:description" content="What the error means, why Dynamics rejects dates and numbers against your org locale, the manual fix, and how to standardize formats before you import. Free, in your browser, nothing uploaded." />
+    <link rel="stylesheet" href="/site.css" />
+    <link rel="stylesheet" href="/page.css" />
+    <link rel="icon" href="/favicon.ico" sizes="any" />
+    <link rel="icon" type="image/svg+xml" href="/favicon.svg" />
+    <link rel="apple-touch-icon" sizes="180x180" href="/apple-touch-icon.png" />
+    <link rel="manifest" href="/site.webmanifest" />
+    <meta property="og:image" content="https://siftdata.app/og-image.png" />
+    <meta name="twitter:card" content="summary_large_image" />
+    <meta name="twitter:image" content="https://siftdata.app/og-image.png" />
+    <script type="application/ld+json">
+    {
+      "@context": "https://schema.org",
+      "@type": "FAQPage",
+      "mainEntity": [
+        { "@type": "Question", "name": "What does \"The source data is not in the required format\" mean in Dynamics 365?", "acceptedAnswer": { "@type": "Answer", "text": "Dynamics rejected a value because its format does not match what the field or your org's locale expects. In practice this is almost always a date or a number: a date written dd/mm/yyyy read against an mm/dd/yyyy locale, a comma used as the decimal separator (1.234,56) where a dot is expected, thousands separators like 1,234, a currency symbol in a number column, or a stray non-numeric character in a numeric field." } },
+        { "@type": "Question", "name": "Why does Dynamics 365 read my dates in the wrong order on import?", "acceptedAnswer": { "@type": "Answer", "text": "Dynamics parses dates against the locale and format in your personal options, not the format in your file. If your file is dd/mm/yyyy and the org expects mm/dd/yyyy (or the reverse), a value like 07/05/2026 is ambiguous and gets read as the wrong date, or rejected outright when the day number is above 12. The fix is to match your file's date format to the org's locale, or standardize dates to one unambiguous format before importing." } },
+        { "@type": "Question", "name": "How do I fix a decimal separator error in a Dynamics 365 import?", "acceptedAnswer": { "@type": "Answer", "text": "A number like 1.234,56 (European style, comma as the decimal) will not parse where a dot decimal is expected, and 1,234 with a thousands comma can be misread. Remove thousands separators and currency symbols, and use a single decimal separator that matches your org's locale, so each number column parses cleanly. Sift strips thousands separators and currency characters from number columns to do this for the whole file at once." } },
+        { "@type": "Question", "name": "Can Sift fix this Dynamics 365 import error for free?", "acceptedAnswer": { "@type": "Answer", "text": "Sift standardizes dates to an unambiguous format (and previews ambiguous rows) and strips thousands separators and currency cruft from number columns so they parse cleanly. It is free, runs entirely in your browser, and nothing is uploaded. It cannot read your org's locale settings for you, so you still confirm the format your Dynamics org expects." } }
+      ]
+    }
+    </script>
+  </head>
+  <body>
+    <div class="wrap">
+      <header class="hdr">
+<a class="logo" href="/" aria-label="Sift home"><svg class="sm" viewBox="80 80 300 140" role="img" aria-label="Sift" shape-rendering="crispEdges"><g class="sw" fill="#ecebe6"><rect x="100" y="120" width="60" height="20"/><rect x="80" y="140" width="20" height="20"/><rect x="100" y="160" width="40" height="20"/><rect x="140" y="180" width="20" height="20"/><rect x="80" y="200" width="60" height="20"/><rect x="180" y="120" width="20" height="100"/><rect x="260" y="80" width="40" height="20"/><rect x="240" y="100" width="20" height="20"/><rect x="220" y="120" width="80" height="20"/><rect x="240" y="140" width="20" height="80"/><rect x="340" y="100" width="20" height="20"/><rect x="320" y="120" width="60" height="20"/><rect x="340" y="140" width="20" height="60"/><rect x="340" y="200" width="40" height="20"/><g class="sd" fill="#ff7a45"><rect x="180" y="80" width="20" height="20"/></g></g></svg></a>
+<nav class="hdr-nav" aria-label="Main"><a class="navl" href="/docs/">Docs</a><a class="navl" href="/proof/">Proof</a><a class="navl" href="/guides/">Guides</a><a class="navl" href="https://github.com/heyifebuilds/sift">GitHub ↗</a></nav>
+<a class="hdr-cta" href="/app/">Open cleaner</a>
+</header>
+
+      <p class="eyebrow">Dynamics 365 import errors</p>
+      <h1>Fix "The source data is not in the required format" in a Dynamics 365 import</h1>
+      <p class="lede">
+        Dynamics rejects a value because its format does not match what the field or your org's
+        locale expects. Almost always it is dates and numbers: a date read against the wrong
+        locale, or a number with the wrong decimal separator, thousands commas, or a currency
+        symbol. The fix is to standardize dates and numbers to a format your org accepts, before
+        you import, not one rejected row at a time after.
+      </p>
+      <p><a class="btn primary cta" href="/app/">Standardize your file in Sift, free →</a></p>
+
+      <h2>What the error looks like</h2>
+      <div class="ba">
+        <div class="ba-row ba-head"><span>Value in your file</span><span></span><span>Why Dynamics rejects it</span></div>
+        <div class="ba-row"><span class="ba-before">07/05/2026</span><span class="ba-arrow">→</span><span class="ba-after">Read against the wrong locale, so 5 May and 7 May swap, or it fails</span></div>
+        <div class="ba-row"><span class="ba-before">1.234,56</span><span class="ba-arrow">→</span><span class="ba-after">European comma decimal where a dot decimal (1234.56) is expected</span></div>
+        <div class="ba-row"><span class="ba-before">1,234</span><span class="ba-arrow">→</span><span class="ba-after">A thousands comma that the number field cannot parse</span></div>
+        <div class="ba-row"><span class="ba-before">approx. 90</span><span class="ba-arrow">→</span><span class="ba-after">A text value sitting in a column mapped to a number field</span></div>
+      </div>
+      <p>
+        The message is generic on purpose: Dynamics tells you a value is in the wrong format, but
+        not which cell. That is why the fix is to clean the whole column, not hunt one row.
+      </p>
+
+      <h2>Why it happens</h2>
+      <ul>
+        <li><strong>Date order, dd/mm vs mm/dd.</strong> Your file is one order and the org's locale and format settings expect the other, so a value like 07/05/2026 is ambiguous or lands on the wrong day.</li>
+        <li><strong>Decimal separator, comma vs dot.</strong> A number written 1.234,56 will not parse where a dot decimal is expected, and the reverse fails too.</li>
+        <li><strong>Thousands separators.</strong> A comma in 1,234 is a grouping separator to a person but noise to a number field.</li>
+        <li><strong>Currency symbols in a number column.</strong> A leading currency symbol or code makes the value non-numeric.</li>
+        <li><strong>A stray non-numeric character.</strong> A note, a footnote marker, or a space inside a numeric field is enough to fail the whole value.</li>
+      </ul>
+
+      <h2>The manual fix</h2>
+      <ol>
+        <li>Open your Dynamics personal options and note the locale, the date format, and the number format the org expects.</li>
+        <li>Match your file's date format to that locale, so a value like 07/05/2026 is read as the day you mean.</li>
+        <li>Remove thousands separators and currency symbols from every number column.</li>
+        <li>Use one decimal separator across the file, the one your org's locale expects.</li>
+        <li>Re-check the columns Dynamics flagged, then re-run the import.</li>
+      </ol>
+
+      <h2>The Sift fix</h2>
+      <ol>
+        <li>Drop your CSV or Excel file into <a href="/">Sift</a>. It runs in your browser; the file is never uploaded.</li>
+        <li>Sift standardizes dates to an unambiguous format and previews the rows where the order was ambiguous, so you confirm 07/05/2026 means the day you intend.</li>
+        <li>Sift strips thousands separators and currency cruft from number columns, so 1.234,56 and 1,234 parse cleanly as numbers.</li>
+        <li>Review every change with a diff, then export the cleaned file and import it into Dynamics.</li>
+      </ol>
+
+      <div class="note">
+        Sift runs entirely in your browser. Your file is never uploaded, so customer data and
+        contact details never leave your machine.
+      </div>
+
+      <h2>What Sift can't fix</h2>
+      <p>
+        Honesty matters here: Sift formats the file, but "the required format" also depends on each
+        user's Dynamics personal options and the field definition, which Sift cannot read. So
+        confirm your org's locale and date and number formats, and map the standardized columns to
+        the right fields. And a value that is genuinely the wrong kind of data for the field, a note
+        where a number belongs, still needs a human to decide what it should be.
+      </p>
+
+      <h2>Related guides</h2>
+      <div class="related">
+        <a href="/how-to-clean-a-csv-for-dynamics-365/">Clean a CSV before importing into Dynamics 365</a>
+        <a href="/excel-ruined-my-csv/">Excel ruined my CSV</a>
+        <a href="/prepare-a-list-for-crm-import/">Prepare a list for a CRM import</a>
+        <a href="/salesforce-data-loader-date-format/">Fix Salesforce Data Loader date format errors</a>
+        <a href="/guides/">All guides</a>
+      </div>
+
+      <footer class="foot">
+<a class="by" href="https://heyife.io" aria-label="By heyife">by <svg class="hm" viewBox="80 80 520 180" role="img" aria-label="heyife" shape-rendering="crispEdges"><g class="lh" fill="#ecebe6"><rect x="80" y="80" width="20" height="20"/><rect x="80" y="100" width="20" height="20"/><rect x="80" y="120" width="60" height="20"/><rect x="80" y="140" width="20" height="20"/><rect x="140" y="140" width="20" height="20"/><rect x="80" y="160" width="20" height="20"/><rect x="140" y="160" width="20" height="20"/><rect x="80" y="180" width="20" height="20"/><rect x="140" y="180" width="20" height="20"/><rect x="80" y="200" width="20" height="20"/><rect x="140" y="200" width="20" height="20"/></g><g class="lo" fill="#ecebe6"><rect x="460" y="80" width="40" height="20"/><rect x="440" y="100" width="20" height="20"/><rect x="200" y="120" width="40" height="20"/><rect x="280" y="120" width="20" height="20"/><rect x="340" y="120" width="20" height="20"/><rect x="420" y="120" width="80" height="20"/><rect x="540" y="120" width="40" height="20"/><rect x="180" y="140" width="20" height="20"/><rect x="240" y="140" width="20" height="20"/><rect x="280" y="140" width="20" height="20"/><rect x="340" y="140" width="20" height="20"/><rect x="440" y="140" width="20" height="20"/><rect x="520" y="140" width="20" height="20"/><rect x="580" y="140" width="20" height="20"/><rect x="180" y="160" width="80" height="20"/><rect x="280" y="160" width="20" height="20"/><rect x="340" y="160" width="20" height="20"/><rect x="440" y="160" width="20" height="20"/><rect x="520" y="160" width="80" height="20"/><rect x="180" y="180" width="20" height="20"/><rect x="280" y="180" width="20" height="20"/><rect x="340" y="180" width="20" height="20"/><rect x="440" y="180" width="20" height="20"/><rect x="520" y="180" width="20" height="20"/><rect x="200" y="200" width="60" height="20"/><rect x="300" y="200" width="60" height="20"/><rect x="440" y="200" width="20" height="20"/><rect x="540" y="200" width="60" height="20"/><rect x="340" y="220" width="20" height="20"/><rect x="300" y="240" width="40" height="20"/></g><g class="li" fill="#ecebe6"><rect x="380" y="120" width="20" height="20"/><rect x="380" y="140" width="20" height="20"/><rect x="380" y="160" width="20" height="20"/><rect x="380" y="180" width="20" height="20"/><rect x="380" y="200" width="20" height="20"/><g class="ld" fill="#ff7a45"><rect x="380" y="80" width="20" height="20"/></g></g></svg></a>
+<span class="links"><a href="/docs/">Docs</a><a href="/proof/">Proof</a><a href="https://github.com/heyifebuilds/sift">GitHub</a><a href="/guides/">Guides</a><a href="/llms.txt">llms.txt</a><a href="/privacy/">Privacy</a><a href="/terms/">Terms</a></span>
+</footer>
+    </div>
+    <script src="/site.js" defer></script>
+  </body>
+</html>

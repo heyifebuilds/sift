@@ -1,0 +1,83 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <meta name="theme-color" content="#0a0a0a" />
+    <title>How to clean a CSV before importing into Zoho CRM</title>
+    <meta name="description" content="Clean a CSV before importing into Zoho CRM: dedupe leads and contacts, normalize phones and countries, fix required fields, and check the file will import, all in your browser with Sift, nothing uploaded." />
+    <link rel="canonical" href="https://siftdata.app/how-to-clean-a-csv-for-zoho-crm/" />
+    <meta name="robots" content="index, follow, max-snippet:-1" />
+    <meta property="og:type" content="article" />
+    <meta property="og:url" content="https://siftdata.app/how-to-clean-a-csv-for-zoho-crm/" />
+    <meta property="og:title" content="How to clean a CSV before importing into Zoho CRM" />
+    <meta property="og:description" content="Dedupe, normalize, fix required fields, and check the file before you import into Zoho CRM. Free, in your browser." />
+    <link rel="stylesheet" href="/site.css" />
+    <link rel="stylesheet" href="/page.css" />
+    <link rel="icon" href="/favicon.ico" sizes="any" />
+    <link rel="icon" type="image/svg+xml" href="/favicon.svg" />
+    <link rel="apple-touch-icon" sizes="180x180" href="/apple-touch-icon.png" />
+    <link rel="manifest" href="/site.webmanifest" />
+    <meta property="og:image" content="https://siftdata.app/og-image.png" />
+    <meta name="twitter:card" content="summary_large_image" />
+    <meta name="twitter:image" content="https://siftdata.app/og-image.png" />
+    <script type="application/ld+json">
+    {
+      "@context": "https://schema.org",
+      "@type": "FAQPage",
+      "mainEntity": [
+        { "@type": "Question", "name": "How do I clean a CSV before importing into Zoho CRM?", "acceptedAnswer": { "@type": "Answer", "text": "Open the CSV in Sift, approve the suggested fixes, dedupe by email, map your columns to your Zoho module's fields, and check required fields are filled. Sift runs in your browser, so the file is never uploaded." } },
+        { "@type": "Question", "name": "Why does my Zoho CRM import skip rows?", "acceptedAnswer": { "@type": "Answer", "text": "Usually a required field like Last Name is blank, a value doesn't match a picklist option, or the row duplicates an earlier one by email. Sift surfaces all three before you import." } },
+        { "@type": "Question", "name": "Is it safe to clean Zoho CRM data in an online tool?", "acceptedAnswer": { "@type": "Answer", "text": "With Sift there is no upload: it runs 100% in your browser, so your CRM data never leaves your device." } }
+      ]
+    }
+    </script>
+  </head>
+  <body>
+    <div class="wrap">
+      <header class="hdr">
+<a class="logo" href="/" aria-label="Sift home"><svg class="sm" viewBox="80 80 300 140" role="img" aria-label="Sift" shape-rendering="crispEdges"><g class="sw" fill="#ecebe6"><rect x="100" y="120" width="60" height="20"/><rect x="80" y="140" width="20" height="20"/><rect x="100" y="160" width="40" height="20"/><rect x="140" y="180" width="20" height="20"/><rect x="80" y="200" width="60" height="20"/><rect x="180" y="120" width="20" height="100"/><rect x="260" y="80" width="40" height="20"/><rect x="240" y="100" width="20" height="20"/><rect x="220" y="120" width="80" height="20"/><rect x="240" y="140" width="20" height="80"/><rect x="340" y="100" width="20" height="20"/><rect x="320" y="120" width="60" height="20"/><rect x="340" y="140" width="20" height="60"/><rect x="340" y="200" width="40" height="20"/><g class="sd" fill="#ff7a45"><rect x="180" y="80" width="20" height="20"/></g></g></svg></a>
+<nav class="hdr-nav" aria-label="Main"><a class="navl" href="/docs/">Docs</a><a class="navl" href="/proof/">Proof</a><a class="navl" href="/guides/">Guides</a><a class="navl" href="https://github.com/heyifebuilds/sift">GitHub ↗</a></nav>
+<a class="hdr-cta" href="/app/">Open cleaner</a>
+</header>
+
+      <p class="eyebrow">Zoho CRM</p>
+      <h1>How to clean a CSV before importing into Zoho CRM</h1>
+      <p class="lede">To clean a CSV for Zoho CRM: open it in Sift, approve the suggested fixes, dedupe by email, normalize phones and countries, map your columns to your Zoho module's fields, and check required fields like Last Name are filled. Sift runs entirely in your browser, so the file is never uploaded.</p>
+      <p><a class="btn primary cta" href="/app/">Clean your CSV in Sift →</a></p>
+
+      <h2>Why Zoho CRM imports go wrong</h2>
+      <p>Most failed or messy Zoho CRM imports come down to a handful of issues:</p>
+      <ul>
+        <li><strong>Duplicate leads or contacts</strong>, the import wizard matches on a unique field like Email; if the file itself carries duplicates, what gets added, skipped, or updated becomes unpredictable.</li>
+        <li><strong>Last Name is required</strong>, blank ones reject the row.</li>
+        <li><strong>Picklist mismatches</strong>, a Lead Source or Industry value that isn't in the picklist.</li>
+        <li><strong>Format noise</strong>, inconsistent phones, countries, dates, casing and whitespace.</li>
+      </ul>
+
+      <h2>Step by step</h2>
+      <ol>
+        <li><strong>Load the CSV</strong> into Sift. It profiles every column in your browser.</li>
+        <li><strong>Clean:</strong> approve trim, casing, fix-emails, normalize-phones and standardize-countries.</li>
+        <li><strong>Dedupe</strong> by email so Zoho's own duplicate handling has nothing to trip on.</li>
+        <li><strong>Map columns</strong> to your Zoho module's field names in Match &amp; check (drop a Zoho sample export to learn its schema).</li>
+        <li><strong>Check readiness</strong> for blank required fields, then export and import (the module's Create dropdown → Import).</li>
+      </ol>
+
+      <div class="note">Tip: export a small sample from Zoho first and drop it into Sift as the target template; with sample rows Sift also learns the picklist values and flags out-of-set values before Zoho does.</div>
+
+      <h2>Related guides</h2>
+      <div class="related">
+        <a href="/guide/">The full Sift guide: clean a CSV and get it import-ready</a>
+        <a href="/dedupe-contacts-golden-record/">Dedupe contacts into a golden record</a>
+        <a href="/prepare-a-list-for-crm-import/">Prepare a list for a CRM import</a>
+      </div>
+
+      <footer class="foot">
+<a class="by" href="https://heyife.io" aria-label="By heyife">by <svg class="hm" viewBox="80 80 520 180" role="img" aria-label="heyife" shape-rendering="crispEdges"><g class="lh" fill="#ecebe6"><rect x="80" y="80" width="20" height="20"/><rect x="80" y="100" width="20" height="20"/><rect x="80" y="120" width="60" height="20"/><rect x="80" y="140" width="20" height="20"/><rect x="140" y="140" width="20" height="20"/><rect x="80" y="160" width="20" height="20"/><rect x="140" y="160" width="20" height="20"/><rect x="80" y="180" width="20" height="20"/><rect x="140" y="180" width="20" height="20"/><rect x="80" y="200" width="20" height="20"/><rect x="140" y="200" width="20" height="20"/></g><g class="lo" fill="#ecebe6"><rect x="460" y="80" width="40" height="20"/><rect x="440" y="100" width="20" height="20"/><rect x="200" y="120" width="40" height="20"/><rect x="280" y="120" width="20" height="20"/><rect x="340" y="120" width="20" height="20"/><rect x="420" y="120" width="80" height="20"/><rect x="540" y="120" width="40" height="20"/><rect x="180" y="140" width="20" height="20"/><rect x="240" y="140" width="20" height="20"/><rect x="280" y="140" width="20" height="20"/><rect x="340" y="140" width="20" height="20"/><rect x="440" y="140" width="20" height="20"/><rect x="520" y="140" width="20" height="20"/><rect x="580" y="140" width="20" height="20"/><rect x="180" y="160" width="80" height="20"/><rect x="280" y="160" width="20" height="20"/><rect x="340" y="160" width="20" height="20"/><rect x="440" y="160" width="20" height="20"/><rect x="520" y="160" width="80" height="20"/><rect x="180" y="180" width="20" height="20"/><rect x="280" y="180" width="20" height="20"/><rect x="340" y="180" width="20" height="20"/><rect x="440" y="180" width="20" height="20"/><rect x="520" y="180" width="20" height="20"/><rect x="200" y="200" width="60" height="20"/><rect x="300" y="200" width="60" height="20"/><rect x="440" y="200" width="20" height="20"/><rect x="540" y="200" width="60" height="20"/><rect x="340" y="220" width="20" height="20"/><rect x="300" y="240" width="40" height="20"/></g><g class="li" fill="#ecebe6"><rect x="380" y="120" width="20" height="20"/><rect x="380" y="140" width="20" height="20"/><rect x="380" y="160" width="20" height="20"/><rect x="380" y="180" width="20" height="20"/><rect x="380" y="200" width="20" height="20"/><g class="ld" fill="#ff7a45"><rect x="380" y="80" width="20" height="20"/></g></g></svg></a>
+<span class="links"><a href="/docs/">Docs</a><a href="/proof/">Proof</a><a href="https://github.com/heyifebuilds/sift">GitHub</a><a href="/guides/">Guides</a><a href="/llms.txt">llms.txt</a><a href="/privacy/">Privacy</a><a href="/terms/">Terms</a></span>
+</footer>
+    </div>
+    <script src="/site.js" defer></script>
+  </body>
+</html>

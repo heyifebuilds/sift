@@ -1,0 +1,132 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <meta name="theme-color" content="#0a0a0a" />
+    <title>Fix INVALID_OR_NULL_FOR_RESTRICTED_PICKLIST in a Salesforce import, free</title>
+    <meta
+      name="description"
+      content="INVALID_OR_NULL_FOR_RESTRICTED_PICKLIST means a row has a bad value for a restricted picklist field, one not in the allowed set, or a case or state/country mismatch. Here is what it means and how to catch every bad value before you import. Free, browser-based, nothing uploaded."
+    />
+    <link rel="canonical" href="https://siftdata.app/salesforce-restricted-picklist-error/" />
+    <meta name="robots" content="index, follow, max-snippet:-1" />
+    <meta property="og:type" content="article" />
+    <meta property="og:url" content="https://siftdata.app/salesforce-restricted-picklist-error/" />
+    <meta property="og:title" content="Fix INVALID_OR_NULL_FOR_RESTRICTED_PICKLIST in a Salesforce import" />
+    <meta property="og:description" content="What the restricted picklist error means, why case and state/country values trip it, the manual fix, and how to check every value against the allowed set before you import." />
+    <link rel="stylesheet" href="/site.css" />
+    <link rel="stylesheet" href="/page.css" />
+    <link rel="icon" href="/favicon.ico" sizes="any" />
+    <link rel="icon" type="image/svg+xml" href="/favicon.svg" />
+    <link rel="apple-touch-icon" sizes="180x180" href="/apple-touch-icon.png" />
+    <link rel="manifest" href="/site.webmanifest" />
+    <meta property="og:image" content="https://siftdata.app/og-image.png" />
+    <meta name="twitter:card" content="summary_large_image" />
+    <meta name="twitter:image" content="https://siftdata.app/og-image.png" />
+    <script type="application/ld+json">
+    {
+      "@context": "https://schema.org",
+      "@type": "FAQPage",
+      "mainEntity": [
+        { "@type": "Question", "name": "What does INVALID_OR_NULL_FOR_RESTRICTED_PICKLIST mean in Salesforce?", "acceptedAnswer": { "@type": "Answer", "text": "Salesforce rejected the row because a restricted picklist field got a value that is not in its allowed set, or got nothing when a value was required. A restricted picklist only accepts values you have defined, so anything else, including a near-match with different case or spacing, is a bad value for that restricted picklist field." } },
+        { "@type": "Question", "name": "Why do I get a bad value for restricted picklist field when the value looks correct?", "acceptedAnswer": { "@type": "Answer", "text": "Picklist matching is case-sensitive and exact. Active must match Active, not active or ACTIVE, and a trailing space or a leading-zero ID like 0000627 that a spreadsheet turned into a number will also fail. The value has to match an allowed value character for character." } },
+        { "@type": "Question", "name": "How do I fix the Salesforce state and country picklist import error?", "acceptedAnswer": { "@type": "Answer", "text": "The State and Country picklist wants the full standard label, so it takes United States, not USA or US or a two-letter code, and it can raise FIELD_INTEGRITY_EXCEPTION with a problem with this state message. Standardize the values to the labels Salesforce expects before you import." } },
+        { "@type": "Question", "name": "How do I catch every bad picklist value before importing?", "acceptedAnswer": { "@type": "Answer", "text": "Open the file in Sift, map it to a template that lists the allowed values for each picklist, and run the readiness check. Sift flags every value outside the allowed set per row, standardizes countries, and trims and fixes case, all before Salesforce sees the file. It is free and runs in your browser, so the file is never uploaded." } }
+      ]
+    }
+    </script>
+  </head>
+  <body>
+    <div class="wrap">
+      <header class="hdr">
+<a class="logo" href="/" aria-label="Sift home"><svg class="sm" viewBox="80 80 300 140" role="img" aria-label="Sift" shape-rendering="crispEdges"><g class="sw" fill="#ecebe6"><rect x="100" y="120" width="60" height="20"/><rect x="80" y="140" width="20" height="20"/><rect x="100" y="160" width="40" height="20"/><rect x="140" y="180" width="20" height="20"/><rect x="80" y="200" width="60" height="20"/><rect x="180" y="120" width="20" height="100"/><rect x="260" y="80" width="40" height="20"/><rect x="240" y="100" width="20" height="20"/><rect x="220" y="120" width="80" height="20"/><rect x="240" y="140" width="20" height="80"/><rect x="340" y="100" width="20" height="20"/><rect x="320" y="120" width="60" height="20"/><rect x="340" y="140" width="20" height="60"/><rect x="340" y="200" width="40" height="20"/><g class="sd" fill="#ff7a45"><rect x="180" y="80" width="20" height="20"/></g></g></svg></a>
+<nav class="hdr-nav" aria-label="Main"><a class="navl" href="/docs/">Docs</a><a class="navl" href="/proof/">Proof</a><a class="navl" href="/guides/">Guides</a><a class="navl" href="https://github.com/heyifebuilds/sift">GitHub ↗</a></nav>
+<a class="hdr-cta" href="/app/">Open cleaner</a>
+</header>
+
+      <p class="eyebrow">Salesforce import errors</p>
+      <h1>Fix "INVALID_OR_NULL_FOR_RESTRICTED_PICKLIST" (bad value for a restricted picklist)</h1>
+      <p class="lede">
+        This error means Salesforce rejected the row because a restricted picklist field got a value
+        that is not in its allowed set, or got nothing when a value was required. Picklist matching is
+        case-sensitive and exact, so "active" is not "Active", and "USA" is not the "United States"
+        the State and Country picklist wants. The fix is to check every value against the allowed set
+        and standardize it, before you import, not one error file at a time after.
+      </p>
+      <p><a class="btn primary cta" href="/app/">Check your file against the allowed values, free →</a></p>
+
+      <h2>What the error looks like</h2>
+      <div class="ba">
+        <div class="ba-row ba-head"><span>Error</span><span></span><span>Meaning</span></div>
+        <div class="ba-row"><span class="ba-before">INVALID_OR_NULL_FOR_RESTRICTED_PICKLIST</span><span class="ba-arrow">→</span><span class="ba-after">A value is not in the field's allowed set, or is blank when required</span></div>
+        <div class="ba-row"><span class="ba-before">bad value for restricted picklist field</span><span class="ba-arrow">→</span><span class="ba-after">The same rejection, worded as you see it in the error CSV</span></div>
+        <div class="ba-row"><span class="ba-before">FIELD_INTEGRITY_EXCEPTION: problem with this state</span><span class="ba-arrow">→</span><span class="ba-after">The State/Country picklist wants "United States", not "USA" or a code</span></div>
+        <div class="ba-row"><span class="ba-before">value "active" or "0000627"</span><span class="ba-arrow">→</span><span class="ba-after">A case mismatch, or a leading-zero ID a spreadsheet read as a number</span></div>
+      </div>
+      <p>
+        Salesforce documents the restricted picklist rejection in help article id=000384095. You will
+        see it from both the Data Import Wizard and Data Loader; Data Loader writes the failing rows to
+        its error CSV with the message in the error column.
+      </p>
+
+      <h2>Why it happens</h2>
+      <ul>
+        <li><strong>The value is not in the restricted set.</strong> A restricted picklist only accepts values you have defined. Anything else is rejected, even if it looks like a reasonable category.</li>
+        <li><strong>Case or spacing mismatch.</strong> Picklist matching is case-sensitive and exact. "Active" is allowed but "active" and "ACTIVE" are not, and a trailing space makes a good value fail.</li>
+        <li><strong>State and Country picklist wants the full label.</strong> It takes "United States", not "USA", "US", or a two-letter code, which is where the "problem with this state" integrity error comes from.</li>
+        <li><strong>A leading-zero ID reads as a number.</strong> An ID like "0000627" that a spreadsheet turned into 627 no longer matches the allowed value, so the row fails.</li>
+      </ul>
+
+      <h2>The manual fix</h2>
+      <ol>
+        <li>In Setup, open the picklist field and note the exact list of allowed values, character for character.</li>
+        <li>Map each value in your source column to an allowed value: decide what "Prospect", "prospecting", and "PROSPECT" all become.</li>
+        <li>Watch case and whitespace as you go. A value that looks right but has different case or a trailing space still fails, and a blank filter will not catch a space-only cell.</li>
+        <li>For State and Country columns, replace codes and short forms ("USA", "US") with the standard label ("United States").</li>
+        <li>Re-check leading-zero IDs the spreadsheet may have mangled, and restore them to the allowed form before you import.</li>
+      </ol>
+
+      <h2>The Sift fix</h2>
+      <ol>
+        <li>Drop your CSV or Excel file into <a href="/">Sift</a>. It runs in your browser; the file is never uploaded.</li>
+        <li>Map your columns to a <strong>template that carries the allowed values</strong> for each picklist (a Salesforce template, or your own field list with the values).</li>
+        <li>Run the <strong>readiness / allowed-values check</strong>. Sift flags every value outside the allowed set, per row, before Salesforce ever sees the file.</li>
+        <li>Standardize countries (USA, US, America become United States) and let Sift trim whitespace and fix case, so near-matches stop failing.</li>
+        <li>Fix inline, or split the rows with genuinely unknown values into a separate "needs your eyes" list and import the clean rows now.</li>
+      </ol>
+
+      <div class="note">
+        Everything runs on your device. Your file is never uploaded, the checks work offline once the
+        page has loaded, and you can verify that by disconnecting from the internet before you drop
+        your file in.
+      </div>
+
+      <h2>What Sift can't fix</h2>
+      <p>
+        Honesty matters here: Sift only knows the allowed values you give it in the template. It has no
+        live connection to your Salesforce org, so a restricted picklist that lives only inside your
+        org and is not in the template you map against is invisible to Sift, add those values to the
+        template to catch them. And it cannot invent a correct category for a genuinely unknown value:
+        if a row says "Platinum" and your picklist has no such tier, a human still has to decide what
+        it should be.
+      </p>
+
+      <h2>Related guides</h2>
+      <div class="related">
+        <a href="/salesforce-required-field-missing/">Fix REQUIRED_FIELD_MISSING in a Salesforce import</a>
+        <a href="/salesforce-duplicates-detected/">Fix DUPLICATES_DETECTED in a Salesforce import</a>
+        <a href="/salesforce-invalid-email-address/">Fix INVALID_EMAIL_ADDRESS in a Salesforce import</a>
+        <a href="/standardize-country-names/">Standardize country names for a picklist</a>
+        <a href="/how-to-clean-a-csv-for-salesforce/">Clean a CSV before importing into Salesforce</a>
+        <a href="/guides/">All guides</a>
+      </div>
+
+      <footer class="foot">
+<a class="by" href="https://heyife.io" aria-label="By heyife">by <svg class="hm" viewBox="80 80 520 180" role="img" aria-label="heyife" shape-rendering="crispEdges"><g class="lh" fill="#ecebe6"><rect x="80" y="80" width="20" height="20"/><rect x="80" y="100" width="20" height="20"/><rect x="80" y="120" width="60" height="20"/><rect x="80" y="140" width="20" height="20"/><rect x="140" y="140" width="20" height="20"/><rect x="80" y="160" width="20" height="20"/><rect x="140" y="160" width="20" height="20"/><rect x="80" y="180" width="20" height="20"/><rect x="140" y="180" width="20" height="20"/><rect x="80" y="200" width="20" height="20"/><rect x="140" y="200" width="20" height="20"/></g><g class="lo" fill="#ecebe6"><rect x="460" y="80" width="40" height="20"/><rect x="440" y="100" width="20" height="20"/><rect x="200" y="120" width="40" height="20"/><rect x="280" y="120" width="20" height="20"/><rect x="340" y="120" width="20" height="20"/><rect x="420" y="120" width="80" height="20"/><rect x="540" y="120" width="40" height="20"/><rect x="180" y="140" width="20" height="20"/><rect x="240" y="140" width="20" height="20"/><rect x="280" y="140" width="20" height="20"/><rect x="340" y="140" width="20" height="20"/><rect x="440" y="140" width="20" height="20"/><rect x="520" y="140" width="20" height="20"/><rect x="580" y="140" width="20" height="20"/><rect x="180" y="160" width="80" height="20"/><rect x="280" y="160" width="20" height="20"/><rect x="340" y="160" width="20" height="20"/><rect x="440" y="160" width="20" height="20"/><rect x="520" y="160" width="80" height="20"/><rect x="180" y="180" width="20" height="20"/><rect x="280" y="180" width="20" height="20"/><rect x="340" y="180" width="20" height="20"/><rect x="440" y="180" width="20" height="20"/><rect x="520" y="180" width="20" height="20"/><rect x="200" y="200" width="60" height="20"/><rect x="300" y="200" width="60" height="20"/><rect x="440" y="200" width="20" height="20"/><rect x="540" y="200" width="60" height="20"/><rect x="340" y="220" width="20" height="20"/><rect x="300" y="240" width="40" height="20"/></g><g class="li" fill="#ecebe6"><rect x="380" y="120" width="20" height="20"/><rect x="380" y="140" width="20" height="20"/><rect x="380" y="160" width="20" height="20"/><rect x="380" y="180" width="20" height="20"/><rect x="380" y="200" width="20" height="20"/><g class="ld" fill="#ff7a45"><rect x="380" y="80" width="20" height="20"/></g></g></svg></a>
+<span class="links"><a href="/docs/">Docs</a><a href="/proof/">Proof</a><a href="https://github.com/heyifebuilds/sift">GitHub</a><a href="/guides/">Guides</a><a href="/llms.txt">llms.txt</a><a href="/privacy/">Privacy</a><a href="/terms/">Terms</a></span>
+</footer>
+    </div>
+    <script src="/site.js" defer></script>
+  </body>
+</html>

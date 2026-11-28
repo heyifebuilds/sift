@@ -1,0 +1,126 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <meta name="theme-color" content="#0a0a0a" />
+    <title>Fix "incorrect number of columns" on a HubSpot import, free</title>
+    <meta
+      name="description"
+      content="HubSpot &quot;incorrect number of columns&quot; means a row has more or fewer fields than the header, almost always a quoting problem. Fix it free in your browser, nothing uploaded: Sift re-parses the CSV and re-exports with correct quoting so every row matches the header."
+    />
+    <link rel="canonical" href="https://siftdata.app/hubspot-incorrect-number-of-columns/" />
+    <meta name="robots" content="index, follow, max-snippet:-1" />
+    <meta property="og:type" content="article" />
+    <meta property="og:url" content="https://siftdata.app/hubspot-incorrect-number-of-columns/" />
+    <meta property="og:title" content="Fix &quot;incorrect number of columns&quot; on a HubSpot import" />
+    <meta property="og:description" content="A row has more or fewer fields than the header, almost always unquoted commas or line breaks. Here is the manual fix and how to fix it free in your browser, nothing uploaded." />
+    <link rel="stylesheet" href="/site.css" />
+    <link rel="stylesheet" href="/page.css" />
+    <link rel="icon" href="/favicon.ico" sizes="any" />
+    <link rel="icon" type="image/svg+xml" href="/favicon.svg" />
+    <link rel="apple-touch-icon" sizes="180x180" href="/apple-touch-icon.png" />
+    <link rel="manifest" href="/site.webmanifest" />
+    <meta property="og:image" content="https://siftdata.app/og-image.png" />
+    <meta name="twitter:card" content="summary_large_image" />
+    <meta name="twitter:image" content="https://siftdata.app/og-image.png" />
+    <script type="application/ld+json">
+    {
+      "@context": "https://schema.org",
+      "@type": "FAQPage",
+      "mainEntity": [
+        { "@type": "Question", "name": "What does \"incorrect number of columns\" mean on a HubSpot import?", "acceptedAnswer": { "@type": "Answer", "text": "HubSpot counted a different number of fields in a row than in the header row. A CSV separates columns with commas, so if a value contains a comma that isn't wrapped in double quotes, HubSpot reads it as two columns and the row ends up with more fields than the header. A line break inside a cell can do the opposite and split one row into two. It is a file-structure problem, not a data problem." } },
+        { "@type": "Question", "name": "Why does my CSV have more columns than the header?", "acceptedAnswer": { "@type": "Answer", "text": "The most common cause is an unquoted comma inside a field, like a company name written Acme, Inc without surrounding double quotes. The comma splits that one value into two columns, so the row has one more field than the header. Stray trailing commas, mixed delimiters, and line breaks inside a cell cause the same class of mismatch." } },
+        { "@type": "Question", "name": "How do I fix incorrect number of columns in HubSpot?", "acceptedAnswer": { "@type": "Answer", "text": "Open the raw CSV, find the rows whose field count differs from the header, wrap any comma-containing fields in double quotes, remove in-cell line breaks, and re-save as UTF-8 CSV. Or drop the file into Sift, which re-parses the CSV robustly and re-exports with correct quoting so every row has exactly the header's column count. It's free and runs in your browser, so the file is never uploaded." } },
+        { "@type": "Question", "name": "Is fixing my CSV in Sift private?", "acceptedAnswer": { "@type": "Answer", "text": "Yes. Sift runs entirely in your browser. Your file is never uploaded to a server, so nothing leaves your machine while you fix the column-count mismatch." } }
+      ]
+    }
+    </script>
+  </head>
+  <body>
+    <div class="wrap">
+      <header class="hdr">
+<a class="logo" href="/" aria-label="Sift home"><svg class="sm" viewBox="80 80 300 140" role="img" aria-label="Sift" shape-rendering="crispEdges"><g class="sw" fill="#ecebe6"><rect x="100" y="120" width="60" height="20"/><rect x="80" y="140" width="20" height="20"/><rect x="100" y="160" width="40" height="20"/><rect x="140" y="180" width="20" height="20"/><rect x="80" y="200" width="60" height="20"/><rect x="180" y="120" width="20" height="100"/><rect x="260" y="80" width="40" height="20"/><rect x="240" y="100" width="20" height="20"/><rect x="220" y="120" width="80" height="20"/><rect x="240" y="140" width="20" height="80"/><rect x="340" y="100" width="20" height="20"/><rect x="320" y="120" width="60" height="20"/><rect x="340" y="140" width="20" height="60"/><rect x="340" y="200" width="40" height="20"/><g class="sd" fill="#ff7a45"><rect x="180" y="80" width="20" height="20"/></g></g></svg></a>
+<nav class="hdr-nav" aria-label="Main"><a class="navl" href="/docs/">Docs</a><a class="navl" href="/proof/">Proof</a><a class="navl" href="/guides/">Guides</a><a class="navl" href="https://github.com/heyifebuilds/sift">GitHub ↗</a></nav>
+<a class="hdr-cta" href="/app/">Open cleaner</a>
+</header>
+
+      <p class="eyebrow">HubSpot import errors</p>
+      <h1>Fix "incorrect number of columns" on a HubSpot import</h1>
+      <p class="lede">
+        This error means HubSpot counted a different number of fields in a row than in the header
+        row. A CSV marks each column with a comma, so almost always this is a quoting problem: a
+        value contains a comma or a line break that wasn't wrapped in double quotes, and the row
+        splits into the wrong number of fields. Fix the structure and the import runs clean.
+      </p>
+      <p><a class="btn primary cta" href="/app/">Fix your CSV in Sift, free →</a></p>
+
+      <h2>What the error looks like</h2>
+      <div class="ba">
+        <div class="ba-row ba-head"><span>In your file</span><span></span><span>What HubSpot sees</span></div>
+        <div class="ba-row"><span class="ba-before">Acme, Inc  (no quotes around it)</span><span class="ba-arrow">→</span><span class="ba-after">The comma splits it into two columns, so the row has one field too many</span></div>
+        <div class="ba-row"><span class="ba-before">A notes field with a line break in the middle</span><span class="ba-arrow">→</span><span class="ba-after">The break ends the row early, so one row becomes two ragged rows</span></div>
+        <div class="ba-row"><span class="ba-before">A trailing comma at the end of a row</span><span class="ba-arrow">→</span><span class="ba-after">HubSpot reads an extra empty column that the header doesn't have</span></div>
+      </div>
+      <p>
+        This is the highest-traffic mismatch in HubSpot's import community: a row that looks fine in
+        a spreadsheet is ragged in the raw CSV underneath.
+      </p>
+
+      <h2>Why it happens</h2>
+      <ul>
+        <li><strong>Unquoted commas inside a field.</strong> Company names, addresses, and job titles often contain commas. Without double quotes around the value, each comma reads as a new column.</li>
+        <li><strong>Line breaks inside a cell.</strong> A multi-line note or address carries a newline that ends the CSV row early and splits it in two.</li>
+        <li><strong>Stray trailing delimiters.</strong> A comma left at the end of a row adds a phantom empty column that the header row doesn't have.</li>
+        <li><strong>Mixed delimiters.</strong> Part of the file uses commas and part uses semicolons or tabs, so the field count drifts row to row.</li>
+        <li><strong>A merged or blank cell shifting columns.</strong> A cell that was merged in the source, or a missing separator, pushes later values into the wrong columns.</li>
+      </ul>
+
+      <h2>The manual fix</h2>
+      <ol>
+        <li>Open the raw CSV in a plain-text editor, not just a spreadsheet, so you can see the actual commas and quotes.</li>
+        <li>Find the rows whose field count differs from the header row; those are the ragged ones.</li>
+        <li>Wrap every comma-containing field in double quotes, so <strong>Acme, Inc</strong> becomes <strong>"Acme, Inc"</strong> and its comma stays inside one column.</li>
+        <li>Remove in-cell line breaks, or wrap the whole multi-line value in double quotes so the break is kept inside the field.</li>
+        <li>Re-save the file as UTF-8 CSV and try the import again.</li>
+      </ol>
+
+      <h2>The Sift fix</h2>
+      <ol>
+        <li>Drop your CSV or Excel file into <a href="/">Sift</a>. It runs in your browser; the file is never uploaded.</li>
+        <li>Sift re-parses the CSV robustly and tidies the column headers, so the header row and the data rows line up.</li>
+        <li>It re-exports a clean, single-sheet CSV with correct quoting, so every row has exactly the header's column count and the "incorrect number of columns" error goes away.</li>
+        <li>Any row that is genuinely ragged, where the intended value is ambiguous, is flagged to a "needs your eyes" list for you to review instead of being silently guessed.</li>
+      </ol>
+
+      <div class="note">
+        Sift runs entirely in your browser. Your file never leaves your machine, so you can fix a
+        client list or contact export without uploading it anywhere.
+      </div>
+
+      <h2>What Sift can't fix</h2>
+      <p>
+        Honesty matters here: Sift fixes structure, not missing intent. If a row is genuinely
+        missing a value, or two columns were merged in the source so the data is truly ambiguous,
+        Sift re-parses what's there and flags the row, but a human still has to decide what the
+        intended value was. It can line the columns back up; it can't invent the data that should
+        have been in them.
+      </p>
+
+      <h2>Related guides</h2>
+      <div class="related">
+        <a href="/hubspot-could-not-parse-date/">Fix "could not parse date" on a HubSpot import</a>
+        <a href="/hubspot-import-errors/">HubSpot import errors, explained</a>
+        <a href="/how-to-clean-a-csv-for-hubspot/">Clean a CSV before importing into HubSpot</a>
+        <a href="/excel-ruined-my-csv/">Excel ruined my CSV</a>
+        <a href="/guides/">All guides</a>
+      </div>
+
+      <footer class="foot">
+<a class="by" href="https://heyife.io" aria-label="By heyife">by <svg class="hm" viewBox="80 80 520 180" role="img" aria-label="heyife" shape-rendering="crispEdges"><g class="lh" fill="#ecebe6"><rect x="80" y="80" width="20" height="20"/><rect x="80" y="100" width="20" height="20"/><rect x="80" y="120" width="60" height="20"/><rect x="80" y="140" width="20" height="20"/><rect x="140" y="140" width="20" height="20"/><rect x="80" y="160" width="20" height="20"/><rect x="140" y="160" width="20" height="20"/><rect x="80" y="180" width="20" height="20"/><rect x="140" y="180" width="20" height="20"/><rect x="80" y="200" width="20" height="20"/><rect x="140" y="200" width="20" height="20"/></g><g class="lo" fill="#ecebe6"><rect x="460" y="80" width="40" height="20"/><rect x="440" y="100" width="20" height="20"/><rect x="200" y="120" width="40" height="20"/><rect x="280" y="120" width="20" height="20"/><rect x="340" y="120" width="20" height="20"/><rect x="420" y="120" width="80" height="20"/><rect x="540" y="120" width="40" height="20"/><rect x="180" y="140" width="20" height="20"/><rect x="240" y="140" width="20" height="20"/><rect x="280" y="140" width="20" height="20"/><rect x="340" y="140" width="20" height="20"/><rect x="440" y="140" width="20" height="20"/><rect x="520" y="140" width="20" height="20"/><rect x="580" y="140" width="20" height="20"/><rect x="180" y="160" width="80" height="20"/><rect x="280" y="160" width="20" height="20"/><rect x="340" y="160" width="20" height="20"/><rect x="440" y="160" width="20" height="20"/><rect x="520" y="160" width="80" height="20"/><rect x="180" y="180" width="20" height="20"/><rect x="280" y="180" width="20" height="20"/><rect x="340" y="180" width="20" height="20"/><rect x="440" y="180" width="20" height="20"/><rect x="520" y="180" width="20" height="20"/><rect x="200" y="200" width="60" height="20"/><rect x="300" y="200" width="60" height="20"/><rect x="440" y="200" width="20" height="20"/><rect x="540" y="200" width="60" height="20"/><rect x="340" y="220" width="20" height="20"/><rect x="300" y="240" width="40" height="20"/></g><g class="li" fill="#ecebe6"><rect x="380" y="120" width="20" height="20"/><rect x="380" y="140" width="20" height="20"/><rect x="380" y="160" width="20" height="20"/><rect x="380" y="180" width="20" height="20"/><rect x="380" y="200" width="20" height="20"/><g class="ld" fill="#ff7a45"><rect x="380" y="80" width="20" height="20"/></g></g></svg></a>
+<span class="links"><a href="/docs/">Docs</a><a href="/proof/">Proof</a><a href="https://github.com/heyifebuilds/sift">GitHub</a><a href="/guides/">Guides</a><a href="/llms.txt">llms.txt</a><a href="/privacy/">Privacy</a><a href="/terms/">Terms</a></span>
+</footer>
+    </div>
+    <script src="/site.js" defer></script>
+  </body>
+</html>

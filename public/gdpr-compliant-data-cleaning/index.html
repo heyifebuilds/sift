@@ -1,0 +1,178 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <meta name="theme-color" content="#0a0a0a" />
+    <title>How to clean customer data without breaking GDPR</title>
+    <meta
+      name="description"
+      content="Cleaning a contact list means handling real personal data, so the tool you use is a GDPR decision. Here are the practical rules: data minimization, keeping a lawful basis, avoiding unvetted uploads and international transfers, keeping an audit trail, and why processing the file locally is the safest default."
+    />
+    <link rel="canonical" href="https://siftdata.app/gdpr-compliant-data-cleaning/" />
+    <meta name="robots" content="index, follow, max-snippet:-1" />
+    <meta property="og:type" content="article" />
+    <meta property="og:url" content="https://siftdata.app/gdpr-compliant-data-cleaning/" />
+    <meta property="og:title" content="How to clean customer data without breaking GDPR" />
+    <meta property="og:description" content="The practical rules for cleaning a contact list under GDPR: minimize, keep a lawful basis, avoid unvetted uploads and transfers, keep an audit trail, and prefer local processing." />
+    <link rel="stylesheet" href="/site.css" />
+    <link rel="stylesheet" href="/page.css" />
+    <link rel="icon" href="/favicon.ico" sizes="any" />
+    <link rel="icon" type="image/svg+xml" href="/favicon.svg" />
+    <link rel="apple-touch-icon" sizes="180x180" href="/apple-touch-icon.png" />
+    <link rel="manifest" href="/site.webmanifest" />
+    <meta property="og:image" content="https://siftdata.app/og-image.png" />
+    <meta name="twitter:card" content="summary_large_image" />
+    <meta name="twitter:image" content="https://siftdata.app/og-image.png" />
+    <script type="application/ld+json">
+    {
+      "@context": "https://schema.org",
+      "@type": "FAQPage",
+      "mainEntity": [
+        { "@type": "Question", "name": "Is cleaning a contact list covered by GDPR?", "acceptedAnswer": { "@type": "Answer", "text": "Yes. A contact list of names, emails, and phone numbers is personal data, and cleaning, deduping, or reformatting it all count as processing under GDPR. That does not make list cleaning against the rules, but it does mean the tool you use and where the data goes are compliance decisions, not just convenience ones." } },
+        { "@type": "Question", "name": "Is it a GDPR risk to upload a customer list to an online cleaning tool?", "acceptedAnswer": { "@type": "Answer", "text": "It can be. Uploading a list sends personal data to a third party, which usually means you need a data processing agreement with them, confidence in where they store the data, and confidence they delete it when they claim. If any of those is missing, or the tool's servers are outside an allowed region without safeguards, the upload can create a transfer or a processor relationship you have not covered. Processing the file locally, so it never leaves your device, removes the risk entirely." } },
+        { "@type": "Question", "name": "What are the practical rules for GDPR-compliant data cleaning?", "acceptedAnswer": { "@type": "Answer", "text": "Handle only the fields you need (data minimization), keep a lawful basis for holding the list in the first place, avoid sending personal data to tools you have not vetted or signed a DPA with, avoid unnecessary international transfers, keep an audit trail of what was changed, and prefer tools that process the data on your own device. Deleting stale and duplicate records during cleaning is itself good GDPR hygiene." } },
+        { "@type": "Question", "name": "Does deduplicating a list help with GDPR?", "acceptedAnswer": { "@type": "Answer", "text": "Yes. GDPR expects personal data to be accurate and not kept longer than needed. Removing duplicates and stale records, and merging duplicates into one correct golden record, directly supports the accuracy and storage-limitation principles, as long as the deduplication itself is done somewhere the data is not exposed." } },
+        { "@type": "Question", "name": "What is the safest way to clean personal data?", "acceptedAnswer": { "@type": "Answer", "text": "Use a tool that processes the file on your own device with nothing uploaded, apply deterministic rules you can review rather than an AI that might alter data unpredictably, keep a change log for your audit records, and delete the working copies when you are done. A browser-based cleaner like Sift does the first three by default: the file never leaves your browser, every change is a rule you approve with a before-and-after diff, and you can export a cell-level change log." } }
+      ]
+    }
+    </script>
+  </head>
+  <body>
+    <div class="wrap">
+      <header class="hdr">
+<a class="logo" href="/" aria-label="Sift home"><svg class="sm" viewBox="80 80 300 140" role="img" aria-label="Sift" shape-rendering="crispEdges"><g class="sw" fill="#ecebe6"><rect x="100" y="120" width="60" height="20"/><rect x="80" y="140" width="20" height="20"/><rect x="100" y="160" width="40" height="20"/><rect x="140" y="180" width="20" height="20"/><rect x="80" y="200" width="60" height="20"/><rect x="180" y="120" width="20" height="100"/><rect x="260" y="80" width="40" height="20"/><rect x="240" y="100" width="20" height="20"/><rect x="220" y="120" width="80" height="20"/><rect x="240" y="140" width="20" height="80"/><rect x="340" y="100" width="20" height="20"/><rect x="320" y="120" width="60" height="20"/><rect x="340" y="140" width="20" height="60"/><rect x="340" y="200" width="40" height="20"/><g class="sd" fill="#ff7a45"><rect x="180" y="80" width="20" height="20"/></g></g></svg></a>
+<nav class="hdr-nav" aria-label="Main"><a class="navl" href="/docs/">Docs</a><a class="navl" href="/proof/">Proof</a><a class="navl" href="/guides/">Guides</a><a class="navl" href="https://github.com/heyifebuilds/sift">GitHub ↗</a></nav>
+<a class="hdr-cta" href="/app/">Open cleaner</a>
+</header>
+
+      <p class="eyebrow">Privacy and GDPR</p>
+      <h1>How to clean customer data without breaking GDPR</h1>
+      <p class="lede">
+        Cleaning a contact list feels like a chore, not a legal event. But a list of names, emails,
+        and phone numbers is personal data, and cleaning it, deduping it, reformatting it, is
+        processing under GDPR. That does not mean you cannot do it. It means the tool you reach for
+        and where the data ends up are compliance decisions. Here are the practical rules, in plain
+        terms, and the one habit that removes most of the risk.
+      </p>
+      <p><a class="btn primary cta" href="/app/">Clean a list on your device, free →</a></p>
+
+      <div class="note">
+        This is a practical guide, not legal advice. Your organisation's own policy, and where needed
+        your DPO or legal team, are the authority on your specific obligations. What follows is the
+        general shape most teams work to.
+      </div>
+
+      <h2>The rule that catches people out</h2>
+      <p>
+        The most common mistake is not a dramatic one. It is dropping a customer list into the first
+        free "clean my CSV" tool a search turns up, or pasting it into a chatbot, to save ten minutes.
+        The moment that data leaves your device, you have handed personal data to a third party. Now
+        you are responsible for whether they are a vetted processor, whether you have an agreement with
+        them, where their servers are, and whether "we delete files after processing" is actually true.
+        Most people never check, and that gap is the risk.
+      </p>
+
+      <h2>The practical rules</h2>
+
+      <h3>1. Minimize what you handle</h3>
+      <p>
+        Work with only the fields you actually need for the task. If you are preparing a list for a
+        CRM import, you probably do not need to be moving around every sensitive field in the export.
+        Less personal data in play means less to protect and less to explain.
+      </p>
+
+      <h3>2. Keep a lawful basis and a purpose</h3>
+      <p>
+        You should already have a lawful basis for holding the list at all, consent, legitimate
+        interest, or a contract. Cleaning it for a legitimate purpose like a migration or an import
+        fits within that. Cleaning it is not a reason to start using it for something new.
+      </p>
+
+      <h3>3. Don't send it to tools you haven't vetted</h3>
+      <p>
+        Before a customer list goes into any online tool, you would normally want a data processing
+        agreement with the vendor, clarity on where they store data, and clarity on retention. If you
+        cannot answer those questions, the safe move is not to upload. This is exactly the objection
+        practitioners raise about upload-based cleaners: when someone promises files are "deleted after
+        processing", the fair follow-up is "prove it", and you usually cannot.
+      </p>
+
+      <h3>4. Watch international transfers</h3>
+      <p>
+        If a tool's servers sit outside your allowed region without the right safeguards, uploading to
+        it can be an international transfer you have not covered. Keeping the data on your own device
+        sidesteps the question completely, because nothing is transferred anywhere.
+      </p>
+
+      <h3>5. Keep an audit trail</h3>
+      <p>
+        GDPR rewards being able to show what happened to personal data. A cleaner that applies opaque,
+        unpredictable changes, an AI model, for instance, leaves you unable to say what was altered. A
+        deterministic tool that logs every change at the cell level gives you a record you can keep for
+        your own accountability.
+      </p>
+
+      <h3>6. Cleaning is itself good hygiene</h3>
+      <p>
+        GDPR expects personal data to be accurate and not kept longer than needed. Removing duplicates
+        and stale rows, and merging duplicates into one correct record, is not just tidy, it directly
+        supports the accuracy and storage-limitation principles. Cleaning done right is compliance
+        work, as long as it is done somewhere the data is not exposed.
+      </p>
+
+      <h2>The habit that removes most of the risk</h2>
+      <p>
+        Almost every rule above points the same way: the less far your data travels, the less there is
+        to go wrong. If the file never leaves your device, there is no third-party processor to vet, no
+        DPA to chase, no transfer to justify, and no server that can be breached with your list on it.
+        That is why processing personal data locally is the safest default, not because uploading is
+        always wrong, but because not uploading removes the entire category of risk in one move.
+      </p>
+
+      <div class="ba">
+        <div class="ba-row ba-head"><span>Upload to a cloud cleaner</span><span></span><span>Clean it locally</span></div>
+        <div class="ba-row"><span class="ba-before">Third-party processor to vet and sign a DPA with</span><span class="ba-arrow">→</span><span class="ba-after">No processor. The data never leaves your device</span></div>
+        <div class="ba-row"><span class="ba-before">"Deleted after processing", you have to trust it</span><span class="ba-arrow">→</span><span class="ba-after">Nothing stored to delete in the first place</span></div>
+        <div class="ba-row"><span class="ba-before">Possible international transfer</span><span class="ba-arrow">→</span><span class="ba-after">No transfer. It stays on your machine</span></div>
+        <div class="ba-row"><span class="ba-before">A breach could expose your list</span><span class="ba-arrow">→</span><span class="ba-after">No stored copy to breach</span></div>
+      </div>
+
+      <h2>How Sift fits</h2>
+      <p>
+        Sift is a free, browser-based cleaner built for exactly this. It does the first three habits by
+        default:
+      </p>
+      <ol>
+        <li><strong>The file never leaves your browser.</strong> Cleaning, deduping, mapping, and
+          export all run on your own device, enforced by a strict security policy, and it works offline
+          once loaded. Nothing to upload, nothing to vet, nothing to transfer.</li>
+        <li><strong>Every change is a deterministic rule you approve</strong> with a before-and-after
+          diff. No AI touches your data, so nothing is altered unpredictably.</li>
+        <li><strong>You can export a cell-level change log</strong> for your audit records, and a
+          "needs your eyes" list of anything a rule should not silently decide.</li>
+      </ol>
+      <p>
+        Being honest about the limits: Sift produces an import-ready file, it does not connect to your
+        CRM's API, and it will not verify email deliverability or enrich data from outside sources. It
+        also cannot make your wider process compliant on its own, that is your organisation's job. What
+        it does is take the hardest part, keeping the personal data on your machine, off the table.
+      </p>
+
+      <h2>Related guides</h2>
+      <div class="related">
+        <a href="/is-sift-gdpr-compliant/">Is Sift GDPR-compliant? How it works</a>
+        <a href="/local-vs-cloud-data-cleaner/">Local vs cloud data cleaners: the privacy difference</a>
+        <a href="/chatgpt-csv-cleaning/">Should you paste your contact list into ChatGPT?</a>
+        <a href="/dedupe-contacts-golden-record/">Dedupe contacts into a golden record</a>
+        <a href="/guides/">All guides</a>
+      </div>
+
+      <footer class="foot">
+<a class="by" href="https://heyife.io" aria-label="By heyife">by <svg class="hm" viewBox="80 80 520 180" role="img" aria-label="heyife" shape-rendering="crispEdges"><g class="lh" fill="#ecebe6"><rect x="80" y="80" width="20" height="20"/><rect x="80" y="100" width="20" height="20"/><rect x="80" y="120" width="60" height="20"/><rect x="80" y="140" width="20" height="20"/><rect x="140" y="140" width="20" height="20"/><rect x="80" y="160" width="20" height="20"/><rect x="140" y="160" width="20" height="20"/><rect x="80" y="180" width="20" height="20"/><rect x="140" y="180" width="20" height="20"/><rect x="80" y="200" width="20" height="20"/><rect x="140" y="200" width="20" height="20"/></g><g class="lo" fill="#ecebe6"><rect x="460" y="80" width="40" height="20"/><rect x="440" y="100" width="20" height="20"/><rect x="200" y="120" width="40" height="20"/><rect x="280" y="120" width="20" height="20"/><rect x="340" y="120" width="20" height="20"/><rect x="420" y="120" width="80" height="20"/><rect x="540" y="120" width="40" height="20"/><rect x="180" y="140" width="20" height="20"/><rect x="240" y="140" width="20" height="20"/><rect x="280" y="140" width="20" height="20"/><rect x="340" y="140" width="20" height="20"/><rect x="440" y="140" width="20" height="20"/><rect x="520" y="140" width="20" height="20"/><rect x="580" y="140" width="20" height="20"/><rect x="180" y="160" width="80" height="20"/><rect x="280" y="160" width="20" height="20"/><rect x="340" y="160" width="20" height="20"/><rect x="440" y="160" width="20" height="20"/><rect x="520" y="160" width="80" height="20"/><rect x="180" y="180" width="20" height="20"/><rect x="280" y="180" width="20" height="20"/><rect x="340" y="180" width="20" height="20"/><rect x="440" y="180" width="20" height="20"/><rect x="520" y="180" width="20" height="20"/><rect x="200" y="200" width="60" height="20"/><rect x="300" y="200" width="60" height="20"/><rect x="440" y="200" width="20" height="20"/><rect x="540" y="200" width="60" height="20"/><rect x="340" y="220" width="20" height="20"/><rect x="300" y="240" width="40" height="20"/></g><g class="li" fill="#ecebe6"><rect x="380" y="120" width="20" height="20"/><rect x="380" y="140" width="20" height="20"/><rect x="380" y="160" width="20" height="20"/><rect x="380" y="180" width="20" height="20"/><rect x="380" y="200" width="20" height="20"/><g class="ld" fill="#ff7a45"><rect x="380" y="80" width="20" height="20"/></g></g></svg></a>
+<span class="links"><a href="/docs/">Docs</a><a href="/proof/">Proof</a><a href="https://github.com/heyifebuilds/sift">GitHub</a><a href="/guides/">Guides</a><a href="/llms.txt">llms.txt</a><a href="/privacy/">Privacy</a><a href="/terms/">Terms</a></span>
+</footer>
+    </div>
+    <script src="/site.js" defer></script>
+  </body>
+</html>
