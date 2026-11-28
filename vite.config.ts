@@ -1,0 +1,67 @@
+import { defineConfig, type Plugin } from "vite";
+import react from "@vitejs/plugin-react";
+import { fileURLToPath } from "node:url";
+
+// Sift runs entirely client-side. No backend, no uploads, the whole point.
+//
+// This CSP is the browser-enforced version of that promise: it allows the app
+// to load only its own assets and forbids connecting anywhere except the same
+// origin (which is a static host with no backend to receive data). Result: your
+// rows and cells have no network path off the device. 'unsafe-inline' is needed
+// only for React's inline style attributes; no inline scripts are allowed.
+const CSP = [
+  "default-src 'self'",
+  "script-src 'self'",
+  "style-src 'self' 'unsafe-inline'",
+  "img-src 'self' data: blob:",
+  "font-src 'self'",
+  // 'self' plus PostHog EU (anonymous analytics) and Supabase (the feedback
+  // box only, never row/cell data, which stays in the browser).
+  "connect-src 'self' https://eu.i.posthog.com https://eu-assets.i.posthog.com https://*.supabase.co",
+  "worker-src 'self' blob:",
+  "object-src 'none'",
+  "base-uri 'self'",
+  "form-action 'none'",
+  "frame-ancestors 'none'",
+].join("; ");
+
+// Inject the CSP meta tag into the production build only (a strict CSP would
+// break Vite's dev-server HMR websocket).
+function cspPlugin(): Plugin {
+  return {
+    name: "sift-inject-csp",
+    apply: "build",
+    transformIndexHtml(html) {
+      return html.replace(
+        "</head>",
+        `    <meta http-equiv="Content-Security-Policy" content="${CSP}" />\n  </head>`,
+      );
+    },
+  };
+}
+
+export default defineConfig({
+  plugins: [react(), cspPlugin()],
+  // DuckDB-WASM ships its own workers/wasm; don't let esbuild pre-bundle it.
+  optimizeDeps: { exclude: ["@duckdb/duckdb-wasm"] },
+  // ES-format workers so the build can code-split (needed for manualChunks).
+  worker: { format: "es" },
+  build: {
+    rollupOptions: {
+      // Two pages: the static home at / and the cleaner app at /app/.
+      input: {
+        main: fileURLToPath(new URL("./index.html", import.meta.url)),
+        app: fileURLToPath(new URL("./app/index.html", import.meta.url)),
+      },
+      output: {
+        // Keep heavy SheetJS and pdf.js out of the main bundle; each loads on
+        // demand only when the matching file type is opened (Excel / PDF).
+        manualChunks: { xlsx: ["xlsx"], pdfjs: ["pdfjs-dist"] },
+      },
+    },
+  },
+  server: {
+    port: 3003, // 3001=ldg, 3002=allotment; Sift gets its own port
+    strictPort: true,
+  },
+});

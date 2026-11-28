@@ -1,0 +1,169 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <meta name="theme-color" content="#0a0a0a" />
+    <title>Is Sift GDPR-compliant? How browser-based cleaning keeps customer data on your device</title>
+    <meta
+      name="description"
+      content="Sift processes your file entirely in your browser, so your customer data never reaches us and there is nothing for us to store, transfer, or leak. Here is exactly how that maps to GDPR: what data Sift does and does not receive, who the sub-processors are, and how to verify it yourself."
+    />
+    <link rel="canonical" href="https://siftdata.app/is-sift-gdpr-compliant/" />
+    <meta name="robots" content="index, follow, max-snippet:-1" />
+    <meta property="og:type" content="article" />
+    <meta property="og:url" content="https://siftdata.app/is-sift-gdpr-compliant/" />
+    <meta property="og:title" content="Is Sift GDPR-compliant? How browser-based data cleaning works" />
+    <meta property="og:description" content="Your file never leaves your browser, so we never become a processor of your customer data. What Sift does and does not collect, the sub-processor list, and how to verify it." />
+    <link rel="stylesheet" href="/site.css" />
+    <link rel="stylesheet" href="/page.css" />
+    <link rel="icon" href="/favicon.ico" sizes="any" />
+    <link rel="icon" type="image/svg+xml" href="/favicon.svg" />
+    <link rel="apple-touch-icon" sizes="180x180" href="/apple-touch-icon.png" />
+    <link rel="manifest" href="/site.webmanifest" />
+    <meta property="og:image" content="https://siftdata.app/og-image.png" />
+    <meta name="twitter:card" content="summary_large_image" />
+    <meta name="twitter:image" content="https://siftdata.app/og-image.png" />
+    <script type="application/ld+json">
+    {
+      "@context": "https://schema.org",
+      "@type": "FAQPage",
+      "mainEntity": [
+        { "@type": "Question", "name": "Is Sift GDPR-compliant?", "acceptedAnswer": { "@type": "Answer", "text": "Sift is built to be GDPR-friendly by architecture. The file you clean is processed entirely in your browser and is never uploaded, so Sift never receives, stores, or transfers the customer data inside it. Because that personal data never reaches us, there is no processing of it on our side to secure, no international transfer, and nothing to be breached. GDPR is a legal framework and no tool can be certified compliant on its own, but Sift removes the usual risk by keeping your data on your device. The only personal data Sift itself processes is feedback you choose to send, with your email so we can reply, and you have full GDPR rights over that." } },
+        { "@type": "Question", "name": "Does Sift become a data processor of my customer data?", "acceptedAnswer": { "@type": "Answer", "text": "No. A data processor is a party that processes personal data on your behalf. Sift never receives the contents of your file, so it cannot process your customer data and does not act as a processor of it. That means you do not need a data processing agreement with Sift to cover the list you are cleaning, because the list never leaves your browser. For the feedback and email you optionally send Sift, Sift is the controller of that data." } },
+        { "@type": "Question", "name": "Where is my data stored when I use Sift?", "acceptedAnswer": { "@type": "Answer", "text": "The file you clean is held only in your browser tab's memory and, if you save a pipeline, in your own device's local storage. It is not stored on any Sift server. The only data that leaves your device is anonymous, cookieless usage analytics that never contains file contents, and any feedback you choose to send, with your email so we can reply." } },
+        { "@type": "Question", "name": "Does Sift use cookies or need a consent banner?", "acceptedAnswer": { "@type": "Answer", "text": "No. Sift's analytics run in a fully cookieless mode: nothing is written to cookies, local storage, or session storage for tracking, and unique visits are counted by a privacy-preserving server-side hash instead of a client identifier. Because no cookies or tracking identifiers are set, no consent banner is required under the ePrivacy rules that sit alongside GDPR." } },
+        { "@type": "Question", "name": "Who are Sift's sub-processors?", "acceptedAnswer": { "@type": "Answer", "text": "None of them ever receive your file contents. Vercel hosts the static site. PostHog provides cookieless, EU-hosted analytics that never include file data or your email. If you send feedback, your note and email go to Supabase, which forwards them to Airtable and a Telegram notification so we can reply. That is the complete list." } },
+        { "@type": "Question", "name": "How can I verify Sift never sends my data anywhere?", "acceptedAnswer": { "@type": "Answer", "text": "Two quick tests. Open your browser's developer tools, go to the Network tab, and clean a file: no request carries your rows. Or load the app, disconnect your internet, and clean a file anyway; it still works because everything runs locally. A strict Content-Security-Policy also blocks the browser from sending your file to any host." } }
+      ]
+    }
+    </script>
+  </head>
+  <body>
+    <div class="wrap">
+      <header class="hdr">
+<a class="logo" href="/" aria-label="Sift home"><svg class="sm" viewBox="80 80 300 140" role="img" aria-label="Sift" shape-rendering="crispEdges"><g class="sw" fill="#ecebe6"><rect x="100" y="120" width="60" height="20"/><rect x="80" y="140" width="20" height="20"/><rect x="100" y="160" width="40" height="20"/><rect x="140" y="180" width="20" height="20"/><rect x="80" y="200" width="60" height="20"/><rect x="180" y="120" width="20" height="100"/><rect x="260" y="80" width="40" height="20"/><rect x="240" y="100" width="20" height="20"/><rect x="220" y="120" width="80" height="20"/><rect x="240" y="140" width="20" height="80"/><rect x="340" y="100" width="20" height="20"/><rect x="320" y="120" width="60" height="20"/><rect x="340" y="140" width="20" height="60"/><rect x="340" y="200" width="40" height="20"/><g class="sd" fill="#ff7a45"><rect x="180" y="80" width="20" height="20"/></g></g></svg></a>
+<nav class="hdr-nav" aria-label="Main"><a class="navl" href="/docs/">Docs</a><a class="navl" href="/proof/">Proof</a><a class="navl" href="/guides/">Guides</a><a class="navl" href="https://github.com/heyifebuilds/sift">GitHub ↗</a></nav>
+<a class="hdr-cta" href="/app/">Open cleaner</a>
+</header>
+
+      <p class="eyebrow">Privacy and GDPR</p>
+      <h1>Is Sift GDPR-compliant?</h1>
+      <p class="lede">
+        The honest answer: GDPR is a legal framework, so no tool can hand you a certificate that says
+        "compliant". What a tool can do is remove the risk in the first place. Sift does that by
+        design. The file you clean is processed entirely in your browser and is never uploaded, so
+        Sift never receives the customer data inside it. If we never hold your data, there is nothing
+        on our side to store, transfer across borders, expose in a breach, or hand over. That is the
+        strongest privacy position a data tool can take, and it is verifiable, not just promised.
+      </p>
+      <p><a class="btn primary cta" href="/app/">Open Sift and clean a list, free →</a></p>
+
+      <h2>Why the architecture is the whole answer</h2>
+      <p>
+        Most compliance worry with a data tool comes from one fact: you have to upload your list to
+        it. The moment a spreadsheet of names, emails, and phone numbers leaves your device, you have
+        to trust another company to store it safely, delete it when they say they will, keep it in an
+        allowed region, and sign a data processing agreement that makes all of that binding. Sift
+        avoids the entire problem by never receiving the file.
+      </p>
+      <p>
+        Sift is a static web app with no backend. When you drop in a CSV or Excel file, every step,
+        profiling, cleaning, deduplication, mapping, scoring, and export, runs locally in your browser
+        using your own device's processing. Your rows and cell values are never sent to a server,
+        because there is no server to send them to.
+      </p>
+
+      <h2>How that maps to GDPR terms</h2>
+      <div class="ba">
+        <div class="ba-row ba-head"><span>GDPR concern</span><span></span><span>With Sift</span></div>
+        <div class="ba-row"><span class="ba-before">Is my tool a data processor?</span><span class="ba-arrow">→</span><span class="ba-after">No, for your file. It never receives the data, so it cannot process it</span></div>
+        <div class="ba-row"><span class="ba-before">Do I need a DPA for my list?</span><span class="ba-arrow">→</span><span class="ba-after">Not for the file. It never leaves your browser</span></div>
+        <div class="ba-row"><span class="ba-before">International data transfer</span><span class="ba-arrow">→</span><span class="ba-after">None. Your file data stays on your device</span></div>
+        <div class="ba-row"><span class="ba-before">Breach exposure</span><span class="ba-arrow">→</span><span class="ba-after">Nothing to breach. There is no stored copy of your list</span></div>
+        <div class="ba-row"><span class="ba-before">Cookie consent banner</span><span class="ba-arrow">→</span><span class="ba-after">Not required. Analytics are fully cookieless</span></div>
+      </div>
+      <p>
+        The one place Sift does act as a data controller is feedback you choose to send, with your
+        email, covered below. Everything about the file you are cleaning stays with you.
+      </p>
+
+      <h2>What Sift actually collects, and what it never does</h2>
+      <p>There are exactly two things Sift collects, and neither of them is your file. Sift has no
+        mailing list.</p>
+      <ul>
+        <li><strong>Feedback you send, with the email you send it with.</strong> If you use the
+          in-app feedback box, the note and your email go to Supabase, which forwards them to Airtable
+          and a Telegram ping so we can read and reply. Never any part of your file.</li>
+        <li><strong>Anonymous, cookieless usage analytics.</strong> Which features get used and rough
+          shape, such as how many rows, via PostHog. No cell values, no names, no emails. Your email
+          is deliberately kept out of analytics entirely.</li>
+      </ul>
+      <p>What Sift never does:</p>
+      <ul>
+        <li>Never uploads, reads, or stores the contents of the files you clean.</li>
+        <li>Never sells your data to anyone.</li>
+        <li>Never enriches your data from third parties or connects to your CRM's API.</li>
+        <li>Never runs AI or machine-learning transforms on your data. Every change is a deterministic
+          rule you can see, approve, and undo, so there is a clear audit trail of what happened.</li>
+      </ul>
+
+      <h2>Cookieless by default</h2>
+      <p>
+        Sift's analytics are configured to write nothing to cookies, local storage, or session storage
+        for tracking. Unique visits are counted by a privacy-preserving server-side hash rather than a
+        client-side identifier. Because no tracking cookie or identifier is ever set, there is no
+        ePrivacy consent banner to show and nothing to opt out of. Your email address is never sent to
+        the analytics tool. The only thing Sift keeps in your browser's local storage is your own saved
+        cleaning pipelines, which stay on your device.
+      </p>
+
+      <h2>Your GDPR rights, and how to exercise them</h2>
+      <p>
+        Because your file data never reaches us, there is nothing on our side to show, correct, or
+        delete about the spreadsheets you clean. For feedback and the email you sent it with, you have
+        the usual rights: to see what we hold, correct it, or have it deleted. Email
+        <a href="mailto:privacy@siftdata.app">privacy@siftdata.app</a> and we will act on it. The full
+        detail is in the <a href="/privacy/">privacy policy</a>.
+      </p>
+
+      <h2>Don't take our word for it</h2>
+      <p>
+        The best part of this design is that you can check it in about two minutes rather than trusting
+        a claim:
+      </p>
+      <ol>
+        <li><strong>The devtools test.</strong> Open your browser's Network tab, clean a file, and
+          confirm no request carries your rows.</li>
+        <li><strong>The offline test.</strong> Load Sift, disconnect your internet, and clean a file
+          anyway. It still works, which is only possible if the work happens on your device.</li>
+        <li><strong>The policy that enforces it.</strong> A strict Content-Security-Policy blocks the
+          browser from sending your file to any host. The full walkthrough is on the
+          <a href="/proof/">proof page</a>.</li>
+      </ol>
+
+      <div class="note">
+        The honest boundary: "GDPR-compliant" is something an organisation achieves across its whole
+        process, not a badge a single tool can grant. Sift's role is to take the hardest part off the
+        table, keeping the personal data on your machine, so there is far less for your compliance
+        process to cover. For your own legal obligations as the data controller of your list, follow
+        your organisation's policy and, where needed, your DPO or legal team.
+      </div>
+
+      <h2>Related guides</h2>
+      <div class="related">
+        <a href="/gdpr-compliant-data-cleaning/">How to clean customer data without breaking GDPR</a>
+        <a href="/local-vs-cloud-data-cleaner/">Local vs cloud data cleaners: the privacy difference</a>
+        <a href="/proof/">Proof: verify Sift yourself</a>
+        <a href="/privacy/">Privacy policy</a>
+        <a href="/guides/">All guides</a>
+      </div>
+
+      <footer class="foot">
+<a class="by" href="https://heyife.io" aria-label="By heyife">by <svg class="hm" viewBox="80 80 520 180" role="img" aria-label="heyife" shape-rendering="crispEdges"><g class="lh" fill="#ecebe6"><rect x="80" y="80" width="20" height="20"/><rect x="80" y="100" width="20" height="20"/><rect x="80" y="120" width="60" height="20"/><rect x="80" y="140" width="20" height="20"/><rect x="140" y="140" width="20" height="20"/><rect x="80" y="160" width="20" height="20"/><rect x="140" y="160" width="20" height="20"/><rect x="80" y="180" width="20" height="20"/><rect x="140" y="180" width="20" height="20"/><rect x="80" y="200" width="20" height="20"/><rect x="140" y="200" width="20" height="20"/></g><g class="lo" fill="#ecebe6"><rect x="460" y="80" width="40" height="20"/><rect x="440" y="100" width="20" height="20"/><rect x="200" y="120" width="40" height="20"/><rect x="280" y="120" width="20" height="20"/><rect x="340" y="120" width="20" height="20"/><rect x="420" y="120" width="80" height="20"/><rect x="540" y="120" width="40" height="20"/><rect x="180" y="140" width="20" height="20"/><rect x="240" y="140" width="20" height="20"/><rect x="280" y="140" width="20" height="20"/><rect x="340" y="140" width="20" height="20"/><rect x="440" y="140" width="20" height="20"/><rect x="520" y="140" width="20" height="20"/><rect x="580" y="140" width="20" height="20"/><rect x="180" y="160" width="80" height="20"/><rect x="280" y="160" width="20" height="20"/><rect x="340" y="160" width="20" height="20"/><rect x="440" y="160" width="20" height="20"/><rect x="520" y="160" width="80" height="20"/><rect x="180" y="180" width="20" height="20"/><rect x="280" y="180" width="20" height="20"/><rect x="340" y="180" width="20" height="20"/><rect x="440" y="180" width="20" height="20"/><rect x="520" y="180" width="20" height="20"/><rect x="200" y="200" width="60" height="20"/><rect x="300" y="200" width="60" height="20"/><rect x="440" y="200" width="20" height="20"/><rect x="540" y="200" width="60" height="20"/><rect x="340" y="220" width="20" height="20"/><rect x="300" y="240" width="40" height="20"/></g><g class="li" fill="#ecebe6"><rect x="380" y="120" width="20" height="20"/><rect x="380" y="140" width="20" height="20"/><rect x="380" y="160" width="20" height="20"/><rect x="380" y="180" width="20" height="20"/><rect x="380" y="200" width="20" height="20"/><g class="ld" fill="#ff7a45"><rect x="380" y="80" width="20" height="20"/></g></g></svg></a>
+<span class="links"><a href="/docs/">Docs</a><a href="/proof/">Proof</a><a href="https://github.com/heyifebuilds/sift">GitHub</a><a href="/guides/">Guides</a><a href="/llms.txt">llms.txt</a><a href="/privacy/">Privacy</a><a href="/terms/">Terms</a></span>
+</footer>
+    </div>
+    <script src="/site.js" defer></script>
+  </body>
+</html>

@@ -1,0 +1,146 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <meta name="theme-color" content="#0a0a0a" />
+    <title>OpenRefine alternative: a free, zero-install browser cleaner for CRM imports</title>
+    <meta
+      name="description"
+      content="Looking for an easier OpenRefine alternative? Sift is free, runs in your browser with nothing to install and nothing uploaded, and is built for the one job of getting a contact list import-ready. OpenRefine is the more powerful general-purpose tool; here is an honest split of when each one wins."
+    />
+    <link rel="canonical" href="https://siftdata.app/openrefine-alternative/" />
+    <meta name="robots" content="index, follow, max-snippet:-1" />
+    <meta property="og:type" content="article" />
+    <meta property="og:url" content="https://siftdata.app/openrefine-alternative/" />
+    <meta property="og:title" content="An easier alternative to OpenRefine for CRM imports" />
+    <meta property="og:description" content="Sift is a free, zero-install, browser-based cleaner built for the specific job of getting a contact list import-ready. An honest comparison with OpenRefine." />
+    <link rel="stylesheet" href="/site.css" />
+    <link rel="stylesheet" href="/page.css" />
+    <link rel="icon" href="/favicon.ico" sizes="any" />
+    <link rel="icon" type="image/svg+xml" href="/favicon.svg" />
+    <link rel="apple-touch-icon" sizes="180x180" href="/apple-touch-icon.png" />
+    <link rel="manifest" href="/site.webmanifest" />
+    <meta property="og:image" content="https://siftdata.app/og-image.png" />
+    <meta name="twitter:card" content="summary_large_image" />
+    <meta name="twitter:image" content="https://siftdata.app/og-image.png" />
+    <script type="application/ld+json">
+    {
+      "@context": "https://schema.org",
+      "@type": "FAQPage",
+      "mainEntity": [
+        { "@type": "Question", "name": "Is there an easier alternative to OpenRefine?", "acceptedAnswer": { "@type": "Answer", "text": "OpenRefine is a powerful, free tool, but it needs a Java install and has a real learning curve. If your job is specifically getting a contact list ready for a CRM import, Sift is easier: it runs in your browser with nothing to install, and it is opinionated for that one task, dedupe with a golden record, normalize phones and countries and postcodes, map to a CRM template, and pre-flight the import. For arbitrary data wrangling, faceting, and scripting, OpenRefine is still the stronger tool." } },
+        { "@type": "Question", "name": "Is there an online version of OpenRefine?", "acceptedAnswer": { "@type": "Answer", "text": "OpenRefine runs locally on your own machine and opens in a browser tab, but you still have to download and install it first, along with Java. Sift runs entirely in the browser with nothing to install and nothing uploaded. If you want a zero-install, browser-based cleaner for a contact list, Sift is closer to what people mean by 'OpenRefine online', though it does a narrower job." } },
+        { "@type": "Question", "name": "Is Sift more private than OpenRefine?", "acceptedAnswer": { "@type": "Answer", "text": "No, both keep your data local. OpenRefine runs on your own machine and Sift processes your file entirely in your browser with nothing uploaded, so privacy is not the difference between them. Sift's advantage is that it is zero-install and built specifically for CRM imports, not that it is more private." } },
+        { "@type": "Question", "name": "Can Sift do everything OpenRefine does?", "acceptedAnswer": { "@type": "Answer", "text": "No. OpenRefine does things Sift deliberately does not: arbitrary transforms with GREL scripting, large-scale faceting, clustering, and reconciliation against external databases like Wikidata. Sift is deterministic and focused on getting a contact list import-ready. If you need general-purpose or scripted data wrangling, use OpenRefine." } }
+      ]
+    }
+    </script>
+  </head>
+  <body>
+    <div class="wrap">
+      <header class="hdr">
+<a class="logo" href="/" aria-label="Sift home"><svg class="sm" viewBox="80 80 300 140" role="img" aria-label="Sift" shape-rendering="crispEdges"><g class="sw" fill="#ecebe6"><rect x="100" y="120" width="60" height="20"/><rect x="80" y="140" width="20" height="20"/><rect x="100" y="160" width="40" height="20"/><rect x="140" y="180" width="20" height="20"/><rect x="80" y="200" width="60" height="20"/><rect x="180" y="120" width="20" height="100"/><rect x="260" y="80" width="40" height="20"/><rect x="240" y="100" width="20" height="20"/><rect x="220" y="120" width="80" height="20"/><rect x="240" y="140" width="20" height="80"/><rect x="340" y="100" width="20" height="20"/><rect x="320" y="120" width="60" height="20"/><rect x="340" y="140" width="20" height="60"/><rect x="340" y="200" width="40" height="20"/><g class="sd" fill="#ff7a45"><rect x="180" y="80" width="20" height="20"/></g></g></svg></a>
+<nav class="hdr-nav" aria-label="Main"><a class="navl" href="/docs/">Docs</a><a class="navl" href="/proof/">Proof</a><a class="navl" href="/guides/">Guides</a><a class="navl" href="https://github.com/heyifebuilds/sift">GitHub ↗</a></nav>
+<a class="hdr-cta" href="/app/">Open cleaner</a>
+</header>
+
+      <p class="eyebrow">Comparison</p>
+      <h1>Looking for an easier alternative to OpenRefine?</h1>
+      <p class="lede">
+        OpenRefine is a genuinely great tool, free, powerful, and, like Sift, it runs locally on your
+        own machine so your data never leaves it. It is the Swiss Army knife of messy-data cleanup.
+        But if your actual job is narrower, get a contact list ready for a CRM import, OpenRefine can
+        be more than you need: it wants a Java install and a real learning curve first. Sift is the
+        scalpel: nothing to install, and built for that one job. Here is an honest split of when each
+        one wins.
+      </p>
+      <p><a class="btn primary cta" href="/app/">Clean your list in Sift, free →</a></p>
+
+      <h2>What OpenRefine is great at</h2>
+      <p>
+        Credit where it is due. OpenRefine is a powerful, general-purpose data-wrangling workbench,
+        and for open-ended cleanup it is hard to beat. It has <strong>faceting</strong> to slice a
+        column and see every distinct value, <strong>clustering</strong> to group near-identical
+        entries, <strong>reconciliation</strong> to match your rows against external databases like
+        Wikidata, and <strong>GREL scripting</strong> for arbitrary transforms you write yourself.
+        If you do not know in advance what shape your data will need, that flexibility is exactly the
+        point.
+      </p>
+      <p>
+        The cost of that power is setup and a learning curve. OpenRefine needs a Java runtime and a
+        download before you can open your first file, and its faceting, clustering, and expression
+        language take time to learn. For a one-off contact list headed into a CRM, that can be a lot
+        of tool for the task.
+      </p>
+
+      <h2>Where Sift is simpler</h2>
+      <p>
+        Sift does not try to be a general-purpose workbench. It is opinionated for one job: getting a
+        contact list import-ready. There is nothing to install, you drop a CSV or Excel file into a
+        browser tab and start, and every step is aimed at the specific problems a CRM import throws:
+      </p>
+      <ul>
+        <li><strong>Dedupe with a golden record.</strong> Exact and fuzzy matching on email, phone, or a name-and-company fingerprint, merging duplicates into one record with survivorship rules instead of just deleting rows.</li>
+        <li><strong>Normalize the fields a CRM cares about.</strong> Phones to E.164 style, countries to a consistent form, US, UK, and Canadian postcodes, plus trim, name-safe casing, email repair, mojibake, and dates.</li>
+        <li><strong>Map to a CRM template and pre-flight the import.</strong> HubSpot, Salesforce, Pipedrive, Dynamics 365, Zoho, or Mailchimp, with required fields, types, and allowed values checked before you import.</li>
+      </ul>
+      <p>
+        Every change is shown as a before/after diff you approve, and you can save the whole sequence
+        as a reusable pipeline for next time.
+      </p>
+
+      <div class="ba">
+        <div class="ba-row ba-head"><span>Question</span><span></span><span>OpenRefine vs Sift</span></div>
+        <div class="ba-row"><span class="ba-before">Install</span><span class="ba-arrow">→</span><span class="ba-after">OpenRefine: download plus Java. Sift: nothing, opens in the browser</span></div>
+        <div class="ba-row"><span class="ba-before">Learning curve</span><span class="ba-arrow">→</span><span class="ba-after">OpenRefine: faceting, clustering, GREL. Sift: guided, approve each diff</span></div>
+        <div class="ba-row"><span class="ba-before">Focus</span><span class="ba-arrow">→</span><span class="ba-after">OpenRefine: general-purpose wrangling. Sift: contact-list CRM imports</span></div>
+        <div class="ba-row"><span class="ba-before">CRM templates and readiness</span><span class="ba-arrow">→</span><span class="ba-after">OpenRefine: build it yourself. Sift: built in, with import pre-flight</span></div>
+      </div>
+
+      <h2>The same job in Sift</h2>
+      <ol>
+        <li><strong>Drop the file in.</strong> Sift profiles every column in your browser; nothing is uploaded, no install.</li>
+        <li><strong>Approve the cleanups</strong> with a before/after diff: trim, name-safe casing, email repair, mojibake and date fixes, phone normalization to E.164, countries and postcodes standardized.</li>
+        <li><strong>Dedupe fuzzily</strong>, matching on email, phone, or a name-and-company fingerprint, and merge duplicates into one golden record with survivorship rules.</li>
+        <li><strong>Map to your CRM's template</strong> (HubSpot, Salesforce, Pipedrive, Dynamics 365, Zoho, Mailchimp) and run the import pre-flight: required fields, types, and allowed values, flagged before you import.</li>
+        <li><strong>Export</strong> a clean file, an accounts file, a change log, and a hygiene report, plus a "needs your eyes" list for the rows only you can decide.</li>
+      </ol>
+
+      <div class="note">
+        Privacy note: both tools keep your data local, so this is not where Sift wins. OpenRefine
+        runs on your own machine; Sift is a static web app with no backend that processes your file
+        entirely on your device, which you can verify by disconnecting your internet after the page
+        loads; the cleaning still works. Sift's edge over OpenRefine is being zero-install and
+        CRM-focused, not more private.
+      </div>
+
+      <h2>When OpenRefine is the better tool</h2>
+      <ul>
+        <li>You need <strong>arbitrary, complex transforms</strong> written as expressions; Sift is deterministic and has no scripting language.</li>
+        <li>You want to <strong>reconcile against external data</strong> like Wikidata or another database; Sift does no external-data reconciliation.</li>
+        <li>You are doing <strong>large-scale faceting or clustering</strong> to explore an unfamiliar dataset, not preparing a known contact list.</li>
+        <li>The work is <strong>scripted or repeated with GREL</strong> in ways that go beyond a fixed clean-dedupe-map-check pipeline.</li>
+      </ul>
+      <p>
+        The honest read: OpenRefine is the better general-purpose tool, and Sift is the faster route
+        for the specific job of getting a contact list import-ready.
+      </p>
+
+      <h2>Related guides</h2>
+      <div class="related">
+        <a href="/flatfile-alternative/">A free alternative to Flatfile</a>
+        <a href="/insycle-alternative/">A free alternative to Insycle</a>
+        <a href="/sift-vs-excel/">Sift vs Excel for cleaning a contact list</a>
+        <a href="/prepare-a-list-for-crm-import/">Prepare a list for a CRM import</a>
+        <a href="/guides/">All guides</a>
+      </div>
+
+      <footer class="foot">
+<a class="by" href="https://heyife.io" aria-label="By heyife">by <svg class="hm" viewBox="80 80 520 180" role="img" aria-label="heyife" shape-rendering="crispEdges"><g class="lh" fill="#ecebe6"><rect x="80" y="80" width="20" height="20"/><rect x="80" y="100" width="20" height="20"/><rect x="80" y="120" width="60" height="20"/><rect x="80" y="140" width="20" height="20"/><rect x="140" y="140" width="20" height="20"/><rect x="80" y="160" width="20" height="20"/><rect x="140" y="160" width="20" height="20"/><rect x="80" y="180" width="20" height="20"/><rect x="140" y="180" width="20" height="20"/><rect x="80" y="200" width="20" height="20"/><rect x="140" y="200" width="20" height="20"/></g><g class="lo" fill="#ecebe6"><rect x="460" y="80" width="40" height="20"/><rect x="440" y="100" width="20" height="20"/><rect x="200" y="120" width="40" height="20"/><rect x="280" y="120" width="20" height="20"/><rect x="340" y="120" width="20" height="20"/><rect x="420" y="120" width="80" height="20"/><rect x="540" y="120" width="40" height="20"/><rect x="180" y="140" width="20" height="20"/><rect x="240" y="140" width="20" height="20"/><rect x="280" y="140" width="20" height="20"/><rect x="340" y="140" width="20" height="20"/><rect x="440" y="140" width="20" height="20"/><rect x="520" y="140" width="20" height="20"/><rect x="580" y="140" width="20" height="20"/><rect x="180" y="160" width="80" height="20"/><rect x="280" y="160" width="20" height="20"/><rect x="340" y="160" width="20" height="20"/><rect x="440" y="160" width="20" height="20"/><rect x="520" y="160" width="80" height="20"/><rect x="180" y="180" width="20" height="20"/><rect x="280" y="180" width="20" height="20"/><rect x="340" y="180" width="20" height="20"/><rect x="440" y="180" width="20" height="20"/><rect x="520" y="180" width="20" height="20"/><rect x="200" y="200" width="60" height="20"/><rect x="300" y="200" width="60" height="20"/><rect x="440" y="200" width="20" height="20"/><rect x="540" y="200" width="60" height="20"/><rect x="340" y="220" width="20" height="20"/><rect x="300" y="240" width="40" height="20"/></g><g class="li" fill="#ecebe6"><rect x="380" y="120" width="20" height="20"/><rect x="380" y="140" width="20" height="20"/><rect x="380" y="160" width="20" height="20"/><rect x="380" y="180" width="20" height="20"/><rect x="380" y="200" width="20" height="20"/><g class="ld" fill="#ff7a45"><rect x="380" y="80" width="20" height="20"/></g></g></svg></a>
+<span class="links"><a href="/docs/">Docs</a><a href="/proof/">Proof</a><a href="https://github.com/heyifebuilds/sift">GitHub</a><a href="/guides/">Guides</a><a href="/llms.txt">llms.txt</a><a href="/privacy/">Privacy</a><a href="/terms/">Terms</a></span>
+</footer>
+    </div>
+    <script src="/site.js" defer></script>
+  </body>
+</html>

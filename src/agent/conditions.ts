@@ -1,0 +1,217 @@
+import { isBlank, parseDate } from "../lib/normalize";
+
+// Simple conditions across a join. Plain data, so an agent can write them and
+// the same condition always gives the same count. Fields are written as
+// "left.<column>" or "right.<column>".
+//
+// A condition on the other file's field is false when the row has no match in
+// that file. To test for a missing match, use { "matched": false }.
+
+export type Op =
+  | "eq" | "neq" | "in" | "not_in"
+  | "blank" | "not_blank"
+  | "gt" | "gte" | "lt" | "lte"
+  | "within_days" | "older_than_days";
+
+export type Condition =
+  | { field: string; op: Op; value?: string | number | Array<string | number> }
+  | { all: Condition[] }
+  | { any: Condition[] }
+  | { not: Condition }
+  | { matched: boolean }
+  /** Days from the first date to the second, in the same file's row. */
+  | { days_between: [string, string]; op: GapOp; value: number };
+
+export type GapOp = "eq" | "gt" | "gte" | "lt" | "lte";
+export const GAP_OPS: GapOp[] = ["eq", "gt", "gte", "lt", "lte"];
+
+export type Side = "left" | "right";
+
+/** One row seen from one side, with its partner rows on the other side. */
+export type RowView = {
+  self: Side;
+  get(side: Side, column: string): string[] | null; // null when no partner
+  matched: boolean;
+};
+
+export const OPS: Op[] = [
+  "eq", "neq", "in", "not_in", "blank", "not_blank",
+  "gt", "gte", "lt", "lte", "within_days", "older_than_days",
+];
+
+/** Validate a condition tree up front, so a typo fails loudly, not as a zero. */
+export function validateCondition(
+  c: unknown,
+  hasColumn: (side: Side, column: string) => boolean,
+  path = "where",
+): void {
+  if (typeof c !== "object" || c === null || Array.isArray(c)) {
+    throw new Error(`${path} must be an object.`);
+  }
+  const o = c as Record<string, unknown>;
+  if ("all" in o || "any" in o) {
+    const key = "all" in o ? "all" : "any";
+    const list = o[key];
+    if (!Array.isArray(list) || list.length === 0) throw new Error(`${path}.${key} must be a non-empty list.`);
+    list.forEach((x, i) => validateCondition(x, hasColumn, `${path}.${key}[${i}]`));
+    return;
+  }
+  if ("not" in o) return validateCondition(o.not, hasColumn, `${path}.not`);
+  if ("matched" in o) {
+    if (typeof o.matched !== "boolean") throw new Error(`${path}.matched must be true or false.`);
+    return;
+  }
+  if ("days_between" in o) {
+    validateDatePair(o.days_between, hasColumn, `${path}.days_between`);
+    if (!GAP_OPS.includes(o.op as GapOp)) {
+      throw new Error(`${path}.op for days_between must be eq, gt, gte, lt or lte, got ${String(o.op)}.`);
+    }
+    if (typeof o.value !== "number") throw new Error(`${path}.value must be a number of days.`);
+    return;
+  }
+  if (typeof o.field !== "string") {
+    throw new Error(`${path} needs a field like "left.stage", or all / any / not / matched.`);
+  }
+  const m = o.field.match(/^(left|right)\.(.+)$/);
+  if (!m) throw new Error(`${path}.field must start with left. or right., got ${o.field}.`);
+  if (!hasColumn(m[1] as Side, m[2])) {
+    throw new Error(`${path}.field: the ${m[1]} file has no column called ${m[2]}.`);
+  }
+  if (!OPS.includes(o.op as Op)) {
+    throw new Error(`${path}.op must be one of ${OPS.join(", ")}, got ${String(o.op)}.`);
+  }
+  const op = o.op as Op;
+  if (op === "blank" || op === "not_blank") return;
+  if (op === "in" || op === "not_in") {
+    if (!Array.isArray(o.value)) throw new Error(`${path}.value must be a list for ${op}.`);
+    return;
+  }
+  if (o.value === undefined) throw new Error(`${path}.value is required for ${op}.`);
+  if (["gt", "gte", "lt", "lte", "within_days", "older_than_days"].includes(op) && typeof o.value !== "number") {
+    throw new Error(`${path}.value must be a number for ${op}.`);
+  }
+}
+
+/** Check a pair of date fields, both on one side. Returns that side. */
+export function validateDatePair(
+  pair: unknown,
+  hasColumn: (side: Side, column: string) => boolean,
+  path: string,
+): Side {
+  if (!Array.isArray(pair) || pair.length !== 2 || !pair.every((x) => typeof x === "string")) {
+    throw new Error(`${path} needs two fields, like ["right.signup_date", "right.first_order_date"].`);
+  }
+  const parts = pair.map((f: string) => f.match(/^(left|right)\.(.+)$/));
+  parts.forEach((m, i) => {
+    if (!m) throw new Error(`${path}[${i}] must start with left. or right., got ${pair[i]}.`);
+  });
+  if (parts[0]![1] !== parts[1]![1]) {
+    throw new Error(`${path}: both dates must come from the same file, got ${pair[0]} and ${pair[1]}.`);
+  }
+  for (const m of parts) {
+    if (!hasColumn(m![1] as Side, m![2])) throw new Error(`${path}: the ${m![1]} file has no column called ${m![2]}.`);
+  }
+  return parts[0]![1] as Side;
+}
+
+/** A cell as a day number. null when blank, undefined when not a readable date. */
+export function cellToDay(v: string): number | null | undefined {
+  if (isBlank(v)) return null;
+  const p = parseDate(v, true);
+  return p ? isoToDay(p.iso) : undefined;
+}
+
+export function usesDates(c: Condition): boolean {
+  if ("all" in c) return c.all.some(usesDates);
+  if ("any" in c) return c.any.some(usesDates);
+  if ("not" in c) return usesDates(c.not);
+  if ("matched" in c) return false;
+  if ("days_between" in c) return false; // compares two dates in the row, never as_of
+  return c.op === "within_days" || c.op === "older_than_days";
+}
+
+const DAY_MS = 86_400_000;
+
+function isoToDay(iso: string): number {
+  const [y, m, d] = iso.split("-").map(Number);
+  return Date.UTC(y, m - 1, d) / DAY_MS;
+}
+
+export type EvalContext = {
+  /** "Today" for date checks, as a day number. */
+  asOfDay: number | null;
+  /** Counts non-blank values that were not readable dates, per field. */
+  badDates: Map<string, number>;
+};
+
+export function makeContext(asOf: string | undefined): EvalContext {
+  return { asOfDay: asOf ? isoToDay(asOf) : null, badDates: new Map() };
+}
+
+function testValue(v: string, op: Op, value: unknown, field: string, ctx: EvalContext): boolean {
+  switch (op) {
+    case "blank": return isBlank(v);
+    case "not_blank": return !isBlank(v);
+    case "eq":
+    case "neq": {
+      const same = typeof value === "number" ? v.trim() !== "" && Number(v) === value : v === String(value);
+      return op === "eq" ? same : !same;
+    }
+    case "in":
+    case "not_in": {
+      const hit = (value as Array<string | number>).some((x) =>
+        typeof x === "number" ? v.trim() !== "" && Number(v) === x : v === x);
+      return op === "in" ? hit : !hit;
+    }
+    case "gt": case "gte": case "lt": case "lte": {
+      if (v.trim() === "") return false;
+      const n = Number(v.replace(/,/g, ""));
+      if (Number.isNaN(n)) return false;
+      const t = value as number;
+      return op === "gt" ? n > t : op === "gte" ? n >= t : op === "lt" ? n < t : n <= t;
+    }
+    case "within_days":
+    case "older_than_days": {
+      if (isBlank(v)) return false;
+      const p = parseDate(v, true);
+      if (!p) {
+        ctx.badDates.set(field, (ctx.badDates.get(field) ?? 0) + 1);
+        return false;
+      }
+      const age = (ctx.asOfDay as number) - isoToDay(p.iso);
+      // "Within 30 days" means 0 to 30 days before as_of. "Older than 90 days"
+      // means more than 90 days before as_of, so exactly 90 is still recent.
+      return op === "within_days" ? age >= 0 && age <= (value as number) : age > (value as number);
+    }
+  }
+}
+
+export function evaluate(c: Condition, row: RowView, ctx: EvalContext): boolean {
+  if ("all" in c) return c.all.every((x) => evaluate(x, row, ctx));
+  if ("any" in c) return c.any.some((x) => evaluate(x, row, ctx));
+  if ("not" in c) return !evaluate(c.not, row, ctx);
+  if ("matched" in c) return row.matched === c.matched;
+  if ("days_between" in c) {
+    const [a, b] = c.days_between.map((f) => f.match(/^(left|right)\.(.+)$/)!);
+    const starts = row.get(a[1] as Side, a[2]);
+    const ends = row.get(b[1] as Side, b[2]);
+    if (starts === null || ends === null) return false;
+    // Same file, so the two lists line up partner by partner.
+    return starts.some((s, i) => {
+      const from = cellToDay(s);
+      const to = cellToDay(ends[i] ?? "");
+      if (from === undefined) ctx.badDates.set(c.days_between[0], (ctx.badDates.get(c.days_between[0]) ?? 0) + 1);
+      if (to === undefined) ctx.badDates.set(c.days_between[1], (ctx.badDates.get(c.days_between[1]) ?? 0) + 1);
+      if (from == null || to == null) return false;
+      const gap = to - from;
+      const t = c.value;
+      return c.op === "eq" ? gap === t : c.op === "gt" ? gap > t : c.op === "gte" ? gap >= t : c.op === "lt" ? gap < t : gap <= t;
+    });
+  }
+  const [, side, column] = c.field.match(/^(left|right)\.(.+)$/)!;
+  const values = row.get(side as Side, column);
+  if (values === null) return false; // no partner row: conditions on it are false
+  // A row can have several partners when a key repeats. The condition holds if
+  // any partner satisfies it.
+  return values.some((v) => testValue(v, c.op, c.value, c.field, ctx));
+}

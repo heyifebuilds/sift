@@ -1,0 +1,121 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <meta name="theme-color" content="#0a0a0a" />
+    <title>Standardize country names for a CRM import (free, in your browser)</title>
+    <meta
+      name="description"
+      content="Standardize country names in a CSV so 'USA', 'US', or 'America' become 'United States' and stop failing a CRM Country picklist. Free, runs in your browser, nothing uploaded: Sift canonicalizes country aliases, value-maps any spelling to your CRM's allowed value, and flags mismatches per row before you import."
+    />
+    <link rel="canonical" href="https://siftdata.app/standardize-country-names/" />
+    <meta name="robots" content="index, follow, max-snippet:-1" />
+    <meta property="og:type" content="article" />
+    <meta property="og:url" content="https://siftdata.app/standardize-country-names/" />
+    <meta property="og:title" content="Standardize country names for a CRM import (free, in your browser)" />
+    <meta property="og:description" content="Turn 'USA', 'US', and 'America' into 'United States' so your CRM Country picklist stops rejecting rows. Free, in your browser, nothing uploaded." />
+    <link rel="stylesheet" href="/site.css" />
+    <link rel="stylesheet" href="/page.css" />
+    <link rel="icon" href="/favicon.ico" sizes="any" />
+    <link rel="icon" type="image/svg+xml" href="/favicon.svg" />
+    <link rel="apple-touch-icon" sizes="180x180" href="/apple-touch-icon.png" />
+    <link rel="manifest" href="/site.webmanifest" />
+    <meta property="og:image" content="https://siftdata.app/og-image.png" />
+    <meta name="twitter:card" content="summary_large_image" />
+    <meta name="twitter:image" content="https://siftdata.app/og-image.png" />
+    <script type="application/ld+json">
+    {
+      "@context": "https://schema.org",
+      "@type": "FAQPage",
+      "mainEntity": [
+        { "@type": "Question", "name": "Why is 'USA' not a valid Country in my CRM import?", "acceptedAnswer": { "@type": "Answer", "text": "Many CRMs use a Country picklist that only accepts one exact spelling, usually 'United States'. Values like 'USA', 'US', 'U.S.A.', or 'America' don't match the allowed option, so the import rejects those rows even though they look correct. The fix is to standardize every variant to the exact value your CRM expects before you import." } },
+        { "@type": "Question", "name": "How do I standardize country names in a CSV?", "acceptedAnswer": { "@type": "Answer", "text": "Open the CSV in Sift. It canonicalizes common country aliases (USA, US, U.S., America, United States of America all become United States; CA and Canada become Canada), lets you value-map any other spelling to your CRM's exact allowed value, and checks the column against a mapped CRM template's picklist so mismatches are flagged per row. Review with a before/after diff, then export. Sift runs in your browser, so the file is never uploaded." } },
+        { "@type": "Question", "name": "How do I fix a country picklist import error?", "acceptedAnswer": { "@type": "Answer", "text": "The error means a row's Country value isn't one of the picklist's allowed options. Map your file against your CRM's Country template in Sift, and it lists every row whose value doesn't match an allowed value, before you import. Standardize the common aliases automatically, value-map the rest to your target spelling, and the import runs clean." } },
+        { "@type": "Question", "name": "Is it safe to clean country data in an online tool?", "acceptedAnswer": { "@type": "Answer", "text": "With Sift there is no upload: it runs 100% in your browser, so your contact and account data never leaves your device. That makes it safe for customer lists you couldn't paste into a web tool or an AI chatbot." } }
+      ]
+    }
+    </script>
+  </head>
+  <body>
+    <div class="wrap">
+      <header class="hdr">
+<a class="logo" href="/" aria-label="Sift home"><svg class="sm" viewBox="80 80 300 140" role="img" aria-label="Sift" shape-rendering="crispEdges"><g class="sw" fill="#ecebe6"><rect x="100" y="120" width="60" height="20"/><rect x="80" y="140" width="20" height="20"/><rect x="100" y="160" width="40" height="20"/><rect x="140" y="180" width="20" height="20"/><rect x="80" y="200" width="60" height="20"/><rect x="180" y="120" width="20" height="100"/><rect x="260" y="80" width="40" height="20"/><rect x="240" y="100" width="20" height="20"/><rect x="220" y="120" width="80" height="20"/><rect x="240" y="140" width="20" height="80"/><rect x="340" y="100" width="20" height="20"/><rect x="320" y="120" width="60" height="20"/><rect x="340" y="140" width="20" height="60"/><rect x="340" y="200" width="40" height="20"/><g class="sd" fill="#ff7a45"><rect x="180" y="80" width="20" height="20"/></g></g></svg></a>
+<nav class="hdr-nav" aria-label="Main"><a class="navl" href="/docs/">Docs</a><a class="navl" href="/proof/">Proof</a><a class="navl" href="/guides/">Guides</a><a class="navl" href="https://github.com/heyifebuilds/sift">GitHub ↗</a></nav>
+<a class="hdr-cta" href="/app/">Open cleaner</a>
+</header>
+
+      <p class="eyebrow">Countries</p>
+      <h1>Standardize country names for a CRM import ("USA" is not a valid Country)</h1>
+      <p class="lede">
+        CRMs with a Country picklist reject "USA", "US", or "America" when the allowed value is
+        "United States", so the import fails on rows that look perfectly fine. The fix is to
+        standardize every spelling to the exact value your CRM expects, before you import. Sift does
+        this in your browser: it canonicalizes the common country aliases, lets you value-map any
+        variant to your CRM's allowed value, and flags mismatches per row. The file is never
+        uploaded.
+      </p>
+      <p><a class="btn primary cta" href="/app/">Standardize your countries in Sift, free →</a></p>
+
+      <h2>What goes wrong</h2>
+      <div class="ba">
+        <div class="ba-row ba-head"><span>In your file</span><span></span><span>What the picklist wants</span></div>
+        <div class="ba-row"><span class="ba-before">USA</span><span class="ba-arrow">→</span><span class="ba-after">United States</span></div>
+        <div class="ba-row"><span class="ba-before">U.S.A.</span><span class="ba-arrow">→</span><span class="ba-after">United States</span></div>
+        <div class="ba-row"><span class="ba-before">America</span><span class="ba-arrow">→</span><span class="ba-after">United States</span></div>
+        <div class="ba-row"><span class="ba-before">CA</span><span class="ba-arrow">→</span><span class="ba-after">Canada</span></div>
+      </div>
+      <p>
+        Each of these rows looks correct to a human, but the picklist only accepts one exact string.
+        Anything else is rejected or imported blank, and a 5,000-row list can fail on hundreds of
+        rows that differ only in spelling.
+      </p>
+
+      <h2>The manual fix</h2>
+      <ol>
+        <li>Build a find-and-replace mapping of every spelling you see ("USA", "US", "U.S.", "America") to the one value your CRM allows.</li>
+        <li>Watch the case and punctuation: "usa", "U.S.A.", and "U S A" are all different strings to a plain find-and-replace, and it's easy to miss one.</li>
+        <li>Repeat for every country in the file, not just the United States, because "UK", "Britain", and "England" have the same problem.</li>
+        <li>Redo the whole mapping the next time you import, because the next export brings the same messy variants back.</li>
+      </ol>
+
+      <h2>The Sift fix</h2>
+      <ol>
+        <li>Drop your CSV or Excel file into <a href="/">Sift</a>. It runs in your browser; the file is never uploaded.</li>
+        <li>Sift <strong>canonicalizes the common country aliases</strong> automatically: USA, US, U.S., America, and United States of America all become United States; CA and Canada become Canada, and so on.</li>
+        <li><strong>Value-map any spelling</strong> that's specific to your list to your CRM's exact allowed value, so nothing is left to guess.</li>
+        <li><strong>Check against the picklist:</strong> map your file to your CRM's Country template and Sift compares the column to the allowed values, flagging every mismatch per row before you import.</li>
+        <li>Review each change with a <strong>before/after diff</strong>, then export a clean CSV ready to import.</li>
+      </ol>
+
+      <div class="note">
+        Everything runs locally in your browser. Your contact and account data never leaves your
+        device, so it's safe for lists you couldn't paste into a web tool or an AI chatbot.
+      </div>
+
+      <h2>What Sift can't fix</h2>
+      <p>
+        Honesty matters here: every CRM picklist has its own exact required spelling, so you still
+        need to map to your target's allowed value. Sift standardizes the common aliases and any
+        variants you configure, but it will not guess an ambiguous or obscure place name. If a value
+        could mean more than one country, or it's a place Sift doesn't recognize, it flags the row for
+        you rather than picking a spelling on your behalf.
+      </p>
+
+      <h2>Related guides</h2>
+      <div class="related">
+        <a href="/salesforce-restricted-picklist-error/">Salesforce: bad value for a restricted picklist</a>
+        <a href="/format-uk-postcodes/">Format UK postcodes for a CRM import</a>
+        <a href="/prepare-a-list-for-crm-import/">Prepare a list for a CRM import</a>
+        <a href="/how-to-clean-a-csv-for-salesforce/">Clean a CSV before importing into Salesforce</a>
+        <a href="/guides/">All guides</a>
+      </div>
+
+      <footer class="foot">
+<a class="by" href="https://heyife.io" aria-label="By heyife">by <svg class="hm" viewBox="80 80 520 180" role="img" aria-label="heyife" shape-rendering="crispEdges"><g class="lh" fill="#ecebe6"><rect x="80" y="80" width="20" height="20"/><rect x="80" y="100" width="20" height="20"/><rect x="80" y="120" width="60" height="20"/><rect x="80" y="140" width="20" height="20"/><rect x="140" y="140" width="20" height="20"/><rect x="80" y="160" width="20" height="20"/><rect x="140" y="160" width="20" height="20"/><rect x="80" y="180" width="20" height="20"/><rect x="140" y="180" width="20" height="20"/><rect x="80" y="200" width="20" height="20"/><rect x="140" y="200" width="20" height="20"/></g><g class="lo" fill="#ecebe6"><rect x="460" y="80" width="40" height="20"/><rect x="440" y="100" width="20" height="20"/><rect x="200" y="120" width="40" height="20"/><rect x="280" y="120" width="20" height="20"/><rect x="340" y="120" width="20" height="20"/><rect x="420" y="120" width="80" height="20"/><rect x="540" y="120" width="40" height="20"/><rect x="180" y="140" width="20" height="20"/><rect x="240" y="140" width="20" height="20"/><rect x="280" y="140" width="20" height="20"/><rect x="340" y="140" width="20" height="20"/><rect x="440" y="140" width="20" height="20"/><rect x="520" y="140" width="20" height="20"/><rect x="580" y="140" width="20" height="20"/><rect x="180" y="160" width="80" height="20"/><rect x="280" y="160" width="20" height="20"/><rect x="340" y="160" width="20" height="20"/><rect x="440" y="160" width="20" height="20"/><rect x="520" y="160" width="80" height="20"/><rect x="180" y="180" width="20" height="20"/><rect x="280" y="180" width="20" height="20"/><rect x="340" y="180" width="20" height="20"/><rect x="440" y="180" width="20" height="20"/><rect x="520" y="180" width="20" height="20"/><rect x="200" y="200" width="60" height="20"/><rect x="300" y="200" width="60" height="20"/><rect x="440" y="200" width="20" height="20"/><rect x="540" y="200" width="60" height="20"/><rect x="340" y="220" width="20" height="20"/><rect x="300" y="240" width="40" height="20"/></g><g class="li" fill="#ecebe6"><rect x="380" y="120" width="20" height="20"/><rect x="380" y="140" width="20" height="20"/><rect x="380" y="160" width="20" height="20"/><rect x="380" y="180" width="20" height="20"/><rect x="380" y="200" width="20" height="20"/><g class="ld" fill="#ff7a45"><rect x="380" y="80" width="20" height="20"/></g></g></svg></a>
+<span class="links"><a href="/docs/">Docs</a><a href="/proof/">Proof</a><a href="https://github.com/heyifebuilds/sift">GitHub</a><a href="/guides/">Guides</a><a href="/llms.txt">llms.txt</a><a href="/privacy/">Privacy</a><a href="/terms/">Terms</a></span>
+</footer>
+    </div>
+    <script src="/site.js" defer></script>
+  </body>
+</html>

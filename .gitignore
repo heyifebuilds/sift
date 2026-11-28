@@ -1,0 +1,15 @@
+node_modules
+dist
+.node
+.DS_Store
+*.local
+.vercel
+
+# secrets (never commit real env files; .env.example is the tracked template)
+.env
+.env.*
+!.env.example
+
+# built agent tool (npm run agent:build) and local MCP config with machine paths
+dist-agent
+.mcp.json

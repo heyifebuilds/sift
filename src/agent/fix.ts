@@ -1,0 +1,475 @@
+import { createHash } from "node:crypto";
+import { existsSync, readFileSync, writeFileSync } from "node:fs";
+import { basename, dirname, extname, join, resolve } from "node:path";
+import Papa from "papaparse";
+import { isBlank } from "../lib/normalize";
+import { normalizeMatrix } from "../lib/parse";
+import type { Dataset } from "../lib/types";
+import { encodeCell, scanCsv, spliceText, type CellSpan } from "./csvspans";
+import { ukPhone, type FormatChecker } from "./formats";
+import { columnIndex } from "./read";
+import type { Rules } from "./types";
+
+// Slices 4 and 5: one fix, run as a dry run, then applied to a new file with a
+// receipt, and undone from that receipt. Only the phone format fix exists in
+// this build. The input file is never written to.
+
+type FixDef = { column: string; checker: FormatChecker; label: string };
+
+const FIXES: Record<string, FixDef> = {
+  phone: { column: "phone", checker: ukPhone, label: "UK phone format" },
+};
+
+export const SUPPORTED_FIXES = Object.keys(FIXES);
+
+const sha256 = (b: Buffer | string) => createHash("sha256").update(b).digest("hex");
+const pct = (x: number) => `${(Math.round(x * 1000) / 10).toFixed(1)}%`;
+const mask = (v: string) => v.replace(/\d/g, "9");
+
+// --- Shared planning -------------------------------------------------------
+
+type Loaded = {
+  path: string;
+  bytes: Buffer;
+  sha: string;
+  bom: string;
+  body: string; // text after any BOM
+  ds: Dataset;
+  spans: CellSpan[][]; // header first, offsets into body
+};
+
+function load(path: string): Loaded {
+  const abs = resolve(path);
+  let bytes: Buffer;
+  try {
+    bytes = readFileSync(abs);
+  } catch {
+    throw new Error(`Could not read the file at ${abs}.`);
+  }
+  const text = bytes.toString("utf8");
+  if (!Buffer.from(text, "utf8").equals(bytes)) {
+    throw new Error("The file is not valid UTF-8, so Sift cannot promise a byte-for-byte undo. Nothing was changed.");
+  }
+  const bom = text.charCodeAt(0) === 0xfeff ? "﻿" : "";
+  const body = text.slice(bom.length);
+  const parsed = Papa.parse<string[]>(body, { skipEmptyLines: false });
+  const ds = normalizeMatrix(parsed.data as unknown[][]);
+  return { path: abs, bytes, sha: sha256(bytes), bom, body, ds, spans: scanCsv(body) };
+}
+
+export type PlannedChange = {
+  /** 1-based data row: row 1 is the line after the header. */
+  row: number;
+  recordId: string | null;
+  oldValue: string;
+  newValue: string;
+  oldRaw: string;
+  newRaw: string;
+  start: number;
+  end: number;
+};
+
+export type PlannedFlag = { row: number; recordId: string | null; reason: string };
+
+type Plan = {
+  fix: string;
+  def: FixDef;
+  col: number;
+  rows: number;
+  changes: PlannedChange[];
+  flags: PlannedFlag[];
+  unchanged: number;
+  blank: number;
+  share: number;
+  limit: number | null;
+};
+
+function resolveFix(fix: string, rules: Rules): FixDef {
+  const def = FIXES[fix];
+  if (!def) throw new Error(`Sift has no fix called ${fix}. Fixes in this build: ${SUPPORTED_FIXES.join(", ")}.`);
+  const handsOff = (rules.hands_off ?? []).map((f) => f.toLowerCase());
+  if (handsOff.includes(def.column.toLowerCase())) {
+    throw new Error(`The rules file lists ${def.column} as hands-off, so Sift will not edit it.`);
+  }
+  return def;
+}
+
+function plan(file: Loaded, fix: string, rules: Rules): Plan {
+  const def = resolveFix(fix, rules);
+  const col = columnIndex(file.ds, def.column);
+  if (col === -1) {
+    throw new Error(`The file has no column called ${def.column}. Columns are: ${file.ds.columns.join(", ")}.`);
+  }
+  const idCol = rules.row_id_field ? columnIndex(file.ds, rules.row_id_field) : -1;
+  if (file.spans.length < file.ds.rows.length + 1) {
+    throw new Error("Sift could not line the file's cells up with its rows (is it comma-separated?). Nothing was changed.");
+  }
+
+  const changes: PlannedChange[] = [];
+  const flags: PlannedFlag[] = [];
+  let unchanged = 0;
+  let blank = 0;
+  file.ds.rows.forEach((r, i) => {
+    const value = r[col] ?? "";
+    const span = file.spans[i + 1]?.[col];
+    const recordId = idCol === -1 ? null : r[idCol] ?? null;
+    if (isBlank(value)) { blank++; return; }
+    const verdict = def.checker.check(value);
+    if (verdict.status === "standard") { unchanged++; return; }
+    if (verdict.status === "flag") { flags.push({ row: i + 1, recordId, reason: verdict.reason }); return; }
+    // Safety: the cell we will splice must hold exactly the value we checked.
+    if (!span || span.value !== value) {
+      throw new Error(`Row ${i + 1}: Sift could not locate the ${def.column} cell safely. Nothing was changed.`);
+    }
+    changes.push({
+      row: i + 1,
+      recordId,
+      oldValue: value,
+      newValue: verdict.fixed,
+      oldRaw: file.body.slice(span.start, span.end),
+      newRaw: encodeCell(verdict.fixed),
+      start: span.start,
+      end: span.end,
+    });
+  });
+  const rows = file.ds.rows.length;
+  const limit = rules.guardrails?.stop_if_share_of_rows_changed_over ?? null;
+  return { fix, def, col, rows, changes, flags, unchanged, blank, share: rows === 0 ? 0 : changes.length / rows, limit };
+}
+
+function dryRunIdFor(file: Loaded, fix: string): string {
+  return `dry_${sha256(`dry-run\n${fix}\n${file.sha}`).slice(0, 16)}`;
+}
+
+function receiptIdFor(file: Loaded, fix: string): string {
+  return `rcpt_${sha256(`receipt\n${fix}\n${file.sha}`).slice(0, 16)}`;
+}
+
+function guardrailMessage(share: number, limit: number): string {
+  return `This fix would change ${pct(share)} of rows, over the ${pct(limit)} limit in the rules file. Sift stopped. To run it anyway, raise the limit for this job only by passing maxShareChanged.`;
+}
+
+// --- Slice 4: dry run ------------------------------------------------------
+
+export type DryRunResult = {
+  status: "dry_run";
+  dryRunId: string;
+  file: string;
+  fix: string;
+  column: string;
+  standardForm: string;
+  rowsIn: number;
+  wouldChange: number;
+  flagged: number;
+  alreadyFine: number;
+  blank: number;
+  shareChanged: number;
+  shareChangedPct: string;
+  guardrail: { limit: number | null; wouldStop: boolean; message: string | null };
+  /** What kinds of value would change, digits masked as 9. Never real values. */
+  changePatterns: Array<{ from: string; to: string; rows: number }>;
+  /** Rows that need a person, by row number and row ID. Capped at 50. */
+  flaggedRows: PlannedFlag[];
+  flaggedRowsTruncated: boolean;
+  filesWritten: [];
+};
+
+const MAX_FLAGGED_ROWS = 50;
+
+export function dryRunFix(path: string, fix: string, rules: Rules = {}): DryRunResult {
+  const file = load(path);
+  const p = plan(file, fix, rules);
+  const patterns = new Map<string, { from: string; to: string; rows: number }>();
+  for (const c of p.changes) {
+    const from = mask(c.oldValue);
+    const to = mask(c.newValue);
+    const key = `${from}\u0000${to}`;
+    const hit = patterns.get(key);
+    if (hit) hit.rows++;
+    else patterns.set(key, { from, to, rows: 1 });
+  }
+  const wouldStop = p.limit !== null && p.share > p.limit;
+  return {
+    status: "dry_run",
+    dryRunId: dryRunIdFor(file, fix),
+    file: file.path,
+    fix,
+    column: p.def.column,
+    standardForm: p.def.checker.name,
+    rowsIn: p.rows,
+    wouldChange: p.changes.length,
+    flagged: p.flags.length,
+    alreadyFine: p.unchanged,
+    blank: p.blank,
+    shareChanged: Math.round(p.share * 10000) / 10000,
+    shareChangedPct: pct(p.share),
+    guardrail: {
+      limit: p.limit,
+      wouldStop,
+      message: wouldStop ? guardrailMessage(p.share, p.limit!) : null,
+    },
+    changePatterns: [...patterns.values()].sort((a, b) => b.rows - a.rows || a.from.localeCompare(b.from)),
+    flaggedRows: p.flags.slice(0, MAX_FLAGGED_ROWS),
+    flaggedRowsTruncated: p.flags.length > MAX_FLAGGED_ROWS,
+    filesWritten: [],
+  };
+}
+
+// --- Slice 5: apply with a receipt -----------------------------------------
+
+export type ApplyOptions = {
+  /** The dryRunId from a dry run of this same file and fix. Required when the
+   * rules say the first run is report only. */
+  dryRunId?: string;
+  /** Raise the share-of-rows limit for this job only, 0 to 1. The rules file
+   * is not changed. */
+  maxShareChanged?: number;
+};
+
+export type Receipt = {
+  receiptId: string;
+  kind: "sift-fix-receipt";
+  version: 1;
+  appliedAt: string;
+  fix: string;
+  column: string;
+  standardForm: string;
+  input: { path: string; sha256: string; rows: number };
+  output: { path: string; sha256: string; rows: number };
+  rowsChanged: number;
+  rowsFlagged: number;
+  shareChanged: number;
+  limitUsed: number | null;
+  limitRaisedForThisJob: boolean;
+  guardrails: string[];
+  changes: Array<{ row: number; recordId: string | null; column: string; old: string; new: string; oldRaw: string; newRaw: string }>;
+  flagged: PlannedFlag[];
+};
+
+export type ApplyResult =
+  | {
+      status: "stopped";
+      reason: string;
+      file: string;
+      fix: string;
+      rowsIn: number;
+      wouldChange: number;
+      shareChanged: number;
+      shareChangedPct: string;
+      limit: number | null;
+      filesWritten: [];
+    }
+  | {
+      status: "applied";
+      receiptId: string;
+      receiptPath: string;
+      outputPath: string;
+      file: string;
+      fix: string;
+      rowsIn: number;
+      rowsOut: number;
+      rowsChanged: number;
+      rowsFlagged: number;
+      shareChanged: number;
+      shareChangedPct: string;
+      limitUsed: number | null;
+      limitRaisedForThisJob: boolean;
+      filesWritten: string[];
+    };
+
+function outputPaths(inputPath: string, fix: string, receiptId: string) {
+  const dir = dirname(inputPath);
+  const ext = extname(inputPath) || ".csv";
+  const base = basename(inputPath, extname(inputPath));
+  const tag = receiptId.slice(5, 13);
+  return {
+    output: join(dir, `${base}.sift-${fix}-${tag}${ext}`),
+    receipt: join(dir, `${base}.sift-${fix}-${tag}.receipt.json`),
+    restored: join(dir, `${base}.sift-undo-${tag}${ext}`),
+  };
+}
+
+/** Write a new file, never over the input, and never over a different file. */
+function writeNew(path: string, data: Buffer | string, forbidden: string[]): void {
+  if (forbidden.includes(resolve(path))) throw new Error("Internal error: refused to overwrite the input file.");
+  if (existsSync(path)) {
+    const current = readFileSync(path);
+    const next = typeof data === "string" ? Buffer.from(data, "utf8") : data;
+    if (current.equals(next)) return; // same bytes already there: nothing to do
+    throw new Error(`${path} already exists with different contents. Sift will not overwrite it. Move it and run again.`);
+  }
+  writeFileSync(path, data);
+}
+
+export function applyFix(path: string, fix: string, rules: Rules = {}, options: ApplyOptions = {}): ApplyResult {
+  const file = load(path);
+  const p = plan(file, fix, rules);
+  const stopped = (reason: string): ApplyResult => ({
+    status: "stopped",
+    reason,
+    file: file.path,
+    fix,
+    rowsIn: p.rows,
+    wouldChange: p.changes.length,
+    shareChanged: Math.round(p.share * 10000) / 10000,
+    shareChangedPct: pct(p.share),
+    limit: p.limit,
+    filesWritten: [],
+  });
+
+  // Guardrail: the first run is report only. Applying needs the ID from a dry
+  // run of these exact bytes, which also proves the file has not changed since.
+  if (rules.guardrails?.report_only_on_first_run) {
+    if (!options.dryRunId) {
+      return stopped("The rules say the first run is report only. Run the dry run first, then apply with its dryRunId.");
+    }
+    if (options.dryRunId !== dryRunIdFor(file, fix)) {
+      return stopped("That dryRunId does not match this file and fix. The file may have changed since the dry run. Run the dry run again.");
+    }
+  }
+
+  // Guardrail: share of rows changed.
+  let limit = p.limit;
+  let raised = false;
+  if (options.maxShareChanged !== undefined) {
+    const m = options.maxShareChanged;
+    if (typeof m !== "number" || Number.isNaN(m) || m < 0 || m > 1) {
+      throw new Error("maxShareChanged must be a number from 0 to 1, e.g. 0.25 for 25%.");
+    }
+    raised = limit === null || m > limit;
+    limit = m;
+  }
+  if (limit !== null && p.share > limit) {
+    return stopped(raised || options.maxShareChanged !== undefined
+      ? `This fix would change ${pct(p.share)} of rows, over the ${pct(limit)} limit set for this job. Sift stopped.`
+      : guardrailMessage(p.share, limit));
+  }
+
+  // Build the new file by splicing only the changed cells.
+  const newBody = spliceText(file.body, p.changes.map((c) => ({ start: c.start, end: c.end, text: c.newRaw })));
+  const outBytes = Buffer.from(file.bom + newBody, "utf8");
+
+  // Verify before writing: same row count, only the fixed column changed, and
+  // hands-off fields untouched.
+  const check = normalizeMatrix(Papa.parse<string[]>(newBody, { skipEmptyLines: false }).data as unknown[][]);
+  if (check.rows.length !== p.rows) throw new Error("Internal check failed: row count changed. Nothing was written.");
+  const handsOff = new Set((rules.hands_off ?? []).map((h) => columnIndex(file.ds, h)).filter((i) => i !== -1));
+  const changedRows = new Set(p.changes.map((c) => c.row - 1));
+  for (let r = 0; r < p.rows; r++) {
+    for (let c = 0; c < file.ds.columns.length; c++) {
+      const before = file.ds.rows[r][c] ?? "";
+      const after = check.rows[r][c] ?? "";
+      if (before === after) continue;
+      if (c !== p.col || !changedRows.has(r) || handsOff.has(c)) {
+        throw new Error(`Internal check failed: row ${r + 1} column ${file.ds.columns[c]} changed unexpectedly. Nothing was written.`);
+      }
+    }
+  }
+
+  const receiptId = receiptIdFor(file, fix);
+  const paths = outputPaths(file.path, fix, receiptId);
+  const guardrails = [
+    "never_delete_rows: rows in equals rows out",
+    "never_edit_hands_off_fields: only the fixed column changed",
+    "never_overwrite_input: output written to a new file",
+  ];
+  if (rules.guardrails?.report_only_on_first_run) guardrails.push("report_only_on_first_run: dry run ID matched");
+  if (limit !== null) guardrails.push(`stop_if_share_of_rows_changed_over: ${pct(p.share)} within ${pct(limit)}${raised ? " (raised for this job)" : ""}`);
+
+  const receipt: Receipt = {
+    receiptId,
+    kind: "sift-fix-receipt",
+    version: 1,
+    appliedAt: new Date().toISOString(),
+    fix,
+    column: p.def.column,
+    standardForm: p.def.checker.name,
+    input: { path: file.path, sha256: file.sha, rows: p.rows },
+    output: { path: paths.output, sha256: sha256(outBytes), rows: check.rows.length },
+    rowsChanged: p.changes.length,
+    rowsFlagged: p.flags.length,
+    shareChanged: Math.round(p.share * 10000) / 10000,
+    limitUsed: limit,
+    limitRaisedForThisJob: raised,
+    guardrails,
+    changes: p.changes.map((c) => ({
+      row: c.row, recordId: c.recordId, column: p.def.column,
+      old: c.oldValue, new: c.newValue, oldRaw: c.oldRaw, newRaw: c.newRaw,
+    })),
+    flagged: p.flags,
+  };
+
+  writeNew(paths.output, outBytes, [file.path]);
+  // A re-run on the same input gives the same output; keep the first receipt.
+  if (!existsSync(paths.receipt)) writeNew(paths.receipt, JSON.stringify(receipt, null, 2) + "\n", [file.path]);
+
+  return {
+    status: "applied",
+    receiptId,
+    receiptPath: paths.receipt,
+    outputPath: paths.output,
+    file: file.path,
+    fix,
+    rowsIn: p.rows,
+    rowsOut: check.rows.length,
+    rowsChanged: p.changes.length,
+    rowsFlagged: p.flags.length,
+    shareChanged: receipt.shareChanged,
+    shareChangedPct: pct(p.share),
+    limitUsed: limit,
+    limitRaisedForThisJob: raised,
+    filesWritten: [paths.output, paths.receipt],
+  };
+}
+
+// --- Slice 5: undo ---------------------------------------------------------
+
+export type UndoResult = {
+  status: "undone";
+  receiptId: string;
+  restoredPath: string;
+  rowsRestored: number;
+  /** True when the restored file is byte for byte the original input. */
+  matchesOriginal: boolean;
+  originalSha256: string;
+  restoredSha256: string;
+  filesWritten: string[];
+};
+
+export function undoFix(receiptPath: string): UndoResult {
+  let receipt: Receipt;
+  try {
+    receipt = JSON.parse(readFileSync(resolve(receiptPath), "utf8"));
+  } catch {
+    throw new Error(`Could not read a receipt at ${receiptPath}.`);
+  }
+  if (receipt.kind !== "sift-fix-receipt") throw new Error(`${receiptPath} is not a Sift receipt.`);
+
+  const fixed = load(receipt.output.path);
+  if (fixed.sha !== receipt.output.sha256) {
+    throw new Error("The fixed file has changed since Sift wrote it, so an exact undo is not possible. Nothing was written.");
+  }
+  const col = columnIndex(fixed.ds, receipt.column);
+  if (col === -1) throw new Error(`The fixed file has no ${receipt.column} column. Nothing was written.`);
+  const splices = receipt.changes.map((c) => {
+    const span = fixed.spans[c.row]?.[col];
+    if (!span || fixed.body.slice(span.start, span.end) !== c.newRaw) {
+      throw new Error(`Row ${c.row} does not hold the value the receipt says Sift wrote. Nothing was written.`);
+    }
+    return { start: span.start, end: span.end, text: c.oldRaw };
+  });
+  const restored = Buffer.from(fixed.bom + spliceText(fixed.body, splices), "utf8");
+  const restoredSha = sha256(restored);
+  const paths = outputPaths(receipt.input.path, receipt.fix, receipt.receiptId);
+  writeNew(paths.restored, restored, [resolve(receipt.input.path), fixed.path]);
+  return {
+    status: "undone",
+    receiptId: receipt.receiptId,
+    restoredPath: paths.restored,
+    rowsRestored: splices.length,
+    matchesOriginal: restoredSha === receipt.input.sha256,
+    originalSha256: receipt.input.sha256,
+    restoredSha256: restoredSha,
+    filesWritten: [paths.restored],
+  };
+}

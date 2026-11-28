@@ -1,0 +1,68 @@
+// Sift for agents: shared types.
+//
+// Everything Sift hands back to an agent is short and structured: counts, what
+// was flagged and why, the path of any file written, a receipt ID. Never rows.
+
+/** The rules file an agent points Sift at (see rules.companies.json). */
+export type Rules = {
+  record_type?: string;
+  /** "Today" for every date check, ISO date. */
+  as_of?: string;
+  row_id_field?: string;
+  customer_id_field?: string;
+  /** Fields that must not be blank. */
+  key_fields?: string[];
+  allowed_stages?: string[];
+  duplicates?: {
+    match_on: string[];
+    normalise?: Array<"trim" | "lowercase">;
+    action?: string;
+  };
+  /** Column name to the standard form its values should take. The value is a
+   * plain-English description; the checker is picked from a fixed list, see
+   * formats.ts. */
+  formats?: Record<string, string>;
+  /** Fields Sift must never edit. */
+  hands_off?: string[];
+  recency?: { active_needs_order_within_days?: number };
+  guardrails?: {
+    never_delete_rows?: boolean;
+    never_edit_hands_off_fields?: boolean;
+    /** 0 to 1. A fix that would change more than this share of rows stops. */
+    stop_if_share_of_rows_changed_over?: number;
+    report_only_on_first_run?: boolean;
+  };
+};
+
+/** One column's values judged against a standard form. */
+export type FormatCount = {
+  /** Which checker ran, so the agent can say what "standard" meant. */
+  standardForm: string;
+  /** Values already in standard form. Blanks are not counted either way. */
+  standard: number;
+  /** Values not in standard form (fixable + flagOnly). */
+  notStandard: number;
+  /** Not standard, and a deterministic fix exists. */
+  fixable: number;
+  /** Not standard, and no safe fix exists: report only. */
+  flagOnly: number;
+  /** Blank cells, skipped by the check. */
+  blank: number;
+};
+
+export type ProfileResult = {
+  file: string;
+  rows: number;
+  columns: number;
+  columnNames: string[];
+  /** Blank cells per column. Blank means empty after trimming. */
+  blanks: Record<string, number>;
+  /** Cells holding a blank-like token such as N/A or "-", per column. */
+  blankTokens: Record<string, number>;
+  /** Cells with stray leading, trailing or doubled spaces, per column. */
+  untrimmed: Record<string, number>;
+  /** Standard-form checks, one per column named in rules.formats. */
+  formats: Record<string, FormatCount>;
+  /** Columns named in rules.formats or key_fields that the file does not have. */
+  missingColumns: string[];
+};

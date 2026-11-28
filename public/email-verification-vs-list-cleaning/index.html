@@ -1,0 +1,140 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <meta name="theme-color" content="#0a0a0a" />
+    <title>Email verification vs list cleaning: what each does (free, in-browser)</title>
+    <meta
+      name="description"
+      content="Email verification vs list cleaning are two different jobs. List cleaning fixes how an address is written (name@gmail,com, stray spaces, casing); verification checks whether the mailbox can actually receive mail. Fix the format free in your browser first, nothing uploaded, then pay per verification only if you need deliverability."
+    />
+    <link rel="canonical" href="https://siftdata.app/email-verification-vs-list-cleaning/" />
+    <meta name="robots" content="index, follow, max-snippet:-1" />
+    <meta property="og:type" content="article" />
+    <meta property="og:url" content="https://siftdata.app/email-verification-vs-list-cleaning/" />
+    <meta property="og:title" content="Email verification vs list cleaning: what each one does" />
+    <meta property="og:description" content="List cleaning fixes how an address is written; verification checks whether it can receive mail. Fix the format free in your browser first, then verify deliverability if the campaign needs it." />
+    <link rel="stylesheet" href="/site.css" />
+    <link rel="stylesheet" href="/page.css" />
+    <link rel="icon" href="/favicon.ico" sizes="any" />
+    <link rel="icon" type="image/svg+xml" href="/favicon.svg" />
+    <link rel="apple-touch-icon" sizes="180x180" href="/apple-touch-icon.png" />
+    <link rel="manifest" href="/site.webmanifest" />
+    <meta property="og:image" content="https://siftdata.app/og-image.png" />
+    <meta name="twitter:card" content="summary_large_image" />
+    <meta name="twitter:image" content="https://siftdata.app/og-image.png" />
+    <script type="application/ld+json">
+    {
+      "@context": "https://schema.org",
+      "@type": "FAQPage",
+      "mainEntity": [
+        { "@type": "Question", "name": "What is the difference between email verification and list cleaning?", "acceptedAnswer": { "@type": "Answer", "text": "They are two different jobs. List cleaning fixes how an address is written: it repairs a comma typed for a dot in name@gmail,com, trims stray spaces, lowercases the address, and repairs garbled characters. Email verification checks whether the mailbox can actually receive mail by connecting to the mail server, and flags catch-all, disposable, and role addresses. Cleaning fixes the format; verification checks deliverability." } },
+        { "@type": "Question", "name": "Do I need email verification, or is cleaning the list enough?", "acceptedAnswer": { "@type": "Answer", "text": "If your addresses are only badly formatted, cleaning is enough and it is free. You need a verifier when the address is written correctly but the mailbox may be dead, for cold outreach, when you have a bounce-rate target, or when a platform will penalize you for bounces. The honest order is to fix the fixable for free first, then pay per verification only if the campaign needs deliverability proof." } },
+        { "@type": "Question", "name": "How do I fix email format problems in a CSV for free?", "acceptedAnswer": { "@type": "Answer", "text": "Drop the file into Sift in your browser. It repairs syntax like a comma typed for a dot and 'at'/'dot' wording, trims stray spaces, lowercases addresses, repairs mojibake, dedupes exact and fuzzy matches, and maps to your CRM's import template. It runs entirely on your device with nothing uploaded, and it is free. Sift does not verify deliverability, so use a verifier after cleaning if you need that." } },
+        { "@type": "Question", "name": "Can Sift check whether an email address is real or will bounce?", "acceptedAnswer": { "@type": "Answer", "text": "No. Sift does not and cannot do SMTP verification, catch-all or disposable detection, or bounce-risk scoring. It repairs how an address is written but does not connect to mail servers to confirm the mailbox exists. For that, use a dedicated email verification service after you have cleaned the format." } }
+      ]
+    }
+    </script>
+  </head>
+  <body>
+    <div class="wrap">
+      <header class="hdr">
+<a class="logo" href="/" aria-label="Sift home"><svg class="sm" viewBox="80 80 300 140" role="img" aria-label="Sift" shape-rendering="crispEdges"><g class="sw" fill="#ecebe6"><rect x="100" y="120" width="60" height="20"/><rect x="80" y="140" width="20" height="20"/><rect x="100" y="160" width="40" height="20"/><rect x="140" y="180" width="20" height="20"/><rect x="80" y="200" width="60" height="20"/><rect x="180" y="120" width="20" height="100"/><rect x="260" y="80" width="40" height="20"/><rect x="240" y="100" width="20" height="20"/><rect x="220" y="120" width="80" height="20"/><rect x="240" y="140" width="20" height="80"/><rect x="340" y="100" width="20" height="20"/><rect x="320" y="120" width="60" height="20"/><rect x="340" y="140" width="20" height="60"/><rect x="340" y="200" width="40" height="20"/><g class="sd" fill="#ff7a45"><rect x="180" y="80" width="20" height="20"/></g></g></svg></a>
+<nav class="hdr-nav" aria-label="Main"><a class="navl" href="/docs/">Docs</a><a class="navl" href="/proof/">Proof</a><a class="navl" href="/guides/">Guides</a><a class="navl" href="https://github.com/heyifebuilds/sift">GitHub ↗</a></nav>
+<a class="hdr-cta" href="/app/">Open cleaner</a>
+</header>
+
+      <p class="eyebrow">Comparison</p>
+      <h1>Email verification vs list cleaning: what each one does (and doesn't)</h1>
+      <p class="lede">
+        These are two different jobs, and people confuse them all the time. One fixes how an address
+        is written. The other checks whether that address can actually receive mail. List cleaning
+        repairs "name@gmail,com" into "name@gmail.com". Email verification connects to the mail
+        server to confirm the mailbox is real. You often want both, but you want them in the right
+        order, and only one of them costs money.
+      </p>
+      <p><a class="btn primary cta" href="/app/">Clean your list in Sift, free →</a></p>
+
+      <h2>What list cleaning does (Sift)</h2>
+      <p>
+        List cleaning fixes the <strong>shape of the data</strong>. Sift runs in your browser and,
+        with a before/after diff you approve, it repairs email format and syntax (a comma typed for a
+        dot in "name@gmail,com", or "name at gmail dot com" wording), trims stray leading and
+        trailing spaces, lowercases addresses so "John@X.COM" and "john@x.com" stop being treated as
+        two people, and repairs garbled characters (mojibake). It then dedupes exact and fuzzy
+        matches, merges duplicates into one record, and maps your columns to your CRM's import
+        template so the file will actually load. All deterministic, all on your device.
+      </p>
+
+      <h2>What email verification does (a verifier)</h2>
+      <p>
+        Email verification checks the <strong>reality of the mailbox</strong>. A dedicated verifier
+        (services like NeverBounce or ZeroBounce) connects to the receiving mail servers to check
+        that the mailbox actually exists, and flags catch-all domains, disposable addresses, and role
+        addresses like info@ or sales@. From that it estimates bounce risk. A perfectly written
+        address can still be dead, and only a verifier can tell you that. This is SMTP deliverability
+        verification, and it is not something Sift does or can claim to do.
+      </p>
+
+      <div class="ba">
+        <div class="ba-row ba-head"><span>The problem</span><span></span><span>Which tool fixes it</span></div>
+        <div class="ba-row"><span class="ba-before">name@gmail,com (comma for a dot)</span><span class="ba-arrow">→</span><span class="ba-after">List cleaning (Sift) repairs the syntax</span></div>
+        <div class="ba-row"><span class="ba-before">Perfectly formatted, but a dead mailbox</span><span class="ba-arrow">→</span><span class="ba-after">Only a verifier catches it</span></div>
+        <div class="ba-row"><span class="ba-before">John@X.COM casing / stray spaces</span><span class="ba-arrow">→</span><span class="ba-after">List cleaning (Sift) lowercases and trims</span></div>
+        <div class="ba-row"><span class="ba-before">Catch-all domain, disposable, bounce risk</span><span class="ba-arrow">→</span><span class="ba-after">Only a verifier flags it</span></div>
+      </div>
+
+      <h2>Use both, in order</h2>
+      <p>
+        The practical workflow is simple: <strong>clean the format for free first, then verify
+        deliverability if the campaign needs it.</strong> Cleaning first is worth doing even if you
+        plan to verify, because a verifier bills you per address. Sending it "name@gmail,com" wastes a
+        credit on an address that was never going to resolve; fix the typo for free, drop the exact
+        and fuzzy duplicates, and you send the verifier fewer, cleaner addresses. Then, if you have a
+        real deliverability need, pay per verification on what's left.
+      </p>
+      <ol>
+        <li><strong>Clean the format in Sift</strong>, free and in your browser: repair syntax, trim spaces, lowercase, fix mojibake, dedupe, and map to your CRM template.</li>
+        <li><strong>Verify deliverability with a verifier</strong>, per address, only if the campaign actually needs proof the mailbox is live.</li>
+      </ol>
+
+      <div class="note">
+        Privacy note: Sift is a static web app with no backend. Your file is processed entirely on
+        your device, which you can verify by disconnecting your internet after the page loads; the
+        cleaning still works. A verifier, by design, has to reach out to mail servers, so it works
+        differently; Sift's format-repair step never sends your list anywhere.
+      </div>
+
+      <h2>When you need a verifier, not Sift</h2>
+      <p>
+        Sift does not, and cannot, do SMTP verification. If your job is to know whether an address is
+        live, Sift is the wrong tool and a verifier is the right one. Reach for a verifier when:
+      </p>
+      <ul>
+        <li>You're doing <strong>cold outreach</strong> to addresses you didn't collect yourself and can't trust to be live.</li>
+        <li>You have a <strong>bounce-rate target</strong> from your email platform and need to stay under it.</li>
+        <li>You need to <strong>confirm a mailbox is actually live</strong>, or flag catch-all, disposable, and role addresses, before you send.</li>
+      </ul>
+      <p>
+        Sift's honest lane is the format half: it fixes how the address is written and gets the file
+        import-ready, for free. When you need to know whether mail will land, that's a verifier's job.
+      </p>
+
+      <h2>Related guides</h2>
+      <div class="related">
+        <a href="/salesforce-invalid-email-address/">Salesforce says "invalid email address" on import</a>
+        <a href="/mailchimp-contacts-didnt-import/">Why your Mailchimp contacts didn't import</a>
+        <a href="/remove-duplicates-csv/">Remove duplicates from a CSV</a>
+        <a href="/prepare-a-list-for-crm-import/">Prepare a list for a CRM import</a>
+        <a href="/guides/">All guides</a>
+      </div>
+
+      <footer class="foot">
+<a class="by" href="https://heyife.io" aria-label="By heyife">by <svg class="hm" viewBox="80 80 520 180" role="img" aria-label="heyife" shape-rendering="crispEdges"><g class="lh" fill="#ecebe6"><rect x="80" y="80" width="20" height="20"/><rect x="80" y="100" width="20" height="20"/><rect x="80" y="120" width="60" height="20"/><rect x="80" y="140" width="20" height="20"/><rect x="140" y="140" width="20" height="20"/><rect x="80" y="160" width="20" height="20"/><rect x="140" y="160" width="20" height="20"/><rect x="80" y="180" width="20" height="20"/><rect x="140" y="180" width="20" height="20"/><rect x="80" y="200" width="20" height="20"/><rect x="140" y="200" width="20" height="20"/></g><g class="lo" fill="#ecebe6"><rect x="460" y="80" width="40" height="20"/><rect x="440" y="100" width="20" height="20"/><rect x="200" y="120" width="40" height="20"/><rect x="280" y="120" width="20" height="20"/><rect x="340" y="120" width="20" height="20"/><rect x="420" y="120" width="80" height="20"/><rect x="540" y="120" width="40" height="20"/><rect x="180" y="140" width="20" height="20"/><rect x="240" y="140" width="20" height="20"/><rect x="280" y="140" width="20" height="20"/><rect x="340" y="140" width="20" height="20"/><rect x="440" y="140" width="20" height="20"/><rect x="520" y="140" width="20" height="20"/><rect x="580" y="140" width="20" height="20"/><rect x="180" y="160" width="80" height="20"/><rect x="280" y="160" width="20" height="20"/><rect x="340" y="160" width="20" height="20"/><rect x="440" y="160" width="20" height="20"/><rect x="520" y="160" width="80" height="20"/><rect x="180" y="180" width="20" height="20"/><rect x="280" y="180" width="20" height="20"/><rect x="340" y="180" width="20" height="20"/><rect x="440" y="180" width="20" height="20"/><rect x="520" y="180" width="20" height="20"/><rect x="200" y="200" width="60" height="20"/><rect x="300" y="200" width="60" height="20"/><rect x="440" y="200" width="20" height="20"/><rect x="540" y="200" width="60" height="20"/><rect x="340" y="220" width="20" height="20"/><rect x="300" y="240" width="40" height="20"/></g><g class="li" fill="#ecebe6"><rect x="380" y="120" width="20" height="20"/><rect x="380" y="140" width="20" height="20"/><rect x="380" y="160" width="20" height="20"/><rect x="380" y="180" width="20" height="20"/><rect x="380" y="200" width="20" height="20"/><g class="ld" fill="#ff7a45"><rect x="380" y="80" width="20" height="20"/></g></g></svg></a>
+<span class="links"><a href="/docs/">Docs</a><a href="/proof/">Proof</a><a href="https://github.com/heyifebuilds/sift">GitHub</a><a href="/guides/">Guides</a><a href="/llms.txt">llms.txt</a><a href="/privacy/">Privacy</a><a href="/terms/">Terms</a></span>
+</footer>
+    </div>
+    <script src="/site.js" defer></script>
+  </body>
+</html>

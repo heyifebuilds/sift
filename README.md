@@ -1,0 +1,72 @@
+# Sift
+
+The data tool your agent can't fudge.
+
+Sift audits and cleans customer data files. It works two ways:
+
+- **With your agent.** A local MCP server with six tools. Your agent sends file
+  paths; Sift counts, fixes and proves it, and sends back counts, flagged row
+  IDs and a receipt ID. The rows never pass through the model.
+- **By hand.** A browser app at [siftdata.app/app](https://siftdata.app/app/).
+  Drop a CSV, Excel or PDF, approve each fix, download a clean file. Nothing is
+  uploaded.
+
+No AI runs inside Sift. The same file always gives the same answer.
+
+## Use it with Claude
+
+Needs Node 18 or newer.
+
+```bash
+git clone https://github.com/heyifebuilds/sift
+cd sift
+npm install
+npm run agent:build
+```
+
+Then point Claude at `dist-agent/sift-mcp.mjs`. Full steps for Claude Code and
+Claude Desktop: [docs/agents.md](docs/agents.md).
+
+Built and tested with Claude Code. Other MCP clients should work.
+
+## The tools
+
+| Tool | What it gives back | Writes files |
+| --- | --- | --- |
+| `sift_profile` | Rows, columns, blanks, values not in standard form | No |
+| `sift_count` | Duplicates, blank key fields, values not on an allowed list | No |
+| `sift_match` | Two files joined, match rate, checks across the join | No |
+| `sift_fix_dry_run` | What a fix would change and flag | No |
+| `sift_fix_apply` | A new file next to yours, and a receipt | Yes, never over yours |
+| `sift_fix_undo` | The original back, checked byte for byte | Yes, a restored copy |
+
+## Guardrails
+
+- Never deletes a row. Duplicates are marked, not removed.
+- Never edits a field the rules file marks hands-off.
+- Never writes over your file.
+- Always a dry run first, on the exact file you apply to.
+- Stops if a fix would change too many rows, and says why.
+
+What counts as complete, allowed or hands-off lives in a rules file, one per
+record type. See [rules.companies.json](rules.companies.json).
+
+## Proof
+
+`test-data/` holds fake files and [ANSWERS.md](test-data/ANSWERS.md), the
+numbers Sift must hit. The tests check every one.
+
+```bash
+npm test
+```
+
+## Run the website
+
+```bash
+npm install
+npm run dev    # http://localhost:3003
+```
+
+## Licence
+
+MIT. Part of [Constellations](https://heyife.io), a library of tools by heyife.

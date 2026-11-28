@@ -1,0 +1,73 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <meta name="theme-color" content="#0a0a0a" />
+    <title>How to score and qualify a lead list (without a black box)</title>
+    <meta name="description" content="Score and qualify a lead or contact list deterministically in your browser: build a persona from weighted rules (seniority, role, industry, recency, target accounts), get a transparent Lead Score and a plain-English reason per lead, then extract the range you want. Free, nothing uploaded." />
+    <link rel="canonical" href="https://siftdata.app/score-and-qualify-leads/" />
+    <meta name="robots" content="index, follow, max-snippet:-1" />
+    <meta property="og:type" content="article" />
+    <meta property="og:url" content="https://siftdata.app/score-and-qualify-leads/" />
+    <meta property="og:title" content="How to score and qualify a lead list (without a black box)" />
+    <meta property="og:description" content="Build a persona from weighted rules and get a transparent Lead Score plus a reason for every lead. Deterministic, no AI, in your browser." />
+    <link rel="stylesheet" href="/site.css" />
+    <link rel="stylesheet" href="/page.css" />
+    <link rel="icon" href="/favicon.ico" sizes="any" />
+    <link rel="icon" type="image/svg+xml" href="/favicon.svg" />
+    <link rel="apple-touch-icon" sizes="180x180" href="/apple-touch-icon.png" />
+    <link rel="manifest" href="/site.webmanifest" />
+    <meta property="og:image" content="https://siftdata.app/og-image.png" />
+    <meta name="twitter:card" content="summary_large_image" />
+    <meta name="twitter:image" content="https://siftdata.app/og-image.png" />
+    <script type="application/ld+json">
+    {
+      "@context": "https://schema.org",
+      "@type": "FAQPage",
+      "mainEntity": [
+        { "@type": "Question", "name": "How does lead scoring in Sift work?", "acceptedAnswer": { "@type": "Answer", "text": "You build a persona from weighted rules, for example points for seniority tier, for a role keyword in the job title, for an industry, for how recently they signed up, or for being on your target-account list. Sift adds up the points each lead matches, writes a Lead Score column, and writes a Score reasons column explaining every point. It is fully deterministic: no AI, no guessing, so you can defend each number." } },
+        { "@type": "Question", "name": "Is this AI lead scoring?", "acceptedAnswer": { "@type": "Answer", "text": "No, and that is the point. Sift's scoring is a transparent rule engine you control. There is no model, no training data, and nothing is sent anywhere. The same list and the same rules always produce the same scores, and every score comes with its reasons, so it is auditable." } },
+        { "@type": "Question", "name": "Can I reuse a scoring persona on next month's list?", "acceptedAnswer": { "@type": "Answer", "text": "Yes. Save a persona and it is stored locally in your browser. Load it on the next list in one click. Sift matches the rules to the new file's columns by name, so the same qualification runs again without rebuilding it." } },
+        { "@type": "Question", "name": "How do I get just my best leads out?", "acceptedAnswer": { "@type": "Answer", "text": "After scoring, use Extract by score to keep only the rows in a score range you choose (for example 60 and above). That gives you a shortlist CSV ready to import or hand to sales." } }
+      ]
+    }
+    </script>
+  </head>
+  <body>
+    <div class="wrap">
+      <header class="hdr">
+<a class="logo" href="/" aria-label="Sift home"><svg class="sm" viewBox="80 80 300 140" role="img" aria-label="Sift" shape-rendering="crispEdges"><g class="sw" fill="#ecebe6"><rect x="100" y="120" width="60" height="20"/><rect x="80" y="140" width="20" height="20"/><rect x="100" y="160" width="40" height="20"/><rect x="140" y="180" width="20" height="20"/><rect x="80" y="200" width="60" height="20"/><rect x="180" y="120" width="20" height="100"/><rect x="260" y="80" width="40" height="20"/><rect x="240" y="100" width="20" height="20"/><rect x="220" y="120" width="80" height="20"/><rect x="240" y="140" width="20" height="80"/><rect x="340" y="100" width="20" height="20"/><rect x="320" y="120" width="60" height="20"/><rect x="340" y="140" width="20" height="60"/><rect x="340" y="200" width="40" height="20"/><g class="sd" fill="#ff7a45"><rect x="180" y="80" width="20" height="20"/></g></g></svg></a>
+<nav class="hdr-nav" aria-label="Main"><a class="navl" href="/docs/">Docs</a><a class="navl" href="/proof/">Proof</a><a class="navl" href="/guides/">Guides</a><a class="navl" href="https://github.com/heyifebuilds/sift">GitHub ↗</a></nav>
+<a class="hdr-cta" href="/app/">Open cleaner</a>
+</header>
+
+      <p class="eyebrow">Lead scoring</p>
+      <h1>How to score and qualify a lead list (without a black box)</h1>
+      <p class="lede">To score a lead list in Sift: open your CSV, go to the Score tab, start from a persona template (B2B SaaS buyer, event lead, or named accounts) or build your own rules, and Sift writes a Lead Score column plus a plain-English reason for every row. Every number is a rule you set, so you can see and defend it. Then extract the score range you want. It runs entirely in your browser, so the list is never uploaded.</p>
+      <p><a class="btn primary cta" href="/app/">Score your list in Sift →</a></p>
+
+      <h2>What lead scoring actually needs to be useful</h2>
+      <p>Most "lead scoring" is either a spreadsheet of nested IF formulas nobody can maintain, or an AI black box that spits out a number you cannot explain to your sales team. Neither survives a "why is this lead a 90?" question. Useful scoring has three properties:</p><ul><li><strong>Transparent</strong>, every point traces to a rule you set, and the reason is written next to the score.</li><li><strong>Deterministic</strong>, the same list and rules always give the same result, so it is repeatable and auditable.</li><li><strong>Private</strong>, your lead list never leaves your machine, so you can score customer data you could not paste into an online tool or a chatbot.</li></ul><p>Sift's Score tab is built to all three.</p>
+
+      <h2>Step by step</h2>
+      <ol><li><strong>Load your list</strong> (a CSV or Excel file of contacts or leads) into Sift.</li><li><strong>Open the Score tab</strong> and pick a template: <em>B2B SaaS buyer</em> (senior + revenue/ops roles at software companies), <em>Event / conference lead</em> (recent signups with a decision-making title), or <em>Named / enterprise accounts</em> (your target-account list weighted by seniority). Or build rules from scratch.</li><li><strong>Adjust the rules</strong>: point each rule at the right column, tune the keywords, seniority weights, industries, recency window, or account list, and set the points. A live preview shows the score distribution and your top leads with their reasons.</li><li><strong>Apply scoring</strong>. Sift adds a Lead Score column and a Score reasons column to every row.</li><li><strong>Extract by score</strong> to keep only the range you want, then export the shortlist.</li><li><strong>Save the persona</strong> to replay the same qualification on next month's list in one click.</li></ol>
+
+      <h2>The rule types you can combine</h2>
+      <ul><li><strong>Seniority</strong>, points per tier (C-suite, VP, Director, Manager, IC) inferred from the job title.</li><li><strong>Role keyword</strong>, points when the title contains any of your terms (revops, growth, procurement).</li><li><strong>Industry / value in a set</strong>, points when a column matches one of your allowed values.</li><li><strong>Numeric range</strong>, points when a number (deal size, company headcount, ARR) falls in a range.</li><li><strong>Recency / date window</strong>, points when a date (signed up, last active) is within N days.</li><li><strong>Target-account list</strong>, points for being on your named-account list, matched exactly or fuzzily.</li></ul>
+
+      <h2>Related guides</h2>
+      <div class="related">
+        <a href="/guide/">The full Sift guide: clean a CSV and get it import-ready</a>
+        <a href="/prepare-a-list-for-crm-import/">Prepare a list for a CRM import</a>
+        <a href="/dedupe-contacts-golden-record/">Dedupe contacts into a golden record</a>
+      </div>
+
+      <footer class="foot">
+<a class="by" href="https://heyife.io" aria-label="By heyife">by <svg class="hm" viewBox="80 80 520 180" role="img" aria-label="heyife" shape-rendering="crispEdges"><g class="lh" fill="#ecebe6"><rect x="80" y="80" width="20" height="20"/><rect x="80" y="100" width="20" height="20"/><rect x="80" y="120" width="60" height="20"/><rect x="80" y="140" width="20" height="20"/><rect x="140" y="140" width="20" height="20"/><rect x="80" y="160" width="20" height="20"/><rect x="140" y="160" width="20" height="20"/><rect x="80" y="180" width="20" height="20"/><rect x="140" y="180" width="20" height="20"/><rect x="80" y="200" width="20" height="20"/><rect x="140" y="200" width="20" height="20"/></g><g class="lo" fill="#ecebe6"><rect x="460" y="80" width="40" height="20"/><rect x="440" y="100" width="20" height="20"/><rect x="200" y="120" width="40" height="20"/><rect x="280" y="120" width="20" height="20"/><rect x="340" y="120" width="20" height="20"/><rect x="420" y="120" width="80" height="20"/><rect x="540" y="120" width="40" height="20"/><rect x="180" y="140" width="20" height="20"/><rect x="240" y="140" width="20" height="20"/><rect x="280" y="140" width="20" height="20"/><rect x="340" y="140" width="20" height="20"/><rect x="440" y="140" width="20" height="20"/><rect x="520" y="140" width="20" height="20"/><rect x="580" y="140" width="20" height="20"/><rect x="180" y="160" width="80" height="20"/><rect x="280" y="160" width="20" height="20"/><rect x="340" y="160" width="20" height="20"/><rect x="440" y="160" width="20" height="20"/><rect x="520" y="160" width="80" height="20"/><rect x="180" y="180" width="20" height="20"/><rect x="280" y="180" width="20" height="20"/><rect x="340" y="180" width="20" height="20"/><rect x="440" y="180" width="20" height="20"/><rect x="520" y="180" width="20" height="20"/><rect x="200" y="200" width="60" height="20"/><rect x="300" y="200" width="60" height="20"/><rect x="440" y="200" width="20" height="20"/><rect x="540" y="200" width="60" height="20"/><rect x="340" y="220" width="20" height="20"/><rect x="300" y="240" width="40" height="20"/></g><g class="li" fill="#ecebe6"><rect x="380" y="120" width="20" height="20"/><rect x="380" y="140" width="20" height="20"/><rect x="380" y="160" width="20" height="20"/><rect x="380" y="180" width="20" height="20"/><rect x="380" y="200" width="20" height="20"/><g class="ld" fill="#ff7a45"><rect x="380" y="80" width="20" height="20"/></g></g></svg></a>
+<span class="links"><a href="/docs/">Docs</a><a href="/proof/">Proof</a><a href="https://github.com/heyifebuilds/sift">GitHub</a><a href="/guides/">Guides</a><a href="/llms.txt">llms.txt</a><a href="/privacy/">Privacy</a><a href="/terms/">Terms</a></span>
+</footer>
+    </div>
+    <script src="/site.js" defer></script>
+  </body>
+</html>

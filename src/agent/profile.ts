@@ -1,0 +1,71 @@
+import { isBlank, isBlankToken, needsTrim } from "../lib/normalize";
+import { checkerFor } from "./formats";
+import { columnIndex, columnValues, readCsvFile } from "./read";
+import type { FormatCount, ProfileResult, Rules } from "./types";
+
+// Slice 1: look. Read a CSV and report rows, columns, blanks per column, and
+// values not in standard form. Read-only: it never changes the file and never
+// returns a row.
+
+export function profileFile(path: string, rules: Rules = {}): ProfileResult {
+  const ds = readCsvFile(path);
+
+  const blanks: Record<string, number> = {};
+  const blankTokens: Record<string, number> = {};
+  const untrimmed: Record<string, number> = {};
+  ds.columns.forEach((name, i) => {
+    const values = columnValues(ds, i);
+    blanks[name] = values.filter(isBlank).length;
+    blankTokens[name] = values.filter((v) => !isBlank(v) && isBlankToken(v)).length;
+    untrimmed[name] = values.filter(needsTrim).length;
+  });
+
+  const formats: Record<string, FormatCount> = {};
+  const missingColumns: string[] = [];
+  for (const column of Object.keys(rules.formats ?? {})) {
+    const idx = columnIndex(ds, column);
+    if (idx === -1) {
+      missingColumns.push(column);
+      continue;
+    }
+    const checker = checkerFor(column);
+    if (!checker) continue; // no checker for this column: nothing to count
+    const count: FormatCount = {
+      standardForm: checker.name,
+      standard: 0,
+      notStandard: 0,
+      fixable: 0,
+      flagOnly: 0,
+      blank: 0,
+    };
+    for (const v of columnValues(ds, idx)) {
+      if (isBlank(v)) {
+        count.blank++;
+        continue;
+      }
+      const verdict = checker.check(v);
+      if (verdict.status === "standard") count.standard++;
+      else {
+        count.notStandard++;
+        if (verdict.status === "fixable") count.fixable++;
+        else count.flagOnly++;
+      }
+    }
+    formats[column] = count;
+  }
+  for (const key of rules.key_fields ?? []) {
+    if (columnIndex(ds, key) === -1 && !missingColumns.includes(key)) missingColumns.push(key);
+  }
+
+  return {
+    file: path,
+    rows: ds.rows.length,
+    columns: ds.columns.length,
+    columnNames: ds.columns.slice(),
+    blanks,
+    blankTokens,
+    untrimmed,
+    formats,
+    missingColumns,
+  };
+}

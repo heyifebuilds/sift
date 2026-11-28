@@ -1,0 +1,127 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <meta name="theme-color" content="#0a0a0a" />
+    <title>Fix REQUIRED_FIELD_MISSING in a Salesforce import</title>
+    <meta
+      name="description"
+      content="REQUIRED_FIELD_MISSING means a row in your file has a blank or unmapped value for a field Salesforce requires, like Last Name or Company on a Lead. Here is how to find which rows and fields failed, the manual fix, and how to catch every one before you import."
+    />
+    <link rel="canonical" href="https://siftdata.app/salesforce-required-field-missing/" />
+    <meta name="robots" content="index, follow, max-snippet:-1" />
+    <meta property="og:type" content="article" />
+    <meta property="og:url" content="https://siftdata.app/salesforce-required-field-missing/" />
+    <meta property="og:title" content="Fix REQUIRED_FIELD_MISSING in a Salesforce import" />
+    <meta property="og:description" content="What the error means, how to find the failing rows and fields, the manual fix, and how to pre-flight required fields before you import." />
+    <link rel="stylesheet" href="/site.css" />
+    <link rel="stylesheet" href="/page.css" />
+    <link rel="icon" href="/favicon.ico" sizes="any" />
+    <link rel="icon" type="image/svg+xml" href="/favicon.svg" />
+    <link rel="apple-touch-icon" sizes="180x180" href="/apple-touch-icon.png" />
+    <link rel="manifest" href="/site.webmanifest" />
+    <meta property="og:image" content="https://siftdata.app/og-image.png" />
+    <meta name="twitter:card" content="summary_large_image" />
+    <meta name="twitter:image" content="https://siftdata.app/og-image.png" />
+    <script type="application/ld+json">
+    {
+      "@context": "https://schema.org",
+      "@type": "FAQPage",
+      "mainEntity": [
+        { "@type": "Question", "name": "What does REQUIRED_FIELD_MISSING mean in Salesforce?", "acceptedAnswer": { "@type": "Answer", "text": "Salesforce rejected a row because a field it requires was blank or not mapped. The error lists the field API names in brackets, for example REQUIRED_FIELD_MISSING: Required fields are missing: [LastName]. Common culprits: Last Name and Company on Leads, Last Name on Contacts, Account Name on Accounts, plus any custom field an admin marked required." } },
+        { "@type": "Question", "name": "Why do I get REQUIRED_FIELD_MISSING when the column has values?", "acceptedAnswer": { "@type": "Answer", "text": "Usually the column is not mapped to the Salesforce field, so every row imports as blank even though your file has data. Other causes: a handful of genuinely empty cells you can't see at a glance, values that are only whitespace, or a placeholder like N/A in some rows and nothing in others. Check the mapping first, then hunt the blank cells." } },
+        { "@type": "Question", "name": "How do I find which rows are missing required fields before importing?", "acceptedAnswer": { "@type": "Answer", "text": "Open the file in Sift and pick the Salesforce import template (or your own export of the target fields). Sift's readiness check lists every required field and every row where it is blank or whitespace, before you import, so the import runs clean the first time. It's free and runs in your browser, so the file is never uploaded." } }
+      ]
+    }
+    </script>
+  </head>
+  <body>
+    <div class="wrap">
+      <header class="hdr">
+<a class="logo" href="/" aria-label="Sift home"><svg class="sm" viewBox="80 80 300 140" role="img" aria-label="Sift" shape-rendering="crispEdges"><g class="sw" fill="#ecebe6"><rect x="100" y="120" width="60" height="20"/><rect x="80" y="140" width="20" height="20"/><rect x="100" y="160" width="40" height="20"/><rect x="140" y="180" width="20" height="20"/><rect x="80" y="200" width="60" height="20"/><rect x="180" y="120" width="20" height="100"/><rect x="260" y="80" width="40" height="20"/><rect x="240" y="100" width="20" height="20"/><rect x="220" y="120" width="80" height="20"/><rect x="240" y="140" width="20" height="80"/><rect x="340" y="100" width="20" height="20"/><rect x="320" y="120" width="60" height="20"/><rect x="340" y="140" width="20" height="60"/><rect x="340" y="200" width="40" height="20"/><g class="sd" fill="#ff7a45"><rect x="180" y="80" width="20" height="20"/></g></g></svg></a>
+<nav class="hdr-nav" aria-label="Main"><a class="navl" href="/docs/">Docs</a><a class="navl" href="/proof/">Proof</a><a class="navl" href="/guides/">Guides</a><a class="navl" href="https://github.com/heyifebuilds/sift">GitHub ↗</a></nav>
+<a class="hdr-cta" href="/app/">Open cleaner</a>
+</header>
+
+      <p class="eyebrow">Salesforce import errors</p>
+      <h1>Fix "REQUIRED_FIELD_MISSING: Required fields are missing"</h1>
+      <p class="lede">
+        This error means Salesforce rejected the row because a field it requires was blank or never
+        mapped. The field names in the brackets tell you which. The fix is to map the column
+        correctly and fill (or consciously exclude) the rows with blank values, before you import,
+        not one error file at a time after.
+      </p>
+      <p><a class="btn primary cta" href="/app/">Pre-flight your file in Sift, free →</a></p>
+
+      <h2>What the error looks like</h2>
+      <div class="ba">
+        <div class="ba-row ba-head"><span>Error</span><span></span><span>Meaning</span></div>
+        <div class="ba-row"><span class="ba-before">REQUIRED_FIELD_MISSING: Required fields are missing: [LastName]</span><span class="ba-arrow">→</span><span class="ba-after">A Contact/Lead row has no Last Name</span></div>
+        <div class="ba-row"><span class="ba-before">Required fields are missing: [Company]</span><span class="ba-arrow">→</span><span class="ba-after">A Lead row has no Company</span></div>
+        <div class="ba-row"><span class="ba-before">Required fields are missing: [My_Field__c]</span><span class="ba-arrow">→</span><span class="ba-after">A custom field your admin made required is blank</span></div>
+      </div>
+      <p>
+        You'll see it from both the Data Import Wizard and Data Loader; Data Loader writes the
+        failing rows to its error CSV with this message in the error column.
+      </p>
+
+      <h2>Why it happens</h2>
+      <ul>
+        <li><strong>The column was never mapped.</strong> The data is in your file, but the wizard didn't connect it to the Salesforce field, so every row arrives blank. This is the most common cause when "the column clearly has values".</li>
+        <li><strong>Some rows really are blank.</strong> A 10,000-row file with 40 missing last names looks full when you scroll it.</li>
+        <li><strong>Whitespace-only cells.</strong> A cell containing a single space isn't blank to your eye, but it is to Salesforce after trimming, or worse, it imports as a space.</li>
+        <li><strong>Standard requirements you didn't know about.</strong> Leads require Last Name and Company. Contacts require Last Name. Accounts require Account Name. Person fields split across First/Last can leave Last empty when a name was one column in the source.</li>
+        <li><strong>Org-specific required fields.</strong> Admins can mark any field required at the page-layout or validation-rule level, so two orgs reject different files.</li>
+      </ul>
+
+      <h2>The manual fix</h2>
+      <ol>
+        <li>Open the error file (Data Loader) or error rows (Import Wizard) and note the field names in brackets.</li>
+        <li>Re-run the import mapping screen and confirm each required field has a source column mapped.</li>
+        <li>In your spreadsheet, filter each required column for blanks, and remember to also filter for cells that contain only spaces, which a blank filter misses.</li>
+        <li>Fill the gaps, or split the incomplete rows into a separate file to fix later, so they don't block the clean rows.</li>
+        <li>If the missing field is one your org made required (a custom field in the brackets ending <strong>__c</strong>), ask your admin what a valid default is; guessing pollutes the org.</li>
+      </ol>
+
+      <h2>The Sift fix</h2>
+      <ol>
+        <li>Drop your CSV or Excel file into <a href="/">Sift</a>. It runs in your browser; the file is never uploaded.</li>
+        <li>Pick the built-in <strong>Salesforce template</strong> (or drop in your own field list) and map your columns; Sift suggests the obvious matches.</li>
+        <li>Run the <strong>import-readiness check</strong>. Every required field with a blank or whitespace-only value is listed, per row, before Salesforce ever sees the file. Whitespace cells are cleaned by the trim rule, so they can't masquerade as filled.</li>
+        <li>Fix inline, or export the incomplete rows as a separate "needs your eyes" list and import the clean rows now.</li>
+      </ol>
+
+      <div class="note">
+        Importing Leads with names in one column? Sift's split-column transform separates "Mary Jane
+        van der Berg" into first and last name correctly, which fixes the empty-LastName variant of
+        this error at the source.
+      </div>
+
+      <h2>What Sift can't fix</h2>
+      <p>
+        Honesty matters here: Sift checks your file, not your org. If a validation rule or
+        page-layout requirement exists only inside Salesforce and isn't in the import template you
+        map against, Sift won't know about it, add those fields to your template to catch them. And
+        it can't invent data: rows that genuinely lack a last name still need a human or a better
+        source.
+      </p>
+
+      <h2>Related guides</h2>
+      <div class="related">
+        <a href="/how-to-clean-a-csv-for-salesforce/">Clean a CSV before importing into Salesforce</a>
+        <a href="/salesforce-restricted-picklist-error/">Salesforce: bad value for a restricted picklist</a>
+        <a href="/salesforce-duplicates-detected/">Salesforce: DUPLICATES_DETECTED on import</a>
+        <a href="/salesforce-malformed-id/">Salesforce: MALFORMED_ID on import</a>
+        <a href="/prepare-a-list-for-crm-import/">Prepare a list for a CRM import</a>
+        <a href="/guides/">All guides</a>
+      </div>
+
+      <footer class="foot">
+<a class="by" href="https://heyife.io" aria-label="By heyife">by <svg class="hm" viewBox="80 80 520 180" role="img" aria-label="heyife" shape-rendering="crispEdges"><g class="lh" fill="#ecebe6"><rect x="80" y="80" width="20" height="20"/><rect x="80" y="100" width="20" height="20"/><rect x="80" y="120" width="60" height="20"/><rect x="80" y="140" width="20" height="20"/><rect x="140" y="140" width="20" height="20"/><rect x="80" y="160" width="20" height="20"/><rect x="140" y="160" width="20" height="20"/><rect x="80" y="180" width="20" height="20"/><rect x="140" y="180" width="20" height="20"/><rect x="80" y="200" width="20" height="20"/><rect x="140" y="200" width="20" height="20"/></g><g class="lo" fill="#ecebe6"><rect x="460" y="80" width="40" height="20"/><rect x="440" y="100" width="20" height="20"/><rect x="200" y="120" width="40" height="20"/><rect x="280" y="120" width="20" height="20"/><rect x="340" y="120" width="20" height="20"/><rect x="420" y="120" width="80" height="20"/><rect x="540" y="120" width="40" height="20"/><rect x="180" y="140" width="20" height="20"/><rect x="240" y="140" width="20" height="20"/><rect x="280" y="140" width="20" height="20"/><rect x="340" y="140" width="20" height="20"/><rect x="440" y="140" width="20" height="20"/><rect x="520" y="140" width="20" height="20"/><rect x="580" y="140" width="20" height="20"/><rect x="180" y="160" width="80" height="20"/><rect x="280" y="160" width="20" height="20"/><rect x="340" y="160" width="20" height="20"/><rect x="440" y="160" width="20" height="20"/><rect x="520" y="160" width="80" height="20"/><rect x="180" y="180" width="20" height="20"/><rect x="280" y="180" width="20" height="20"/><rect x="340" y="180" width="20" height="20"/><rect x="440" y="180" width="20" height="20"/><rect x="520" y="180" width="20" height="20"/><rect x="200" y="200" width="60" height="20"/><rect x="300" y="200" width="60" height="20"/><rect x="440" y="200" width="20" height="20"/><rect x="540" y="200" width="60" height="20"/><rect x="340" y="220" width="20" height="20"/><rect x="300" y="240" width="40" height="20"/></g><g class="li" fill="#ecebe6"><rect x="380" y="120" width="20" height="20"/><rect x="380" y="140" width="20" height="20"/><rect x="380" y="160" width="20" height="20"/><rect x="380" y="180" width="20" height="20"/><rect x="380" y="200" width="20" height="20"/><g class="ld" fill="#ff7a45"><rect x="380" y="80" width="20" height="20"/></g></g></svg></a>
+<span class="links"><a href="/docs/">Docs</a><a href="/proof/">Proof</a><a href="https://github.com/heyifebuilds/sift">GitHub</a><a href="/guides/">Guides</a><a href="/llms.txt">llms.txt</a><a href="/privacy/">Privacy</a><a href="/terms/">Terms</a></span>
+</footer>
+    </div>
+    <script src="/site.js" defer></script>
+  </body>
+</html>

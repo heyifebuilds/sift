@@ -1,0 +1,112 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <meta name="theme-color" content="#0a0a0a" />
+    <title>How to dedupe contacts into a golden record</title>
+    <meta
+      name="description"
+      content="Merge duplicate contacts into one golden record: match on email, phone, or a fuzzy fingerprint, then keep the most complete or most recent record and fill its blanks from the duplicates. Done in your browser with Sift."
+    />
+    <link rel="canonical" href="https://siftdata.app/dedupe-contacts-golden-record/" />
+    <meta name="robots" content="index, follow, max-snippet:-1" />
+    <meta property="og:type" content="article" />
+    <meta property="og:url" content="https://siftdata.app/dedupe-contacts-golden-record/" />
+    <meta property="og:title" content="How to dedupe contacts into a golden record" />
+    <meta property="og:description" content="Match on email, phone, or a fuzzy key, then choose which record wins and which fields survive. Free, in your browser." />
+    <link rel="stylesheet" href="/site.css" />
+    <link rel="stylesheet" href="/page.css" />
+    <link rel="icon" href="/favicon.ico" sizes="any" />
+    <link rel="icon" type="image/svg+xml" href="/favicon.svg" />
+    <link rel="apple-touch-icon" sizes="180x180" href="/apple-touch-icon.png" />
+    <link rel="manifest" href="/site.webmanifest" />
+    <meta property="og:image" content="https://siftdata.app/og-image.png" />
+    <meta name="twitter:card" content="summary_large_image" />
+    <meta name="twitter:image" content="https://siftdata.app/og-image.png" />
+    <script type="application/ld+json">
+    {
+      "@context": "https://schema.org",
+      "@type": "FAQPage",
+      "mainEntity": [
+        { "@type": "Question", "name": "What is a golden record?", "acceptedAnswer": { "@type": "Answer", "text": "A golden record is the single, best version of a contact or account, built by merging its duplicate rows: one record per person, with the most complete and correct field values kept from across the duplicates." } },
+        { "@type": "Question", "name": "How do I merge duplicate contacts into one record?", "acceptedAnswer": { "@type": "Answer", "text": "In Sift, choose a match key (email, phone, or a fuzzy name/company fingerprint), then set survivorship rules: keep the most complete or most recent record, and fill any blank fields from the duplicates. Sift merges each duplicate group into one golden record. It runs in your browser, so nothing is uploaded." } },
+        { "@type": "Question", "name": "How is fuzzy dedupe different from exact dedupe?", "acceptedAnswer": { "@type": "Answer", "text": "Exact dedupe removes rows that are identical on a key. Fuzzy dedupe also catches near-duplicates, the same person with a differently formatted phone, a typo'd email, or a name in a different case or order, by matching on a normalized fingerprint." } }
+      ]
+    }
+    </script>
+  </head>
+  <body>
+    <div class="wrap">
+      <header class="hdr">
+<a class="logo" href="/" aria-label="Sift home"><svg class="sm" viewBox="80 80 300 140" role="img" aria-label="Sift" shape-rendering="crispEdges"><g class="sw" fill="#ecebe6"><rect x="100" y="120" width="60" height="20"/><rect x="80" y="140" width="20" height="20"/><rect x="100" y="160" width="40" height="20"/><rect x="140" y="180" width="20" height="20"/><rect x="80" y="200" width="60" height="20"/><rect x="180" y="120" width="20" height="100"/><rect x="260" y="80" width="40" height="20"/><rect x="240" y="100" width="20" height="20"/><rect x="220" y="120" width="80" height="20"/><rect x="240" y="140" width="20" height="80"/><rect x="340" y="100" width="20" height="20"/><rect x="320" y="120" width="60" height="20"/><rect x="340" y="140" width="20" height="60"/><rect x="340" y="200" width="40" height="20"/><g class="sd" fill="#ff7a45"><rect x="180" y="80" width="20" height="20"/></g></g></svg></a>
+<nav class="hdr-nav" aria-label="Main"><a class="navl" href="/docs/">Docs</a><a class="navl" href="/proof/">Proof</a><a class="navl" href="/guides/">Guides</a><a class="navl" href="https://github.com/heyifebuilds/sift">GitHub ↗</a></nav>
+<a class="hdr-cta" href="/app/">Open cleaner</a>
+</header>
+
+      <p class="eyebrow">Deduplication</p>
+      <h1>How to dedupe contacts into a golden record</h1>
+      <p class="lede">
+        To merge duplicate contacts into one golden record: pick a match key (email, phone, or a
+        fuzzy fingerprint of name or company), then set survivorship rules, keep the most complete
+        or most recent record and fill its blank fields from the duplicates. Sift collapses each
+        duplicate group into a single best record, in your browser, with nothing uploaded.
+      </p>
+      <p><a class="btn primary cta" href="/app/">Dedupe your list in Sift →</a></p>
+
+      <div class="merge" role="img" aria-label="Three duplicate rows merge into one golden record">
+        <div class="merge-col">
+          <div class="merge-card">Jane Smith Â· jane@acme.com Â· (no phone)</div>
+          <div class="merge-card">Jane Smith Â· (no email) Â· +1 415 555 0100</div>
+          <div class="merge-card">J. Smith Â· jane@acme.com Â· 4155550100</div>
+        </div>
+        <div class="merge-arrow">→</div>
+        <div class="merge-col">
+          <div class="merge-card win">Jane Smith Â· jane@acme.com Â· +1 415 555 0100</div>
+        </div>
+      </div>
+
+      <h2>What a golden record is</h2>
+      <p>
+        A golden record is the single, best version of a contact or account, assembled from its
+        duplicates: one row per person, with the most complete and correct value kept for each field.
+        It is what you want in your CRM instead of three half-filled copies of the same person.
+      </p>
+
+      <h2>Match: how duplicates are found</h2>
+      <ul>
+        <li><strong>Email</strong>, the most reliable key for people.</li>
+        <li><strong>Phone</strong>, after normalization, so different formats of the same number match.</li>
+        <li><strong>Fuzzy fingerprint</strong>, for names or companies, matching "Acme, Inc." with "ACME Inc" and different word order or casing.</li>
+      </ul>
+
+      <h2>Survivorship: which record wins</h2>
+      <p>Once a duplicate group is found, survivorship rules decide the result:</p>
+      <ul>
+        <li><strong>Most complete wins</strong>, keep the record with the fewest blanks.</li>
+        <li><strong>Most recent wins</strong>, keep the newest by a date column (e.g. last activity).</li>
+        <li><strong>Fill the gaps</strong>, take any field the winner is missing from a duplicate, so no data is lost.</li>
+      </ul>
+
+      <div class="note">
+        Blank keys are never merged: contacts with no email (or no key value) stay as separate rows,
+        so unrelated people are never collapsed into one.
+      </div>
+
+      <h2>Related guides</h2>
+      <div class="related">
+        <a href="/guide/">The full Sift guide: clean a CSV and get it import-ready</a>
+        <a href="/remove-duplicates-csv/">Remove duplicates from a CSV or mailing list, free</a>
+        <a href="/fuzzy-duplicates-excel/">Find the fuzzy duplicates Excel can't see</a>
+        <a href="/how-to-clean-a-csv-for-hubspot/">Clean a CSV before importing into HubSpot</a>
+        <a href="/prepare-a-list-for-crm-import/">Prepare a list for a CRM import</a>
+      </div>
+
+      <footer class="foot">
+<a class="by" href="https://heyife.io" aria-label="By heyife">by <svg class="hm" viewBox="80 80 520 180" role="img" aria-label="heyife" shape-rendering="crispEdges"><g class="lh" fill="#ecebe6"><rect x="80" y="80" width="20" height="20"/><rect x="80" y="100" width="20" height="20"/><rect x="80" y="120" width="60" height="20"/><rect x="80" y="140" width="20" height="20"/><rect x="140" y="140" width="20" height="20"/><rect x="80" y="160" width="20" height="20"/><rect x="140" y="160" width="20" height="20"/><rect x="80" y="180" width="20" height="20"/><rect x="140" y="180" width="20" height="20"/><rect x="80" y="200" width="20" height="20"/><rect x="140" y="200" width="20" height="20"/></g><g class="lo" fill="#ecebe6"><rect x="460" y="80" width="40" height="20"/><rect x="440" y="100" width="20" height="20"/><rect x="200" y="120" width="40" height="20"/><rect x="280" y="120" width="20" height="20"/><rect x="340" y="120" width="20" height="20"/><rect x="420" y="120" width="80" height="20"/><rect x="540" y="120" width="40" height="20"/><rect x="180" y="140" width="20" height="20"/><rect x="240" y="140" width="20" height="20"/><rect x="280" y="140" width="20" height="20"/><rect x="340" y="140" width="20" height="20"/><rect x="440" y="140" width="20" height="20"/><rect x="520" y="140" width="20" height="20"/><rect x="580" y="140" width="20" height="20"/><rect x="180" y="160" width="80" height="20"/><rect x="280" y="160" width="20" height="20"/><rect x="340" y="160" width="20" height="20"/><rect x="440" y="160" width="20" height="20"/><rect x="520" y="160" width="80" height="20"/><rect x="180" y="180" width="20" height="20"/><rect x="280" y="180" width="20" height="20"/><rect x="340" y="180" width="20" height="20"/><rect x="440" y="180" width="20" height="20"/><rect x="520" y="180" width="20" height="20"/><rect x="200" y="200" width="60" height="20"/><rect x="300" y="200" width="60" height="20"/><rect x="440" y="200" width="20" height="20"/><rect x="540" y="200" width="60" height="20"/><rect x="340" y="220" width="20" height="20"/><rect x="300" y="240" width="40" height="20"/></g><g class="li" fill="#ecebe6"><rect x="380" y="120" width="20" height="20"/><rect x="380" y="140" width="20" height="20"/><rect x="380" y="160" width="20" height="20"/><rect x="380" y="180" width="20" height="20"/><rect x="380" y="200" width="20" height="20"/><g class="ld" fill="#ff7a45"><rect x="380" y="80" width="20" height="20"/></g></g></svg></a>
+<span class="links"><a href="/docs/">Docs</a><a href="/proof/">Proof</a><a href="https://github.com/heyifebuilds/sift">GitHub</a><a href="/guides/">Guides</a><a href="/llms.txt">llms.txt</a><a href="/privacy/">Privacy</a><a href="/terms/">Terms</a></span>
+</footer>
+    </div>
+    <script src="/site.js" defer></script>
+  </body>
+</html>

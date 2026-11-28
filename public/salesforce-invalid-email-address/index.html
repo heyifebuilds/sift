@@ -1,0 +1,123 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <meta name="theme-color" content="#0a0a0a" />
+    <title>Fix INVALID_EMAIL_ADDRESS in a Salesforce import, free, browser-based</title>
+    <meta
+      name="description"
+      content="INVALID_EMAIL_ADDRESS means a row's Email field is not a syntactically valid address, a comma for a dot, stray spaces, a missing top-level domain. Here is what the error looks like, the manual fix, and how Sift repairs email format in your browser, free, nothing uploaded."
+    />
+    <link rel="canonical" href="https://siftdata.app/salesforce-invalid-email-address/" />
+    <meta name="robots" content="index, follow, max-snippet:-1" />
+    <meta property="og:type" content="article" />
+    <meta property="og:url" content="https://siftdata.app/salesforce-invalid-email-address/" />
+    <meta property="og:title" content="Fix INVALID_EMAIL_ADDRESS in a Salesforce import" />
+    <meta property="og:description" content="What the error means, the bad-email patterns that trigger it, the manual fix, and how to repair email format before you import, free and in your browser." />
+    <link rel="stylesheet" href="/site.css" />
+    <link rel="stylesheet" href="/page.css" />
+    <link rel="icon" href="/favicon.ico" sizes="any" />
+    <link rel="icon" type="image/svg+xml" href="/favicon.svg" />
+    <link rel="apple-touch-icon" sizes="180x180" href="/apple-touch-icon.png" />
+    <link rel="manifest" href="/site.webmanifest" />
+    <meta property="og:image" content="https://siftdata.app/og-image.png" />
+    <meta name="twitter:card" content="summary_large_image" />
+    <meta name="twitter:image" content="https://siftdata.app/og-image.png" />
+    <script type="application/ld+json">
+    {
+      "@context": "https://schema.org",
+      "@type": "FAQPage",
+      "mainEntity": [
+        { "@type": "Question", "name": "What does INVALID_EMAIL_ADDRESS mean in Salesforce?", "acceptedAnswer": { "@type": "Answer", "text": "Salesforce rejected a row because the value in the Email field is not a syntactically valid email address. It doesn't mean the mailbox is dead or the person moved on, it means the text itself isn't shaped like an address, for example name@gmail,com with a comma instead of a dot, an address with stray spaces, or one that is missing a top-level domain like .com." } },
+        { "@type": "Question", "name": "Why does Salesforce say my email is invalid when it looks fine?", "acceptedAnswer": { "@type": "Answer", "text": "Usually a small formatting problem you can't see at a glance. Common causes: a comma typed for the dot in .com, a leading or trailing space inside the cell, a missing top-level domain, an address written as text like name at domain dot com, or two email addresses crammed into one cell. Salesforce validates the format, so any of these blocks the row." } },
+        { "@type": "Question", "name": "How do I fix bad email addresses in a CSV before importing to Salesforce?", "acceptedAnswer": { "@type": "Answer", "text": "Open the file in Sift. Its email repair fixes structural typos like a comma for a dot and at or dot wording, trims whitespace, and lowercases addresses, then flags anything it cannot safely repair to a needs-your-eyes list you review with a diff before exporting. It's free and runs in your browser, so the file is never uploaded." } },
+        { "@type": "Question", "name": "Does fixing the format guarantee the email is real?", "acceptedAnswer": { "@type": "Answer", "text": "No. Fixing the format only makes the address syntactically valid so Salesforce accepts it. It does not verify that the mailbox exists or that the address belongs to the right person. A perfectly formatted but wrong address will still import cleanly. To confirm deliverability you need an SMTP email-verification service, which is a different tool." } }
+      ]
+    }
+    </script>
+  </head>
+  <body>
+    <div class="wrap">
+      <header class="hdr">
+<a class="logo" href="/" aria-label="Sift home"><svg class="sm" viewBox="80 80 300 140" role="img" aria-label="Sift" shape-rendering="crispEdges"><g class="sw" fill="#ecebe6"><rect x="100" y="120" width="60" height="20"/><rect x="80" y="140" width="20" height="20"/><rect x="100" y="160" width="40" height="20"/><rect x="140" y="180" width="20" height="20"/><rect x="80" y="200" width="60" height="20"/><rect x="180" y="120" width="20" height="100"/><rect x="260" y="80" width="40" height="20"/><rect x="240" y="100" width="20" height="20"/><rect x="220" y="120" width="80" height="20"/><rect x="240" y="140" width="20" height="80"/><rect x="340" y="100" width="20" height="20"/><rect x="320" y="120" width="60" height="20"/><rect x="340" y="140" width="20" height="60"/><rect x="340" y="200" width="40" height="20"/><g class="sd" fill="#ff7a45"><rect x="180" y="80" width="20" height="20"/></g></g></svg></a>
+<nav class="hdr-nav" aria-label="Main"><a class="navl" href="/docs/">Docs</a><a class="navl" href="/proof/">Proof</a><a class="navl" href="/guides/">Guides</a><a class="navl" href="https://github.com/heyifebuilds/sift">GitHub ↗</a></nav>
+<a class="hdr-cta" href="/app/">Open cleaner</a>
+</header>
+
+      <p class="eyebrow">Salesforce import errors</p>
+      <h1>Fix "INVALID_EMAIL_ADDRESS" on a Salesforce import</h1>
+      <p class="lede">
+        Salesforce rejects rows whose Email field is not a syntactically valid address. It isn't
+        judging whether the mailbox is live, it's checking the shape of the text: a comma where a dot
+        should be, stray spaces, a missing top-level domain. The fix is to repair the format of every
+        address before you import, not one error file at a time after.
+      </p>
+      <p><a class="btn primary cta" href="/app/">Repair your emails in Sift, free →</a></p>
+
+      <h2>What the error looks like</h2>
+      <div class="ba">
+        <div class="ba-row ba-head"><span>Value</span><span></span><span>Why Salesforce rejects it</span></div>
+        <div class="ba-row"><span class="ba-before">name@gmail,com</span><span class="ba-arrow">→</span><span class="ba-after">Comma instead of a dot before the top-level domain</span></div>
+        <div class="ba-row"><span class="ba-before">&nbsp;john@x.com&nbsp;</span><span class="ba-arrow">→</span><span class="ba-after">Stray leading or trailing spaces inside the cell</span></div>
+        <div class="ba-row"><span class="ba-before">name@domain</span><span class="ba-arrow">→</span><span class="ba-after">Missing top-level domain, no .com or similar</span></div>
+        <div class="ba-row"><span class="ba-before">a@x.com b@y.com</span><span class="ba-arrow">→</span><span class="ba-after">Two addresses crammed into one cell</span></div>
+      </div>
+
+      <h2>Why it happens</h2>
+      <ul>
+        <li><strong>Typos: a comma for a dot.</strong> name@gmail,com reads fine to a human, but the comma means Salesforce never sees a valid domain.</li>
+        <li><strong>Leading or trailing spaces.</strong> A space you can't see before or after the address makes the whole value invalid.</li>
+        <li><strong>Missing .com.</strong> An address that stops at the domain with no top-level domain fails the format check.</li>
+        <li><strong>Written as text.</strong> "name at domain dot com", collected from a form or scraped, isn't a real address until the words become symbols.</li>
+        <li><strong>Multiple emails in one field.</strong> Two addresses in a single cell is not one valid address, so the row is rejected.</li>
+      </ul>
+
+      <h2>The manual fix</h2>
+      <ol>
+        <li>Filter or eyeball the Email column and pull out the rows Salesforce flagged.</li>
+        <li>Fix the obvious typos by hand: swap the comma back to a dot, trim the spaces, add the missing top-level domain, rewrite "at" and "dot" text as symbols.</li>
+        <li>Split multi-value cells so each row carries exactly one address, and decide which one is the primary.</li>
+      </ol>
+
+      <h2>The Sift fix</h2>
+      <ol>
+        <li>Drop your CSV or Excel file into <a href="/">Sift</a>. It runs in your browser; the file is never uploaded.</li>
+        <li>Sift's email repair fixes structural typos like a comma for a dot and "at" and "dot" wording, trims whitespace, and lowercases every address.</li>
+        <li>Anything it cannot safely repair is flagged to the <strong>needs-your-eyes</strong> list instead of being guessed at.</li>
+        <li>Review every change with a diff so you can see exactly what was touched, then export the clean file.</li>
+      </ol>
+
+      <div class="note">
+        Sift is deterministic and runs entirely in your browser. Your file is never uploaded, so no
+        list of email addresses leaves your machine.
+      </div>
+
+      <h2>What Sift can't fix</h2>
+      <p>
+        Honesty matters here: Sift fixes email format and syntax, it does not verify deliverability.
+        It cannot tell you whether the mailbox actually exists, and it cannot catch a
+        perfectly-formatted-but-wrong address, one that is shaped correctly but belongs to the wrong
+        person or a domain that no longer receives mail. That needs an SMTP email-verification
+        service, which is a different tool. Sift gets the format right so Salesforce accepts the row;
+        confirming the address is real and reachable is a separate step.
+      </p>
+
+      <h2>Related guides</h2>
+      <div class="related">
+        <a href="/salesforce-required-field-missing/">Fix REQUIRED_FIELD_MISSING on a Salesforce import</a>
+        <a href="/salesforce-restricted-picklist-error/">Fix the restricted picklist error on a Salesforce import</a>
+        <a href="/salesforce-duplicates-detected/">Fix DUPLICATES_DETECTED on a Salesforce import</a>
+        <a href="/email-verification-vs-list-cleaning/">Email verification vs list cleaning: what each does</a>
+        <a href="/how-to-clean-a-csv-for-salesforce/">Clean a CSV before importing into Salesforce</a>
+        <a href="/guides/">All guides</a>
+      </div>
+
+      <footer class="foot">
+<a class="by" href="https://heyife.io" aria-label="By heyife">by <svg class="hm" viewBox="80 80 520 180" role="img" aria-label="heyife" shape-rendering="crispEdges"><g class="lh" fill="#ecebe6"><rect x="80" y="80" width="20" height="20"/><rect x="80" y="100" width="20" height="20"/><rect x="80" y="120" width="60" height="20"/><rect x="80" y="140" width="20" height="20"/><rect x="140" y="140" width="20" height="20"/><rect x="80" y="160" width="20" height="20"/><rect x="140" y="160" width="20" height="20"/><rect x="80" y="180" width="20" height="20"/><rect x="140" y="180" width="20" height="20"/><rect x="80" y="200" width="20" height="20"/><rect x="140" y="200" width="20" height="20"/></g><g class="lo" fill="#ecebe6"><rect x="460" y="80" width="40" height="20"/><rect x="440" y="100" width="20" height="20"/><rect x="200" y="120" width="40" height="20"/><rect x="280" y="120" width="20" height="20"/><rect x="340" y="120" width="20" height="20"/><rect x="420" y="120" width="80" height="20"/><rect x="540" y="120" width="40" height="20"/><rect x="180" y="140" width="20" height="20"/><rect x="240" y="140" width="20" height="20"/><rect x="280" y="140" width="20" height="20"/><rect x="340" y="140" width="20" height="20"/><rect x="440" y="140" width="20" height="20"/><rect x="520" y="140" width="20" height="20"/><rect x="580" y="140" width="20" height="20"/><rect x="180" y="160" width="80" height="20"/><rect x="280" y="160" width="20" height="20"/><rect x="340" y="160" width="20" height="20"/><rect x="440" y="160" width="20" height="20"/><rect x="520" y="160" width="80" height="20"/><rect x="180" y="180" width="20" height="20"/><rect x="280" y="180" width="20" height="20"/><rect x="340" y="180" width="20" height="20"/><rect x="440" y="180" width="20" height="20"/><rect x="520" y="180" width="20" height="20"/><rect x="200" y="200" width="60" height="20"/><rect x="300" y="200" width="60" height="20"/><rect x="440" y="200" width="20" height="20"/><rect x="540" y="200" width="60" height="20"/><rect x="340" y="220" width="20" height="20"/><rect x="300" y="240" width="40" height="20"/></g><g class="li" fill="#ecebe6"><rect x="380" y="120" width="20" height="20"/><rect x="380" y="140" width="20" height="20"/><rect x="380" y="160" width="20" height="20"/><rect x="380" y="180" width="20" height="20"/><rect x="380" y="200" width="20" height="20"/><g class="ld" fill="#ff7a45"><rect x="380" y="80" width="20" height="20"/></g></g></svg></a>
+<span class="links"><a href="/docs/">Docs</a><a href="/proof/">Proof</a><a href="https://github.com/heyifebuilds/sift">GitHub</a><a href="/guides/">Guides</a><a href="/llms.txt">llms.txt</a><a href="/privacy/">Privacy</a><a href="/terms/">Terms</a></span>
+</footer>
+    </div>
+    <script src="/site.js" defer></script>
+  </body>
+</html>

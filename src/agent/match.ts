@@ -1,0 +1,292 @@
+import { isBlank } from "../lib/normalize";
+import type { Dataset } from "../lib/types";
+import {
+  cellToDay, evaluate, makeContext, usesDates, validateCondition, validateDatePair,
+  type Condition, type RowView, type Side,
+} from "./conditions";
+import { columnIndex, columnValues, readCsvFile, requireColumn } from "./read";
+import type { Rules } from "./types";
+
+// Slice 3: match. Join two files on one field each and report matched, left
+// only, right only and the match rate, counted on distinct key values. Then
+// count rows on either side that meet simple conditions across the join.
+// Read-only, counts only.
+
+export type MatchCheck = {
+  /** A short label the agent picks, echoed back with the count. */
+  name: string;
+  /** Which file's rows are counted. */
+  rows: Side;
+  where: Condition;
+  /** Optional: add up this column ("left.<column>" or "right.<column>") over
+   * the rows the check counts. It must be on the side being counted, so a
+   * repeated key can never add a value twice. */
+  sum?: string;
+  /** Optional: sum up the days from the first date to the second over the
+   * counted rows. Both on the side being counted. */
+  days?: [string, string];
+};
+
+export type DaysResult = {
+  from: string;
+  to: string;
+  /** One decimal, rounded half up. null when there was nothing to measure. */
+  median: number | null;
+  average: number | null;
+  min: number | null;
+  max: number | null;
+  /** Rows with both dates readable. */
+  values: number;
+  /** Rows where either date was blank or unreadable. */
+  skipped: number;
+  /** Gaps below 0: the second date is before the first. Kept, and flagged. */
+  negative: number;
+};
+
+export type SumResult = {
+  field: string;
+  /** Added in whole pence, so no rounding drift. Two decimals. */
+  total: number;
+  /** total / values, rounded half up to two decimals. null when there were no numbers. */
+  average: number | null;
+  /** Values that were numbers and were added. */
+  values: number;
+  /** Blank or non-numeric values left out. Never counted as 0. */
+  skipped: number;
+};
+
+export type MatchRequest = {
+  left: { file: string; key: string };
+  right: { file: string; key: string };
+  /** Applied to both keys before comparing. Default: exact. */
+  normaliseKeys?: Array<"trim" | "lowercase">;
+  /** "Today" for date conditions. Defaults to rules.as_of. Never the clock. */
+  asOf?: string;
+  checks?: MatchCheck[];
+};
+
+export type MatchCheckResult = {
+  name: string;
+  rows: Side;
+  count: number;
+  /** Rows on that side, so the agent can quote "x of y". */
+  of: number;
+  /** Present only when the check asked for a sum. */
+  sum?: SumResult;
+  days?: DaysResult;
+  warnings: string[];
+};
+
+export type MatchResult = {
+  left: { file: string; key: string; rows: number; blankKeys: number; distinctKeys: number; keysOnSeveralRows: number };
+  right: { file: string; key: string; rows: number; blankKeys: number; distinctKeys: number; keysOnSeveralRows: number };
+  /** Distinct key values found in both files. */
+  matched: number;
+  leftOnly: number;
+  rightOnly: number;
+  /** matched / left distinct keys, 0 to 1, four decimals. */
+  matchRate: number;
+  /** The same as a percentage with one decimal, e.g. "96.1%". */
+  matchRatePct: string;
+  leftRowsMatched: number;
+  rightRowsMatched: number;
+  asOf: string | null;
+  checks: MatchCheckResult[];
+};
+
+function normaliseKey(v: string, steps: Array<"trim" | "lowercase">): string {
+  let out = v;
+  for (const s of steps) out = s === "trim" ? out.trim() : out.toLowerCase();
+  return out;
+}
+
+type Side_ = {
+  ds: Dataset;
+  keys: string[]; // normalised key per row ("" when blank)
+  byKey: Map<string, number[]>; // key -> row indices
+  blankKeys: number;
+};
+
+function indexSide(ds: Dataset, key: string, steps: Array<"trim" | "lowercase">, label: string): Side_ {
+  const col = requireColumn(ds, key, label);
+  const byKey = new Map<string, number[]>();
+  let blankKeys = 0;
+  const keys = columnValues(ds, col).map((raw, r) => {
+    if (isBlank(raw)) {
+      blankKeys++;
+      return "";
+    }
+    const k = normaliseKey(raw, steps);
+    const list = byKey.get(k);
+    if (list) list.push(r);
+    else byKey.set(k, [r]);
+    return k;
+  });
+  return { ds, keys, byKey, blankKeys };
+}
+
+/** A value as whole pence, or null when it isn't a number. Accepts 1,200.50,
+ * £1,200.50, -12.5. Anything past two decimals is rounded half up. */
+export function toPence(raw: string): number | null {
+  const m = raw.trim().match(/^(-)?[£$€]?(-)?(\d{1,3}(?:,\d{3})+|\d+)?(?:\.(\d+))?$/);
+  if (!m || (m[3] === undefined && m[4] === undefined) || (m[1] && m[2])) return null;
+  const whole = Number((m[3] ?? "0").replace(/,/g, ""));
+  const frac = (m[4] ?? "").padEnd(3, "0");
+  let pence = whole * 100 + Number(frac.slice(0, 2)) + (Number(frac[2]) >= 5 ? 1 : 0);
+  if (m[1] || m[2]) pence = -pence;
+  return pence;
+}
+
+const roundHalfUp = (x: number) => Math.sign(x) * Math.round(Math.abs(x));
+
+const pct = (x: number) => `${(Math.round(x * 1000) / 10).toFixed(1)}%`;
+
+export function matchFiles(request: MatchRequest, rules: Rules = {}): MatchResult {
+  const steps = request.normaliseKeys ?? [];
+  const L = indexSide(readCsvFile(request.left.file), request.left.key, steps, "The left file");
+  const R = indexSide(readCsvFile(request.right.file), request.right.key, steps, "The right file");
+
+  let matched = 0;
+  for (const k of L.byKey.keys()) if (R.byKey.has(k)) matched++;
+  const leftOnly = L.byKey.size - matched;
+  const rightOnly = R.byKey.size - matched;
+  const matchRate = L.byKey.size === 0 ? 0 : matched / L.byKey.size;
+
+  const rowsMatched = (a: Side_, b: Side_) => a.keys.filter((k) => k !== "" && b.byKey.has(k)).length;
+  const several = (s: Side_) => [...s.byKey.values()].filter((v) => v.length > 1).length;
+
+  // Conditions.
+  const checks = request.checks ?? [];
+  const sides: Record<Side, Side_> = { left: L, right: R };
+  const hasColumn = (side: Side, column: string) => columnIndex(sides[side].ds, column) !== -1;
+  checks.forEach((c, i) => {
+    if (c.rows !== "left" && c.rows !== "right") {
+      throw new Error(`checks[${i}].rows must be "left" or "right".`);
+    }
+    validateCondition(c.where, hasColumn, `checks[${i}].where`);
+    if (c.sum !== undefined) {
+      const m = typeof c.sum === "string" ? c.sum.match(/^(left|right)\.(.+)$/) : null;
+      if (!m) throw new Error(`checks[${i}].sum must be written as left.<column> or right.<column>.`);
+      if (m[1] !== c.rows) {
+        throw new Error(`checks[${i}].sum must be a column on the side being counted (${c.rows}), so a repeated key can't add a value twice.`);
+      }
+      if (!hasColumn(m[1] as Side, m[2])) throw new Error(`checks[${i}].sum: the ${m[1]} file has no column called ${m[2]}.`);
+    }
+    if (c.days !== undefined) {
+      const side = validateDatePair(c.days, hasColumn, `checks[${i}].days`);
+      if (side !== c.rows) {
+        throw new Error(`checks[${i}].days must be dates on the side being counted (${c.rows}), so a repeated key can't count a gap twice.`);
+      }
+    }
+  });
+  const asOf = request.asOf ?? rules.as_of ?? null;
+  if (asOf !== null && !/^\d{4}-\d{2}-\d{2}$/.test(asOf)) {
+    throw new Error(`asOf must be an ISO date like 2026-11-01, got ${asOf}.`);
+  }
+  if (asOf === null && checks.some((c) => usesDates(c.where))) {
+    throw new Error("A date condition needs asOf, or as_of in the rules file. Sift never uses the clock, so counts stay repeatable.");
+  }
+
+  const results: MatchCheckResult[] = checks.map((check) => {
+    const self = sides[check.rows];
+    const other = check.rows === "left" ? R : L;
+    const ctx = makeContext(asOf ?? undefined);
+    const sumCol = check.sum ? columnIndex(self.ds, check.sum.slice(check.rows.length + 1)) : -1;
+    let count = 0;
+    let pence = 0;
+    let values = 0;
+    let skipped = 0;
+    const dayCols = check.days ? check.days.map((f) => columnIndex(self.ds, f.slice(check.rows.length + 1))) : null;
+    const gaps: number[] = [];
+    let daysSkipped = 0;
+    for (let r = 0; r < self.ds.rows.length; r++) {
+      const key = self.keys[r];
+      const partners = key === "" ? undefined : other.byKey.get(key);
+      const view: RowView = {
+        self: check.rows,
+        matched: partners !== undefined,
+        get(side, column) {
+          if (side === check.rows) return [self.ds.rows[r][columnIndex(self.ds, column)] ?? ""];
+          if (!partners) return null;
+          const c = columnIndex(other.ds, column);
+          return partners.map((p) => other.ds.rows[p][c] ?? "");
+        },
+      };
+      if (evaluate(check.where, view, ctx)) {
+        count++;
+        if (dayCols) {
+          const from = cellToDay(self.ds.rows[r][dayCols[0]] ?? "");
+          const to = cellToDay(self.ds.rows[r][dayCols[1]] ?? "");
+          if (from == null || to == null) daysSkipped++;
+          else gaps.push(to - from);
+        }
+        if (sumCol !== -1) {
+          const p = toPence(self.ds.rows[r][sumCol] ?? "");
+          if (p === null) skipped++;
+          else {
+            pence += p;
+            values++;
+          }
+        }
+      }
+    }
+    const warnings = [...ctx.badDates.entries()].map(
+      ([field, n]) => `${field}: ${n} value(s) were not readable dates and counted as not meeting the condition.`,
+    );
+    const result: MatchCheckResult = { name: check.name, rows: check.rows, count, of: self.ds.rows.length, warnings };
+    if (check.sum) {
+      result.sum = {
+        field: check.sum,
+        total: pence / 100,
+        average: values === 0 ? null : roundHalfUp(pence / values) / 100,
+        values,
+        skipped,
+      };
+      if (skipped > 0) {
+        warnings.push(`${skipped} value(s) in ${check.sum} were blank or not numbers, so they were left out of the sum and average.`);
+      }
+    }
+    if (check.days) {
+      const sorted = [...gaps].sort((a, b) => a - b);
+      const n = sorted.length;
+      const one = (x: number) => roundHalfUp(x * 10) / 10;
+      const median = n === 0 ? null : one(n % 2 ? sorted[(n - 1) / 2] : (sorted[n / 2 - 1] + sorted[n / 2]) / 2);
+      const negative = sorted.filter((g) => g < 0).length;
+      result.days = {
+        from: check.days[0], to: check.days[1],
+        median,
+        average: n === 0 ? null : one(sorted.reduce((a, b) => a + b, 0) / n),
+        min: n === 0 ? null : sorted[0],
+        max: n === 0 ? null : sorted[n - 1],
+        values: n, skipped: daysSkipped, negative,
+      };
+      if (daysSkipped > 0) {
+        warnings.push(`${daysSkipped} row(s) were skipped because a date in ${check.days[0]} or ${check.days[1]} was blank or unreadable.`);
+      }
+      if (negative > 0) {
+        warnings.push(`${negative} row(s) have ${check.days[1]} before ${check.days[0]}, so their gap is negative. Worth checking.`);
+      }
+    }
+    return result;
+  });
+
+  return {
+    left: {
+      file: request.left.file, key: request.left.key, rows: L.ds.rows.length,
+      blankKeys: L.blankKeys, distinctKeys: L.byKey.size, keysOnSeveralRows: several(L),
+    },
+    right: {
+      file: request.right.file, key: request.right.key, rows: R.ds.rows.length,
+      blankKeys: R.blankKeys, distinctKeys: R.byKey.size, keysOnSeveralRows: several(R),
+    },
+    matched,
+    leftOnly,
+    rightOnly,
+    matchRate: Math.round(matchRate * 10000) / 10000,
+    matchRatePct: pct(matchRate),
+    leftRowsMatched: rowsMatched(L, R),
+    rightRowsMatched: rowsMatched(R, L),
+    asOf,
+    checks: results,
+  };
+}

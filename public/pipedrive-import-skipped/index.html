@@ -1,0 +1,131 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <meta name="theme-color" content="#0a0a0a" />
+    <title>Pipedrive import skipped rows: read the skip file, free, in-browser</title>
+    <meta
+      name="description"
+      content="Pipedrive import skipped rows and wrote them to a skip file with a reason each. Most reasons are file problems you can fix: blank names, a $ symbol instead of a currency code, unparseable dates, non-numeric IDs. Here is how to read the skip file and fix every row. Free, runs in your browser, nothing uploaded."
+    />
+    <link rel="canonical" href="https://siftdata.app/pipedrive-import-skipped/" />
+    <meta name="robots" content="index, follow, max-snippet:-1" />
+    <meta property="og:type" content="article" />
+    <meta property="og:url" content="https://siftdata.app/pipedrive-import-skipped/" />
+    <meta property="og:title" content="Pipedrive import skipped rows: read the skip file, free, in-browser" />
+    <meta property="og:description" content="Why Pipedrive skipped rows, what each skip-file reason means, the manual fix, and how to catch every one before you re-import. Free, in your browser, nothing uploaded." />
+    <link rel="stylesheet" href="/site.css" />
+    <link rel="stylesheet" href="/page.css" />
+    <link rel="icon" href="/favicon.ico" sizes="any" />
+    <link rel="icon" type="image/svg+xml" href="/favicon.svg" />
+    <link rel="apple-touch-icon" sizes="180x180" href="/apple-touch-icon.png" />
+    <link rel="manifest" href="/site.webmanifest" />
+    <meta property="og:image" content="https://siftdata.app/og-image.png" />
+    <meta name="twitter:card" content="summary_large_image" />
+    <meta name="twitter:image" content="https://siftdata.app/og-image.png" />
+    <script type="application/ld+json">
+    {
+      "@context": "https://schema.org",
+      "@type": "FAQPage",
+      "mainEntity": [
+        { "@type": "Question", "name": "Why did Pipedrive skip rows on import?", "acceptedAnswer": { "@type": "Answer", "text": "Pipedrive imports the rows it can read and writes the rest to a skip file, with a reason for each skipped row. Most reasons are file problems: a blank name, a dollar symbol where a currency code like USD is expected, a date it cannot parse, or a non-numeric value in an ID column. Open the skip file, fix each reason, and re-import only the skipped rows." } },
+        { "@type": "Question", "name": "What is the Pipedrive skip file?", "acceptedAnswer": { "@type": "Answer", "text": "The skip file is a download Pipedrive produces after an import that lists every row it did not import and the reason it was skipped. Common reasons include Name must be given (blank name or organization), Please provide valid currency (a currency symbol instead of a code), an invalid date, and ID must be an integer. It is the map of exactly what to fix before you re-import." } },
+        { "@type": "Question", "name": "How do I fix rows Pipedrive did not import?", "acceptedAnswer": { "@type": "Answer", "text": "Read the reason column in the skip file and fix each one: fill blank name fields, replace currency symbols like the dollar sign with a code such as USD, standardize ambiguous or unparseable dates, and correct non-numeric values in ID columns. Then re-import just the skipped rows so they come through clean." } },
+        { "@type": "Question", "name": "Can Sift fix a Pipedrive skip file?", "acceptedAnswer": { "@type": "Answer", "text": "Sift catches most skip-file reasons before you import: it fills or flags required name fields, strips currency symbols so amounts parse, standardizes dates and previews ambiguous ones, and checks number and integer types. It runs in your browser and nothing is uploaded. It cannot fix reasons that are not about the file, like a permission or plan limit, or a not-found reference to a record that must already exist in Pipedrive." } }
+      ]
+    }
+    </script>
+  </head>
+  <body>
+    <div class="wrap">
+      <header class="hdr">
+<a class="logo" href="/" aria-label="Sift home"><svg class="sm" viewBox="80 80 300 140" role="img" aria-label="Sift" shape-rendering="crispEdges"><g class="sw" fill="#ecebe6"><rect x="100" y="120" width="60" height="20"/><rect x="80" y="140" width="20" height="20"/><rect x="100" y="160" width="40" height="20"/><rect x="140" y="180" width="20" height="20"/><rect x="80" y="200" width="60" height="20"/><rect x="180" y="120" width="20" height="100"/><rect x="260" y="80" width="40" height="20"/><rect x="240" y="100" width="20" height="20"/><rect x="220" y="120" width="80" height="20"/><rect x="240" y="140" width="20" height="80"/><rect x="340" y="100" width="20" height="20"/><rect x="320" y="120" width="60" height="20"/><rect x="340" y="140" width="20" height="60"/><rect x="340" y="200" width="40" height="20"/><g class="sd" fill="#ff7a45"><rect x="180" y="80" width="20" height="20"/></g></g></svg></a>
+<nav class="hdr-nav" aria-label="Main"><a class="navl" href="/docs/">Docs</a><a class="navl" href="/proof/">Proof</a><a class="navl" href="/guides/">Guides</a><a class="navl" href="https://github.com/heyifebuilds/sift">GitHub ↗</a></nav>
+<a class="hdr-cta" href="/app/">Open cleaner</a>
+</header>
+
+      <p class="eyebrow">Pipedrive import errors</p>
+      <h1>Why Pipedrive skipped rows on import (and how to read the skip file)</h1>
+      <p class="lede">
+        Pipedrive imports the valid rows and writes the rest to a skip file, with a reason for each
+        row. Most of those reasons are file problems you can fix before you re-import: a blank name,
+        a currency symbol where a code is expected, a date it cannot read, or a non-numeric value in
+        an ID column. Fix them once, re-import the skipped rows, and the skip file comes back short
+        or empty.
+      </p>
+      <p><a class="btn primary cta" href="/app/">Clean your file in Sift, free →</a></p>
+
+      <h2>What the skip file says</h2>
+      <div class="ba">
+        <div class="ba-row ba-head"><span>Skip reason</span><span></span><span>What it means</span></div>
+        <div class="ba-row"><span class="ba-before">Name must be given</span><span class="ba-arrow">→</span><span class="ba-after">A row has a blank name or organization</span></div>
+        <div class="ba-row"><span class="ba-before">Please provide valid currency</span><span class="ba-arrow">→</span><span class="ba-after">A $ symbol where a currency code like USD is expected</span></div>
+        <div class="ba-row"><span class="ba-before">Invalid date</span><span class="ba-arrow">→</span><span class="ba-after">A date that is unparseable or ambiguous</span></div>
+        <div class="ba-row"><span class="ba-before">ID must be an integer</span><span class="ba-arrow">→</span><span class="ba-after">A non-numeric value in an ID column</span></div>
+      </div>
+      <p>
+        The reasons above are the file-fixable ones. The skip file can also list rows skipped for
+        reasons that are not about the file at all, which no amount of cleaning will change; see
+        "What Sift can't fix" below.
+      </p>
+
+      <h2>Why it happens</h2>
+      <ul>
+        <li><strong>Blank names.</strong> A person or organization row with no name has nothing to key on, so Pipedrive reports "Name must be given" and skips it.</li>
+        <li><strong>Currency symbols instead of codes.</strong> A deal value written as a $ symbol is not a currency, so Pipedrive asks for a valid currency, a code like USD, rather than a symbol.</li>
+        <li><strong>Dates it cannot parse.</strong> An unparseable or ambiguous date (is 03/04 March 4 or April 3?) gets skipped as invalid rather than guessed at.</li>
+        <li><strong>Wrong type in an ID column.</strong> An ID column expects an integer, so a non-numeric value there triggers "ID must be an integer".</li>
+        <li><strong>Reasons that are not the file.</strong> Some rows are skipped for permission or plan limits, or a "not found" reference to a record that must already exist. Those are fixed in Pipedrive, not in the CSV.</li>
+      </ul>
+
+      <h2>The manual fix</h2>
+      <ol>
+        <li>Open the skip file Pipedrive gave you and read the reason next to each skipped row.</li>
+        <li>For "Name must be given", fill the blank name or organization fields.</li>
+        <li>For "Please provide valid currency", replace the currency symbol with a code like USD.</li>
+        <li>For invalid dates, standardize them to one clear, unambiguous format.</li>
+        <li>For "ID must be an integer", correct the ID values so the column holds whole numbers only.</li>
+        <li>Re-import only the skipped rows, so you don't duplicate the ones that already came through.</li>
+      </ol>
+
+      <h2>The Sift fix</h2>
+      <ol>
+        <li>Drop your CSV or Excel file into <a href="/">Sift</a>. It runs in your browser; the file is never uploaded.</li>
+        <li>Sift fills or flags required <strong>name</strong> fields so no row lands with a blank one.</li>
+        <li>It strips <strong>currency symbols</strong> so amounts parse as numbers, and standardizes <strong>dates</strong>, previewing ambiguous rows so you decide the format, not the importer.</li>
+        <li>It checks <strong>number and integer types</strong> so ID columns hold what Pipedrive expects.</li>
+        <li>Run the <strong>readiness check</strong> against a mapped Pipedrive template and export a clean file, so the skip file comes back short or empty.</li>
+      </ol>
+
+      <div class="note">
+        Sift runs entirely in your browser. Your file is never uploaded, and nothing is stored on a
+        server, so customer data stays on your machine.
+      </div>
+
+      <h2>What Sift can't fix</h2>
+      <p>
+        Honesty matters here: some skip reasons are not about the file. If a row is skipped because
+        of a permission or plan limit, or because of a "not found" reference to a record or user that
+        must already exist in Pipedrive, no amount of cleaning the CSV will change that. Those are
+        fixed inside Pipedrive, by adjusting access or your plan, or by creating the referenced record
+        first, not in the file Sift touches.
+      </p>
+
+      <h2>Related guides</h2>
+      <div class="related">
+        <a href="/how-to-clean-a-csv-for-pipedrive/">Clean a CSV before importing into Pipedrive</a>
+        <a href="/prepare-a-list-for-crm-import/">Prepare a list for a CRM import</a>
+        <a href="/dedupe-contacts-golden-record/">Dedupe contacts into a golden record</a>
+        <a href="/excel-ruined-my-csv/">Excel ruined my CSV</a>
+        <a href="/guides/">All guides</a>
+      </div>
+
+      <footer class="foot">
+<a class="by" href="https://heyife.io" aria-label="By heyife">by <svg class="hm" viewBox="80 80 520 180" role="img" aria-label="heyife" shape-rendering="crispEdges"><g class="lh" fill="#ecebe6"><rect x="80" y="80" width="20" height="20"/><rect x="80" y="100" width="20" height="20"/><rect x="80" y="120" width="60" height="20"/><rect x="80" y="140" width="20" height="20"/><rect x="140" y="140" width="20" height="20"/><rect x="80" y="160" width="20" height="20"/><rect x="140" y="160" width="20" height="20"/><rect x="80" y="180" width="20" height="20"/><rect x="140" y="180" width="20" height="20"/><rect x="80" y="200" width="20" height="20"/><rect x="140" y="200" width="20" height="20"/></g><g class="lo" fill="#ecebe6"><rect x="460" y="80" width="40" height="20"/><rect x="440" y="100" width="20" height="20"/><rect x="200" y="120" width="40" height="20"/><rect x="280" y="120" width="20" height="20"/><rect x="340" y="120" width="20" height="20"/><rect x="420" y="120" width="80" height="20"/><rect x="540" y="120" width="40" height="20"/><rect x="180" y="140" width="20" height="20"/><rect x="240" y="140" width="20" height="20"/><rect x="280" y="140" width="20" height="20"/><rect x="340" y="140" width="20" height="20"/><rect x="440" y="140" width="20" height="20"/><rect x="520" y="140" width="20" height="20"/><rect x="580" y="140" width="20" height="20"/><rect x="180" y="160" width="80" height="20"/><rect x="280" y="160" width="20" height="20"/><rect x="340" y="160" width="20" height="20"/><rect x="440" y="160" width="20" height="20"/><rect x="520" y="160" width="80" height="20"/><rect x="180" y="180" width="20" height="20"/><rect x="280" y="180" width="20" height="20"/><rect x="340" y="180" width="20" height="20"/><rect x="440" y="180" width="20" height="20"/><rect x="520" y="180" width="20" height="20"/><rect x="200" y="200" width="60" height="20"/><rect x="300" y="200" width="60" height="20"/><rect x="440" y="200" width="20" height="20"/><rect x="540" y="200" width="60" height="20"/><rect x="340" y="220" width="20" height="20"/><rect x="300" y="240" width="40" height="20"/></g><g class="li" fill="#ecebe6"><rect x="380" y="120" width="20" height="20"/><rect x="380" y="140" width="20" height="20"/><rect x="380" y="160" width="20" height="20"/><rect x="380" y="180" width="20" height="20"/><rect x="380" y="200" width="20" height="20"/><g class="ld" fill="#ff7a45"><rect x="380" y="80" width="20" height="20"/></g></g></svg></a>
+<span class="links"><a href="/docs/">Docs</a><a href="/proof/">Proof</a><a href="https://github.com/heyifebuilds/sift">GitHub</a><a href="/guides/">Guides</a><a href="/llms.txt">llms.txt</a><a href="/privacy/">Privacy</a><a href="/terms/">Terms</a></span>
+</footer>
+    </div>
+    <script src="/site.js" defer></script>
+  </body>
+</html>

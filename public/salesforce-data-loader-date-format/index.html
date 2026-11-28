@@ -1,0 +1,127 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <meta name="theme-color" content="#0a0a0a" />
+    <title>Salesforce Data Loader date format: fix invalid dates and off-by-one-day errors</title>
+    <meta
+      name="description"
+      content="Salesforce Data Loader date format errors happen when a column isn't in the pattern Data Loader expects, and dates land a day early because Data Loader reads them in GMT. Fix the format and the off-by-one-day shift, free, in your browser, with nothing uploaded."
+    />
+    <link rel="canonical" href="https://siftdata.app/salesforce-data-loader-date-format/" />
+    <meta name="robots" content="index, follow, max-snippet:-1" />
+    <meta property="og:type" content="article" />
+    <meta property="og:url" content="https://siftdata.app/salesforce-data-loader-date-format/" />
+    <meta property="og:title" content="Salesforce Data Loader date format: fix invalid dates and off-by-one-day errors" />
+    <meta property="og:description" content="Why Data Loader rejects your dates or shifts them a day back in GMT, the manual fix, and how to standardize the whole column, free, in your browser, nothing uploaded." />
+    <link rel="stylesheet" href="/site.css" />
+    <link rel="stylesheet" href="/page.css" />
+    <link rel="icon" href="/favicon.ico" sizes="any" />
+    <link rel="icon" type="image/svg+xml" href="/favicon.svg" />
+    <link rel="apple-touch-icon" sizes="180x180" href="/apple-touch-icon.png" />
+    <link rel="manifest" href="/site.webmanifest" />
+    <meta property="og:image" content="https://siftdata.app/og-image.png" />
+    <meta name="twitter:card" content="summary_large_image" />
+    <meta name="twitter:image" content="https://siftdata.app/og-image.png" />
+    <script type="application/ld+json">
+    {
+      "@context": "https://schema.org",
+      "@type": "FAQPage",
+      "mainEntity": [
+        { "@type": "Question", "name": "What date format does Salesforce Data Loader expect?", "acceptedAnswer": { "@type": "Answer", "text": "Data Loader wants dates in a defined pattern, typically yyyy-MM-dd for date fields or yyyy-MM-ddTHH:mm:ss.SSSZ for date/time fields. A text label like May 7 2026 or an ambiguous slash date like 07/05/2026 isn't a recognized format, so Data Loader rejects the row as an invalid date. The durable fix is to standardize the whole column to the exact pattern before you load." } },
+        { "@type": "Question", "name": "Why are my Salesforce Data Loader dates off by one day?", "acceptedAnswer": { "@type": "Answer", "text": "Data Loader interprets date and date/time values in GMT/UTC. A date written as midnight in your local time zone shifts back a day when it is read in UTC, so 2026-05-07 can land in Salesforce as 2026-05-06. This is the classic off-by-one-day gotcha. It is a time zone interpretation setting in Data Loader, not a problem with the text in your file." } },
+        { "@type": "Question", "name": "How do I fix the off-by-one-day date shift in Data Loader?", "acceptedAnswer": { "@type": "Answer", "text": "Two documented options, per xappex guidance: include an explicit time and time zone with each value so there is no midnight-in-UTC ambiguity, or set Data Loader's time zone setting to match the time zone your dates are written in. Getting the file's date format right is necessary but separate: the shift is controlled by how Data Loader reads UTC, not by the text in the column." } },
+        { "@type": "Question", "name": "Can Sift fix Salesforce Data Loader date errors?", "acceptedAnswer": { "@type": "Answer", "text": "Sift standardizes the whole date column to an unambiguous format like YYYY-MM-DD or the exact pattern your import needs, and previews the ambiguous rows where day and month are both 12 or under so you decide once. It runs in your browser and nothing is uploaded. Sift fixes the date format in your file; it cannot change how Data Loader reads UTC, so also set Data Loader's time zone or include an explicit time to stop the off-by-one-day shift." } }
+      ]
+    }
+    </script>
+  </head>
+  <body>
+    <div class="wrap">
+      <header class="hdr">
+<a class="logo" href="/" aria-label="Sift home"><svg class="sm" viewBox="80 80 300 140" role="img" aria-label="Sift" shape-rendering="crispEdges"><g class="sw" fill="#ecebe6"><rect x="100" y="120" width="60" height="20"/><rect x="80" y="140" width="20" height="20"/><rect x="100" y="160" width="40" height="20"/><rect x="140" y="180" width="20" height="20"/><rect x="80" y="200" width="60" height="20"/><rect x="180" y="120" width="20" height="100"/><rect x="260" y="80" width="40" height="20"/><rect x="240" y="100" width="20" height="20"/><rect x="220" y="120" width="80" height="20"/><rect x="240" y="140" width="20" height="80"/><rect x="340" y="100" width="20" height="20"/><rect x="320" y="120" width="60" height="20"/><rect x="340" y="140" width="20" height="60"/><rect x="340" y="200" width="40" height="20"/><g class="sd" fill="#ff7a45"><rect x="180" y="80" width="20" height="20"/></g></g></svg></a>
+<nav class="hdr-nav" aria-label="Main"><a class="navl" href="/docs/">Docs</a><a class="navl" href="/proof/">Proof</a><a class="navl" href="/guides/">Guides</a><a class="navl" href="https://github.com/heyifebuilds/sift">GitHub ↗</a></nav>
+<a class="hdr-cta" href="/app/">Open cleaner</a>
+</header>
+
+      <p class="eyebrow">Salesforce import errors</p>
+      <h1>Fix Salesforce Data Loader date format errors (and dates off by one day)</h1>
+      <p class="lede">
+        Two separate things go wrong with dates in Data Loader. First, it expects a defined format,
+        so a text label or an ambiguous slash date gets rejected as an invalid date. Second, it reads
+        date values in GMT, so a date written at midnight local time can land a day early. The first
+        is a file problem you fix by standardizing the column; the second is a time zone setting
+        inside Data Loader. Knowing which is which saves the guesswork.
+      </p>
+      <p><a class="btn primary cta" href="/app/">Standardize your date column in Sift, free →</a></p>
+
+      <h2>What goes wrong</h2>
+      <div class="ba">
+        <div class="ba-row ba-head"><span>In your file</span><span></span><span>What Data Loader does</span></div>
+        <div class="ba-row"><span class="ba-before">07/05/2026 (ambiguous)</span><span class="ba-arrow">→</span><span class="ba-after">Read by locale, lands in the wrong month</span></div>
+        <div class="ba-row"><span class="ba-before">2026-05-07 (midnight local)</span><span class="ba-arrow">→</span><span class="ba-after">Imports as 2026-05-06, shifted back in GMT</span></div>
+        <div class="ba-row"><span class="ba-before">May 7 2026 (text label)</span><span class="ba-arrow">→</span><span class="ba-after">Rejected, not a recognized date format</span></div>
+      </div>
+      <p>
+        The first and third rows are format problems in the file. The middle row is the off-by-one-day
+        gotcha, and it happens even when the text looks perfectly correct.
+      </p>
+
+      <h2>Why it happens</h2>
+      <ul>
+        <li><strong>Data Loader expects a defined format.</strong> Date fields want a pattern like yyyy-MM-dd, and date/time fields want yyyy-MM-ddTHH:mm:ss.SSSZ. Anything outside the pattern is treated as an invalid date.</li>
+        <li><strong>Ambiguous dates are read by locale.</strong> 07/05/2026 could be 7 May or 5 July. Data Loader resolves dd/mm versus mm/dd by the machine's settings, so the same file can import differently on two computers.</li>
+        <li><strong>The off-by-one-day GMT gotcha.</strong> Data Loader interprets date and date/time values in GMT/UTC. A date at midnight in your local time zone shifts back a day when it is read in UTC, so the value you see is not the value that lands in Salesforce.</li>
+      </ul>
+
+      <h2>The manual fix</h2>
+      <ol>
+        <li>Format the whole date column to the exact pattern Data Loader wants, yyyy-MM-dd for a date field or yyyy-MM-ddTHH:mm:ss.SSSZ for a date/time field, so nothing is rejected as an invalid date.</li>
+        <li>Resolve any ambiguous slash dates before loading, so 07/05 isn't left for the locale to guess.</li>
+        <li>To avoid the day shift, per xappex guidance, either include an explicit time and time zone with each value, or set Data Loader's own time zone setting to match the time zone your dates are written in.</li>
+        <li>Load a small test batch first and confirm the dates that land in Salesforce match the dates in your file, before running the whole set.</li>
+      </ol>
+
+      <h2>The Sift fix</h2>
+      <ol>
+        <li>Drop your CSV or Excel file into <a href="/">Sift</a>. It runs in your browser; the file is never uploaded.</li>
+        <li>Sift standardizes the whole date column to an unambiguous format like YYYY-MM-DD, or the exact pattern your import needs, so text labels and mixed formats become one clean shape.</li>
+        <li>Sift previews the ambiguous rows, the ones where day and month are both 12 or under, so you decide 01/02 once for the whole file instead of leaving it to the locale.</li>
+        <li>Review every change with a before/after diff, then export the clean file straight to Data Loader.</li>
+      </ol>
+
+      <div class="note">
+        Sift is a static web app with no backend: your file is processed entirely on your device and
+        never uploaded. Once the page has loaded it even works offline, which is an easy way to verify
+        the privacy claim for yourself.
+      </div>
+
+      <h2>What Sift can't fix</h2>
+      <p>
+        Honesty matters here: Sift fixes the date <em>format</em> in your file, so Data Loader stops
+        rejecting rows and stops guessing ambiguous ones. It cannot fix the off-by-one-day shift,
+        because that is a time zone interpretation setting inside Data Loader itself, not something in
+        your file. Sift can't change how Data Loader reads UTC. So alongside a clean format, set Data
+        Loader's time zone correctly or include an explicit time with each value, and the dates that
+        land in Salesforce will match the ones you exported.
+      </p>
+
+      <h2>Related guides</h2>
+      <div class="related">
+        <a href="/salesforce-required-field-missing/">Fix REQUIRED_FIELD_MISSING in a Salesforce import</a>
+        <a href="/salesforce-malformed-id/">Fix MALFORMED_ID in a Salesforce import</a>
+        <a href="/excel-ruined-my-csv/">Excel ruined your CSV: the damage and the fix</a>
+        <a href="/csv-date-format-crm-import/">CSV date format for a CRM import (dd/mm vs mm/dd)</a>
+        <a href="/how-to-clean-a-csv-for-salesforce/">Clean a CSV before importing into Salesforce</a>
+        <a href="/guides/">All guides</a>
+      </div>
+
+      <footer class="foot">
+<a class="by" href="https://heyife.io" aria-label="By heyife">by <svg class="hm" viewBox="80 80 520 180" role="img" aria-label="heyife" shape-rendering="crispEdges"><g class="lh" fill="#ecebe6"><rect x="80" y="80" width="20" height="20"/><rect x="80" y="100" width="20" height="20"/><rect x="80" y="120" width="60" height="20"/><rect x="80" y="140" width="20" height="20"/><rect x="140" y="140" width="20" height="20"/><rect x="80" y="160" width="20" height="20"/><rect x="140" y="160" width="20" height="20"/><rect x="80" y="180" width="20" height="20"/><rect x="140" y="180" width="20" height="20"/><rect x="80" y="200" width="20" height="20"/><rect x="140" y="200" width="20" height="20"/></g><g class="lo" fill="#ecebe6"><rect x="460" y="80" width="40" height="20"/><rect x="440" y="100" width="20" height="20"/><rect x="200" y="120" width="40" height="20"/><rect x="280" y="120" width="20" height="20"/><rect x="340" y="120" width="20" height="20"/><rect x="420" y="120" width="80" height="20"/><rect x="540" y="120" width="40" height="20"/><rect x="180" y="140" width="20" height="20"/><rect x="240" y="140" width="20" height="20"/><rect x="280" y="140" width="20" height="20"/><rect x="340" y="140" width="20" height="20"/><rect x="440" y="140" width="20" height="20"/><rect x="520" y="140" width="20" height="20"/><rect x="580" y="140" width="20" height="20"/><rect x="180" y="160" width="80" height="20"/><rect x="280" y="160" width="20" height="20"/><rect x="340" y="160" width="20" height="20"/><rect x="440" y="160" width="20" height="20"/><rect x="520" y="160" width="80" height="20"/><rect x="180" y="180" width="20" height="20"/><rect x="280" y="180" width="20" height="20"/><rect x="340" y="180" width="20" height="20"/><rect x="440" y="180" width="20" height="20"/><rect x="520" y="180" width="20" height="20"/><rect x="200" y="200" width="60" height="20"/><rect x="300" y="200" width="60" height="20"/><rect x="440" y="200" width="20" height="20"/><rect x="540" y="200" width="60" height="20"/><rect x="340" y="220" width="20" height="20"/><rect x="300" y="240" width="40" height="20"/></g><g class="li" fill="#ecebe6"><rect x="380" y="120" width="20" height="20"/><rect x="380" y="140" width="20" height="20"/><rect x="380" y="160" width="20" height="20"/><rect x="380" y="180" width="20" height="20"/><rect x="380" y="200" width="20" height="20"/><g class="ld" fill="#ff7a45"><rect x="380" y="80" width="20" height="20"/></g></g></svg></a>
+<span class="links"><a href="/docs/">Docs</a><a href="/proof/">Proof</a><a href="https://github.com/heyifebuilds/sift">GitHub</a><a href="/guides/">Guides</a><a href="/llms.txt">llms.txt</a><a href="/privacy/">Privacy</a><a href="/terms/">Terms</a></span>
+</footer>
+    </div>
+    <script src="/site.js" defer></script>
+  </body>
+</html>

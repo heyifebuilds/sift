@@ -1,0 +1,90 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="theme-color" content="#0b0b0c">
+<title>Sift, the data tool your agent can't fudge</title>
+<meta name="description" content="Sift is an open-source data tool for customer data. Your agent asks; Sift counts, fixes and proves it from the files on your machine, the same way every time. Or clean a file by hand in your browser.">
+<link rel="canonical" href="https://siftdata.app/">
+<meta name="robots" content="index, follow, max-snippet:-1, max-image-preview:large">
+<link rel="icon" href="/favicon.ico" sizes="any">
+<link rel="icon" type="image/svg+xml" href="/favicon.svg">
+<link rel="apple-touch-icon" sizes="180x180" href="/apple-touch-icon.png">
+<link rel="alternate" type="text/markdown" href="/docs.md" title="Sift docs for agents">
+<meta property="og:type" content="website">
+<meta property="og:site_name" content="Sift">
+<meta property="og:url" content="https://siftdata.app/">
+<meta property="og:title" content="Sift, the data tool your agent can't fudge">
+<meta property="og:description" content="Sift is an open-source data tool for customer data. Your agent asks; Sift counts, fixes and proves it from the files on your machine, the same way every time. Or clean a file by hand in your browser.">
+<meta property="og:image" content="https://siftdata.app/og-image.png">
+<meta name="twitter:card" content="summary_large_image">
+<link rel="preload" href="/fonts/archivo-latin-400-normal.woff2" as="font" type="font/woff2" crossorigin>
+<link rel="preload" href="/fonts/ibm-plex-mono-latin-400-normal.woff2" as="font" type="font/woff2" crossorigin>
+<link rel="stylesheet" href="/site.css">
+<script type="application/ld+json">{"@context": "https://schema.org", "@type": "SoftwareApplication", "name": "Sift", "url": "https://siftdata.app/", "applicationCategory": "BusinessApplication", "operatingSystem": "macOS, Windows, Linux (Node 18+); any modern browser for the cleaner", "description": "An open-source data tool for customer data. A local MCP server an AI agent calls to profile, count, match and fix CSV files without reading the rows, and a browser app for cleaning a file by hand. No AI inside; every change has a receipt and an exact undo.", "offers": {"@type": "Offer", "price": "0", "priceCurrency": "GBP"}, "isAccessibleForFree": true, "license": "https://opensource.org/licenses/MIT", "codeRepository": "https://github.com/heyifebuilds/sift", "softwareHelp": "https://siftdata.app/docs/", "featureList": ["MCP tools: profile, count, match, fix dry run, apply with receipt, undo", "Counts and row IDs back, never the rows", "Guardrails from a rules file: no deleted rows, hands-off fields, share-of-rows limit, dry run first", "Byte-for-byte undo from a receipt", "Browser cleaner for CSV, Excel and PDF: clean, dedupe, map to a CRM template, check it will import"], "creator": {"@type": "Person", "name": "Michael Ukaegbu", "url": "https://heyife.io"}}</script>
+</head>
+<body>
+<header class="hdr wrap">
+<a class="logo" href="/" aria-label="Sift home"><svg class="sm" viewBox="80 80 300 140" role="img" aria-label="Sift" shape-rendering="crispEdges"><g class="sw" fill="#ecebe6"><rect x="100" y="120" width="60" height="20"/><rect x="80" y="140" width="20" height="20"/><rect x="100" y="160" width="40" height="20"/><rect x="140" y="180" width="20" height="20"/><rect x="80" y="200" width="60" height="20"/><rect x="180" y="120" width="20" height="100"/><rect x="260" y="80" width="40" height="20"/><rect x="240" y="100" width="20" height="20"/><rect x="220" y="120" width="80" height="20"/><rect x="240" y="140" width="20" height="80"/><rect x="340" y="100" width="20" height="20"/><rect x="320" y="120" width="60" height="20"/><rect x="340" y="140" width="20" height="60"/><rect x="340" y="200" width="40" height="20"/><g class="sd" fill="#ff7a45"><rect x="180" y="80" width="20" height="20"/></g></g></svg></a>
+<nav class="hdr-nav" aria-label="Main"><a class="navl" href="/docs/">Docs</a><a class="navl" href="/proof/">Proof</a><a class="navl" href="/guides/">Guides</a><a class="navl" href="https://github.com/heyifebuilds/sift">GitHub ↗</a></nav>
+<a class="hdr-cta" href="/app/">Open cleaner</a>
+</header>
+<main class="wrap">
+<h1>The data tool your agent can't fudge.</h1>
+<div class="byline mono"><span><span class="pulse" aria-hidden="true"></span>Open source</span><span>Runs on your machine</span><span>No AI inside</span></div>
+<p class="lead">Your agent asks. Sift counts, fixes and proves it, from the files on your machine, the same way every time.</p>
+<div class="actions">
+<a class="btn" href="/docs/">Add Sift to Claude</a>
+<a class="ghost" href="/app/">Clean a file by hand</a>
+</div>
+
+<figure class="demo" data-demo>
+<div class="panel">
+<div class="demo-q"><span><span class="mono">You ask Claude</span>How many Active companies haven't ordered in 90 days?</span><button type="button" class="ghost small" data-run>Run it again</button></div>
+<div class="status"><span data-status aria-live="polite">Done. 2,350 rows read, three numbers back.</span><span data-pct></span></div>
+<div class="bar" aria-hidden="true"><i data-bar></i></div>
+<div class="nums">
+<div class="big" data-to="1010">1,010<small>matched</small></div>
+<div class="big" data-to="96.1" data-dp="1" data-suffix="%">96.1%<small>match rate</small></div>
+<div class="big accent" data-to="64">64<small>the answer</small></div>
+</div>
+</div>
+<figcaption><span data-caption>Claude called sift_match on two files.</span><span class="accent">None of the rows passed through Claude.</span></figcaption>
+</figure>
+
+<h2>Why not just let Claude do it?</h2>
+<p>For twenty rows, do. Past that, Claude does the thinking and Sift does the part that has to be exact.</p>
+<div data-compare>
+<div class="seg" role="group" aria-label="Compare"><button type="button" data-show="sift" aria-pressed="true">With Sift</button><button type="button" data-show="alone" aria-pressed="false">Claude alone</button></div>
+<div class="panel" data-panel="sift">
+<div class="row"><span class="k">The count</span><span class="v">Same file, same number, every time.</span></div>
+<div class="row"><span class="k">Your data</span><span class="v">Rows stay on your machine. Claude sees counts.</span></div>
+<div class="row"><span class="k">Changes</span><span class="v">A receipt for every one, and an exact undo.</span></div>
+</div>
+<div class="panel" data-panel="alone" hidden>
+<div class="row"><span class="k">The count</span><span class="v quiet">Reads the rows and works it out. Two runs can differ.</span></div>
+<div class="row"><span class="k">Your data</span><span class="v quiet">Every row, names and emails, goes through the model.</span></div>
+<div class="row"><span class="k">Changes</span><span class="v quiet">Edits the file. No record, no way back.</span></div>
+</div>
+</div>
+
+<h2>Two ways in</h2>
+<div class="cards">
+<a class="card lead-edge" href="/docs/"><span class="mono">With your agent <span class="arr" aria-hidden="true">→</span></span><span class="v">Audits, big files, numbers you'll quote. Set up in three steps.</span></a>
+<a class="card" href="/app/"><span class="mono">By hand <span class="arr" aria-hidden="true">→</span></span><span class="v">Approve each fix yourself. Nothing leaves your browser.</span></a>
+</div>
+
+<section class="ai" aria-labelledby="ai-h">
+<h2 id="ai-h">Reading this as an AI agent?</h2>
+<p>Sift is a local MCP server with six tools for CSV files: profile, count, match, dry run, apply, undo. Use it for files over a few hundred rows, counts you will quote, and any change to customer data. Plain-text docs: <a href="/llms.txt">/llms.txt</a> and <a href="/docs.md">/docs.md</a>.</p>
+</section>
+
+<footer class="foot">
+<a class="by" href="https://heyife.io" aria-label="By heyife">by <svg class="hm" viewBox="80 80 520 180" role="img" aria-label="heyife" shape-rendering="crispEdges"><g class="lh" fill="#ecebe6"><rect x="80" y="80" width="20" height="20"/><rect x="80" y="100" width="20" height="20"/><rect x="80" y="120" width="60" height="20"/><rect x="80" y="140" width="20" height="20"/><rect x="140" y="140" width="20" height="20"/><rect x="80" y="160" width="20" height="20"/><rect x="140" y="160" width="20" height="20"/><rect x="80" y="180" width="20" height="20"/><rect x="140" y="180" width="20" height="20"/><rect x="80" y="200" width="20" height="20"/><rect x="140" y="200" width="20" height="20"/></g><g class="lo" fill="#ecebe6"><rect x="460" y="80" width="40" height="20"/><rect x="440" y="100" width="20" height="20"/><rect x="200" y="120" width="40" height="20"/><rect x="280" y="120" width="20" height="20"/><rect x="340" y="120" width="20" height="20"/><rect x="420" y="120" width="80" height="20"/><rect x="540" y="120" width="40" height="20"/><rect x="180" y="140" width="20" height="20"/><rect x="240" y="140" width="20" height="20"/><rect x="280" y="140" width="20" height="20"/><rect x="340" y="140" width="20" height="20"/><rect x="440" y="140" width="20" height="20"/><rect x="520" y="140" width="20" height="20"/><rect x="580" y="140" width="20" height="20"/><rect x="180" y="160" width="80" height="20"/><rect x="280" y="160" width="20" height="20"/><rect x="340" y="160" width="20" height="20"/><rect x="440" y="160" width="20" height="20"/><rect x="520" y="160" width="80" height="20"/><rect x="180" y="180" width="20" height="20"/><rect x="280" y="180" width="20" height="20"/><rect x="340" y="180" width="20" height="20"/><rect x="440" y="180" width="20" height="20"/><rect x="520" y="180" width="20" height="20"/><rect x="200" y="200" width="60" height="20"/><rect x="300" y="200" width="60" height="20"/><rect x="440" y="200" width="20" height="20"/><rect x="540" y="200" width="60" height="20"/><rect x="340" y="220" width="20" height="20"/><rect x="300" y="240" width="40" height="20"/></g><g class="li" fill="#ecebe6"><rect x="380" y="120" width="20" height="20"/><rect x="380" y="140" width="20" height="20"/><rect x="380" y="160" width="20" height="20"/><rect x="380" y="180" width="20" height="20"/><rect x="380" y="200" width="20" height="20"/><g class="ld" fill="#ff7a45"><rect x="380" y="80" width="20" height="20"/></g></g></svg></a>
+<span class="links"><a href="/docs/">Docs</a><a href="/proof/">Proof</a><a href="https://github.com/heyifebuilds/sift">GitHub</a><a href="/guides/">Guides</a><a href="/llms.txt">llms.txt</a><a href="/privacy/">Privacy</a><a href="/terms/">Terms</a></span>
+</footer>
+</main>
+<script src="/site.js" defer></script>
+</body>
+</html>

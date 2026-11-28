@@ -1,0 +1,131 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <meta name="theme-color" content="#0a0a0a" />
+    <title>Format UK postcodes in a CSV, free and in your browser (nothing uploaded)</title>
+    <meta
+      name="description"
+      content="Format UK postcodes in a CSV: put the single space in the right place and fix the casing (SW1A 1AA, not sw1a1aa). Sift standardizes UK and Canadian postcodes and re-pads US ZIP codes that lost a leading zero, free, in your browser, nothing uploaded."
+    />
+    <link rel="canonical" href="https://siftdata.app/format-uk-postcodes/" />
+    <meta name="robots" content="index, follow, max-snippet:-1" />
+    <meta property="og:type" content="article" />
+    <meta property="og:url" content="https://siftdata.app/format-uk-postcodes/" />
+    <meta property="og:title" content="Format UK postcodes in a CSV, free and in your browser" />
+    <meta property="og:description" content="Fix the space and casing on UK postcodes (SW1A 1AA), format Canadian postal codes the same way, and re-pad US ZIP codes. Free, in your browser, nothing uploaded." />
+    <link rel="stylesheet" href="/site.css" />
+    <link rel="stylesheet" href="/page.css" />
+    <link rel="icon" href="/favicon.ico" sizes="any" />
+    <link rel="icon" type="image/svg+xml" href="/favicon.svg" />
+    <link rel="apple-touch-icon" sizes="180x180" href="/apple-touch-icon.png" />
+    <link rel="manifest" href="/site.webmanifest" />
+    <meta property="og:image" content="https://siftdata.app/og-image.png" />
+    <meta name="twitter:card" content="summary_large_image" />
+    <meta name="twitter:image" content="https://siftdata.app/og-image.png" />
+    <script type="application/ld+json">
+    {
+      "@context": "https://schema.org",
+      "@type": "FAQPage",
+      "mainEntity": [
+        { "@type": "Question", "name": "How do I format UK postcodes in a CSV?", "acceptedAnswer": { "@type": "Answer", "text": "A UK postcode needs a single space in the right place and consistent casing, so SW1A 1AA rather than sw1a1aa or SW1A1AA. Open the CSV in Sift, which detects the postcode column, reinserts the space before the final three characters, and upper-cases the letters. Review the changes with a before and after diff, then export a clean CSV. Sift runs in your browser, so the file is never uploaded." } },
+        { "@type": "Question", "name": "Why does Excel keep mangling my UK postcodes?", "acceptedAnswer": { "@type": "Answer", "text": "A CSV stores no formatting, so Excel re-guesses each column when it opens the file. Postcodes get their spacing and casing stripped or altered, and a numeric-looking code can lose a leading zero. Any formula fix you apply is undone the next time the file is reopened. Cleaning the file outside Excel, once, avoids the round trip." } },
+        { "@type": "Question", "name": "Can I format Canadian postal codes the same way?", "acceptedAnswer": { "@type": "Answer", "text": "Yes. A Canadian postal code follows the pattern K1A 0B1, letter digit letter, a space, then digit letter digit. Sift detects it, inserts the single space in the middle, and upper-cases the letters, the same review-and-export flow as UK postcodes." } },
+        { "@type": "Question", "name": "Will Sift check that a postcode is a real address?", "acceptedAnswer": { "@type": "Answer", "text": "No. Sift standardizes the shape and casing of a postcode so it is consistent and import-ready. It does not check the postcode against an official address database like Royal Mail PAF, and it will not invent a postcode that is missing." } }
+      ]
+    }
+    </script>
+  </head>
+  <body>
+    <div class="wrap">
+      <header class="hdr">
+<a class="logo" href="/" aria-label="Sift home"><svg class="sm" viewBox="80 80 300 140" role="img" aria-label="Sift" shape-rendering="crispEdges"><g class="sw" fill="#ecebe6"><rect x="100" y="120" width="60" height="20"/><rect x="80" y="140" width="20" height="20"/><rect x="100" y="160" width="40" height="20"/><rect x="140" y="180" width="20" height="20"/><rect x="80" y="200" width="60" height="20"/><rect x="180" y="120" width="20" height="100"/><rect x="260" y="80" width="40" height="20"/><rect x="240" y="100" width="20" height="20"/><rect x="220" y="120" width="80" height="20"/><rect x="240" y="140" width="20" height="80"/><rect x="340" y="100" width="20" height="20"/><rect x="320" y="120" width="60" height="20"/><rect x="340" y="140" width="20" height="60"/><rect x="340" y="200" width="40" height="20"/><g class="sd" fill="#ff7a45"><rect x="180" y="80" width="20" height="20"/></g></g></svg></a>
+<nav class="hdr-nav" aria-label="Main"><a class="navl" href="/docs/">Docs</a><a class="navl" href="/proof/">Proof</a><a class="navl" href="/guides/">Guides</a><a class="navl" href="https://github.com/heyifebuilds/sift">GitHub ↗</a></nav>
+<a class="hdr-cta" href="/app/">Open cleaner</a>
+</header>
+
+      <p class="eyebrow">Postcodes</p>
+      <h1>Format UK postcodes in a CSV (Canadian postal codes too)</h1>
+      <p class="lede">
+        A UK postcode needs the single space in the right place and consistent casing: SW1A 1AA, not
+        sw1a1aa and not SW1A1AA. Excel and manual entry mangle both, dropping the space, lower-casing
+        the letters, or stripping a leading zero from anything that looks numeric. Sift finds the
+        postcode column and standardizes it, so every row comes out in the same clean shape, free and
+        in your browser.
+      </p>
+      <p><a class="btn primary cta" href="/app/">Format your postcodes in Sift, free →</a></p>
+
+      <h2>What goes wrong</h2>
+      <div class="ba">
+        <div class="ba-row ba-head"><span>In the file</span><span></span><span>Correct format</span></div>
+        <div class="ba-row"><span class="ba-before">sw1a1aa (UK, no space, lower case)</span><span class="ba-arrow">→</span><span class="ba-after">SW1A 1AA</span></div>
+        <div class="ba-row"><span class="ba-before">k1a0b1 (Canadian, no space)</span><span class="ba-arrow">→</span><span class="ba-after">K1A 0B1</span></div>
+        <div class="ba-row"><span class="ba-before">1234 (US ZIP, leading zero stripped)</span><span class="ba-arrow">→</span><span class="ba-after">01234</span></div>
+      </div>
+      <p>
+        A UK postcode is two halves with a single space between them, and the space always sits before
+        the final three characters. A Canadian postal code is six characters, letter digit letter,
+        space, digit letter digit. When the space is missing, the case is inconsistent, or Excel has
+        eaten a leading zero from a US ZIP code, your CRM sees the same address written several
+        different ways, which breaks matching and dedupe.
+      </p>
+
+      <h2>The manual fix</h2>
+      <ol>
+        <li><strong>Reinsert the space</strong> with a formula that splits the postcode before its
+          final three characters, then joins the two halves back with a single space.</li>
+        <li><strong>Upper-case the letters</strong> with a second formula wrapped around the first, so
+          the whole column reads in capitals.</li>
+        <li><strong>Or buy a macro.</strong> There is a paid Excel macro sold specifically to format
+          UK postcodes, which tells you how fiddly people find doing it by hand.</li>
+        <li><strong>Redo it every time.</strong> A CSV keeps no formatting, so the moment the file is
+          reopened in Excel the spacing and casing can be re-mangled and a leading zero re-stripped,
+          and you run the formulas again.</li>
+      </ol>
+
+      <h2>The Sift fix</h2>
+      <ol>
+        <li><strong>Load the CSV</strong> into Sift. It profiles every column in your browser and
+          detects the one holding postcodes.</li>
+        <li><strong>Standardize UK postcodes</strong>: Sift puts the single space in the right place
+          and upper-cases the letters, so SW1A 1AA comes out the same for every row.</li>
+        <li><strong>Format Canadian postal codes the same way</strong>, inserting the space in the
+          middle and capitalizing the letters (K1A 0B1).</li>
+        <li><strong>Re-pad US ZIP codes</strong> that lost a leading zero, restoring 1234 back to
+          01234.</li>
+        <li><strong>Review with a diff</strong>, then export a clean CSV that is ready to import.</li>
+      </ol>
+
+      <div class="note">
+        Sift is a static web app with no backend: your file is processed entirely on your device and
+        never uploaded. Once the page has loaded it even works offline, which is an easy way to verify
+        the privacy claim for yourself.
+      </div>
+
+      <h2>What Sift can't fix</h2>
+      <p>
+        Sift standardizes the <em>shape</em> and casing of a postcode, so it is consistent and
+        import-ready. It does not check that the postcode is a real, deliverable address against an
+        official database like Royal Mail PAF, and it will not invent a postcode that is missing. If a
+        row has no postcode, or the wrong one, Sift cannot know that; it makes what is there
+        consistent, not correct.
+      </p>
+
+      <h2>Related guides</h2>
+      <div class="related">
+        <a href="/standardize-country-names/">Standardize country names for a CRM import</a>
+        <a href="/excel-ruined-my-csv/">Excel ruined my CSV: leading zeros, dates, and the fix that sticks</a>
+        <a href="/prepare-a-list-for-crm-import/">Prepare a list for a CRM import</a>
+        <a href="/how-to-clean-a-csv-for-salesforce/">Clean a CSV before importing into Salesforce</a>
+        <a href="/guides/">All guides</a>
+      </div>
+
+      <footer class="foot">
+<a class="by" href="https://heyife.io" aria-label="By heyife">by <svg class="hm" viewBox="80 80 520 180" role="img" aria-label="heyife" shape-rendering="crispEdges"><g class="lh" fill="#ecebe6"><rect x="80" y="80" width="20" height="20"/><rect x="80" y="100" width="20" height="20"/><rect x="80" y="120" width="60" height="20"/><rect x="80" y="140" width="20" height="20"/><rect x="140" y="140" width="20" height="20"/><rect x="80" y="160" width="20" height="20"/><rect x="140" y="160" width="20" height="20"/><rect x="80" y="180" width="20" height="20"/><rect x="140" y="180" width="20" height="20"/><rect x="80" y="200" width="20" height="20"/><rect x="140" y="200" width="20" height="20"/></g><g class="lo" fill="#ecebe6"><rect x="460" y="80" width="40" height="20"/><rect x="440" y="100" width="20" height="20"/><rect x="200" y="120" width="40" height="20"/><rect x="280" y="120" width="20" height="20"/><rect x="340" y="120" width="20" height="20"/><rect x="420" y="120" width="80" height="20"/><rect x="540" y="120" width="40" height="20"/><rect x="180" y="140" width="20" height="20"/><rect x="240" y="140" width="20" height="20"/><rect x="280" y="140" width="20" height="20"/><rect x="340" y="140" width="20" height="20"/><rect x="440" y="140" width="20" height="20"/><rect x="520" y="140" width="20" height="20"/><rect x="580" y="140" width="20" height="20"/><rect x="180" y="160" width="80" height="20"/><rect x="280" y="160" width="20" height="20"/><rect x="340" y="160" width="20" height="20"/><rect x="440" y="160" width="20" height="20"/><rect x="520" y="160" width="80" height="20"/><rect x="180" y="180" width="20" height="20"/><rect x="280" y="180" width="20" height="20"/><rect x="340" y="180" width="20" height="20"/><rect x="440" y="180" width="20" height="20"/><rect x="520" y="180" width="20" height="20"/><rect x="200" y="200" width="60" height="20"/><rect x="300" y="200" width="60" height="20"/><rect x="440" y="200" width="20" height="20"/><rect x="540" y="200" width="60" height="20"/><rect x="340" y="220" width="20" height="20"/><rect x="300" y="240" width="40" height="20"/></g><g class="li" fill="#ecebe6"><rect x="380" y="120" width="20" height="20"/><rect x="380" y="140" width="20" height="20"/><rect x="380" y="160" width="20" height="20"/><rect x="380" y="180" width="20" height="20"/><rect x="380" y="200" width="20" height="20"/><g class="ld" fill="#ff7a45"><rect x="380" y="80" width="20" height="20"/></g></g></svg></a>
+<span class="links"><a href="/docs/">Docs</a><a href="/proof/">Proof</a><a href="https://github.com/heyifebuilds/sift">GitHub</a><a href="/guides/">Guides</a><a href="/llms.txt">llms.txt</a><a href="/privacy/">Privacy</a><a href="/terms/">Terms</a></span>
+</footer>
+    </div>
+    <script src="/site.js" defer></script>
+  </body>
+</html>

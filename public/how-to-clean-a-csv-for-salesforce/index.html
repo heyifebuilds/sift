@@ -1,0 +1,86 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <meta name="theme-color" content="#0a0a0a" />
+    <title>How to clean a CSV before importing into Salesforce</title>
+    <meta name="description" content="Clean a CSV before importing into Salesforce: dedupe contacts and leads, normalize phones and countries, generate an accounts file, map columns to Salesforce fields, and check required fields, all in your browser with Sift, nothing uploaded." />
+    <link rel="canonical" href="https://siftdata.app/how-to-clean-a-csv-for-salesforce/" />
+    <meta name="robots" content="index, follow, max-snippet:-1" />
+    <meta property="og:type" content="article" />
+    <meta property="og:url" content="https://siftdata.app/how-to-clean-a-csv-for-salesforce/" />
+    <meta property="og:title" content="How to clean a CSV before importing into Salesforce" />
+    <meta property="og:description" content="Dedupe, normalize, generate accounts, map to Salesforce fields, and check required fields before you import. Free, in your browser." />
+    <link rel="stylesheet" href="/site.css" />
+    <link rel="stylesheet" href="/page.css" />
+    <link rel="icon" href="/favicon.ico" sizes="any" />
+    <link rel="icon" type="image/svg+xml" href="/favicon.svg" />
+    <link rel="apple-touch-icon" sizes="180x180" href="/apple-touch-icon.png" />
+    <link rel="manifest" href="/site.webmanifest" />
+    <meta property="og:image" content="https://siftdata.app/og-image.png" />
+    <meta name="twitter:card" content="summary_large_image" />
+    <meta name="twitter:image" content="https://siftdata.app/og-image.png" />
+    <script type="application/ld+json">
+    {
+      "@context": "https://schema.org",
+      "@type": "FAQPage",
+      "mainEntity": [
+        { "@type": "Question", "name": "How do I clean a CSV before importing into Salesforce?", "acceptedAnswer": { "@type": "Answer", "text": "Open the CSV in Sift, approve the suggested fixes (trim, casing, fix emails, normalize phones and countries), dedupe by email, map your columns to Salesforce's contact or lead fields with the built-in template, and run the readiness check. Sift runs in your browser, so the file is never uploaded." } },
+        { "@type": "Question", "name": "Why does my Salesforce import fail or create duplicates?", "acceptedAnswer": { "@type": "Answer", "text": "Common causes: a blank Last Name (required), duplicate emails tripping matching rules, picklist values that don't match, contacts whose Account doesn't exist yet, and wrong date or phone formats. Sift flags these before you import." } },
+        { "@type": "Question", "name": "Does Salesforce need accounts imported before contacts?", "acceptedAnswer": { "@type": "Answer", "text": "Yes. A Contact links to an Account, so the account must exist first. Sift generates a deduped accounts file from your contact list and rewrites each contact's company to the canonical name, so you import accounts first and the links resolve." } }
+      ]
+    }
+    </script>
+  </head>
+  <body>
+    <div class="wrap">
+      <header class="hdr">
+<a class="logo" href="/" aria-label="Sift home"><svg class="sm" viewBox="80 80 300 140" role="img" aria-label="Sift" shape-rendering="crispEdges"><g class="sw" fill="#ecebe6"><rect x="100" y="120" width="60" height="20"/><rect x="80" y="140" width="20" height="20"/><rect x="100" y="160" width="40" height="20"/><rect x="140" y="180" width="20" height="20"/><rect x="80" y="200" width="60" height="20"/><rect x="180" y="120" width="20" height="100"/><rect x="260" y="80" width="40" height="20"/><rect x="240" y="100" width="20" height="20"/><rect x="220" y="120" width="80" height="20"/><rect x="240" y="140" width="20" height="80"/><rect x="340" y="100" width="20" height="20"/><rect x="320" y="120" width="60" height="20"/><rect x="340" y="140" width="20" height="60"/><rect x="340" y="200" width="40" height="20"/><g class="sd" fill="#ff7a45"><rect x="180" y="80" width="20" height="20"/></g></g></svg></a>
+<nav class="hdr-nav" aria-label="Main"><a class="navl" href="/docs/">Docs</a><a class="navl" href="/proof/">Proof</a><a class="navl" href="/guides/">Guides</a><a class="navl" href="https://github.com/heyifebuilds/sift">GitHub ↗</a></nav>
+<a class="hdr-cta" href="/app/">Open cleaner</a>
+</header>
+
+      <p class="eyebrow">Salesforce</p>
+      <h1>How to clean a CSV before importing into Salesforce</h1>
+      <p class="lede">To clean a CSV for Salesforce: open it in Sift, approve the suggested fixes, dedupe by email, normalize phones and countries, pick the built-in Salesforce template in Match &amp; check to map your columns, and run the readiness check. If contacts need parent accounts, generate a deduped accounts file and import it first. Sift runs entirely in your browser, so the file is never uploaded.</p>
+      <p><a class="btn primary cta" href="/app/">Clean your CSV in Sift →</a></p>
+
+      <h2>Why Salesforce imports go wrong</h2>
+      <p>Most failed or messy Salesforce imports come down to a handful of issues:</p>
+      <ul>
+        <li><strong>Contacts without accounts</strong>, Salesforce links each contact to an Account; importing contacts whose company doesn't exist yet breaks the link.</li>
+        <li><strong>Duplicate leads and contacts</strong>, the same person twice trips matching rules or creates two records.</li>
+        <li><strong>Last Name is required</strong>, a blank one rejects the row outright.</li>
+        <li><strong>Picklist mismatches</strong>, a Lead Source or Industry value that isn't a valid picklist option.</li>
+        <li><strong>Format noise</strong>, inconsistent phones, countries, dates, casing and whitespace.</li>
+      </ul>
+
+      <h2>Step by step</h2>
+      <ol>
+        <li><strong>Load the CSV</strong> into Sift. It profiles every column in your browser.</li>
+        <li><strong>Clean:</strong> approve trim, casing, fix-emails, normalize-phones, and standardize-countries, each with a before/after diff.</li>
+        <li><strong>Dedupe</strong> by email (exact or fuzzy) so Salesforce matching rules don't fight your import.</li>
+        <li><strong>Generate accounts:</strong> in Export, build a deduped accounts file from your contacts and import it first (Salesforce needs the Account to exist before the Contact).</li>
+        <li><strong>Map columns:</strong> pick the built-in <em>Salesforce &middot; Contacts</em> or <em>Salesforce &middot; Leads</em> template in Match &amp; check.</li>
+        <li><strong>Check readiness</strong> for blank required fields and wrong formats, then export and import via the Data Import Wizard.</li>
+      </ol>
+
+      <div class="note">Tip: import the accounts file first (Setup → Data Import Wizard → Accounts), then the contacts file. Sift rewrites each contact's company to the canonical account name so the lookup resolves on import.</div>
+
+      <h2>Related guides</h2>
+      <div class="related">
+        <a href="/guide/">The full Sift guide: clean a CSV and get it import-ready</a>
+        <a href="/dedupe-contacts-golden-record/">Dedupe contacts into a golden record</a>
+        <a href="/phone-numbers-e164-crm/">Convert phone numbers to E.164 for your CRM</a>
+        <a href="/prepare-a-list-for-crm-import/">Prepare a list for a CRM import</a>
+      </div>
+
+      <footer class="foot">
+<a class="by" href="https://heyife.io" aria-label="By heyife">by <svg class="hm" viewBox="80 80 520 180" role="img" aria-label="heyife" shape-rendering="crispEdges"><g class="lh" fill="#ecebe6"><rect x="80" y="80" width="20" height="20"/><rect x="80" y="100" width="20" height="20"/><rect x="80" y="120" width="60" height="20"/><rect x="80" y="140" width="20" height="20"/><rect x="140" y="140" width="20" height="20"/><rect x="80" y="160" width="20" height="20"/><rect x="140" y="160" width="20" height="20"/><rect x="80" y="180" width="20" height="20"/><rect x="140" y="180" width="20" height="20"/><rect x="80" y="200" width="20" height="20"/><rect x="140" y="200" width="20" height="20"/></g><g class="lo" fill="#ecebe6"><rect x="460" y="80" width="40" height="20"/><rect x="440" y="100" width="20" height="20"/><rect x="200" y="120" width="40" height="20"/><rect x="280" y="120" width="20" height="20"/><rect x="340" y="120" width="20" height="20"/><rect x="420" y="120" width="80" height="20"/><rect x="540" y="120" width="40" height="20"/><rect x="180" y="140" width="20" height="20"/><rect x="240" y="140" width="20" height="20"/><rect x="280" y="140" width="20" height="20"/><rect x="340" y="140" width="20" height="20"/><rect x="440" y="140" width="20" height="20"/><rect x="520" y="140" width="20" height="20"/><rect x="580" y="140" width="20" height="20"/><rect x="180" y="160" width="80" height="20"/><rect x="280" y="160" width="20" height="20"/><rect x="340" y="160" width="20" height="20"/><rect x="440" y="160" width="20" height="20"/><rect x="520" y="160" width="80" height="20"/><rect x="180" y="180" width="20" height="20"/><rect x="280" y="180" width="20" height="20"/><rect x="340" y="180" width="20" height="20"/><rect x="440" y="180" width="20" height="20"/><rect x="520" y="180" width="20" height="20"/><rect x="200" y="200" width="60" height="20"/><rect x="300" y="200" width="60" height="20"/><rect x="440" y="200" width="20" height="20"/><rect x="540" y="200" width="60" height="20"/><rect x="340" y="220" width="20" height="20"/><rect x="300" y="240" width="40" height="20"/></g><g class="li" fill="#ecebe6"><rect x="380" y="120" width="20" height="20"/><rect x="380" y="140" width="20" height="20"/><rect x="380" y="160" width="20" height="20"/><rect x="380" y="180" width="20" height="20"/><rect x="380" y="200" width="20" height="20"/><g class="ld" fill="#ff7a45"><rect x="380" y="80" width="20" height="20"/></g></g></svg></a>
+<span class="links"><a href="/docs/">Docs</a><a href="/proof/">Proof</a><a href="https://github.com/heyifebuilds/sift">GitHub</a><a href="/guides/">Guides</a><a href="/llms.txt">llms.txt</a><a href="/privacy/">Privacy</a><a href="/terms/">Terms</a></span>
+</footer>
+    </div>
+    <script src="/site.js" defer></script>
+  </body>
+</html>

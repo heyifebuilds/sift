@@ -1,0 +1,4 @@
+.node
+dist
+.git
+node_modules
