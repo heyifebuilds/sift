@@ -6,19 +6,24 @@ import { isBlank } from "../lib/normalize";
 import { normalizeMatrix } from "../lib/parse";
 import type { Dataset } from "../lib/types";
 import { encodeCell, scanCsv, spliceText, type CellSpan } from "./csvspans";
-import { email, ukPhone, type FormatChecker } from "./formats";
+import { companyNameCase, email, ukPhone, ukPostcode, type FormatChecker } from "./formats";
 import { columnIndex, tableKind } from "./read";
 import type { Rules } from "./types";
 
 // Slices 4 and 5: one fix, run as a dry run, then applied to a new file with a
-// receipt, and undone from that receipt. Fixes in this build: UK phone format
-// and email format. The input file is never written to.
+// receipt, and undone from that receipt. Fixes in this build: UK phone,
+// email, UK postcode and company name casing. The input file is never written to.
 
-type FixDef = { column: string; checker: FormatChecker; label: string };
+type FixDef = { column: string; checker: FormatChecker; label: string; make?: (rules: Rules) => FormatChecker };
 
 const FIXES: Record<string, FixDef> = {
   phone: { column: "phone", checker: ukPhone, label: "UK phone format" },
   email: { column: "email", checker: email, label: "email format" },
+  postcode: { column: "postcode", checker: ukPostcode, label: "UK postcode format" },
+  company_name: {
+    column: "company_name", checker: companyNameCase(), label: "company name casing",
+    make: (rules) => companyNameCase(rules.keep_capitals ?? []),
+  },
 };
 
 export const SUPPORTED_FIXES = Object.keys(FIXES);
@@ -98,7 +103,7 @@ function resolveFix(fix: string, rules: Rules): FixDef {
   if (handsOff.includes(def.column.toLowerCase())) {
     throw new Error(`The rules file lists ${def.column} as hands-off, so Sift will not edit it.`);
   }
-  return def;
+  return def.make ? { ...def, checker: def.make(rules) } : def;
 }
 
 function plan(file: Loaded, fix: string, rules: Rules): Plan {
@@ -258,6 +263,8 @@ export type Receipt = {
   fillRules?: { path: string; sha256: string };
   /** The column that names each record, so a re-export can be checked. null when there is none. */
   recordIdColumn?: string | null;
+  /** For mark_duplicates: the column the fix added at the end of every row. Undo takes it off. */
+  appendedColumn?: string;
   /** The changes-only file for a CRM import: record_id, field, old, new, row. */
   changesFile?: { path: string; sha256: string };
 };
@@ -315,7 +322,7 @@ export type ApplyResult =
       filesWritten: string[];
     };
 
-function outputPaths(inputPath: string, fix: string, receiptId: string) {
+export function outputPaths(inputPath: string, fix: string, receiptId: string) {
   const dir = dirname(inputPath);
   const ext = extname(inputPath) || ".csv";
   const base = basename(inputPath, extname(inputPath));
@@ -517,7 +524,16 @@ export function undoFix(receiptPath: string): UndoResult {
   }
   const col = columnIndex(fixed.ds, receipt.column);
   if (col === -1) throw new Error(`The fixed file has no ${receipt.column} column. Nothing was written.`);
-  const splices = receipt.changes.map((c) => {
+  // An added column comes off every row, header included, comma and all.
+  const appended = receipt.appendedColumn
+    ? fixed.spans.slice(0, fixed.ds.rows.length + 1).map((row, r) => {
+        if (row.length < 2 || row.length - 1 !== col) {
+          throw new Error(`Row ${r} doesn't end with the ${receipt.appendedColumn} column. Nothing was written.`);
+        }
+        return { start: row[row.length - 2].end, end: row[row.length - 1].end, text: "" };
+      })
+    : null;
+  const splices = appended ?? receipt.changes.map((c) => {
     const span = fixed.spans[c.row]?.[col];
     if (!span || fixed.body.slice(span.start, span.end) !== c.newRaw) {
       throw new Error(`Row ${c.row} does not hold the value the receipt says Sift wrote. Nothing was written.`);
@@ -532,7 +548,7 @@ export function undoFix(receiptPath: string): UndoResult {
     status: "undone",
     receiptId: receipt.receiptId,
     restoredPath: paths.restored,
-    rowsRestored: splices.length,
+    rowsRestored: appended ? receipt.changes.length : splices.length,
     matchesOriginal: restoredSha === receipt.input.sha256,
     originalSha256: receipt.input.sha256,
     restoredSha256: restoredSha,
