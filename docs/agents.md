@@ -8,18 +8,13 @@ Built and tested with Claude Code. Other MCP clients should work.
 
 ## 1. Install
 
-Needs Node 18 or newer.
+Needs Node 18 or newer. There is nothing else to install: Claude starts Sift
+with `npx`, which fetches the published package
+([@heyife/siftdata](https://www.npmjs.com/package/@heyife/siftdata)) the first
+time.
 
-```bash
-git clone https://github.com/heyifebuilds/sift
-cd sift
-npm install
-npm run agent:build
-```
-
-This builds one file, `dist-agent/sift-mcp.mjs`. That file is the server. It
-runs on your machine and makes no AI calls. It makes no network calls either,
-unless you turn on a live database connection (see What Sift reads).
+Sift runs on your machine and makes no AI calls. It makes no network calls
+either, unless you turn on a live database connection (see What Sift reads).
 
 ## 2. Connect Claude
 
@@ -30,8 +25,8 @@ session and approve `sift`:
 {
   "mcpServers": {
     "sift": {
-      "command": "node",
-      "args": ["/path/to/sift/dist-agent/sift-mcp.mjs"]
+      "command": "npx",
+      "args": ["-y", "@heyife/siftdata"]
     }
   }
 }
@@ -40,10 +35,14 @@ session and approve `sift`:
 **Claude Desktop.** Settings, Developer, Edit Config. Add the same `sift` entry
 inside `mcpServers`, then restart Claude.
 
+**From source.** To run your own copy instead, clone the repo, run
+`npm install` and `npm run agent:build`, and use `"command": "node"` with
+`"args": ["/path/to/sift/dist-agent/sift-mcp.mjs"]`.
+
 ## 3. Try it on the test files
 
-The repo ships fake files and an answer key. Paste this to Claude, using full
-paths:
+The repo ships fake files and an answer key in `test-data/`. Clone it or
+download that folder, then paste this to Claude, using full paths:
 
 > Use Sift to match test-data/crm_companies.csv on customer_id to
 > test-data/product_accounts.csv on account_id. Tell me matched, CRM only,
@@ -101,8 +100,8 @@ and set `SIFT_ALLOW_DATABASES` in Sift's entry in your MCP config:
 {
   "mcpServers": {
     "sift": {
-      "command": "node",
-      "args": ["/path/to/sift/dist-agent/sift-mcp.mjs"],
+      "command": "npx",
+      "args": ["-y", "@heyife/siftdata"],
       "env": {
         "SIFT_ALLOW_DATABASES": "1",
         "CRM_DB": "postgres://readonly_user:password@host:5432/crm"
@@ -170,7 +169,7 @@ moved since the last run of the same source.
 The same check runs without an agent, for n8n, cron or CI:
 
 ```bash
-node dist-agent/sift-mcp.mjs check nationals.csv --rules rules.contacts.json --history runs.jsonl
+npx @heyife/siftdata check nationals.csv --rules rules.contacts.json --history runs.jsonl
 ```
 
 Exit code 0 when every limit passes, 1 when one fails, 2 when Sift could not
@@ -179,7 +178,7 @@ with `--source` and run it on a schedule to watch the source, not just one
 export:
 
 ```bash
-node dist-agent/sift-mcp.mjs check --source '{"type":"duckdb","path":"/abs/warehouse.duckdb","table":"contacts"}' --rules rules.contacts.json --history runs.jsonl
+npx @heyife/siftdata check --source '{"type":"duckdb","path":"/abs/warehouse.duckdb","table":"contacts"}' --rules rules.contacts.json --history runs.jsonl
 ```
 
 ## Guardrails

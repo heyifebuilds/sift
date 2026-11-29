@@ -1,4 +1,4 @@
-# siftdata
+# @heyife/siftdata
 
 Sift audits and cleans customer data for AI agents. It counts, checks and fixes
 deterministically, never returns rows to the model, and every fix has a
@@ -13,7 +13,7 @@ Add this to `.mcp.json` (Claude Code) or Claude Desktop's config:
 ```json
 {
   "mcpServers": {
-    "sift": { "command": "npx", "args": ["-y", "siftdata"] }
+    "sift": { "command": "npx", "args": ["-y", "@heyife/siftdata"] }
   }
 }
 ```
@@ -21,7 +21,7 @@ Add this to `.mcp.json` (Claude Code) or Claude Desktop's config:
 ## On the command line
 
 ```bash
-npx siftdata check list.csv --rules rules.json --history runs.jsonl
+npx @heyife/siftdata check list.csv --rules rules.json --history runs.jsonl
 ```
 
 Exit code 0 when every limit in the rules file passes, 1 when one fails, 2 when

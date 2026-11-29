@@ -16,17 +16,20 @@ No AI runs inside Sift. The same file always gives the same answer.
 
 ## Use it with Claude
 
-Needs Node 18 or newer.
+Needs Node 18 or newer. Add this to `.mcp.json` (Claude Code) or Claude
+Desktop's config:
 
-```bash
-git clone https://github.com/heyifebuilds/sift
-cd sift
-npm install
-npm run agent:build
+```json
+{
+  "mcpServers": {
+    "sift": { "command": "npx", "args": ["-y", "@heyife/siftdata"] }
+  }
+}
 ```
 
-Then point Claude at `dist-agent/sift-mcp.mjs`. Full steps for Claude Code and
-Claude Desktop: [docs/agents.md](docs/agents.md).
+The package is [@heyife/siftdata](https://www.npmjs.com/package/@heyife/siftdata).
+To run from source instead: `npm install`, `npm run agent:build`, and point
+`node` at `dist-agent/sift-mcp.mjs`. Full steps: [docs/agents.md](docs/agents.md).
 
 Built and tested with Claude Code. Other MCP clients should work.
 
@@ -51,7 +54,7 @@ CSV only, so undo stays exact. Details: [docs/agents.md](docs/agents.md).
 The same checks run without an agent, for n8n, cron or CI:
 
 ```bash
-node dist-agent/sift-mcp.mjs check list.csv --rules rules.contacts.json --history runs.jsonl
+npx @heyife/siftdata check list.csv --rules rules.contacts.json --history runs.jsonl
 ```
 
 Exit code 0 pass, 1 a limit failed, 2 could not run.

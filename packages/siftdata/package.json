@@ -1,5 +1,5 @@
 {
-  "name": "siftdata",
+  "name": "@heyife/siftdata",
   "version": "0.2.0",
   "description": "Deterministic checks and fixes for customer data, as an MCP server for AI agents and a command line. No AI inside; every fix has a receipt and an exact undo.",
   "type": "module",
@@ -34,5 +34,8 @@
     "deduplication",
     "data-cleaning",
     "claude"
-  ]
+  ],
+  "publishConfig": {
+    "access": "public"
+  }
 }
