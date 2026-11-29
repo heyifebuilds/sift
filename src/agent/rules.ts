@@ -26,5 +26,19 @@ export function loadRules(path: string): Rules {
   if (share !== undefined && (typeof share !== "number" || share < 0 || share > 1)) {
     throw new Error("rules.guardrails.stop_if_share_of_rows_changed_over must be between 0 and 1.");
   }
+  const limits = rules.limits;
+  if (limits !== undefined) {
+    const bad = (v: unknown) => typeof v !== "number" || Number.isNaN(v) || v < 0 || v > 1;
+    if (typeof limits !== "object" || limits === null) throw new Error("rules.limits must be an object.");
+    if (limits.duplicates !== undefined && bad(limits.duplicates)) throw new Error("rules.limits.duplicates must be a share from 0 to 1, e.g. 0.01 for 1%.");
+    for (const group of ["missing", "invalid", "not_standard"] as const) {
+      const g = limits[group];
+      if (g === undefined) continue;
+      if (typeof g !== "object" || g === null) throw new Error(`rules.limits.${group} must map field names to shares.`);
+      for (const [field, v] of Object.entries(g)) {
+        if (bad(v)) throw new Error(`rules.limits.${group}.${field} must be a share from 0 to 1, e.g. 0.05 for 5%.`);
+      }
+    }
+  }
   return rules;
 }

@@ -6,29 +6,30 @@ import { isBlank } from "../lib/normalize";
 import { normalizeMatrix } from "../lib/parse";
 import type { Dataset } from "../lib/types";
 import { encodeCell, scanCsv, spliceText, type CellSpan } from "./csvspans";
-import { ukPhone, type FormatChecker } from "./formats";
+import { email, ukPhone, type FormatChecker } from "./formats";
 import { columnIndex, tableKind } from "./read";
 import type { Rules } from "./types";
 
 // Slices 4 and 5: one fix, run as a dry run, then applied to a new file with a
-// receipt, and undone from that receipt. Only the phone format fix exists in
-// this build. The input file is never written to.
+// receipt, and undone from that receipt. Fixes in this build: UK phone format
+// and email format. The input file is never written to.
 
 type FixDef = { column: string; checker: FormatChecker; label: string };
 
 const FIXES: Record<string, FixDef> = {
   phone: { column: "phone", checker: ukPhone, label: "UK phone format" },
+  email: { column: "email", checker: email, label: "email format" },
 };
 
 export const SUPPORTED_FIXES = Object.keys(FIXES);
 
-const sha256 = (b: Buffer | string) => createHash("sha256").update(b).digest("hex");
+export const sha256 = (b: Buffer | string) => createHash("sha256").update(b).digest("hex");
 const pct = (x: number) => `${(Math.round(x * 1000) / 10).toFixed(1)}%`;
 const mask = (v: string) => v.replace(/\d/g, "9");
 
 // --- Shared planning -------------------------------------------------------
 
-type Loaded = {
+export type Loaded = {
   path: string;
   bytes: Buffer;
   sha: string;
@@ -38,7 +39,8 @@ type Loaded = {
   spans: CellSpan[][]; // header first, offsets into body
 };
 
-function load(path: string): Loaded {
+/** Read a CSV for writing: its exact bytes, parsed rows and cell positions. */
+export function loadCsvExact(path: string): Loaded {
   const abs = resolve(path);
   if (tableKind(abs) !== "csv") {
     throw new Error(
@@ -182,12 +184,13 @@ export type DryRunResult = {
 const MAX_FLAGGED_ROWS = 50;
 
 export function dryRunFix(path: string, fix: string, rules: Rules = {}): DryRunResult {
-  const file = load(path);
+  const file = loadCsvExact(path);
   const p = plan(file, fix, rules);
   const patterns = new Map<string, { from: string; to: string; rows: number }>();
   for (const c of p.changes) {
-    const from = mask(c.oldValue);
-    const to = mask(c.newValue);
+    const described = p.def.checker.describeChange?.(c.oldValue, c.newValue);
+    const from = described ? described.from : mask(c.oldValue);
+    const to = described ? described.to : mask(c.newValue);
     const key = `${from}\u0000${to}`;
     const hit = patterns.get(key);
     if (hit) hit.rows++;
@@ -301,7 +304,7 @@ function outputPaths(inputPath: string, fix: string, receiptId: string) {
 }
 
 /** Write a new file, never over the input, and never over a different file. */
-function writeNew(path: string, data: Buffer | string, forbidden: string[]): void {
+export function writeNew(path: string, data: Buffer | string, forbidden: string[]): void {
   if (forbidden.includes(resolve(path))) throw new Error("Internal error: refused to overwrite the input file.");
   if (existsSync(path)) {
     const current = readFileSync(path);
@@ -313,7 +316,7 @@ function writeNew(path: string, data: Buffer | string, forbidden: string[]): voi
 }
 
 export function applyFix(path: string, fix: string, rules: Rules = {}, options: ApplyOptions = {}): ApplyResult {
-  const file = load(path);
+  const file = loadCsvExact(path);
   const p = plan(file, fix, rules);
   const stopped = (reason: string): ApplyResult => ({
     status: "stopped",
@@ -468,7 +471,7 @@ export function undoFix(receiptPath: string): UndoResult {
   }
   if (receipt.kind !== "sift-fix-receipt") throw new Error(`${receiptPath} is not a Sift receipt.`);
 
-  const fixed = load(receipt.output.path);
+  const fixed = loadCsvExact(receipt.output.path);
   if (fixed.sha !== receipt.output.sha256) {
     throw new Error("The fixed file has changed since Sift wrote it, so an exact undo is not possible. Nothing was written.");
   }

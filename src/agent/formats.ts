@@ -1,3 +1,5 @@
+import { isEmail, repairEmail } from "../lib/normalize";
+
 // Standard-form checks. Each one is deterministic and answers three questions
 // about a value: is it already standard, can it be fixed without guessing, and
 // if fixed, what does it become. The profiler only counts; the fix slices apply.
@@ -15,6 +17,9 @@ export type FormatChecker = {
   /** Short name of the standard form, quoted back to the agent. */
   name: string;
   check: (value: string) => FormatVerdict;
+  /** What kind of change a fix makes, in words, never quoting the value.
+   * Without it, a dry run shows the value with its digits masked. */
+  describeChange?: (from: string, to: string) => { from: string; to: string };
 };
 
 // --- UK phone: +44 then 10 digits, no spaces --------------------------------
@@ -74,11 +79,71 @@ export const titleCaseName: FormatChecker = {
   },
 };
 
+// --- Email: lowercase, no spaces, one @ and a dotted domain -------------------
+// Fixes only mechanical damage, using the browser cleaner's own repair: stray
+// spaces and capitals, a mailto: prefix, a name around the address, spaces
+// around the @, a comma for a dot. Anything that would need a guess (no @, no
+// dot in the domain, a space inside the address, a typo of a mail domain) is
+// flagged for a person, never changed.
+
+const MAIL_DOMAIN_TYPOS: Record<string, string> = {
+  "gmial.com": "gmail.com", "gamil.com": "gmail.com", "gmai.com": "gmail.com", "gmail.co": "gmail.com",
+  "hotmial.com": "hotmail.com", "hotmal.com": "hotmail.com", "outlok.com": "outlook.com",
+  "yaho.com": "yahoo.com", "yahooo.com": "yahoo.com",
+};
+
+function emailCandidate(value: string): string {
+  let c = value.trim();
+  if (/^mailto:/i.test(c)) c = c.slice(7).trim();
+  const named = /^.*<([^<>]+@[^<>]+)>\s*$/.exec(c);
+  if (named) c = named[1].trim();
+  if (!isEmail(c)) {
+    const repaired = repairEmail(c);
+    if (isEmail(repaired)) c = repaired;
+  }
+  return c.toLowerCase();
+}
+
+function emailProblem(value: string): string {
+  const t = value.trim();
+  const ats = (t.match(/@/g) ?? []).length;
+  if (ats === 0) return "no @";
+  if (ats > 1) return "more than one @";
+  const [local, domain] = t.split("@");
+  if (/\s/.test(local.trim()) || /\s/.test(domain.trim())) return "a space inside the address";
+  if (!domain.includes(".")) return "the domain has no dot";
+  return "not an email address shape";
+}
+
+export const email: FormatChecker = {
+  name: "lowercase, no spaces, one @ and a dotted domain",
+  check(value) {
+    const c = emailCandidate(value);
+    if (!isEmail(c)) return { status: "flag", reason: emailProblem(value) };
+    const domain = c.slice(c.lastIndexOf("@") + 1);
+    const typo = MAIL_DOMAIN_TYPOS[domain];
+    if (typo) return { status: "flag", reason: `the domain ${domain} looks like a typo of ${typo}` };
+    return c === value ? { status: "standard" } : { status: "fixable", fixed: c };
+  },
+  describeChange(from) {
+    const kinds: string[] = [];
+    const t = from.trim();
+    if (t !== from) kinds.push("spaces at the ends");
+    if (/^mailto:/i.test(t)) kinds.push("mailto: prefix");
+    if (/<[^<>]+>\s*$/.test(t)) kinds.push("a name around the address");
+    if (/\s@|@\s/.test(t)) kinds.push("spaces around the @");
+    if (/@[^@]*,/.test(t)) kinds.push("a comma for a dot");
+    if (/[A-Z]/.test(t.replace(/^mailto:/i, "").replace(/^.*</, ""))) kinds.push("capitals");
+    return { from: kinds.length ? kinds.join(", ") : "other spacing", to: "lowercase address" };
+  },
+};
+
 /** Column name to checker. Lookup is case-insensitive on the column name. */
 const CHECKERS: Record<string, FormatChecker> = {
   phone: ukPhone,
   postcode: ukPostcode,
   company_name: titleCaseName,
+  email,
 };
 
 export function checkerFor(column: string): FormatChecker | null {
