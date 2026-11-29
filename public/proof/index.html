@@ -57,7 +57,7 @@
 </ul>
 
 <h2>Receipts and undo</h2>
-<p>Every fix writes a receipt next to your file: each row, its record ID, the old and new value. Undo rebuilds the original from it and checks it byte for byte. A changes-only file goes back into your CRM, and a fresh export proves it landed.</p>
+<p>Every fix writes a receipt next to your file, or in the folder you choose: each row, its record ID, the old and new value. Undo rebuilds the original from it and checks it byte for byte. A changes-only file goes back into your CRM, and a fresh export proves it landed. For real customer data, the receipt can leave the values out, and <a href="/docs/#files">one command clears Sift's files</a> when the job is done.</p>
 <pre class="code small">{ "row": 2, "recordId": "CRM-100002",
   "old": "(020) 7946 0411", "new": "+442079460411" }</pre>
 

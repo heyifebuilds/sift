@@ -30,7 +30,7 @@
       "@type": "WebPage",
       "name": "Privacy policy",
       "url": "https://siftdata.app/privacy/",
-      "description": "Sift processes your spreadsheet files entirely in your browser and never uploads them. The only personal data collected is feedback you choose to send, with your email so we can reply, plus anonymous usage analytics that never include file contents.",
+      "description": "Sift processes your spreadsheet files entirely in your browser and never uploads them, and Sift for agents runs on your own computer and sends nothing to us. The only personal data collected is feedback you choose to send, with your email so we can reply, plus anonymous usage analytics that never include file contents.",
       "isPartOf": { "@type": "WebSite", "name": "Sift", "url": "https://siftdata.app/" }
     }
     </script>
@@ -50,11 +50,12 @@
         is never uploaded to us or anyone else. The only personal data Sift collects is what you
         choose to hand over: feedback you send us, with the email address you send it with, plus
         anonymous usage analytics that never include the
-        contents of your files.
+        contents of your files. Sift for agents, the version your AI agent runs on your own
+        computer, sends us nothing at all.
       </p>
 
       <div class="note">
-        Last updated: 28 November 2026. Sift is operated as a personal project. Questions or requests about
+        Last updated: 29 November 2026. Sift is operated as a personal project. Questions or requests about
         your data: <a href="mailto:privacy@siftdata.app">privacy@siftdata.app</a>.
       </div>
 
@@ -70,6 +71,28 @@
         <li>A strict content-security policy blocks the app from sending your file anywhere.</li>
         <li>Once the page has loaded, cleaning a file works even with your network disconnected, which is a simple way to confirm nothing is being transmitted.</li>
         <li>We never see, store, or have any access to the contents of the files you clean.</li>
+      </ul>
+
+      <h2>Sift for agents</h2>
+      <p>
+        Sift for agents is a program you run on your own computer, started by your AI agent (for
+        example Claude Code). It reads files from your disk and writes its results there. It sends
+        nothing to us: it has no analytics, no telemetry and no network code, apart from a connection
+        to your own database if you turn one on, which goes straight to that database, read-only.
+      </p>
+      <ul>
+        <li>We never see the files it reads, the numbers it works out, or the files it writes.</li>
+        <li>It gives your agent counts and record IDs, not rows. The one tool that returns values,
+          for a small sample of customers, refuses personal fields such as email, phone and names
+          unless you allow them.</li>
+        <li>Your agent's AI provider sees what your agent sends it, under that provider's terms.
+          Sift keeps rows out of that, but your agent can still open a file with its own tools
+          unless you block it. <a href="/docs/#privacy">The docs show how</a>.</li>
+        <li>Its receipts and changes files hold real values from your data and stay on your
+          machine. You can keep values out of receipts, keep every file in one folder, and delete
+          them when a job is done. See <a href="/docs/#files">Files Sift writes</a>.</li>
+        <li>Installing it downloads the package from npm, which sees that request as it does for any
+          package. We get npm's public download counts, never who installed it.</li>
       </ul>
 
       <h2>What we do collect</h2>
@@ -132,8 +155,8 @@
       <p>
         The third-party services we rely on, none of which ever receive your file contents, are: the
         site host (Vercel), cookieless product analytics hosted in the EU (PostHog), our database
-        (Supabase), our record tool (Airtable), and an instant notification service (Telegram). Which
-        of them touches your data depends on what you do:
+        (Supabase), our record tool (Airtable), and an instant notification service (Telegram). None
+        of them is involved in Sift for agents. Which of them touches your data depends on what you do:
       </p>
       <ul>
         <li>If you <strong>send feedback</strong>, your note and email are stored in Supabase, which
