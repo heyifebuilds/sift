@@ -161,4 +161,55 @@
       if (el) spy.observe(el);
     });
   }
+
+  // One anonymous page view, so we can tell which pages search and AI
+  // assistants send people to. Same posture as the cleaner app: cookieless
+  // (PostHog counts visitors by a server-side hash), nothing written to
+  // cookies or storage, no autocapture, no recording. Off when the build has
+  // no PostHog key (self-hosters) and in the cleaner's private mode.
+  var PH_KEY = "__SIFT_POSTHOG_KEY__";
+  if (PH_KEY.indexOf("phc_") === 0 && window.fetch) {
+    var priv = false;
+    try { priv = localStorage.getItem("sift.privateMode") === "1"; } catch (e) { /* no storage */ }
+    if (!priv) {
+      var loc = window.location;
+      var ref = document.referrer || "";
+      var refHost = "$direct";
+      if (ref) { try { refHost = new URL(ref).host; } catch (e) { refHost = ""; } }
+      var props = {
+        $current_url: loc.href,
+        $host: loc.host,
+        $pathname: loc.pathname,
+        $referrer: ref || "$direct",
+        $referring_domain: refHost,
+        $raw_user_agent: navigator.userAgent.slice(0, 1000),
+        $screen_width: window.screen.width,
+        $screen_height: window.screen.height,
+        $viewport_width: window.innerWidth,
+        $viewport_height: window.innerHeight,
+        $browser_language: navigator.language,
+        $lib: "sift-site",
+        $cookieless_mode: true,
+        site_page: true
+      };
+      var q = new URLSearchParams(loc.search);
+      ["utm_source", "utm_medium", "utm_campaign", "utm_content", "utm_term", "gclid", "msclkid"].forEach(function (k) {
+        var v = q.get(k);
+        if (v) props[k] = v;
+      });
+      fetch("https://eu.i.posthog.com/i/v0/e/", {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({
+          api_key: PH_KEY,
+          event: "$pageview",
+          distinct_id: "$posthog_cookieless",
+          properties: props,
+          timestamp: new Date().toISOString()
+        }),
+        credentials: "omit",
+        keepalive: true
+      }).catch(function () { /* best effort */ });
+    }
+  }
 })();
