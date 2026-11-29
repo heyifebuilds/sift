@@ -6,7 +6,7 @@ what it did.
 
 Built and tested with Claude Code. Other MCP clients should work.
 
-Latest release: 0.7.1. MIT licence. What changed in each version:
+Latest release: 0.7.2. MIT licence. What changed in each version:
 [CHANGELOG.md](https://github.com/heyifebuilds/sift/blob/main/CHANGELOG.md).
 
 ## 1. Install
@@ -17,9 +17,10 @@ with `npx`, which fetches the published package
 time.
 
 Sift runs on your machine and makes no AI calls. It makes no network calls
-either, unless you turn on a live database connection (see What Sift reads).
+either, unless you turn on a live database connection (see What Sift reads)
+or the usage ping (see What leaves your machine).
 
-The config below pins a version (`@0.7.1`), so Sift only changes when you
+The config below pins a version (`@0.7.2`), so Sift only changes when you
 change that number. Read the [changelog](https://github.com/heyifebuilds/sift/blob/main/CHANGELOG.md) first, then edit it. Leave the
 version off and npx fetches the newest release on any start.
 
@@ -33,7 +34,7 @@ session and approve `sift`:
   "mcpServers": {
     "sift": {
       "command": "npx",
-      "args": ["-y", "@heyife/siftdata@0.7.1"]
+      "args": ["-y", "@heyife/siftdata@0.7.2"]
     }
   }
 }
@@ -130,7 +131,7 @@ and set `SIFT_ALLOW_DATABASES` in Sift's entry in your MCP config:
   "mcpServers": {
     "sift": {
       "command": "npx",
-      "args": ["-y", "@heyife/siftdata@0.7.1"],
+      "args": ["-y", "@heyife/siftdata@0.7.2"],
       "env": {
         "SIFT_ALLOW_DATABASES": "1",
         "CRM_DB": "postgres://readonly_user:password@host:5432/crm"
@@ -198,7 +199,7 @@ moved since the last run of the same source.
 The same check runs without an agent, for n8n, cron or CI:
 
 ```bash
-npx @heyife/siftdata@0.7.1 check nationals.csv --rules rules.contacts.json --history runs.jsonl
+npx @heyife/siftdata@0.7.2 check nationals.csv --rules rules.contacts.json --history runs.jsonl
 ```
 
 Exit code 0 when every limit passes, 1 when one fails, 2 when Sift could not
@@ -207,7 +208,7 @@ with `--source` and run it on a schedule to watch the source, not just one
 export:
 
 ```bash
-npx @heyife/siftdata@0.7.1 check --source '{"type":"duckdb","path":"/abs/warehouse.duckdb","table":"contacts"}' --rules rules.contacts.json --history runs.jsonl
+npx @heyife/siftdata@0.7.2 check --source '{"type":"duckdb","path":"/abs/warehouse.duckdb","table":"contacts"}' --rules rules.contacts.json --history runs.jsonl
 ```
 
 ## Tracing a sample of customers
@@ -379,7 +380,7 @@ To keep every job's files in one folder, set `SIFT_OUTPUT_DIR` in the config's
 ```json
 "sift": {
   "command": "npx",
-  "args": ["-y", "@heyife/siftdata@0.7.1"],
+  "args": ["-y", "@heyife/siftdata@0.7.2"],
   "env": { "SIFT_OUTPUT_DIR": "/Users/you/sift-output", "SIFT_MASK_RECEIPTS": "1" }
 }
 ```
@@ -394,8 +395,8 @@ but anyone who already knows a value can test for it, so it is not encryption.
 When a job is finished, clear the folder:
 
 ```bash
-npx @heyife/siftdata@0.7.1 clean /Users/you/sift-output
-npx @heyife/siftdata@0.7.1 clean /Users/you/sift-output --yes
+npx @heyife/siftdata@0.7.2 clean /Users/you/sift-output
+npx @heyife/siftdata@0.7.2 clean /Users/you/sift-output --yes
 ```
 
 The first lists the files Sift wrote. `--yes` deletes them. Only Sift's own
@@ -405,10 +406,22 @@ gone, so is its undo.
 
 ## What leaves your machine
 
-- **Sift for agents: nothing.** No telemetry and no network code, apart from
-  a live database you turn on yourself. Your agent gets counts and record
-  IDs, not rows. `sift_sample` is the one tool that returns values from single records, and it
-  refuses personal fields unless you allow them.
+- **Sift for agents: nothing, unless you turn on the usage ping.** No
+  network calls apart from a live database you turn on yourself, and the
+  ping below. Your agent gets counts and record IDs, not rows. `sift_sample`
+  is the one tool that returns values from single records, and it refuses
+  personal fields unless you allow them.
+- **The usage ping is off unless you set `SIFT_TELEMETRY=1`.** It tells us
+  which tools get used, so we know what to improve. Each call sends the
+  tool's name, Sift's version, whether it worked, the row count in a band
+  (such as 1k-5k) and your agent's name (such as claude-code). Nothing from
+  your files: no paths, column names or values. It never slows a call and
+  works offline. `DO_NOT_TRACK=1` turns it off whatever else is set. To turn
+  it on, add this to Sift's entry in your MCP config:
+
+  ```json
+  "env": { "SIFT_TELEMETRY": "1" }
+  ```
 - **Your agent can still open files itself.** Sift never sends rows, but
   Claude has its own file tools and will open an export if asked. In Claude
   Code, block that for your exports folder in `.claude/settings.json`:
@@ -451,3 +464,15 @@ UK phone numbers to `+44` then 10 digits, emails to lowercase with no
 spaces, status from your status rules, and blank customer IDs filled from a
 match. More fixes will follow the same pattern: a dry run, a receipt, an
 exact undo.
+
+## Updates and feedback
+
+Sift doesn't ask who you are, so I only hear how it's used if you tell me.
+
+- **Follow releases.** On [GitHub](https://github.com/heyifebuilds/sift), choose Watch, then Custom, then
+  Releases. Each release is also posted in Announcements.
+  Or add the [release feed](https://github.com/heyifebuilds/sift/releases.atom) to an RSS reader. Read the
+  changelog before you move your pin.
+- **Tell me how you use it.** Post in [Show and tell](https://github.com/heyifebuilds/sift/discussions/categories/show-and-tell) on
+  GitHub, which is public, or [message me on LinkedIn](https://www.linkedin.com/in/michael-ukaegbu/), which isn't. Describe
+  what you do; never paste customer data.

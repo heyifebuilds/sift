@@ -1,0 +1,11 @@
+blank_issues_enabled: true
+contact_links:
+  - name: Tell me how you use Sift
+    url: https://github.com/heyifebuilds/sift/discussions/categories/show-and-tell
+    about: Post in Show and tell. Describe what you do; never paste customer data.
+  - name: Ask a question
+    url: https://github.com/heyifebuilds/sift/discussions/categories/q-a
+    about: Stuck, or not sure Sift fits? Ask in Q&A.
+  - name: Report a security problem
+    url: https://github.com/heyifebuilds/sift/security/policy
+    about: How to report it privately. Never in a public issue.

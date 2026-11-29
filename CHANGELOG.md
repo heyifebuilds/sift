@@ -7,6 +7,21 @@ separately in plain Python, so each version lists its test count.
 
 Sift is MIT licensed. See [LICENSE](LICENSE).
 
+## 0.7.2, 29 Nov 2026
+
+An opt-in usage ping, so we can see which tools get used. It is off unless
+you set `SIFT_TELEMETRY=1` in Sift's MCP config.
+
+- When on, each tool call sends PostHog (EU) the tool's name, Sift's
+  version, whether it worked, the row count in a band (such as 1k-5k) and
+  your agent's name, with a random id that is new each time Sift starts.
+  Never file paths or names, column names, values, counts or error text.
+- It runs after the answer has gone back, gives up after 2 seconds and
+  ignores any failure, so it never slows a call and works offline.
+- `DO_NOT_TRACK=1` or `SIFT_TELEMETRY=0` turns it off whatever else is set.
+- Docs, README and the privacy page say what it sends.
+- 512 tests.
+
 ## 0.7.1, 29 Nov 2026
 
 0.7.0 as it was meant to be: difference against a control, with 0.6.1's
