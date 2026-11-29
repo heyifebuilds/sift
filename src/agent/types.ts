@@ -6,6 +6,8 @@
 /** The rules file an agent points Sift at (see rules.companies.json). */
 export type Rules = {
   record_type?: string;
+  /** Words the company name fix keeps in capitals, such as "UK". */
+  keep_capitals?: string[];
   /** "Today" for every date check, ISO date. */
   as_of?: string;
   row_id_field?: string;

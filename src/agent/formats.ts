@@ -61,6 +61,15 @@ export const ukPostcode: FormatChecker = {
     }
     return { status: "flag", reason: "not a UK postcode shape" };
   },
+  describeChange(from) {
+    const t = from.trim();
+    const kinds: string[] = [];
+    if (t !== from) kinds.push("spaces at the ends");
+    if (/[a-z]/.test(t)) kinds.push("lowercase letters");
+    if (!/\s/.test(t)) kinds.push("no space");
+    else if (/\s{2,}/.test(t) || !/ \d[A-Za-z]{2}$/.test(t)) kinds.push("the space in the wrong place");
+    return { from: kinds.length ? kinds.join(", ") : "other spacing", to: "capitals, one space" };
+  },
 };
 
 // --- Company name: title case ---------------------------------------------
@@ -78,6 +87,45 @@ export const titleCaseName: FormatChecker = {
     return { status: "standard" };
   },
 };
+
+// --- Company name: the fix -------------------------------------------------
+// The fix re-cases only a name written entirely in capitals, and keeps a word
+// in capitals wherever re-casing would be a guess: "&", a word with a digit
+// (A1), a word with no vowels (HSBC), and any word on the rules file's
+// keep_capitals list (UK). Legal endings take their usual form (Ltd, Limited,
+// PLC, LLP). Small words (and, of, the) go lower case unless they come first.
+// Spacing is kept exactly. Names in mixed or lower case are left alone.
+const LEGAL_ENDINGS: Record<string, string> = {
+  LTD: "Ltd", LIMITED: "Limited", PLC: "PLC", LLP: "LLP", CIC: "CIC", INC: "Inc",
+};
+const SMALL_WORDS = new Set(["and", "of", "the", "for", "in", "at", "on", "to"]);
+
+function recaseWord(w: string, first: boolean, keep: Set<string>): string {
+  if (keep.has(w) || w === "&") return w;
+  if (LEGAL_ENDINGS[w]) return LEGAL_ENDINGS[w];
+  if (/\d/.test(w) || !/[AEIOUY]/.test(w)) return w;
+  if (!first && SMALL_WORDS.has(w.toLowerCase())) return w.toLowerCase();
+  return w.toLowerCase().replace(/(^|[-'])([a-z])/g, (_, a: string, b: string) => a + b.toUpperCase());
+}
+
+export function recaseCompanyName(name: string, keep: string[] = []): string {
+  const keepSet = new Set(keep);
+  let i = 0;
+  return name.replace(/\S+/g, (w) => recaseWord(w, i++ === 0, keepSet));
+}
+
+export function companyNameCase(keep: string[] = []): FormatChecker {
+  return {
+    name: "title case",
+    check(value) {
+      const t = value.trim();
+      if (!(/[A-Za-z]/.test(t) && t === t.toUpperCase())) return { status: "standard" };
+      const fixed = recaseCompanyName(value, keep);
+      return fixed === value ? { status: "standard" } : { status: "fixable", fixed };
+    },
+    describeChange: () => ({ from: "all capitals", to: "title case" }),
+  };
+}
 
 // --- Email: lowercase, no spaces, one @ and a dotted domain -------------------
 // Fixes only mechanical damage, using the browser cleaner's own repair: stray

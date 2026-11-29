@@ -306,3 +306,22 @@ What the trace shows for the first of each:
 
 Two findings an audit would write down: CUS-00479 is still New in the CRM after
 21 orders, and one won customer has no comms record at all.
+
+## More fixes: postcode, company name casing, mark duplicates
+
+Worked out by `answer_key_more_fixes.py` in plain Python, not with Sift's code, which also writes `more-fixes-key.json`.
+
+| Fix | Check | Answer |
+| --- | --- | --- |
+| postcode | Already standard | 1,060 |
+| postcode | Fixable: lowercase or spacing only | 140 |
+| postcode | Flagged | 0 |
+| postcode | Share changed | 11.7%, within the 20% guardrail |
+| company_name | Names in capitals | 80 |
+| company_name | Re-cased | 80, every one listed in the key |
+| company_name | Share changed | 6.7% |
+| mark_duplicates | Rows marked, email trimmed and lowercased | 37 |
+| mark_duplicates | First copies they point to | 37 |
+| mark_duplicates | Share changed | 3.1% |
+
+The company name fix re-cases only names in capitals. It keeps "&", a word with a digit, a word with no vowels (an acronym) and the rules' `keep_capitals` in capitals; legal endings become Ltd, Limited, PLC or LLP; and, of, the go lower case unless first. Marking duplicates adds a last column, `sift_duplicate_of`, with the first copy's record ID; undo takes it off byte for byte.
