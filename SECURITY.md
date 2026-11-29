@@ -21,7 +21,9 @@ Please give a reasonable time to fix it before you make it public.
 - **The agent sees counts, not rows.** Tools return counts, row IDs and file
   paths. The one exception: when a value is not on an allowed list (a stage
   such as "TBC"), up to ten such values are shown, so the agent can say what
-  is wrong.
+  is wrong. And `sift_sample`, which traces a few customers, shows up to five
+  values for each field named, for those customers only, and refuses personal
+  fields such as email, phone and names unless they are allowed.
 - **Fixes never overwrite.** Every fix writes a new file, a receipt and a
   changes file next to the input, never over it, and undo is checked byte for
   byte.

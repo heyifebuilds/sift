@@ -31,7 +31,7 @@
 </header>
 <div class="doc-grid wrap-wide">
 <nav class="rail" aria-label="On this page">
-<a href="#install">1. Install</a><a href="#connect">2. Connect</a><a href="#try">3. Try it</a><a href="#tools">The tools</a><a href="#import">Before an import</a><a href="#limits">Checks over time</a><a href="#reads">What it reads</a><a href="#rules">Rules file</a><a href="#files">Files it writes</a><a href="#crm">Back to your CRM</a><a href="#fixmode">Fix mode</a><a href="#measures">Summary figures</a>
+<a href="#install">1. Install</a><a href="#connect">2. Connect</a><a href="#try">3. Try it</a><a href="#tools">The tools</a><a href="#import">Before an import</a><a href="#limits">Checks over time</a><a href="#reads">What it reads</a><a href="#rules">Rules file</a><a href="#files">Files it writes</a><a href="#crm">Back to your CRM</a><a href="#sample">Tracing a sample</a><a href="#fixmode">Fix mode</a><a href="#measures">Summary figures</a>
 </nav>
 <main>
 <h1>Add Sift to your agent.</h1>
@@ -70,6 +70,7 @@
 <div class="row"><span class="k code">sift_match</span><span class="v quiet">Matched, left only, right only, match rate, and counts, sums, averages and days between two dates for checks across the join</span></div>
 <div class="row"><span class="k code">sift_prepare_import</span><span class="v quiet">Rows to hold back before an import, with a reason each. Can write ready and held files</span></div>
 <div class="row"><span class="k code">sift_check</span><span class="v quiet">Pass or fail against your limits, and what moved since the last run</span></div>
+<div class="row"><span class="k code">sift_sample</span><span class="v quiet">A repeatable sample of customers, traced through every file: found, missing, and what each holds</span></div>
 <div class="row"><span class="k code">sift_fix_dry_run</span><span class="v quiet">What would change and why rows are flagged. Writes nothing</span></div>
 <div class="row"><span class="k code">sift_fix_apply</span><span class="v quiet">Writes a new copy, a receipt and a changes file, or says why it stopped</span></div>
 <div class="row"><span class="k code">sift_fix_undo</span><span class="v quiet">Writes the restored original and checks it matches</span></div>
@@ -149,6 +150,15 @@
 <h2 id="crm">Back to your CRM</h2>
 <p>Sift fixes a copy. The changes file is how the fix gets back to where the data lives: the record ID, the field, the old value and the new one, one row per change. Import it with your CRM's update import, matched on the record ID, or let an agent connected to the CRM push the same rows. Then export again and run sift_check_landed to see every change arrived.</p>
 <p class="quiet">Import the file as it is. Opening it in Excel first can turn +44 numbers into formulas.</p>
+
+<h2 id="sample">Tracing a sample</h2>
+<p>An audit follows a few real customers through every tool, end to end. sift_sample picks them and does the following.</p>
+<div class="panel">
+<div class="row"><span class="k">Repeatable</span><span class="v quiet">Ranked by the SHA-256 of a seed and each ID. Same seed, same customers, whatever the row order</span></div>
+<div class="row"><span class="k">Per customer</span><span class="v quiet">Found or missing in each file, how many rows, and up to five values per field you name</span></div>
+<div class="row"><span class="k">Private</span><span class="v quiet">The one tool that returns values, so it refuses email, phone, names and addresses unless you allow them</span></div>
+</div>
+<p class="quiet">On the test files: one won customer has no comms record, and one is still New in the CRM after 21 orders.</p>
 
 <h2 id="fixmode">Fix mode</h2>
 <p>Two more fixes put each customer's records straight. Both take a second rules file, passed as fixRules.</p>

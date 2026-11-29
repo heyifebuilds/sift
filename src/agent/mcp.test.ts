@@ -18,14 +18,14 @@ const call = (name: string, args: Record<string, unknown>) => {
 };
 
 describe("MCP handshake", () => {
-  it("initialises and lists the ten tools", () => {
+  it("initialises and lists the eleven tools", () => {
     const init = handleMessage({ jsonrpc: "2.0", id: 0, method: "initialize", params: { protocolVersion: "2025-06-18", capabilities: {}, clientInfo: { name: "test", version: "1" } } }) as any;
     expect(init.result.protocolVersion).toBe("2025-06-18");
     expect(init.result.capabilities.tools).toBeDefined();
     expect(handleMessage({ jsonrpc: "2.0", method: "notifications/initialized" })).toBeNull();
     const list = handleMessage({ jsonrpc: "2.0", id: 1, method: "tools/list" }) as any;
     expect(list.result.tools.map((t: any) => t.name)).toEqual([
-      "sift_profile", "sift_count", "sift_match", "sift_prepare_import", "sift_check",
+      "sift_profile", "sift_count", "sift_match", "sift_prepare_import", "sift_check", "sift_sample",
       "sift_fix_dry_run", "sift_fix_apply", "sift_fix_undo", "sift_check_landed", "sift_summary",
     ]);
   });
@@ -277,5 +277,24 @@ describe("fix mode through MCP", () => {
     const r = call("sift_fix_dry_run", { file: crm, fix: "status", rules: RULES });
     expect(r.isError).toBe(true);
     expect(r.content[0].text).toMatch(/needs fixRules/);
+  });
+});
+
+describe("sift_sample through MCP", () => {
+  it("samples and traces, and refuses personal fields", async () => {
+    const tool = async (args: Record<string, unknown>) =>
+      ((await handleMessage({ jsonrpc: "2.0", id: 70, method: "tools/call", params: { name: "sift_sample", arguments: args } })) as any).result;
+    const args = {
+      seed: "audit-2026-11", asOf: "2026-11-01",
+      groups: [{ name: "won", file: at("product_accounts.csv"), key: "account_id", size: 10, where: { field: "left.first_order_date", op: "within_days", value: 90 } }],
+      trace: [{ label: "comms", file: at("comms_contacts.csv"), key: "customer_id", fields: ["journey"] }],
+    };
+    const r = await tool(args);
+    expect(r.isError).toBe(false);
+    expect(r.structuredContent.groups[0]).toMatchObject({ eligible: 135, sampled: 10 });
+    expect(r.structuredContent.summary.won.comms).toEqual({ found: 9, missing: 1 });
+    const bad = await tool({ ...args, trace: [{ label: "comms", file: at("comms_contacts.csv"), key: "customer_id", fields: ["contact_email"] }] });
+    expect(bad.isError).toBe(true);
+    expect(bad.content[0].text).toMatch(/personal/);
   });
 });

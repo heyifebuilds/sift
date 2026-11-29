@@ -57,7 +57,7 @@ const MAX_HELD_ROWS = 50;
 
 type Loaded = { ds: Dataset; label: string };
 
-async function loadAny(where: { file?: string; source?: Source }): Promise<Loaded> {
+export async function loadAny(where: { file?: string; source?: Source }): Promise<Loaded> {
   if (where.source) {
     const { readSourceDataset } = await import("./duck");
     const ds = await readSourceDataset(where.source);

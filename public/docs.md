@@ -60,6 +60,7 @@ rest are in [test-data/ANSWERS.md](https://github.com/heyifebuilds/sift/blob/mai
 | `sift_match` | Matched, left only, right only, match rate, and counts, sums, averages and days between two dates for checks across the join | No |
 | `sift_prepare_import` | Rows to hold back before an import, with a reason each, and optional ready and held files | Only when asked |
 | `sift_check` | Pass or fail against the rules file's limits, and what moved since the last run | Only a history file, when asked |
+| `sift_sample` | A repeatable sample of customers, traced through every file: found, missing, and the fields you name | Only when asked |
 | `sift_fix_dry_run` | What a fix would change and why rows are flagged, plus a dry run ID. Fixes: phone, email, status, fill_id | No |
 | `sift_fix_apply` | The new file's path, a receipt ID and a changes-only file, or why it stopped | A new copy, a receipt and a changes-only file |
 | `sift_fix_undo` | The restored file's path and whether it matches the original | A restored copy |
@@ -182,6 +183,31 @@ export:
 ```bash
 npx @heyife/siftdata check --source '{"type":"duckdb","path":"/abs/warehouse.duckdb","table":"contacts"}' --rules rules.contacts.json --history runs.jsonl
 ```
+
+## Tracing a sample of customers
+
+An audit follows a handful of real customers through every tool, end to end:
+did anyone get dropped at a handover, is every touch on the record, did each
+sleeping customer get a task. `sift_sample` picks them and does the following.
+
+> Use Sift to sample 20 customers with stage New created in the last year from
+> crm.csv, and 10 with a first order in the last 90 days from product.csv, seed
+> audit-2026-11. Trace them through crm.csv, product.csv, comms.csv and
+> orders.csv on the customer ID, showing stage, owner, journey and the dates.
+
+- **Repeatable.** Each eligible ID is ranked by the SHA-256 of the seed and the
+  ID, and the lowest are taken. The same seed gives the same customers,
+  whatever order the rows are in. Write the seed in the audit.
+- **For each customer and file:** found or missing, how many rows, and up to
+  five values for each field you name. Missing is the finding: a won customer
+  with no comms record was dropped.
+- **Personal fields stay out.** This is the one tool that returns values, so
+  it refuses email, phone, names and addresses unless you allow them.
+- **Evidence.** With `write`, the trace is saved as a CSV next to the file.
+
+On the test files: 82 eligible new customers and 135 won, 20 and 10 sampled.
+One won customer has no comms record, and one is still New in the CRM after
+21 orders.
 
 ## Fix mode: one status and one ID per customer
 
