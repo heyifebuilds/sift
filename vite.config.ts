@@ -1,4 +1,6 @@
-import { defineConfig, type Plugin } from "vite";
+import { defineConfig, loadEnv, type Plugin } from "vite";
+import { readFileSync, writeFileSync, existsSync } from "node:fs";
+import { resolve } from "node:path";
 import react from "@vitejs/plugin-react";
 import { fileURLToPath } from "node:url";
 
@@ -40,8 +42,29 @@ function cspPlugin(): Plugin {
   };
 }
 
+// The static pages (home, docs, guides) send one cookieless page view from
+// public/site.js. That file is copied as-is, so the build writes the public
+// PostHog key into the built copy. No key (self-hosters), no analytics.
+function siteKeyPlugin(): Plugin {
+  let outDir = "dist";
+  let key = "";
+  return {
+    name: "sift-site-posthog-key",
+    apply: "build",
+    configResolved(config) {
+      outDir = resolve(config.root, config.build.outDir);
+      key = loadEnv(config.mode, config.root, "VITE_").VITE_PUBLIC_POSTHOG_KEY ?? "";
+    },
+    closeBundle() {
+      const file = resolve(outDir, "site.js");
+      if (!/^phc_[A-Za-z0-9_-]+$/.test(key) || !existsSync(file)) return;
+      writeFileSync(file, readFileSync(file, "utf8").replace("__SIFT_POSTHOG_KEY__", key));
+    },
+  };
+}
+
 export default defineConfig({
-  plugins: [react(), cspPlugin()],
+  plugins: [react(), cspPlugin(), siteKeyPlugin()],
   // DuckDB-WASM ships its own workers/wasm; don't let esbuild pre-bundle it.
   optimizeDeps: { exclude: ["@duckdb/duckdb-wasm"] },
   // ES-format workers so the build can code-split (needed for manualChunks).
