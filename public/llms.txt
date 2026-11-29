@@ -8,7 +8,7 @@ Agent docs (page): https://siftdata.app/docs/
 Browser cleaner: https://siftdata.app/app/
 Proof (answer key, guardrails, receipts): https://siftdata.app/proof/
 Source code (MIT licence): https://github.com/heyifebuilds/sift
-Latest release: 0.4.0 on npm as @heyife/siftdata. Changelog: https://github.com/heyifebuilds/sift/blob/main/CHANGELOG.md
+Latest release: 0.5.0 on npm as @heyife/siftdata. Changelog: https://github.com/heyifebuilds/sift/blob/main/CHANGELOG.md
 
 Not to be confused with SwiftData, Apple's data framework. Sift (siftdata.app) is unrelated.
 

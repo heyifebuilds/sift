@@ -7,7 +7,7 @@ separately in plain Python, so each version lists its test count.
 
 Sift is MIT licensed. See [LICENSE](LICENSE).
 
-## Unreleased
+## 0.5.0, 29 Nov 2026
 
 Three more fixes, each with the same dry run, guardrails, receipt, changes
 file and undo as the others.
