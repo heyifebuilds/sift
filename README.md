@@ -91,7 +91,8 @@ npm run dev    # http://localhost:3003
 
 ## Licence
 
-MIT. Part of [Constellations](https://heyife.io), a library of tools by heyife.
+MIT. What changed in each version is in [CHANGELOG.md](CHANGELOG.md).
+Part of [Constellations](https://heyife.io), a library of tools by heyife.
 
 ## Security
 

@@ -32,3 +32,5 @@ databases go through DuckDB, installed as an optional dependency. Live database
 connections are off until `SIFT_ALLOW_DATABASES=1` is set.
 
 MIT licence.
+
+What changed in each version: [CHANGELOG.md](https://github.com/heyifebuilds/sift/blob/main/CHANGELOG.md).

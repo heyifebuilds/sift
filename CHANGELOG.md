@@ -1,0 +1,75 @@
+# Changelog
+
+What changed in each version of Sift for agents, the npm package
+[@heyife/siftdata](https://www.npmjs.com/package/@heyife/siftdata).
+Every number Sift reports is checked against an answer key worked out
+separately in plain Python, so each version lists its test count.
+
+Sift is MIT licensed. See [LICENSE](LICENSE).
+
+## Unreleased
+
+Three more fixes, each with the same dry run, guardrails, receipt, changes
+file and undo as the others.
+
+- **postcode**: a UK postcode in capitals, with one space before the last
+  three characters. A value that isn't a postcode shape is flagged.
+- **company_name**: re-cases a name written all in capitals. Keeps "&",
+  words with a digit, words with no vowels and the rules file's
+  `keep_capitals` list. Names in mixed case are left alone.
+- **mark_duplicates**: never merges or deletes. Adds a last column,
+  `sift_duplicate_of`, holding the record ID of the first copy. Undo takes
+  the column off again.
+- 377 tests.
+
+## 0.4.0, 29 Nov 2026
+
+- **sift_sample**: a repeatable sample of customers, traced through every
+  file. The same seed always picks the same customers, whatever the row
+  order. Reports found or missing, row counts and up to five values per
+  field. Refuses personal fields unless allowed, and caps a sample at 100.
+  Can save the trace as a CSV for the audit.
+- Eleven tools. 367 tests.
+
+## 0.3.1, 29 Nov 2026
+
+- Security: the Excel reader moved to SheetJS 0.20.3, which fixes a
+  high-severity flaw in 0.18.5. Libraries updated, with 0 known
+  vulnerabilities.
+- SECURITY.md: how to report a problem privately.
+
+## 0.3.0, 29 Nov 2026
+
+- **sift_summary**: summary figures for every complete month, from a
+  definitions file, kept in a history file that is only ever added to.
+- Fix mode: **status** and **fill_id** fixes, and **sift_check_landed**,
+  which checks a fix reached the CRM against a fresh export.
+- One changes file for every fix: `record_id,field,old,new,row`.
+- Ten tools. 355 tests.
+
+## 0.2.0, 29 Nov 2026
+
+The first version on npm.
+
+- Reads CSV, TSV, Excel, JSON, JSON Lines and Parquet, and a match can join
+  two formats. Fixes stay CSV only, so undo stays exact.
+- DuckDB engine for big files and databases: a DuckDB file, or Postgres or
+  MySQL, read only. Live databases are off until `SIFT_ALLOW_DATABASES=1`.
+- **email** fix. Spaces, capitals, `mailto:` and a name around the address
+  are fixed. A missing @ or a typo in the mail domain is flagged, never
+  guessed.
+- **sift_prepare_import**: holds rows back before an import, and can write
+  a ready file and a held file.
+- **sift_check**: pass or fail against limits in the rules file, with an
+  optional history of every run.
+- A command line for n8n, cron or CI: `siftdata check`, exit 1 on a fail.
+- A changes file for the CRM's update import.
+- Eight tools. 294 tests.
+
+## 0.1.0, 28 Nov 2026
+
+The first public version, built from source only.
+
+- sift_profile, sift_count, sift_match, and the phone fix with
+  sift_fix_dry_run, sift_fix_apply and sift_fix_undo.
+- Every fix leaves a receipt, and undo is byte for byte.
