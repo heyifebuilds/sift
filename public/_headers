@@ -1,6 +1,7 @@
 # Security headers for static hosting (Netlify/Cloudflare Pages style).
-# The CSP forbids any third-party network connection; the origin is a static
-# host with no backend, so there is no path for your data to leave the device.
+# The CSP allows connections only to this origin, PostHog (cookieless analytics)
+# and Supabase (the feedback form). The cleaner has no upload step, so your
+# file has no path off the device.
 /*
   Content-Security-Policy: default-src 'self'; script-src 'self'; style-src 'self' 'unsafe-inline'; img-src 'self' data: blob:; font-src 'self'; connect-src 'self' https://eu.i.posthog.com https://eu-assets.i.posthog.com https://*.supabase.co; worker-src 'self' blob:; object-src 'none'; base-uri 'self'; form-action 'none'; frame-ancestors 'none'
   X-Content-Type-Options: nosniff

@@ -32,7 +32,7 @@
         { "@type": "Question", "name": "How much does Flatfile cost?", "acceptedAnswer": { "@type": "Answer", "text": "Flatfile does not publish public prices; the pricing page routes to a sales call. A third-party analysis by swovo.com puts entry pricing at roughly 6,000 dollars a year, scaling to 50,000 dollars a year or more for larger deployments. If you just need to clean one export file before a CRM import, that is a lot of budget and a sales call for a job a free browser tool can do." } },
         { "@type": "Question", "name": "Is there a free Flatfile alternative?", "acceptedAnswer": { "@type": "Answer", "text": "It depends on what you actually need. If you are a developer embedding a data-import experience into your own SaaS product, Flatfile and OneSchema are built for that and Sift is not a fit. If you are an ops or marketing person with a messy export to clean and import now, Sift is a free, browser-based alternative: trim, casing, email repair, phone and country normalization, fuzzy dedupe with golden-record merging, and a pre-flight check against your CRM template. Nothing is uploaded." } },
         { "@type": "Question", "name": "What is the difference between Flatfile and Sift?", "acceptedAnswer": { "@type": "Answer", "text": "Flatfile is an embeddable data-import SDK: developers integrate it so their own customers can upload and map files inside the developer's product. Sift is a standalone file cleaner an individual opens in a browser to clean and dedupe one file before importing it into a CRM. Different buyers, different jobs. Sift has no API and does not embed into apps." } },
-        { "@type": "Question", "name": "Is Sift safe for customer data?", "acceptedAnswer": { "@type": "Answer", "text": "Sift is a static web app with no backend. Your file is processed entirely on your device and never uploaded. You can verify this by disconnecting your internet after the page loads; the cleaning still works offline. Nothing leaves your machine." } }
+        { "@type": "Question", "name": "Is Sift safe for customer data?", "acceptedAnswer": { "@type": "Answer", "text": "Nothing is uploaded. Your file is processed entirely on your device and never uploaded. You can verify this by disconnecting your internet after the page loads; the cleaning still works offline. Nothing leaves your machine." } }
       ]
     }
     </script>
@@ -99,7 +99,7 @@
       </ol>
 
       <div class="note">
-        Privacy note: Sift is a static web app with no backend. Your file is processed entirely on
+        Privacy note: nothing is uploaded. Your file is processed entirely on
         your device, never uploaded, and it keeps working offline once the page has loaded, which you
         can verify by disconnecting your internet. Nothing leaves your machine.
       </div>
