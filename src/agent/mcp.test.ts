@@ -18,14 +18,15 @@ const call = (name: string, args: Record<string, unknown>) => {
 };
 
 describe("MCP handshake", () => {
-  it("initialises and lists the six tools", () => {
+  it("initialises and lists the eight tools", () => {
     const init = handleMessage({ jsonrpc: "2.0", id: 0, method: "initialize", params: { protocolVersion: "2025-06-18", capabilities: {}, clientInfo: { name: "test", version: "1" } } }) as any;
     expect(init.result.protocolVersion).toBe("2025-06-18");
     expect(init.result.capabilities.tools).toBeDefined();
     expect(handleMessage({ jsonrpc: "2.0", method: "notifications/initialized" })).toBeNull();
     const list = handleMessage({ jsonrpc: "2.0", id: 1, method: "tools/list" }) as any;
     expect(list.result.tools.map((t: any) => t.name)).toEqual([
-      "sift_profile", "sift_count", "sift_match", "sift_fix_dry_run", "sift_fix_apply", "sift_fix_undo",
+      "sift_profile", "sift_count", "sift_match", "sift_prepare_import", "sift_check",
+      "sift_fix_dry_run", "sift_fix_apply", "sift_fix_undo",
     ]);
   });
 
@@ -181,5 +182,35 @@ describe("other formats and the DuckDB engine through MCP", () => {
     const reply = (await handleMessage({ jsonrpc: "2.0", id: 53, method: "tools/call", params: { name: "sift_fix_dry_run", arguments: { file: at("formats/crm_companies.xlsx"), fix: "phone", rules: RULES } } })) as any;
     expect(reply.result.isError).toBe(true);
     expect(reply.result.content[0].text).toMatch(/CSV/);
+  });
+});
+
+describe("preparing an import and checking limits through MCP", () => {
+  const CONTACTS = fileURLToPath(new URL("../../rules.contacts.json", import.meta.url));
+  const tool = async (name: string, args: Record<string, unknown>) =>
+    ((await handleMessage({ jsonrpc: "2.0", id: 60, method: "tools/call", params: { name, arguments: args } })) as any).result;
+  it("sift_prepare_import counts the reasons", async () => {
+    const r = await tool("sift_prepare_import", {
+      list: { file: at("outreach_nationals.csv"), key: "email" },
+      against: [
+        { label: "already in the sending tool", file: at("sending_tool_existing.csv"), key: "email" },
+        { label: "Lost in the CRM", file: at("crm_companies.csv"), key: "email", where: { field: "right.stage", op: "eq", value: "Lost" } },
+        { label: "unsubscribed", file: at("comms_contacts.csv"), key: "contact_email", where: { field: "right.subscribed", op: "eq", value: "no" } },
+      ],
+      rules: CONTACTS,
+    });
+    expect(r.isError).toBe(false);
+    expect([r.structuredContent.held, r.structuredContent.ready]).toEqual([148, 652]);
+    expect(r.structuredContent.filesWritten).toEqual([]);
+  });
+  it("sift_check fails the list and names the limits", async () => {
+    const r = await tool("sift_check", { file: at("outreach_nationals.csv"), rules: CONTACTS });
+    expect(r.structuredContent.status).toBe("fail");
+    expect(r.structuredContent.failed).toEqual(["duplicates", "not_standard.email"]);
+  });
+  it("sift_check explains a rules file with no limits", async () => {
+    const r = await tool("sift_check", { file: at("crm_companies.csv"), rules: RULES });
+    expect(r.isError).toBe(true);
+    expect(r.content[0].text).toMatch(/no limits/);
   });
 });

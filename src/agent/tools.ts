@@ -1,15 +1,16 @@
-import { statSync } from "node:fs";
 import { resolve } from "node:path";
+import { checkSource } from "./check";
 import { countFile, countTable, type CountRequest } from "./count";
 import { applyFix, dryRunFix, SUPPORTED_FIXES, undoFix } from "./fix";
 import { matchFiles, matchTables, type MatchRequest } from "./match";
+import { prepareImport, type PrepareRequest } from "./prepare";
 import { profileFile, profileTable } from "./profile";
 import { tableKind } from "./read";
 import { loadRules } from "./rules";
 import type { Rules } from "./types";
-import type { Source } from "./duck";
+import { pickEngine as choose, readInput as input, toSource, type Engine, type Input } from "./engine";
 
-// The six Sift tools an agent can call. Each takes file paths, never rows, and
+// The Sift tools an agent can call. Each takes file paths, never rows, and
 // hands back short structured results: counts, what was flagged and why, the
 // path of any file written, and a receipt ID.
 
@@ -56,50 +57,7 @@ const engineProp = {
     "auto (default) uses duckdb for databases and for CSV or Parquet files over 100 MB, memory otherwise.",
 };
 
-const BIG_FILE_BYTES = 100 * 1024 * 1024;
-
-type Engine = "memory" | "duckdb";
-
-/** Pick the engine. Databases need DuckDB; big CSV and Parquet files use it
- * when asked for "auto"; everything else reads into memory. */
-function pickEngine(args: Record<string, unknown>, inputs: Array<{ file?: string; source?: Source }>): Engine {
-  const asked = args.engine ?? "auto";
-  if (asked !== "auto" && asked !== "memory" && asked !== "duckdb") throw new Error("engine must be auto, memory or duckdb.");
-  const hasDatabase = inputs.some((i) => i.source);
-  if (asked === "memory" && hasDatabase) throw new Error("Database sources need the duckdb engine.");
-  if (asked !== "auto") return asked;
-  if (hasDatabase) return "duckdb";
-  const big = inputs.some((i) => {
-    if (!i.file) return false;
-    const kind = tableKind(i.file);
-    if (kind !== "csv" && kind !== "parquet") return false;
-    try {
-      return statSync(i.file).size > BIG_FILE_BYTES;
-    } catch {
-      return false;
-    }
-  });
-  return big ? "duckdb" : "memory";
-}
-
-/** One input: a file path or a database source, exactly one. */
-function input(obj: Record<string, unknown>, label: string): { file?: string; source?: Source } {
-  const file = obj.file;
-  const source = obj.source;
-  if ((file === undefined || file === "") === (source === undefined)) {
-    throw new Error(`${label} needs a file or a source, one of the two.`);
-  }
-  if (source !== undefined) {
-    if (typeof source !== "object" || source === null) throw new Error(`${label}.source must be an object.`);
-    const src = { ...(source as Record<string, unknown>) } as Source & { path?: string };
-    if (typeof src.path === "string") src.path = abs(src.path);
-    return { source: src };
-  }
-  if (typeof file !== "string") throw new Error(`${label}.file must be a string.`);
-  return { file: abs(file) };
-}
-
-const toSource = (i: { file?: string; source?: Source }): Source => i.source ?? { type: "file", path: i.file! };
+const pickEngine = (args: Record<string, unknown>, inputs: Input[]) => choose(args.engine, inputs);
 const duck = () => import("./duck");
 const tagged = <T extends object>(r: T): T & { engine: Engine } => ({ engine: "memory", ...r });
 const rulesProp = {
@@ -269,6 +227,94 @@ export const TOOLS: ToolDef[] = [
       };
       const parquet = tableKind(l.file!) === "parquet" || tableKind(r.file!) === "parquet";
       return parquet ? matchTables(request, rules).then(tagged) : tagged(matchFiles(request, rules));
+    },
+  },
+  {
+    name: "sift_prepare_import",
+    title: "Sift: hold rows back before an import",
+    description:
+      "Before importing a list into a sending tool or CRM, find the rows that should not go in: blank key, a key Sift would flag (an email that is not usable), the same key as an earlier row, and rows already in other files or tables. " +
+      "Pass each thing to check against with a label, which becomes the reason: the sending tool's export (\"already in the sending tool\"), the CRM with a where condition such as {\"field\":\"right.stage\",\"op\":\"eq\",\"value\":\"Lost\"}, an unsubscribe list. In where, right.<column> is that file and left.<column> is the list; the grammar is sift_match's. " +
+      "Keys are compared trimmed and lowercased by default. Returns rows per reason, ready and held counts, and held row IDs (never values). " +
+      "With write true (CSV lists only), writes two new files next to the list: ready (rows to import, each exactly as it was) and held (the rest, with a sift_reason column). Together they hold every row once; the list itself is never changed. " +
+      "Run the email fix first when it warns that keys can be fixed, then prepare the fixed file. " +
+      WHY_SIFT,
+    inputSchema: {
+      type: "object",
+      properties: {
+        list: {
+          type: "object",
+          properties: { file: fileProp("the list to import"), source: sourceProp, key: { type: "string", description: "The column that identifies a person, usually email." } },
+          required: ["key"],
+        },
+        against: {
+          type: "array",
+          description: "Files or tables to check the list against. A row found in one is held back, with its label as the reason.",
+          items: {
+            type: "object",
+            properties: {
+              label: { type: "string", description: "The reason shown for rows this holds back, e.g. already in the sending tool." },
+              file: fileProp("the file"),
+              source: sourceProp,
+              key: { type: "string", description: "The matching column in this file." },
+              where: { type: "object", description: "Optional condition on this file's matching rows, e.g. stage is Lost." },
+            },
+            required: ["label", "key"],
+          },
+        },
+        rules: rulesProp,
+        normaliseKeys: { type: "array", items: { type: "string", enum: ["trim", "lowercase"] }, description: "Default trim and lowercase." },
+        asOf: { type: "string", description: "\"Today\" for date conditions, YYYY-MM-DD. Defaults to the rules file's as_of." },
+        write: { type: "boolean", description: "Write the ready and held files. Default false: counts only." },
+      },
+      required: ["list", "against"],
+      additionalProperties: false,
+    },
+    annotations: { readOnlyHint: false, destructiveHint: false, idempotentHint: true, openWorldHint: false },
+    run: (args) => {
+      const listArg = args.list as Record<string, unknown> | undefined;
+      if (!listArg || typeof listArg.key !== "string") throw new Error("list needs a key, and a file or a source.");
+      if (!Array.isArray(args.against)) throw new Error("against must be a list.");
+      const request: PrepareRequest = {
+        list: { ...input(listArg, "list"), key: listArg.key },
+        against: (args.against as Array<Record<string, unknown>>).map((a, i) => ({
+          ...input(a, `against[${i}]`),
+          label: a.label as string,
+          key: a.key as string,
+          where: a.where as PrepareRequest["against"][number]["where"],
+        })),
+        normaliseKeys: args.normaliseKeys as PrepareRequest["normaliseKeys"],
+        asOf: str(args, "asOf", false),
+        write: args.write === true,
+      };
+      return prepareImport(request, rulesFrom(args));
+    },
+  },
+  {
+    name: "sift_check",
+    title: "Sift: pass or fail against the rules file's limits",
+    description:
+      "Check a file or table against the limits in the rules file (largest share of rows allowed for duplicates, blank fields, values off the allowed list, values not in standard form) and say pass or fail, with the count and share for each limit. " +
+      "With a history file, appends this run and reports what moved since the last run of the same source, so data quality can be watched over time. " +
+      "Use it before an import (check the ready file) and on a schedule against the source. The same check runs without an agent: node sift-mcp.mjs check <file> --rules <rules.json>, exit code 1 on a fail. " +
+      WHY_SIFT,
+    inputSchema: {
+      type: "object",
+      properties: {
+        file: fileProp("the file to check"),
+        source: sourceProp,
+        rules: { type: "string", description: "Path to the rules JSON file with a limits section. Use an absolute path." },
+        engine: engineProp,
+        history: { type: "string", description: "Optional path to a JSON Lines history file. Appended to, never rewritten." },
+      },
+      required: ["rules"],
+      additionalProperties: false,
+    },
+    annotations: { readOnlyHint: false, destructiveHint: false, idempotentHint: false, openWorldHint: false },
+    run: (args) => {
+      const i = input(args, "sift_check");
+      const history = str(args, "history", false);
+      return checkSource({ ...i, engine: args.engine as "auto" | "memory" | "duckdb" | undefined, history: history ? abs(history) : undefined }, rulesFrom(args));
     },
   },
   {

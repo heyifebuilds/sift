@@ -25,6 +25,18 @@ export type Rules = {
   /** Fields Sift must never edit. */
   hands_off?: string[];
   recency?: { active_needs_order_within_days?: number };
+  /** Limits for sift_check, each the largest share of rows allowed (0 to 1).
+   * Over a limit fails; exactly on it passes. */
+  limits?: {
+    /** Duplicate rows, on rules.duplicates (normalised when it says so). */
+    duplicates?: number;
+    /** Blank cells, per field. */
+    missing?: Record<string, number>;
+    /** Values outside the allowed list, per field (stage uses allowed_stages). */
+    invalid?: Record<string, number>;
+    /** Values not in standard form, per column in rules.formats. */
+    not_standard?: Record<string, number>;
+  };
   guardrails?: {
     never_delete_rows?: boolean;
     never_edit_hands_off_fields?: boolean;

@@ -642,3 +642,14 @@ export async function duckMatch(request: DuckMatchRequest, rules: Rules = {}): P
     };
   });
 }
+
+/** Read a whole source into a Dataset: for small lists, and for the tables a
+ * list is checked against. Database sources stay read-only. */
+export async function readSourceDataset(src: Source): Promise<Dataset & { label: string }> {
+  return withSession(async (s) => {
+    const t = await s.load(src);
+    const cols = t.columns.map((_, i) => `c${i}`).join(", ");
+    const rows = cols ? await s.run(`SELECT ${cols} FROM ${t.name} ORDER BY __rid`) : [];
+    return { columns: t.columns, rows: rows.map((r) => r.map((v) => String(v))), label: t.label };
+  });
+}

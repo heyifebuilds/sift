@@ -121,3 +121,81 @@ engine, and blank or unreadable dates the same way.
 Applying the phone fix to `crm_companies.csv` also writes a changes file: a
 header of `record_id,phone`, then 260 rows, one per changed row, each with the
 same record ID and new phone as the receipt.
+
+## An outreach list before it goes into a sending tool (slice 10)
+
+New files: `outreach_nationals.csv`, 800 invented prospects headed for a
+sending tool, and `sending_tool_existing.csv`, 400 people already in that tool.
+Made by `scripts/make_outreach_fixtures.py`. Worked out separately in plain
+Python by `scripts/outreach_answers.py`, not with Sift's code. Rules:
+`rules.contacts.json`.
+
+### Profile and count
+
+| Check | Answer |
+| --- | --- |
+| Rows, columns | 800, 7 |
+| Blank email | 14 |
+| Blank first_name | 11 |
+| Emails already in standard form | 669 |
+| Emails not in standard form | 117 |
+| Of those, fixable | 96 |
+| Of those, for review only | 21 |
+| Duplicate rows on email, exact | 18 |
+| Duplicate rows on email, trimmed and lowercased | 26 |
+
+Standard form for an email: lowercase, no spaces, one @ and a dotted domain.
+Fixable: capitals, stray spaces, a `mailto:` prefix, a name around the address
+(`Jane Smith <jane@x.example>`), spaces around the @, a comma for a dot. For
+review only, never guessed: no @, a domain with no dot, a space inside the
+address, and a typo of a public mail domain such as `gmial.com`.
+
+### The email fix
+
+| Check | Answer |
+| --- | --- |
+| Rows the fix changes | 96 (12.0%, under the 20% limit) |
+| Rows flagged, not changed | 21 |
+| Changes file | header `lead_id,email`, 96 rows |
+| After the fix: standard, not standard | 765, 21 |
+| After the fix: duplicates, trimmed and lowercased | 27 |
+
+One more duplicate after the fix is right: a `mailto:` address becomes the
+same as an address already on the list.
+
+### Holding rows back before the import
+
+Emails compared trimmed and lowercased. A row is held if any of these is true;
+a row can have more than one reason.
+
+| Reason | Original list | After the email fix |
+| --- | --- | --- |
+| Blank email | 14 | 14 |
+| Email not usable (for review only) | 21 | 21 |
+| Already in the sending tool (`sending_tool_existing.csv`) | 56 | 56 |
+| Lost in the CRM (`crm_companies.csv`, stage Lost) | 21 | 21 |
+| Unsubscribed (`comms_contacts.csv`, subscribed no) | 16 | 16 |
+| Same email as an earlier row on the list | 26 | 27 |
+| Rows held, any reason | 148 | 149 |
+| Rows ready to import | 652 | 651 |
+
+Every row lands in exactly one of the two files, so held plus ready is always
+800.
+
+### Limits, and a check that can fail
+
+`rules.contacts.json` sets limits as a share of rows. Over a limit fails;
+exactly on it passes. Shares are worked out exactly and rounded half up to
+four decimals (117 of 800 is exactly 0.14625, so 0.1463).
+
+| Limit | Max | Original list | After the fix | Ready to import (651 rows) |
+| --- | --- | --- | --- | --- |
+| duplicates | 1% | 3.25% fail | 3.38% fail | 0% pass |
+| missing.email | 2% | 1.75% pass | 1.75% pass | 0% pass |
+| missing.first_name | 5% | 1.38% pass | 1.38% pass | 1.69% pass |
+| not_standard.email | 5% | 14.63% fail | 2.63% pass | 0% pass |
+| Overall | | fail | fail | pass |
+
+Run against the original list and then the fixed list with the same history
+file, the check reports not_standard.email going from 117 to 21 and duplicates
+from 26 to 27.

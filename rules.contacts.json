@@ -1,0 +1,26 @@
+{
+  "record_type": "contacts",
+  "as_of": "2026-11-01",
+  "row_id_field": "lead_id",
+  "key_fields": ["email", "first_name", "company_name"],
+  "duplicates": {
+    "match_on": ["email"],
+    "normalise": ["trim", "lowercase"],
+    "action": "mark, never merge or delete"
+  },
+  "formats": {
+    "email": "lowercase, no spaces, one @ and a dotted domain"
+  },
+  "hands_off": ["lead_id"],
+  "limits": {
+    "duplicates": 0.01,
+    "missing": { "email": 0.02, "first_name": 0.05 },
+    "not_standard": { "email": 0.05 }
+  },
+  "guardrails": {
+    "never_delete_rows": true,
+    "never_edit_hands_off_fields": true,
+    "stop_if_share_of_rows_changed_over": 0.2,
+    "report_only_on_first_run": true
+  }
+}
