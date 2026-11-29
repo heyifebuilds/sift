@@ -165,6 +165,11 @@ pre.code.small { font-size: 12px; }
 .foot .by { display: inline-flex; align-items: center; gap: 10px; text-decoration: none; }
 .foot .by svg { display: block; height: 18px; width: auto; overflow: visible; }
 .foot .links { display: flex; flex-wrap: wrap; gap: 4px 14px; }
+.foot .end { display: flex; flex-wrap: wrap; align-items: center; gap: 8px 20px; }
+.foot .social { display: flex; align-items: center; gap: 4px; }
+.foot .social a { display: inline-flex; align-items: center; justify-content: center; width: 28px; height: 28px; border-radius: 4px; }
+.foot .social a:focus-visible { outline: 2px solid var(--accent); outline-offset: 2px; }
+.foot .social svg { width: 15px; height: 15px; fill: currentColor; }
 
 /* The two pixel marks */
 .sm .sw, .sm .sd, .hm .lo, .hm .li, .hm .ld { transform-box: view-box; }
