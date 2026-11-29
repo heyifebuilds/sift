@@ -52,13 +52,15 @@ paths:
 The right answers are 1,010 matched, 41 CRM only, 140 product only, 96.1%. The
 rest are in [test-data/ANSWERS.md](https://github.com/heyifebuilds/sift/blob/main/test-data/ANSWERS.md).
 
-## The six tools
+## The tools
 
 | Tool | Gives back | Writes files |
 | --- | --- | --- |
 | `sift_profile` | Rows, columns, blanks, values not in standard form | No |
 | `sift_count` | Duplicates (exact and trimmed/lowercased), blank key fields, values not on an allowed list | No |
 | `sift_match` | Matched, left only, right only, match rate, and counts, sums, averages and days between two dates for checks across the join | No |
+| `sift_prepare_import` | Rows to hold back before an import, with a reason each, and optional ready and held files | Only when asked |
+| `sift_check` | Pass or fail against the rules file's limits, and what moved since the last run | Only a history file, when asked |
 | `sift_fix_dry_run` | What a fix would change and why rows are flagged, plus a dry run ID | No |
 | `sift_fix_apply` | The new file's path, a receipt ID and a changes file, or why it stopped | A new copy, a receipt and a changes file |
 | `sift_fix_undo` | The restored file's path and whether it matches the original | A restored copy |
@@ -118,8 +120,67 @@ MySQL extension.
 
 Sift knows generic moves. What matters to your company goes in a rules file,
 one per record type: key fields, allowed values, standard formats, fields Sift
-must never touch, guardrails, and the date "today" means for date checks. See
-[rules.companies.json](https://github.com/heyifebuilds/sift/blob/main/rules.companies.json).
+must never touch, guardrails, limits for checks, and the date "today" means
+for date checks. See [rules.contacts.json](https://github.com/heyifebuilds/sift/blob/main/rules.contacts.json) for a
+prospect list and [rules.companies.json](https://github.com/heyifebuilds/sift/blob/main/rules.companies.json).
+
+## Before an import
+
+For a list headed into a sending tool, one prompt does the whole run:
+
+> Use Sift with rules.contacts.json on nationals.csv. Dry run the email fix and
+> apply it if it's under the limit. Then prepare the fixed file for import,
+> holding back anyone already in sending_tool_export.csv, Lost in crm.csv, or
+> unsubscribed in comms.csv. Write the ready and held files and check the
+> ready file against the limits.
+
+What happens:
+
+1. **The email fix.** Capitals, stray spaces, `mailto:`, a name around the
+   address, spaces around the @ and a comma for a dot are fixed. No @, no dot
+   in the domain, a space inside the address, or a typo such as `gmial.com` is
+   flagged for you, never guessed.
+2. **`sift_prepare_import`** holds back rows with a blank or unusable email,
+   the same email as an earlier row, and anyone found in the files you name,
+   each with its own reason. With `write`, it writes a ready file (rows to
+   import, each exactly as it was) and a held file (the rest, with a
+   `sift_reason` column). Together they hold every row once.
+3. **`sift_check`** says pass or fail for the ready file against the limits
+   in the rules file.
+
+On the test list: 96 emails fixed, 21 flagged, 149 rows held back, 651 ready,
+and the ready file passes. Every number is in the answer key.
+
+## Checks that can fail, and over time
+
+The rules file can set limits, each the largest share of rows allowed:
+
+```json
+"limits": {
+  "duplicates": 0.01,
+  "missing": { "email": 0.02, "first_name": 0.05 },
+  "not_standard": { "email": 0.05 }
+}
+```
+
+Over a limit fails; exactly on it passes. `sift_check` reports the count and
+share for each limit. With a history file, it appends each run and says what
+moved since the last run of the same source.
+
+The same check runs without an agent, for n8n, cron or CI:
+
+```bash
+node dist-agent/sift-mcp.mjs check nationals.csv --rules rules.contacts.json --history runs.jsonl
+```
+
+Exit code 0 when every limit passes, 1 when one fails, 2 when Sift could not
+run, so a pipeline can stop an import on a fail. Point it at a warehouse table
+with `--source` and run it on a schedule to watch the source, not just one
+export:
+
+```bash
+node dist-agent/sift-mcp.mjs check --source '{"type":"duckdb","path":"/abs/warehouse.duckdb","table":"contacts"}' --rules rules.contacts.json --history runs.jsonl
+```
 
 ## Guardrails
 
@@ -144,6 +205,8 @@ Next to the input, for `crm_companies.csv`:
 | `crm_companies.sift-phone-<id>.receipt.json` | Every changed row, old and new value |
 | `crm_companies.sift-phone-<id>.changes.csv` | Record ID and new value per change, for a CRM import |
 | `crm_companies.sift-undo-<id>.csv` | The original, rebuilt by undo |
+| `nationals.sift-ready-<id>.csv` | Rows to import, from prepare with `write` |
+| `nationals.sift-held-<id>.csv` | Rows held back, with a `sift_reason` column |
 
 The receipt and changes file hold real values from your file. Treat them like
 the data.
@@ -162,5 +225,6 @@ numbers into formulas.
 
 ## Fixes in this version
 
-UK phone numbers to `+44` then 10 digits. More fixes will follow the same
-pattern: a dry run, a receipt, an exact undo.
+UK phone numbers to `+44` then 10 digits, and emails to lowercase with no
+spaces. More fixes will follow the same pattern: a dry run, a receipt, an
+exact undo.
