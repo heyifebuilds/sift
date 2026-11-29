@@ -55,6 +55,10 @@ code, pre, .mono { font-family: var(--mono); }
 .navl[aria-current="page"] { color: var(--text); box-shadow: inset 0 -2px var(--accent); }
 .hdr-cta { display: inline-flex; align-items: center; min-height: 40px; padding: 0 12px; border: 1px solid var(--line); border-radius: var(--radius); color: var(--text); text-decoration: none; font-family: var(--mono); font-size: 11px; letter-spacing: 0.1em; text-transform: uppercase; transition: border-color 0.15s ease, color 0.15s ease; }
 .hdr-cta:hover { border-color: var(--accent); color: var(--accent); }
+/* On the agent pages the button is the main action: orange outline, filled on hover */
+.hdr-cta-agent { border-color: var(--accent); color: var(--accent); transition: background-color 0.15s ease, color 0.15s ease; }
+.hdr-cta-agent:hover { background: var(--accent); color: var(--bg); }
+.hdr-cta-agent:focus-visible { outline: 2px solid var(--accent); outline-offset: 2px; }
 @media (max-width: 640px) {
   .hdr-nav { order: 3; flex: 1 1 100%; flex-wrap: nowrap; overflow-x: auto; margin-left: 0; border-top: 1px solid var(--line); }
   .hdr-cta { order: 2; }
