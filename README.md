@@ -71,6 +71,10 @@ Exit code 0 pass, 1 a limit failed, 2 could not run.
 
 ## Guardrails
 
+These cover Sift for agents. The browser cleaner lets you remove empty or
+duplicate rows from your export if you choose to; your original is never changed.
+
+
 - Never deletes a row. Duplicates are marked, not removed.
 - Never edits a field the rules file marks hands-off.
 - Never writes over your file.
