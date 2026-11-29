@@ -91,3 +91,7 @@ npm run dev    # http://localhost:3003
 ## Licence
 
 MIT. Part of [Constellations](https://heyife.io), a library of tools by heyife.
+
+## Security
+
+Report problems privately through the Security tab. What Sift promises and how: [SECURITY.md](SECURITY.md).
