@@ -40,6 +40,45 @@ export function normalizeMatrix(matrix: unknown[][]): Dataset {
   return { columns, rows: body };
 }
 
+// Separators PapaParse does not try on its own. Chinese and Japanese locale
+// exports often use full-width punctuation, and a file split on one of these
+// used to load as a single column with "no problems", which reads as clean.
+const WIDE_DELIMITERS = ["，", "；", "、"];
+const GUESS = [",", "\t", "|", ";", "，", "；", Papa.RECORD_SEP, Papa.UNIT_SEP];
+
+/** The separator a single-column parse missed, if one splits the first lines
+ * into the same number (2+) of fields. Quoted cells are ignored for counting. */
+function consistentDelimiter(text: string): string | null {
+  const lines = text
+    .split(/\r\n|\n|\r/)
+    .filter((l) => l.trim() !== "")
+    .slice(0, 50)
+    .map((l) => l.replace(/"[^"]*"/g, ""));
+  if (lines.length < 2) return null;
+  for (const d of [",", ";", "\t", "|", ...WIDE_DELIMITERS]) {
+    const counts = lines.map((l) => l.split(d).length - 1);
+    const header = counts[0];
+    if (header < 1) continue;
+    const same = counts.filter((c) => c === header).length;
+    if (same / counts.length >= 0.9) return d;
+  }
+  return null;
+}
+
+export type CsvParse = { data: string[][]; delimiter: string; errors: Papa.ParseError[] };
+
+/** Parse CSV text with separator detection, shared by the site and the agent
+ * tool so both read a file into the same columns. */
+export function parseCsvText(text: string): CsvParse {
+  let result = Papa.parse<string[]>(text, { skipEmptyLines: false, delimitersToGuess: GUESS });
+  const width = (result.data as string[][]).reduce((w, r) => Math.max(w, r.length), 0);
+  if (width <= 1) {
+    const d = consistentDelimiter(text);
+    if (d) result = Papa.parse<string[]>(text, { skipEmptyLines: false, delimiter: d });
+  }
+  return { data: result.data as string[][], delimiter: result.meta.delimiter, errors: result.errors };
+}
+
 export async function parseFile(file: File): Promise<ParseOutcome> {
   if (file.size > MAX_PREVIEW_BYTES) {
     return {
@@ -65,9 +104,7 @@ export async function parseFile(file: File): Promise<ParseOutcome> {
 
     // CSV / TSV
     const text = await file.text();
-    const result = Papa.parse<string[]>(text, {
-      skipEmptyLines: false,
-    });
+    const result = parseCsvText(text);
     if (result.errors.length > 0) {
       // PapaParse recovers from most issues; surface only if nothing parsed.
       if (!result.data || result.data.length === 0) {

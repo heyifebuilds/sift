@@ -874,6 +874,34 @@ function applyRowOp(
 
 const ROW_OPS = new Set(["remove_empty_rows", "dedupe_rows", "dedupe_by_key"]);
 
+// Ops that convert a value from one valid format to another. They count
+// against the hygiene score only where a column mixes formats.
+const FORMAT_OPS = new Set<string>([
+  "standardize_case",
+  "normalize_phone",
+  "unify_us_phones",
+  "normalize_postcode",
+  "standardize_numbers",
+  "expand_scientific",
+  "strip_currency",
+  "normalize_url",
+  "normalize_dates",
+]);
+
+/** A value's written format: letter runs by case, digit runs, punctuation
+ * kept, repeated words collapsed. "07700 900123" and "07911 123456" share
+ * one shape; "+44 7700 900123" does not. */
+export function formatShape(v: string): string {
+  return v
+    .trim()
+    .replace(/\p{Lu}\p{Ll}+/gu, "Aa")
+    .replace(/\p{Lu}+/gu, "A")
+    .replace(/\p{Ll}+/gu, "a")
+    .replace(/\d+/g, "9")
+    .replace(/\s+/g, " ")
+    .replace(/(\S+)(?: \1)+/g, "$1");
+}
+
 // Exact, explainable hygiene: a cell "needs work" if any suggested fix would
 // change it, or if its row would be dropped. Score = share of cells that are
 // already clean. No magic weighting, just count what would change.
@@ -909,10 +937,42 @@ export function hygieneStats(
   // flagged set is: cells a fix would change, missing/placeholder cells, cells
   // a quality detector flags, and every cell in a dropped row. This keeps the
   // score honest on data whose problems Sift can't repair.
+  //
+  // Reformatting ops are the exception. Turning every "07700 900123" into
+  // "+447700900123", or every "£13.50" into "13.50", is a conversion the user
+  // may want, not dirt: a column written one way throughout is consistent. So
+  // a reformat counts against the score only for cells that break from their
+  // column's main format. Without this, a tidy file could score 0.
+  const opType = new Map(suggestions.map((s) => [s.op.id, s.op.type]));
+  const dominant = new Map<number, string | null>();
+  const dominantShape = (ci: number): string | null => {
+    if (!dominant.has(ci)) {
+      const counts = new Map<string, number>();
+      let n = 0;
+      for (const r of ds.rows) {
+        const v = r[ci] ?? "";
+        if (isBlank(v)) continue;
+        const s = formatShape(v);
+        counts.set(s, (counts.get(s) ?? 0) + 1);
+        n++;
+      }
+      let best: string | null = null;
+      let bestN = 0;
+      for (const [s, c] of counts) if (c > bestN) { best = s; bestN = c; }
+      dominant.set(ci, n > 0 && bestN / n > 0.5 ? best : null);
+    }
+    return dominant.get(ci) ?? null;
+  };
   const removed = new Set(removedRows.map((r) => r.rowIndex));
   const flagged = new Set<number>();
   for (const c of cellChanges) {
-    if (!removed.has(c.rowIndex)) flagged.add(c.rowIndex * cols + c.colIndex);
+    if (removed.has(c.rowIndex)) continue;
+    if (FORMAT_OPS.has(opType.get(c.fixId) ?? "")) {
+      const main = dominantShape(c.colIndex);
+      const original = ds.rows[c.rowIndex]?.[c.colIndex] ?? "";
+      if (main !== null && formatShape(original) === main) continue;
+    }
+    flagged.add(c.rowIndex * cols + c.colIndex);
   }
   ds.rows.forEach((r, ri) => {
     if (removed.has(ri)) return;
