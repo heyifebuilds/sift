@@ -68,9 +68,17 @@ export type MatchRequest = {
 export type MatchCheckResult = {
   name: string;
   rows: Side;
+  /** Rows that meet the condition. */
   count: number;
   /** Rows on that side, so the agent can quote "x of y". */
   of: number;
+  /** Distinct customers (keys) among those rows, blank keys left out. */
+  customers: number;
+  /** Distinct customers on that side. */
+  customersOf: number;
+  /** Customers on this side whose key is on more than one row of the other
+   * file, counted only when the condition reads the other file. */
+  otherSideRepeats: number;
   /** Present only when the check asked for a sum. */
   sum?: SumResult;
   days?: DaysResult;
@@ -91,8 +99,46 @@ export type MatchResult = {
   leftRowsMatched: number;
   rightRowsMatched: number;
   asOf: string | null;
+  /** How keys were compared: [] is exact. */
+  keysNormalised: Array<"trim" | "lowercase">;
+  /** Plain-English notes on how to read the numbers. */
+  notes: string[];
   checks: MatchCheckResult[];
 };
+
+/** Which files a condition reads fields from (matched alone reads neither). */
+export function sidesRead(c: Condition): Set<Side> {
+  const out = new Set<Side>();
+  const walk = (x: Condition) => {
+    if ("all" in x) x.all.forEach(walk);
+    else if ("any" in x) x.any.forEach(walk);
+    else if ("not" in x) walk(x.not);
+    else if ("matched" in x) return;
+    else if ("days_between" in x) x.days_between.forEach((f) => out.add(f.split(".")[0] as Side));
+    else out.add(x.field.split(".")[0] as Side);
+  };
+  walk(c);
+  return out;
+}
+
+/** The notes for a match: how keys were compared. */
+export function matchNotes(steps: Array<"trim" | "lowercase">): string[] {
+  if (steps.length === 0) return ["Keys were compared exactly: \"ABC\" and \"abc \" are different customers."];
+  const how = steps.map((s) => (s === "trim" ? "trimmed of spaces" : "lowercased")).join(" and ");
+  return [`Keys were ${how} before comparing, so values that differ only that way count as the same customer.`];
+}
+
+/** Warnings every engine adds to a check, from its counts. */
+export function checkWarnings(r: MatchCheckResult, otherFile: string): string[] {
+  const out: string[] = [];
+  if (r.customers !== r.count) {
+    out.push(`${r.count} rows meet this, for ${r.customers} customers: some customers are on more than one row, or have no key. Quote customers when you mean customers.`);
+  }
+  if (r.otherSideRepeats > 0) {
+    out.push(`${r.otherSideRepeats} customer(s) here match more than one row in ${otherFile}. A condition on ${otherFile} holds if any one of those rows meets it.`);
+  }
+  return out;
+}
 
 export function normaliseKey(v: string, steps: Array<"trim" | "lowercase">): string {
   let out = v;
@@ -217,6 +263,7 @@ export function matchDatasets(leftDs: Dataset, rightDs: Dataset, request: MatchR
     const ctx = makeContext(asOf ?? undefined);
     const sumCol = check.sum ? columnIndex(self.ds, check.sum.slice(check.rows.length + 1)) : -1;
     let count = 0;
+    const customers = new Set<string>();
     let pence = 0;
     let values = 0;
     let skipped = 0;
@@ -238,6 +285,7 @@ export function matchDatasets(leftDs: Dataset, rightDs: Dataset, request: MatchR
       };
       if (evaluate(check.where, view, ctx)) {
         count++;
+        if (key !== "") customers.add(key);
         if (dayCols) {
           const from = cellToDay(self.ds.rows[r][dayCols[0]] ?? "");
           const to = cellToDay(self.ds.rows[r][dayCols[1]] ?? "");
@@ -257,7 +305,15 @@ export function matchDatasets(leftDs: Dataset, rightDs: Dataset, request: MatchR
     const warnings = [...ctx.badDates.entries()].map(
       ([field, n]) => `${field}: ${n} value(s) were not readable dates and counted as not meeting the condition.`,
     );
-    const result: MatchCheckResult = { name: check.name, rows: check.rows, count, of: self.ds.rows.length, warnings };
+    const otherSide: Side = check.rows === "left" ? "right" : "left";
+    const otherSideRepeats = sidesRead(check.where).has(otherSide)
+      ? [...self.byKey.keys()].filter((k) => (other.byKey.get(k)?.length ?? 0) > 1).length
+      : 0;
+    const result: MatchCheckResult = {
+      name: check.name, rows: check.rows, count, of: self.ds.rows.length,
+      customers: customers.size, customersOf: self.byKey.size, otherSideRepeats, warnings,
+    };
+    warnings.push(...checkWarnings(result, request[otherSide].file));
     if (check.sum) {
       result.sum = {
         field: check.sum,
@@ -311,6 +367,8 @@ export function matchDatasets(leftDs: Dataset, rightDs: Dataset, request: MatchR
     leftRowsMatched: rowsMatched(L, R),
     rightRowsMatched: rowsMatched(R, L),
     asOf,
+    keysNormalised: steps,
+    notes: matchNotes(steps),
     checks: results,
   };
 }

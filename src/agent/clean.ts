@@ -4,8 +4,8 @@
 import { lstatSync, readdirSync, unlinkSync } from "node:fs";
 import { join, resolve } from "node:path";
 
-/** <name>.sift-<kind>-<8 hex tag>[.receipt.json|.changes.csv|.<ext>] */
-export const SIFT_FILE = /\.sift-[a-z_]+-[0-9a-f]{8}(\.receipt\.json|\.changes\.csv|\.[A-Za-z0-9]+)?$/;
+/** <name>.sift-<kind>-<8 hex tag>[.receipt.json|.changes.csv|.flagged.csv|.<ext>] */
+export const SIFT_FILE = /\.sift-[a-z_]+-[0-9a-f]{8}(\.receipt\.json|\.changes\.csv|\.flagged\.csv|\.[A-Za-z0-9]+)?$/;
 
 export type CleanResult = {
   folder: string;

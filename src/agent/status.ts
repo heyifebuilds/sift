@@ -6,7 +6,7 @@ import { evaluate, makeContext, validateCondition, type Condition, type RowView,
 import { encodeCell } from "./csvspans";
 import {
   applyPlanned, guardrailMessage, loadCsvExact as load, pct, sha256,
-  type ApplyOptions, type ApplyResult, type Loaded, type PlannedChange, type PlannedFlag,
+  flaggedOut, type ApplyOptions, type ApplyResult, type DryRunOptions, type FlaggedOut, type Loaded, type PlannedChange, type PlannedFlag,
 } from "./fix";
 import { columnIndex, readCsvFile, requireColumn } from "./read";
 import type { Rules } from "./types";
@@ -81,12 +81,22 @@ export type StatusPlan = {
   flags: PlannedFlag[];
   unchanged: number;
   statuses: Record<string, number>;
-  moves: Array<{ from: string; to: string; rows: number }>;
+  moves: StatusMove[];
+  moveKinds: Record<MoveKind, number>;
   flagReasons: Record<string, number>;
   share: number;
   limit: number | null;
   warnings: string[];
 };
+
+/**
+ * What a change of status means. A move goes from one real stage to another
+ * ("Active to Lost"). cleared_invalid replaces a value that isn't a stage at
+ * all ("TBC to New"), and filled_blank fills an empty one. The real stages are
+ * the rules file's allowed_stages, else the statuses the status rules name.
+ */
+export type MoveKind = "move" | "cleared_invalid" | "filled_blank";
+export type StatusMove = { from: string; to: string; rows: number; kind: MoveKind };
 
 export function planStatus(file: Loaded, sr: StatusRules, rules: Rules): StatusPlan {
   const handsOff = (rules.hands_off ?? []).map((f) => f.toLowerCase());
@@ -128,7 +138,9 @@ export function planStatus(file: Loaded, sr: StatusRules, rules: Rules): StatusP
   const changes: PlannedChange[] = [];
   const flags: PlannedFlag[] = [];
   const statuses: Record<string, number> = {};
-  const moves = new Map<string, { from: string; to: string; rows: number }>();
+  const moves = new Map<string, StatusMove>();
+  const stages = new Set(rules.allowed_stages ?? sr.statuses.map((s) => s.status));
+  const moveKinds: Record<MoveKind, number> = { move: 0, cleared_invalid: 0, filled_blank: 0 };
   let unchanged = 0;
 
   ds.rows.forEach((r, i) => {
@@ -167,10 +179,13 @@ export function planStatus(file: Loaded, sr: StatusRules, rules: Rules): StatusP
       oldRaw: file.body.slice(span.start, span.end), newRaw: encodeCell(hit.status),
       start: span.start, end: span.end,
     });
-    const from = value === "" ? "(blank)" : value;
+    const blank = value === "";
+    const from = blank ? "(blank)" : value;
+    const kind: MoveKind = blank ? "filled_blank" : stages.has(value) ? "move" : "cleared_invalid";
+    moveKinds[kind]++;
     const m = moves.get(`${from}\u0000${hit.status}`);
     if (m) m.rows++;
-    else moves.set(`${from}\u0000${hit.status}`, { from, to: hit.status, rows: 1 });
+    else moves.set(`${from}\u0000${hit.status}`, { from, to: hit.status, rows: 1, kind });
   });
 
   const flagReasons: Record<string, number> = {};
@@ -183,6 +198,7 @@ export function planStatus(file: Loaded, sr: StatusRules, rules: Rules): StatusP
     column: sr.field, col, rows, changes, flags, unchanged,
     statuses: Object.fromEntries(Object.entries(statuses).sort(([a], [b]) => a.localeCompare(b))),
     moves: [...moves.values()].sort((a, b) => a.from.localeCompare(b.from) || a.to.localeCompare(b.to)),
+    moveKinds,
     flagReasons: Object.fromEntries(Object.entries(flagReasons).sort(([a], [b]) => a.localeCompare(b))),
     share: rows === 0 ? 0 : changes.length / rows,
     limit: rules.guardrails?.stop_if_share_of_rows_changed_over ?? null,
@@ -210,26 +226,24 @@ export type StatusDryRunResult = {
   guardrail: { limit: number | null; wouldStop: boolean; message: string | null };
   /** How many rows each status would cover, changed or not. */
   statuses: Record<string, number>;
-  /** From one status to another, with row counts. Status names only, never other values. */
-  moves: Array<{ from: string; to: string; rows: number }>;
+  /** From one status to another, with row counts and what kind of change it is.
+   * Status names only, never other values. */
+  moves: StatusMove[];
+  /** Rows per kind: real moves between stages, invalid values cleared, blanks filled. */
+  moveKinds: Record<MoveKind, number>;
   flagReasons: Record<string, number>;
-  /** Rows that need a person, by row number and row ID. Capped at 50. */
-  flaggedRows: PlannedFlag[];
-  flaggedRowsTruncated: boolean;
   warnings: string[];
-  filesWritten: [];
-};
+} & FlaggedOut;
 
-const MAX_FLAGGED_ROWS = 50;
-
-export function dryRunStatus(path: string, statusRulesPath: string, rules: Rules = {}): StatusDryRunResult {
+export function dryRunStatus(path: string, statusRulesPath: string, rules: Rules = {}, options: DryRunOptions = {}): StatusDryRunResult {
   const file = load(path);
   const sr = loadStatusRules(statusRulesPath);
   const p = planStatus(file, sr, rules);
   const wouldStop = p.limit !== null && p.share > p.limit;
+  const dryRunId = statusDryRunId(file, sr);
   return {
     status: "dry_run",
-    dryRunId: statusDryRunId(file, sr),
+    dryRunId,
     file: file.path,
     fix: "status",
     column: p.column,
@@ -243,11 +257,10 @@ export function dryRunStatus(path: string, statusRulesPath: string, rules: Rules
     guardrail: { limit: p.limit, wouldStop, message: wouldStop ? guardrailMessage(p.share, p.limit!) : null },
     statuses: p.statuses,
     moves: p.moves,
+    moveKinds: p.moveKinds,
     flagReasons: p.flagReasons,
-    flaggedRows: p.flags.slice(0, MAX_FLAGGED_ROWS),
-    flaggedRowsTruncated: p.flags.length > MAX_FLAGGED_ROWS,
     warnings: p.warnings,
-    filesWritten: [],
+    ...flaggedOut(file.path, "status", dryRunId, p.flags, options),
   };
 }
 

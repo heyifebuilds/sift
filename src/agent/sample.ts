@@ -7,6 +7,7 @@ import { evaluate, makeContext, usesDates, validateCondition, type Condition, ty
 import type { Source } from "./duck";
 import { writeNew } from "./fix";
 import { normaliseKey } from "./match";
+import { PERSONAL } from "./profile";
 import { outputDir } from "./output";
 import { loadAny } from "./prepare";
 import { columnIndex, requireColumn } from "./read";
@@ -78,7 +79,6 @@ export type SampleResult = {
 
 const MAX_SAMPLE = 100;
 const MAX_VALUES = 5;
-const PERSONAL = /(e-?mail|phone|mobile|^tel|first_?name|last_?name|full_?name|^name$|contact_?name|address|street|postcode|post_code|zip|linkedin|birth|^dob$)/i;
 
 const rank = (seed: string, key: string) => createHash("sha256").update(`${seed}:${key}`, "utf8").digest("hex");
 

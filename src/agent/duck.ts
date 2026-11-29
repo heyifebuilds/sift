@@ -8,11 +8,12 @@ import {
 } from "./count";
 import { checkerFor } from "./formats";
 import {
-  normaliseKey, pct, roundHalfUp, toPence, validateChecks,
+  checkWarnings, matchNotes, normaliseKey, pct, roundHalfUp, sidesRead, toPence, validateChecks,
   type MatchCheck, type MatchCheckResult, type MatchResult,
 } from "./match";
 import { readTableSync, tableKind } from "./read";
-import type { FormatCount, ProfileResult, Rules } from "./types";
+import { planValues, showValue, WITHHELD } from "./profile";
+import type { ColumnValues, FormatCount, ProfileResult, Rules, ValuesRequest } from "./types";
 
 // The DuckDB engine. The same checks as the in-memory engine, run as SQL, so
 // they work on files too big to hold in memory and on databases.
@@ -329,9 +330,10 @@ export async function duckDays(values: string[]): Promise<Array<number | null | 
 
 export type DuckProfileResult = ProfileResult & { engine: "duckdb" };
 
-export async function duckProfile(src: Source, rules: Rules = {}): Promise<DuckProfileResult> {
+export async function duckProfile(src: Source, rules: Rules = {}, valuesReq?: ValuesRequest): Promise<DuckProfileResult> {
   return withSession(async (s) => {
     const t = await s.load(src);
+    const planned = valuesReq ? planValues(t.columns, valuesReq) : null;
     const aggs = t.columns.flatMap((_, i) => [
       `count_if(sift_blank(c${i}))`, `count_if(sift_blank_token(c${i}))`, `count_if(sift_untrimmed(c${i}))`,
     ]);
@@ -373,7 +375,24 @@ export async function duckProfile(src: Source, rules: Rules = {}): Promise<DuckP
     for (const key of rules.key_fields ?? []) {
       if (colIndex(t, key) === -1 && !missingColumns.includes(key)) missingColumns.push(key);
     }
+    let values: Record<string, ColumnValues> | undefined;
+    if (planned) {
+      values = {};
+      for (const p of planned) {
+        const c = `CAST(c${p.col} AS VARCHAR)`;
+        const grouped = `SELECT ${c} AS v, count(*) AS k FROM ${t.name} WHERE NOT sift_blank(${c}) GROUP BY ${c}`;
+        const [[distinct, onlyOnce]] = await s.run(`SELECT count(*), count_if(k = 1) FROM (${grouped})`);
+        const cv: ColumnValues = { distinct: n(distinct), onlyOnce: n(onlyOnce), top: [] };
+        if (p.personal) cv.withheld = WITHHELD;
+        else {
+          const rows = await s.run(`SELECT v, k FROM (${grouped}) WHERE k >= 2 ORDER BY k DESC, v ASC LIMIT ${valuesReq!.topValues}`);
+          cv.top = rows.map(([v, k]) => ({ value: showValue(String(v)), rows: n(k) }));
+        }
+        values[p.name] = cv;
+      }
+    }
     return {
+      ...(values ? { values } : {}),
       engine: "duckdb",
       file: t.label,
       rows: t.rows,
@@ -561,15 +580,15 @@ export async function duckMatch(request: DuckMatchRequest, rules: Rules = {}): P
       const tree = compile(check.where);
       const sumCol = check.sum ? `s.${field(check.sum).col}` : null;
       const dayCols = check.days ? check.days.map((d) => `s.${field(d).col}`) : null;
-      const [[count, pence, values, gaps, gapSum, gapMin, gapMax, gapMedian, negative]] = await s.run(`
+      const [[count, pence, values, gaps, gapSum, gapMin, gapMax, gapMedian, negative, customers]] = await s.run(`
         WITH g AS (
           SELECT s.__rid, ${leaves.map((l, i) => `${l} AS l${i}`).join(", ")}
           FROM ${S} s LEFT JOIN ${O} o ON s.__k = o.__k
           GROUP BY s.__rid
         ), hit AS (SELECT __rid FROM g WHERE ${tree})
-        SELECT count(*), sum(p), count(p), count(gap), sum(gap), min(gap), max(gap), quantile_cont(gap, 0.5), count_if(gap < 0)
+        SELECT count(*), sum(p), count(p), count(gap), sum(gap), min(gap), max(gap), quantile_cont(gap, 0.5), count_if(gap < 0), count(DISTINCT k)
         FROM (
-          SELECT ${sumCol ? `sift_pence(${sumCol})` : "NULL::BIGINT"} AS p,
+          SELECT s.__k AS k, ${sumCol ? `sift_pence(${sumCol})` : "NULL::BIGINT"} AS p,
                  ${dayCols ? `sift_day(${dayCols[1]}) - sift_day(${dayCols[0]})` : "NULL::INTEGER"} AS gap
           FROM hit JOIN ${S} s USING (__rid)
         )`);
@@ -581,7 +600,19 @@ export async function duckMatch(request: DuckMatchRequest, rules: Rules = {}): P
           warnings.push(`${name}: ${n(bad)} value(s) are not readable dates, so a date condition on them counts as not met.`);
         }
       }
-      const result: MatchCheckResult = { name: check.name, rows: self, count: n(count), of: loaded[self].rows, warnings };
+      const otherSide: Side = self === "left" ? "right" : "left";
+      let otherSideRepeats = 0;
+      if (sidesRead(check.where).has(otherSide)) {
+        const [[reps]] = await s.run(
+          `SELECT count(*) FROM (SELECT DISTINCT __k FROM ${S} WHERE __k IS NOT NULL) WHERE __k IN (SELECT __k FROM ${O} WHERE __k IS NOT NULL GROUP BY __k HAVING count(*) > 1)`,
+        );
+        otherSideRepeats = n(reps);
+      }
+      const result: MatchCheckResult = {
+        name: check.name, rows: self, count: n(count), of: loaded[self].rows,
+        customers: n(customers), customersOf: (self === "left" ? ls : rs).distinctKeys, otherSideRepeats, warnings,
+      };
+      warnings.push(...checkWarnings(result, loaded[otherSide].label));
       if (check.sum) {
         const total = n(pence);
         const k = n(values);
@@ -638,6 +669,8 @@ export async function duckMatch(request: DuckMatchRequest, rules: Rules = {}): P
       leftRowsMatched: ls.rowsMatched,
       rightRowsMatched: rs.rowsMatched,
       asOf,
+      keysNormalised: request.normaliseKeys ?? [],
+      notes: matchNotes(request.normaliseKeys ?? []),
       checks: results,
     };
   });

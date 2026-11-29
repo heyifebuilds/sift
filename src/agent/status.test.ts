@@ -97,7 +97,7 @@ describe("status dry run: rules and edge cases", () => {
     expect(d.alreadyRight).toBe(1);
     expect(d.flagReasons).toEqual({ "no customer ID": 1, "no record in the source file": 1, "no rule fits": 1 });
     expect(d.flaggedRows.map((f) => f.recordId)).toEqual(["R4", "R5", "R6"]);
-    expect(d.moves).toEqual([{ from: "Active", to: "Slipping", rows: 1 }, { from: "Lost", to: "Slipping", rows: 1 }]);
+    expect(d.moves).toEqual([{ from: "Active", to: "Slipping", rows: 1, kind: "move" }, { from: "Lost", to: "Slipping", rows: 1, kind: "move" }]);
     expect(d.warnings.join(" ")).toMatch(/1 value\(s\).*right\.last_order.*not readable dates/);
   });
 

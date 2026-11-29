@@ -1,0 +1,98 @@
+{
+  "status_move_kinds": {
+    "move": 583,
+    "cleared_invalid": 6,
+    "filled_blank": 8
+  },
+  "status_flagged_total": 153,
+  "match_exact": {
+    "matched": 760,
+    "left_distinct": 1051,
+    "ordered_in_90_days": {
+      "rows": 575,
+      "customers": 553,
+      "customers_of": 1051,
+      "other_side_repeats": 760
+    },
+    "stage_active": {
+      "rows": 534,
+      "customers": 470,
+      "other_side_repeats": 0
+    }
+  },
+  "match_trim_lowercase": {
+    "matched": 760,
+    "left_distinct": 1051,
+    "ordered_in_90_days": {
+      "rows": 575,
+      "customers": 553,
+      "customers_of": 1051,
+      "other_side_repeats": 760
+    },
+    "stage_active": {
+      "rows": 534,
+      "customers": 470,
+      "other_side_repeats": 0
+    }
+  },
+  "top_values": {
+    "stage": {
+      "distinct": 8,
+      "onlyOnce": 2,
+      "top": [
+        {
+          "value": "Active",
+          "rows": 534
+        },
+        {
+          "value": "New",
+          "rows": 306
+        },
+        {
+          "value": "Slipping",
+          "rows": 177
+        },
+        {
+          "value": "Lost",
+          "rows": 165
+        },
+        {
+          "value": "TBC",
+          "rows": 4
+        }
+      ]
+    },
+    "owner": {
+      "distinct": 5,
+      "onlyOnce": 0,
+      "top": [
+        {
+          "value": "Pat Nolan",
+          "rows": 250
+        },
+        {
+          "value": "Alex Reed",
+          "rows": 231
+        },
+        {
+          "value": "Chris Doyle",
+          "rows": 229
+        },
+        {
+          "value": "Sam Carter",
+          "rows": 228
+        },
+        {
+          "value": "Jo Malik",
+          "rows": 217
+        }
+      ]
+    },
+    "email": {
+      "distinct": 1173,
+      "onlyOnce": 1146,
+      "top": [],
+      "withheld": true
+    }
+  }
+}

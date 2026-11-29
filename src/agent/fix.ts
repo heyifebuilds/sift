@@ -181,15 +181,52 @@ export type DryRunResult = {
   guardrail: { limit: number | null; wouldStop: boolean; message: string | null };
   /** What kinds of value would change, digits masked as 9. Never real values. */
   changePatterns: Array<{ from: string; to: string; rows: number }>;
-  /** Rows that need a person, by row number and row ID. Capped at 50. */
-  flaggedRows: PlannedFlag[];
-  flaggedRowsTruncated: boolean;
-  filesWritten: [];
+  /** How many rows each reason flagged. */
+  flagReasons: Record<string, number>;
+} & FlaggedOut;
+
+// --- Flagged rows: the first 50 inline, every one in a file on request ------
+
+export const MAX_FLAGGED_ROWS = 50;
+
+export type DryRunOptions = {
+  /** Also write every flagged row (row, record_id, reason) to a CSV. */
+  flaggedFile?: boolean;
+  /** Folder for that file. Default: SIFT_OUTPUT_DIR, else next to the input. */
+  outputDir?: string;
 };
 
-const MAX_FLAGGED_ROWS = 50;
+export type FlaggedOut = {
+  /** Rows that need a person, by row number and row ID. The first 50. */
+  flaggedRows: PlannedFlag[];
+  flaggedRowsTruncated: boolean;
+  /** Every flagged row, as a CSV, when flaggedFile was asked for. */
+  flaggedPath: string | null;
+  filesWritten: string[];
+};
 
-export function dryRunFix(path: string, fix: string, rules: Rules = {}): DryRunResult {
+export function flagReasons(flags: PlannedFlag[]): Record<string, number> {
+  const out: Record<string, number> = {};
+  for (const f of flags) out[f.reason] = (out[f.reason] ?? 0) + 1;
+  return Object.fromEntries(Object.entries(out).sort((a, b) => b[1] - a[1] || a[0].localeCompare(b[0])));
+}
+
+/** The flagged rows for a dry run: 50 inline, and with flaggedFile, all of them in a CSV. */
+export function flaggedOut(inputPath: string, fix: string, dryRunId: string, flags: PlannedFlag[], options: DryRunOptions = {}): FlaggedOut {
+  const inline = { flaggedRows: flags.slice(0, MAX_FLAGGED_ROWS), flaggedRowsTruncated: flags.length > MAX_FLAGGED_ROWS };
+  if (!options.flaggedFile) return { ...inline, flaggedPath: null, filesWritten: [] };
+  const dir = outputDir(inputPath, options.outputDir);
+  const tag = sha256(dryRunId).slice(0, 8);
+  const path = join(dir, `${basename(inputPath, extname(inputPath))}.sift-${fix}-${tag}.flagged.csv`);
+  const text = Papa.unparse(
+    { fields: ["row", "record_id", "reason"], data: flags.map((f) => [String(f.row), f.recordId ?? "", f.reason]) },
+    { newline: "\n" },
+  ) + "\n";
+  writeNew(path, text, [resolve(inputPath)]);
+  return { ...inline, flaggedPath: path, filesWritten: [path] };
+}
+
+export function dryRunFix(path: string, fix: string, rules: Rules = {}, options: DryRunOptions = {}): DryRunResult {
   const file = loadCsvExact(path);
   const p = plan(file, fix, rules);
   const patterns = new Map<string, { from: string; to: string; rows: number }>();
@@ -203,9 +240,10 @@ export function dryRunFix(path: string, fix: string, rules: Rules = {}): DryRunR
     else patterns.set(key, { from, to, rows: 1 });
   }
   const wouldStop = p.limit !== null && p.share > p.limit;
+  const dryRunId = dryRunIdFor(file, fix);
   return {
     status: "dry_run",
-    dryRunId: dryRunIdFor(file, fix),
+    dryRunId,
     file: file.path,
     fix,
     column: p.def.column,
@@ -223,9 +261,8 @@ export function dryRunFix(path: string, fix: string, rules: Rules = {}): DryRunR
       message: wouldStop ? guardrailMessage(p.share, p.limit!) : null,
     },
     changePatterns: [...patterns.values()].sort((a, b) => b.rows - a.rows || a.from.localeCompare(b.from)),
-    flaggedRows: p.flags.slice(0, MAX_FLAGGED_ROWS),
-    flaggedRowsTruncated: p.flags.length > MAX_FLAGGED_ROWS,
-    filesWritten: [],
+    flagReasons: flagReasons(p.flags),
+    ...flaggedOut(file.path, fix, dryRunId, p.flags, options),
   };
 }
 

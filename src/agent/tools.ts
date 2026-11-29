@@ -14,7 +14,7 @@ import { sampleAndTrace, type SampleRequest } from "./sample";
 import { tableKind } from "./read";
 import { applyStatus, dryRunStatus } from "./status";
 import { loadRules } from "./rules";
-import type { Rules } from "./types";
+import type { Rules, ValuesRequest } from "./types";
 import { pickEngine as choose, readInput as input, toSource, type Engine, type Input } from "./engine";
 
 // The Sift tools an agent can call. Each takes file paths, never rows, and
@@ -87,6 +87,19 @@ function rulesFrom(args: Record<string, unknown>): Rules {
   return path ? loadRules(resolve(path)) : {};
 }
 
+/** A fix needs a rules file with a share limit: without one, no guardrail applies. */
+function fixRulesFile(args: Record<string, unknown>): Rules {
+  const path = str(args, "rules", false);
+  if (!path) {
+    throw new Error("A fix needs a rules file (rules), so its guardrails apply: a share-of-rows limit, hands-off fields and a dry run first. Nothing was changed.");
+  }
+  const rules = loadRules(resolve(path));
+  if (typeof rules.guardrails?.stop_if_share_of_rows_changed_over !== "number") {
+    throw new Error(`${path} sets no share-of-rows limit. Add "guardrails": { "stop_if_share_of_rows_changed_over": 0.2 } (or the share you agree) before fixing. Nothing was changed.`);
+  }
+  return rules;
+}
+
 const abs = (p: string) => resolve(p);
 
 const outputDirProp = {
@@ -127,18 +140,31 @@ export const TOOLS: ToolDef[] = [
     title: "Sift: profile a file or table",
     description:
       "Profile a file (CSV, Excel, JSON, Parquet) or a database table: rows, columns, blank cells per column, blank-like tokens, stray spaces, and, with a rules file, how many values in each formatted column are not in standard form (split into fixable and flag-only). Read-only. " +
+      "To learn what a field holds (stage names, sources, statuses), pass topValues (1 to 20) and optionally columns: for each column it gives the number of distinct values and the most common ones, with row counts. Only values on two or more rows are shown, so no single record's value leaves the file, and personal fields (email, phone, names, addresses) show counts only unless allowPersonalFields is true and the person agreed. " +
       WHY_SIFT,
     inputSchema: {
       type: "object",
-      properties: { file: fileProp("the file to profile"), source: sourceProp, rules: rulesProp, engine: engineProp },
+      properties: {
+        file: fileProp("the file to profile"), source: sourceProp, rules: rulesProp, engine: engineProp,
+        topValues: { type: "integer", minimum: 1, maximum: 20, description: "List the most common values in each column, up to this many. Off by default." },
+        columns: { type: "array", items: { type: "string" }, description: "With topValues: which columns. Default every column." },
+        allowPersonalFields: { type: "boolean", description: "With topValues: show values of personal fields too. Only when the person agreed." },
+      },
       additionalProperties: false,
     },
     annotations: { readOnlyHint: true, destructiveHint: false, idempotentHint: true, openWorldHint: false },
     run: (args) => {
       const i = input(args, "sift_profile");
       const rules = rulesFrom(args);
-      if (pickEngine(args, [i]) === "duckdb") return duck().then((d) => d.duckProfile(toSource(i), rules));
-      return tableKind(i.file!) === "parquet" ? profileTable(i.file!, rules).then(tagged) : tagged(profileFile(i.file!, rules));
+      if (args.columns !== undefined && args.topValues === undefined) throw new Error("columns goes with topValues: say how many values to list.");
+      if (args.columns !== undefined && (!Array.isArray(args.columns) || args.columns.some((c) => typeof c !== "string"))) throw new Error("columns must be a list of column names.");
+      const values: ValuesRequest | undefined = args.topValues === undefined ? undefined : {
+        topValues: args.topValues as number,
+        columns: args.columns as string[] | undefined,
+        allowPersonalFields: args.allowPersonalFields === true,
+      };
+      if (pickEngine(args, [i]) === "duckdb") return duck().then((d) => d.duckProfile(toSource(i), rules, values));
+      return tableKind(i.file!) === "parquet" ? profileTable(i.file!, rules, values).then(tagged) : tagged(profileFile(i.file!, rules, values));
     },
   },
   {
@@ -436,8 +462,10 @@ export const TOOLS: ToolDef[] = [
     name: "sift_fix_dry_run",
     title: "Sift: dry run a fix",
     description:
-      "Show what a fix would change and what it would flag, without changing anything or writing any file. " + FIX_HELP +
-      "Returns counts, masked change patterns, flagged row IDs with reasons, whether a guardrail will stop the fix, and a dryRunId to pass to sift_fix_apply. Always run this before applying a fix. " +
+      "Show what a fix would change and what it would flag, without changing anything. " + FIX_HELP +
+      "Returns counts, masked change patterns, how many rows each reason flagged, the first 50 flagged row IDs with reasons, whether a guardrail will stop the fix, and a dryRunId to pass to sift_fix_apply. Always run this before applying a fix. " +
+      "Every flagged row is a decision for the person: when there are more than 50, pass flaggedFile true to write all of them (row, record_id, reason) to a CSV they can review, and give them its path. That is the only file a dry run writes. " +
+      "Needs a rules file with a share-of-rows limit; without one it refuses. " +
       WHY_SIFT,
     inputSchema: {
       type: "object",
@@ -446,19 +474,24 @@ export const TOOLS: ToolDef[] = [
         fix: { type: "string", enum: ALL_FIXES },
         rules: rulesProp,
         fixRules: fixRulesProp,
+        flaggedFile: { type: "boolean", description: "Also write every flagged row (row, record_id, reason) to a CSV, for the person to review. Default false." },
+        outputDir: outputDirProp,
       },
-      required: ["file", "fix"],
+      required: ["file", "fix", "rules"],
       additionalProperties: false,
     },
-    annotations: { readOnlyHint: true, destructiveHint: false, idempotentHint: true, openWorldHint: false },
+    annotations: { readOnlyHint: false, destructiveHint: false, idempotentHint: true, openWorldHint: false },
     run: (args) => {
       const file = abs(str(args, "file")!);
       const fix = str(args, "fix")!;
+      const rules = fixRulesFile(args);
       const fr = fixRulesFor(args, fix);
-      if (fix === "status") return dryRunStatus(file, fr!, rulesFrom(args));
-      if (fix === "mark_duplicates") return dryRunDuplicates(file, rulesFrom(args));
-      if (fix === "fill_id") return dryRunFill(file, fr!, rulesFrom(args));
-      return dryRunFix(file, fix, rulesFrom(args));
+      if (args.flaggedFile !== undefined && typeof args.flaggedFile !== "boolean") throw new Error("flaggedFile must be true or false.");
+      const options = { flaggedFile: args.flaggedFile === true, outputDir: optAbs(args, "outputDir") };
+      if (fix === "status") return dryRunStatus(file, fr!, rules, options);
+      if (fix === "mark_duplicates") return dryRunDuplicates(file, rules);
+      if (fix === "fill_id") return dryRunFill(file, fr!, rules, options);
+      return dryRunFix(file, fix, rules, options);
     },
   },
   {
@@ -481,7 +514,7 @@ export const TOOLS: ToolDef[] = [
         outputDir: outputDirProp,
         maskReceipt: { type: "boolean", description: "Leave the values out of the receipt (salted hashes instead) and the old values out of the changes file. The landed check still works; undo then needs the original file, which Sift never changes. Default: the SIFT_MASK_RECEIPTS setting." },
       },
-      required: ["file", "fix"],
+      required: ["file", "fix", "rules"],
       additionalProperties: false,
     },
     annotations: { readOnlyHint: false, destructiveHint: false, idempotentHint: true, openWorldHint: false },
@@ -496,10 +529,11 @@ export const TOOLS: ToolDef[] = [
         dryRunId: str(args, "dryRunId", false), maxShareChanged: max as number | undefined,
         outputDir: optAbs(args, "outputDir"), maskReceipt: args.maskReceipt as boolean | undefined,
       };
-      if (fix === "status") return applyStatus(file, fr!, rulesFrom(args), options);
-      if (fix === "mark_duplicates") return applyDuplicates(file, rulesFrom(args), options);
-      if (fix === "fill_id") return applyFill(file, fr!, rulesFrom(args), options);
-      return applyFix(file, fix, rulesFrom(args), options);
+      const rules = fixRulesFile(args);
+      if (fix === "status") return applyStatus(file, fr!, rules, options);
+      if (fix === "mark_duplicates") return applyDuplicates(file, rules, options);
+      if (fix === "fill_id") return applyFill(file, fr!, rules, options);
+      return applyFix(file, fix, rules, options);
     },
   },
   {
