@@ -13,7 +13,7 @@ Add this to `.mcp.json` (Claude Code) or Claude Desktop's config:
 ```json
 {
   "mcpServers": {
-    "sift": { "command": "npx", "args": ["-y", "@heyife/siftdata@0.7.1"] }
+    "sift": { "command": "npx", "args": ["-y", "@heyife/siftdata@0.7.2"] }
   }
 }
 ```
@@ -21,7 +21,7 @@ Add this to `.mcp.json` (Claude Code) or Claude Desktop's config:
 ## On the command line
 
 ```bash
-npx @heyife/siftdata@0.7.1 check list.csv --rules rules.json --history runs.jsonl
+npx @heyife/siftdata@0.7.2 check list.csv --rules rules.json --history runs.jsonl
 ```
 
 Exit code 0 when every limit in the rules file passes, 1 when one fails, 2 when
@@ -30,6 +30,11 @@ Sift could not run. Sample rules files are in `rules/`.
 Reads CSV, TSV, Excel, JSON, JSON Lines and Parquet. Big files and read-only
 databases go through DuckDB, installed as an optional dependency. Live database
 connections are off until `SIFT_ALLOW_DATABASES=1` is set.
+
+Sift sends nothing unless you ask it to. Set `SIFT_TELEMETRY=1` to share
+which tools you use (tool name, version, worked or not, a row band, your
+agent's name; never anything from your files). See
+[what leaves your machine](https://siftdata.app/docs/#privacy).
 
 MIT licence.
 
