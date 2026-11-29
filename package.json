@@ -13,7 +13,8 @@
     "test:watch": "vitest",
     "agent:build": "vite build --config vite.agent.config.ts",
     "agent:mcp": "node dist-agent/sift-mcp.mjs",
-    "npm:pack": "node scripts/pin-version.mjs && npm run agent:build && node scripts/pack-npm.mjs"
+    "docs": "node scripts/gen-docs.mjs",
+    "npm:pack": "node scripts/pin-version.mjs && node scripts/gen-docs.mjs && npm run agent:build && node scripts/pack-npm.mjs"
   },
   "dependencies": {
     "@duckdb/duckdb-wasm": "^1.32.0",

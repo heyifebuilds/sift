@@ -40,19 +40,21 @@ are in [docs/agents.md](docs/agents.md).
 
 ## The tools
 
-| Tool | What it gives back | Writes files |
+<!-- docs.md:tools -->
+| Tool | Gives back | Writes files |
 | --- | --- | --- |
 | `sift_profile` | Rows, columns, blanks, values not in standard form | No |
-| `sift_count` | Duplicates, blank key fields, values not on an allowed list | No |
-| `sift_match` | Two files joined, match rate, checks across the join | No |
-| `sift_prepare_import` | Rows to hold back before an import, with reasons | Only when asked |
-| `sift_check` | Pass or fail against your limits, and what moved since last time | Only a history file |
-| `sift_sample` | A repeatable sample of customers, traced through every file | Only when asked |
-| `sift_fix_dry_run` | What a fix would change and flag | No |
-| `sift_fix_apply` | A new file next to yours, a receipt, and a changes-only file for your CRM | Yes, never over yours |
-| `sift_fix_undo` | The original back, checked byte for byte | Yes, a restored copy |
-| `sift_check_landed` | After an import, which changes reached the CRM | No |
-| `sift_summary` | Monthly summary figures: order share, activation, repeat, return | Only a history file |
+| `sift_count` | Duplicates (exact and trimmed/lowercased), blank key fields, values not on an allowed list | No |
+| `sift_match` | Matched, left only, right only, match rate, and counts, sums, averages and days between two dates for checks across the join | No |
+| `sift_prepare_import` | Rows to hold back before an import, with a reason each, and optional ready and held files | Only when asked |
+| `sift_check` | Pass or fail against the rules file's limits, and what moved since the last run | Only a history file, when asked |
+| `sift_sample` | A repeatable sample of customers, traced through every file: found, missing, and the fields you name | Only when asked |
+| `sift_fix_dry_run` | What a fix would change and why rows are flagged, plus a dry run ID. Fixes: phone, email, postcode, company_name, mark_duplicates, status, fill_id | No |
+| `sift_fix_apply` | The new file's path, a receipt ID and a changes-only file, or why it stopped | A new copy, a receipt and a changes-only file |
+| `sift_fix_undo` | The restored file's path and whether it matches the original | A restored copy |
+| `sift_check_landed` | After an import, which changes reached the CRM, by record ID | No |
+| `sift_summary` | Summary figures for every complete month: order share, activation, repeat, return | Only a history file, when asked |
+<!-- /docs.md:tools -->
 
 Profile, count and match read every format above. Big files and databases go
 through a DuckDB engine that runs the same checks as SQL and gives the same
@@ -93,6 +95,16 @@ npm test
 npm install
 npm run dev    # http://localhost:3003
 ```
+
+## Editing the docs
+
+`public/docs.md` is the source. `docs/agents.md` and the tools table above are
+copied from it, so edit `public/docs.md` and run `npm run docs`. The docs page,
+`llms.txt`, this README and `SECURITY.md` are written by hand, and
+`src/agent/docs.test.ts` checks them all against the code: every tool, fix,
+setting and command must be named, none that doesn't exist, and any tool
+count must be right. The version comes from `packages/siftdata/package.json`
+and is written in by `npm run npm:pack`.
 
 ## Licence
 

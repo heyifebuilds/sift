@@ -1,3 +1,5 @@
+<!-- Generated from public/docs.md by scripts/gen-docs.mjs. Edit public/docs.md, then run npm run docs. -->
+
 # Sift for agents
 
 Sift is a tool an AI agent calls to audit and clean customer data safely. The
@@ -5,6 +7,9 @@ agent decides what to do. Sift does the counting and the fixing, and proves
 what it did.
 
 Built and tested with Claude Code. Other MCP clients should work.
+
+Latest release: 0.5.1. MIT licence. What changed in each version:
+[CHANGELOG.md](https://github.com/heyifebuilds/sift/blob/main/CHANGELOG.md).
 
 ## 1. Install
 
@@ -53,7 +58,7 @@ download that folder, then paste this to Claude, using full paths:
 > product only and the match rate.
 
 The right answers are 1,010 matched, 41 CRM only, 140 product only, 96.1%. The
-rest are in [test-data/ANSWERS.md](../test-data/ANSWERS.md).
+rest are in [test-data/ANSWERS.md](https://github.com/heyifebuilds/sift/blob/main/test-data/ANSWERS.md).
 
 ## The tools
 
@@ -127,8 +132,8 @@ MySQL extension.
 Sift knows generic moves. What matters to your company goes in a rules file,
 one per record type: key fields, allowed values, standard formats, fields Sift
 must never touch, guardrails, limits for checks, and the date "today" means
-for date checks. See [rules.contacts.json](../rules.contacts.json) for a
-prospect list and [rules.companies.json](../rules.companies.json).
+for date checks. See [rules.contacts.json](https://github.com/heyifebuilds/sift/blob/main/rules.contacts.json) for a
+prospect list and [rules.companies.json](https://github.com/heyifebuilds/sift/blob/main/rules.companies.json).
 
 ## Before an import
 
@@ -236,11 +241,11 @@ change reached the CRM. Both need a second rules file, passed as `fixRules`.
 - **status** sets each record's status from rules you agree once, written in
   the same conditions as `sift_match`, first rule that fits wins. Records no
   rule fits, or with no matching account, are flagged and left as they are.
-  See [status.sample.json](../status.sample.json).
+  See [status.sample.json](https://github.com/heyifebuilds/sift/blob/main/status.sample.json).
 - **fill_id** fills a blank customer ID by matching another field, such as
   email, to a file that has the ID. It only ever fills blanks, and flags a
   match that points to two IDs or to an ID another record already has. See
-  [fill.sample.json](../fill.sample.json).
+  [fill.sample.json](https://github.com/heyifebuilds/sift/blob/main/fill.sample.json).
 - **`sift_check_landed`**: after you import the changes file, export the
   records again and pass both. It says which changes landed, which still show
   the old value, and which records are gone, by record ID.
@@ -255,8 +260,8 @@ active customer, activation rate, time to activation, next-month rate and
 return rate for every complete month, from a definitions file and your
 accounts and orders exports. With a history file it keeps every run, so a
 month's number can be compared later. Definitions:
-[docs/measures.md](../docs/measures.md), sample:
-[measures.sample.json](../measures.sample.json).
+[docs/measures.md](https://github.com/heyifebuilds/sift/blob/main/docs/measures.md), sample:
+[measures.sample.json](https://github.com/heyifebuilds/sift/blob/main/measures.sample.json).
 
 ## Guardrails
 

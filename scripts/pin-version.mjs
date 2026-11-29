@@ -1,7 +1,8 @@
 // One version everywhere. The version lives in packages/siftdata/package.json;
 // this writes it into the server, every install snippet and the docs' release
 // line, so a pinned install always names the version the docs describe.
-// Runs first in `npm run npm:pack`. pin-version.test.ts fails on any drift.
+// Runs first in `npm run npm:pack`; docs/agents.md is then copied from
+// public/docs.md. security.test.ts fails on any drift.
 import { readFileSync, writeFileSync } from "node:fs";
 import { fileURLToPath } from "node:url";
 
@@ -10,7 +11,7 @@ const version = JSON.parse(readFileSync(root("packages/siftdata/package.json"), 
 const V = /\d+\.\d+\.\d+/.source;
 
 export const PINNED_FILES = [
-  "README.md", "docs/agents.md", "public/docs.md", "public/docs/index.html",
+  "README.md", "public/docs.md", "public/docs/index.html",
   "public/llms.txt", "packages/siftdata/README.md", "src/agent/tools.ts",
 ];
 
