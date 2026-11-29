@@ -1,0 +1,167 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <meta name="theme-color" content="#0a0a0a" />
+    <title>Find which emails in one list are already in another list (Excel, Sheets, or free in your browser)</title>
+    <meta name="description" content="Compare two contact lists and see which emails are already in the other one. The COUNTIF and XLOOKUP way, why stray spaces make it miss matches, and a free in-browser way that trims and ignores case for you. Nothing uploaded." />
+    <link rel="canonical" href="https://siftdata.app/emails-already-in-another-list/" />
+    <meta name="robots" content="index, follow, max-snippet:-1" />
+    <meta property="og:type" content="article" />
+    <meta property="og:url" content="https://siftdata.app/emails-already-in-another-list/" />
+    <meta property="og:title" content="Find which emails in one list are already in another" />
+    <meta property="og:description" content="Compare two contact lists by email: which are already there, which are new. Formulas, the spaces trap, and a free in-browser way. Nothing uploaded." />
+    <link rel="stylesheet" href="/site.css" />
+    <link rel="stylesheet" href="/page.css" />
+    <link rel="icon" href="/favicon.ico" sizes="any" />
+    <link rel="icon" type="image/svg+xml" href="/favicon.svg" />
+    <link rel="apple-touch-icon" sizes="180x180" href="/apple-touch-icon.png" />
+    <link rel="manifest" href="/site.webmanifest" />
+    <meta property="og:image" content="https://siftdata.app/og-image.png" />
+    <meta name="twitter:card" content="summary_large_image" />
+    <meta name="twitter:image" content="https://siftdata.app/og-image.png" />
+    <script type="application/ld+json">{"@context": "https://schema.org", "@graph": [{"@type": "Article", "headline": "Find which emails in one list are already in another", "description": "Compare two contact lists and see which emails are already in the other one. The COUNTIF and XLOOKUP way, why stray spaces make it miss matches, and a free in-browser way that trims and ignores case for you. Nothing uploaded.", "url": "https://siftdata.app/emails-already-in-another-list/", "dateModified": "2026-11-29", "author": {"@type": "Person", "name": "Michael Ukaegbu", "url": "https://www.linkedin.com/in/michael-ukaegbu/", "sameAs": ["https://www.linkedin.com/in/michael-ukaegbu/", "https://x.com/heyife_", "https://github.com/heyifebuilds"]}, "about": {"@type": "SoftwareApplication", "name": "Sift", "url": "https://siftdata.app/", "codeRepository": "https://github.com/heyifebuilds/sift"}}, {"@type": "FAQPage", "mainEntity": [{"@type": "Question", "name": "How do I check if an email in one list exists in another list?", "acceptedAnswer": {"@type": "Answer", "text": "Match the two lists on email after trimming spaces and ignoring capital letters. In Excel, add a helper column of =LOWER(TRIM(A2)) to both lists, then =COUNTIF(Other!$B:$B, B2)>0 returns TRUE for emails already in the other list. In Sift, load your main list, open Reshape, use Lookup / join with the second file, and every row that finds no match gets a blank you can filter on. Nothing is uploaded."}}, {"@type": "Question", "name": "Why does COUNTIF say an email is not in the other list when it is?", "acceptedAnswer": {"@type": "Answer", "text": "Almost always a stray space, before or after the address, or a non-breaking space pasted in from a web form or an export. COUNTIF and XLOOKUP already ignore capital letters, but they do not ignore spaces. Trim both lists first (TRIM handles ordinary spaces; non-breaking ones also need SUBSTITUTE with CHAR(160)), or use a tool that trims for you. On Sift's public test files, ignoring case alone finds 23 shared emails; trimming as well finds 84."}}, {"@type": "Question", "name": "How do I find the new contacts that are not in my CRM yet?", "acceptedAnswer": {"@type": "Answer", "text": "Export the CRM's contacts, then match your new list against that export on email. The rows with no match are the new contacts. In Sift, bring in one column from the CRM export with Lookup / join, then use Filter rows to keep rows where that column is empty."}}, {"@type": "Question", "name": "Is it safe to compare customer lists in an online tool?", "acceptedAnswer": {"@type": "Answer", "text": "With Sift there is no upload. Both files are read inside your browser tab, and you can check by disconnecting from the internet after the page loads: the matching still works."}}]}]}</script>
+  </head>
+  <body>
+    <div class="wrap">
+      <header class="hdr">
+<a class="logo" href="/" aria-label="Sift home"><svg class="sm" viewBox="80 80 300 140" role="img" aria-label="Sift" shape-rendering="crispEdges"><g class="sw" fill="#ecebe6"><rect x="100" y="120" width="60" height="20"/><rect x="80" y="140" width="20" height="20"/><rect x="100" y="160" width="40" height="20"/><rect x="140" y="180" width="20" height="20"/><rect x="80" y="200" width="60" height="20"/><rect x="180" y="120" width="20" height="100"/><rect x="260" y="80" width="40" height="20"/><rect x="240" y="100" width="20" height="20"/><rect x="220" y="120" width="80" height="20"/><rect x="240" y="140" width="20" height="80"/><rect x="340" y="100" width="20" height="20"/><rect x="320" y="120" width="60" height="20"/><rect x="340" y="140" width="20" height="60"/><rect x="340" y="200" width="40" height="20"/><g class="sd" fill="#ff7a45"><rect x="180" y="80" width="20" height="20"/></g></g></svg></a>
+<nav class="hdr-nav" aria-label="Main"><a class="navl" href="/docs/">Docs</a><a class="navl" href="/proof/">Proof</a><a class="navl" href="/guides/">Guides</a><a class="navl" href="https://github.com/heyifebuilds/sift">GitHub ↗</a></nav>
+<a class="hdr-cta" href="/app/">Open cleaner</a>
+</header>
+
+      <p class="eyebrow">Compare lists</p>
+      <h1>Find which emails in one list are already in another</h1>
+      <p class="lede">
+        Match the two lists on email, after trimming spaces and ignoring capital letters. Every email
+        that turns up in the other list is already there; the rest are new. Spreadsheet formulas can
+        do this, but a stray space is enough to hide a match from a formula, and a capital letter is
+        enough in many other tools. On the same two files the answer can be 0, 23 or 84 depending on
+        how you compare. Sift trims and ignores case
+        for you, in your browser, with nothing uploaded.
+      </p>
+      <p><a class="btn primary cta" href="/app/">Compare two lists in Sift, free →</a></p>
+
+      <h2>The spreadsheet way</h2>
+      <p>
+        This is the answer you will find on most forums, and it works once both lists are clean:
+      </p>
+      <ol>
+        <li><strong>Make a clean key in both lists.</strong> In a spare column of each sheet, add
+          <code>=LOWER(TRIM(A2))</code> (A being the email column) and fill it down.</li>
+        <li><strong>Look each one up in the other list.</strong> In your main list, next to the
+          clean key, add <code>=COUNTIF(Other!$B:$B, B2)&gt;0</code>. TRUE means the email is already
+          in the other list. FALSE means it is new.</li>
+        <li><strong>Filter on the result</strong> to see the new contacts, or the ones you already
+          have.</li>
+      </ol>
+      <p>
+        <code>XLOOKUP</code> and <code>MATCH</code> work the same way, and the same formulas work in
+        Google Sheets. All of them already ignore capital letters, so <code>LOWER</code> only matters
+        if you take the clean key into another tool. What they do not ignore is spaces. An address exported as
+        <code>jane@acme.com </code>, with a space on the end, never matches <code>jane@acme.com</code>.
+        <code>TRIM</code> fixes ordinary spaces but not the non-breaking spaces that web forms and
+        some exports paste in; for those you also need
+        <code>SUBSTITUTE(A2, CHAR(160), "")</code>.
+      </p>
+
+      <h2>Why the answer can be 0, 23 or 84</h2>
+      <p>
+        Sift's repository has two fake test files you can download and try this on: a CRM export of
+        1,200 companies and a product user list of 392 people. How many emails do they share?
+      </p>
+      <ul>
+        <li><strong>0</strong> if you compare the addresses exactly as written.</li>
+        <li><strong>23</strong> if you ignore capital letters only. That is what a plain
+          <code>COUNTIF</code> or <code>XLOOKUP</code> gives you.</li>
+        <li><strong>84</strong> if you also trim the spaces. That is the real overlap.</li>
+      </ul>
+      <p>
+        Nothing about the people changed, only how the addresses were written. A formula that looks
+        right can quietly miss most of the overlap.
+      </p>
+      <div class="ba">
+        <div class="ba-row ba-head"><span>Written in one list</span><span></span><span>Written in the other</span></div>
+        <div class="ba-row"><span class="ba-before">Jane@Acme.com</span><span class="ba-arrow">→</span><span class="ba-after">jane@acme.com (same person)</span></div>
+        <div class="ba-row"><span class="ba-before">jane@acme.com with a trailing space</span><span class="ba-arrow">→</span><span class="ba-after">jane@acme.com (same person)</span></div>
+        <div class="ba-row"><span class="ba-before">jsmith@gmail.com</span><span class="ba-arrow">→</span><span class="ba-after">j.smith@gmail.com (not matched, see below)</span></div>
+      </div>
+      <p class="quiet">
+        Test files: <a href="https://github.com/heyifebuilds/sift/blob/main/test-data/crm_companies.csv">crm_companies.csv</a> and
+        <a href="https://github.com/heyifebuilds/sift/blob/main/test-data/account_users.csv">account_users.csv</a>, both fake, in Sift's public repository.
+      </p>
+
+      <h2>Compare two lists in Sift</h2>
+      <ol>
+        <li><strong>Load your main list</strong> in the cleaner. It is read inside your browser;
+          nothing is uploaded.</li>
+        <li><strong>Open the Reshape tab and find Lookup / join.</strong> Drop in the second list.</li>
+        <li><strong>Pick the email column on each side</strong> ("My column to match on" and "Their
+          column to match on") and leave Ignore case on. Sift trims spaces, including non-breaking
+          ones, before it compares.</li>
+        <li><strong>Read the preview.</strong> It tells you how many of your rows match before you
+          change anything.</li>
+        <li><strong>Bring in one column from the other list</strong>, such as its email or its
+          record ID, and click Add columns. Every row is kept. Rows with no match get a blank.</li>
+        <li><strong>Use Filter rows</strong>: keep rows where that new column is empty to get the
+          contacts that are not in the other list yet, or drop them to get the ones that are. Then
+          export.</li>
+      </ol>
+      <p>
+        With an AI agent, Sift's <code>sift_match</code> tool compares two files on your machine and
+        reports how many emails are in both, only in the first, and only in the second. It compares
+        exactly unless asked otherwise, so tell your agent to trim and lowercase the keys
+        (<code>normaliseKeys</code>); on the test files that is the difference between 0 and 84.
+        Your agent gets the counts, not the rows. <a href="/docs/">Set up Sift for
+        agents</a>.
+      </p>
+
+      <div class="note">
+        Privacy note: both files stay on your device. They are read inside the browser tab and never
+        uploaded; you can check by disconnecting from the internet after the page loads, and the
+        comparison still works.
+      </div>
+
+      <h2>What this can't tell you</h2>
+      <ul>
+        <li><strong>Gmail dots and plus signs.</strong> Gmail treats <code>j.smith@gmail.com</code>
+          and <code>jsmith+news@gmail.com</code> as the same inbox. Sift trims and ignores case but
+          does not remove dots or plus tags, so those count as different addresses.</li>
+        <li><strong>Typos.</strong> <code>jane@acme.con</code> will not match
+          <code>jane@acme.com</code>. To catch the same person under a misspelled email, match on
+          name and company instead with <a href="/fuzzy-duplicates-excel/">fuzzy duplicate
+          matching</a>.</li>
+        <li><strong>An email on several rows of the other list.</strong> The lookup brings in the
+          first matching row. If the other list has duplicates, <a href="/remove-duplicates-csv/">dedupe
+          it first</a> so you know which row you are matching.</li>
+        <li><strong>Whether the address works.</strong> Matching says two lists agree, not that the
+          inbox exists. That is a job for an <a href="/email-verification-vs-list-cleaning/">email
+          verifier</a>.</li>
+      </ul>
+
+      <section class="next-step" aria-label="Next step">
+      <p class="ns-k">Next step</p>
+      <p class="ns-t">Compare two lists by hand</p>
+      <p class="ns-v">Load your list, drop in the second one, and see what matches. Nothing is uploaded, and nothing changes until you say so.</p>
+      <p><a class="btn primary cta" href="/app/">Compare two lists in Sift →</a></p>
+      <p class="ns-alt quiet">Doing this with an AI agent instead? <a href="/docs/">Set up Sift for agents</a>.</p>
+      </section>
+
+      <h2>Related guides</h2>
+      <div class="related">
+        <a href="/remove-duplicates-csv/">Remove duplicates from a CSV</a>
+        <a href="/dedupe-contacts-golden-record/">Dedupe contacts into a golden record</a>
+        <a href="/fuzzy-duplicates-excel/">Find the fuzzy duplicates Excel can't see</a>
+        <a href="/stop-emailing-lost-and-unsubscribed-contacts/">Check who you are emailing that you should not be</a>
+        <a href="/guides/">All guides</a>
+      </div>
+
+      <footer class="foot">
+<a class="by" href="https://github.com/heyifebuilds" aria-label="By heyife on GitHub">by <svg class="hm" viewBox="80 80 520 180" role="img" aria-label="heyife" shape-rendering="crispEdges"><g class="lh" fill="#ecebe6"><rect x="80" y="80" width="20" height="20"/><rect x="80" y="100" width="20" height="20"/><rect x="80" y="120" width="60" height="20"/><rect x="80" y="140" width="20" height="20"/><rect x="140" y="140" width="20" height="20"/><rect x="80" y="160" width="20" height="20"/><rect x="140" y="160" width="20" height="20"/><rect x="80" y="180" width="20" height="20"/><rect x="140" y="180" width="20" height="20"/><rect x="80" y="200" width="20" height="20"/><rect x="140" y="200" width="20" height="20"/></g><g class="lo" fill="#ecebe6"><rect x="460" y="80" width="40" height="20"/><rect x="440" y="100" width="20" height="20"/><rect x="200" y="120" width="40" height="20"/><rect x="280" y="120" width="20" height="20"/><rect x="340" y="120" width="20" height="20"/><rect x="420" y="120" width="80" height="20"/><rect x="540" y="120" width="40" height="20"/><rect x="180" y="140" width="20" height="20"/><rect x="240" y="140" width="20" height="20"/><rect x="280" y="140" width="20" height="20"/><rect x="340" y="140" width="20" height="20"/><rect x="440" y="140" width="20" height="20"/><rect x="520" y="140" width="20" height="20"/><rect x="580" y="140" width="20" height="20"/><rect x="180" y="160" width="80" height="20"/><rect x="280" y="160" width="20" height="20"/><rect x="340" y="160" width="20" height="20"/><rect x="440" y="160" width="20" height="20"/><rect x="520" y="160" width="80" height="20"/><rect x="180" y="180" width="20" height="20"/><rect x="280" y="180" width="20" height="20"/><rect x="340" y="180" width="20" height="20"/><rect x="440" y="180" width="20" height="20"/><rect x="520" y="180" width="20" height="20"/><rect x="200" y="200" width="60" height="20"/><rect x="300" y="200" width="60" height="20"/><rect x="440" y="200" width="20" height="20"/><rect x="540" y="200" width="60" height="20"/><rect x="340" y="220" width="20" height="20"/><rect x="300" y="240" width="40" height="20"/></g><g class="li" fill="#ecebe6"><rect x="380" y="120" width="20" height="20"/><rect x="380" y="140" width="20" height="20"/><rect x="380" y="160" width="20" height="20"/><rect x="380" y="180" width="20" height="20"/><rect x="380" y="200" width="20" height="20"/><g class="ld" fill="#ff7a45"><rect x="380" y="80" width="20" height="20"/></g></g></svg></a>
+<span class="end"><span class="links"><a href="/llms.txt">llms.txt</a><a href="/privacy/">Privacy</a><a href="/terms/">Terms</a></span><span class="social"><a href="https://www.linkedin.com/in/michael-ukaegbu/" aria-label="LinkedIn" rel="me"><svg viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path d="M20.45 20.45h-3.55v-5.57c0-1.33-.03-3.04-1.85-3.04-1.85 0-2.14 1.45-2.14 2.94v5.67H9.35V9h3.41v1.56h.05c.48-.9 1.64-1.83 3.37-1.83 3.6 0 4.27 2.37 4.27 4.46v6.26ZM5.34 7.43a2.06 2.06 0 1 1 0-4.13 2.06 2.06 0 0 1 0 4.13ZM7.12 20.45H3.56V9h3.56v11.45ZM22.22 0H1.77C.79 0 0 .77 0 1.73v20.54C0 23.23.79 24 1.77 24h20.45c.98 0 1.78-.77 1.78-1.73V1.73C24 .77 23.2 0 22.22 0Z"/></svg></a><a href="https://x.com/heyife_" aria-label="X" rel="me"><svg viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path d="M18.9 1.15h3.68l-8.04 9.19L24 22.85h-7.41l-5.8-7.59-6.64 7.59H.47l8.6-9.83L0 1.15h7.59l5.24 6.93ZM17.61 20.64h2.04L6.49 3.24H4.3Z"/></svg></a><a href="https://github.com/heyifebuilds/sift" aria-label="GitHub"><svg viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path d="M12 .3a12 12 0 0 0-3.8 23.38c.6.12.82-.26.82-.57v-2.04c-3.34.72-4.04-1.61-4.04-1.61-.55-1.39-1.33-1.76-1.33-1.76-1.09-.74.08-.73.08-.73 1.2.08 1.84 1.24 1.84 1.24 1.07 1.83 2.81 1.3 3.5 1 .1-.78.42-1.31.76-1.61-2.67-.3-5.47-1.33-5.47-5.93 0-1.31.47-2.38 1.24-3.22-.14-.3-.54-1.52.1-3.18 0 0 1.01-.32 3.3 1.23a11.5 11.5 0 0 1 6 0c2.28-1.55 3.29-1.23 3.29-1.23.64 1.66.24 2.88.12 3.18a4.65 4.65 0 0 1 1.23 3.22c0 4.61-2.8 5.63-5.48 5.92.43.37.81 1.1.81 2.22v3.29c0 .32.21.69.82.57A12 12 0 0 0 12 .3Z"/></svg></a></span></span>
+</footer>
+    </div>
+    <script src="/site.js" defer></script>
+  </body>
+</html>
