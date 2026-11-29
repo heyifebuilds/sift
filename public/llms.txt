@@ -69,6 +69,8 @@ For people who would rather approve each change themselves. Runs entirely in the
 - Write a rules file for your CRM: https://siftdata.app/write-a-rules-file-for-your-crm/
 - Put a number on revenue at stake from stalled accounts: https://siftdata.app/revenue-at-stake-stalled-accounts/
 - Why your AI agent should not clean a big CSV by itself: https://siftdata.app/why-your-agent-shouldnt-clean-a-big-csv/
+- Let an AI agent work on a customer CSV without seeing the rows: https://siftdata.app/ai-agent-customer-csv-without-seeing-rows/
+- ChatGPT gave the wrong count from my CSV, how to check it (rows vs distinct emails vs customers): https://siftdata.app/check-ai-csv-count/
 
 ## Guides
 
@@ -78,6 +80,7 @@ All guides: https://siftdata.app/guides/
 - Clean a CSV for HubSpot / Salesforce / Pipedrive / Zoho CRM / Dynamics 365: https://siftdata.app/how-to-clean-a-csv-for-hubspot/ (and sibling pages per CRM)
 - Excel ruined your CSV (leading zeros, scientific notation, dates, mojibake): https://siftdata.app/excel-ruined-my-csv/
 - Cleaning a contact list in Excel vs Sift: https://siftdata.app/sift-vs-excel/
+- Find which emails in one list are already in another (compare two lists, free, nothing uploaded): https://siftdata.app/emails-already-in-another-list/
 - Should you paste your contact list into ChatGPT to clean it: https://siftdata.app/chatgpt-csv-cleaning/
 - Is Sift GDPR-compliant? How browser-based cleaning keeps customer data on your device: https://siftdata.app/is-sift-gdpr-compliant/
 - How to clean customer data without breaking GDPR (the practical rules): https://siftdata.app/gdpr-compliant-data-cleaning/
