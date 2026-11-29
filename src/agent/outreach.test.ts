@@ -67,10 +67,11 @@ describe("the email fix", () => {
     // Change patterns describe the change, never a real address.
     expect(d.changePatterns.map((p) => `${p.from} ${p.to}`).join(" ")).not.toMatch(/\.example|[a-z]+\.[a-z]+@/);
   });
-  it("writes a changes file keyed on lead_id", () => {
-    const lines = readFileSync(fixedList.changesPath, "utf8").trim().split("\n");
-    expect(lines[0]).toBe("lead_id,email");
-    expect(lines.length - 1).toBe(96);
+  it("writes a changes file keyed on the lead_id values", () => {
+    const rows = Papa.parse<string[]>(readFileSync(fixedList.changesPath, "utf8").trim()).data;
+    expect(rows[0]).toEqual(["record_id", "field", "old", "new", "row"]);
+    expect(rows.length - 1).toBe(96);
+    expect(rows.slice(1).every(([id, field]) => /^LEAD-\d{4}$/.test(id) && field === "email")).toBe(true);
   });
   it("the fixed copy: 765 standard, 21 left for review, 27 duplicates", () => {
     const p = profileFile(fixedList.outputPath, rules);

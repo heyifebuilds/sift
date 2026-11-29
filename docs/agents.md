@@ -60,9 +60,11 @@ rest are in [test-data/ANSWERS.md](../test-data/ANSWERS.md).
 | `sift_match` | Matched, left only, right only, match rate, and counts, sums, averages and days between two dates for checks across the join | No |
 | `sift_prepare_import` | Rows to hold back before an import, with a reason each, and optional ready and held files | Only when asked |
 | `sift_check` | Pass or fail against the rules file's limits, and what moved since the last run | Only a history file, when asked |
-| `sift_fix_dry_run` | What a fix would change and why rows are flagged, plus a dry run ID | No |
-| `sift_fix_apply` | The new file's path, a receipt ID and a changes file, or why it stopped | A new copy, a receipt and a changes file |
+| `sift_fix_dry_run` | What a fix would change and why rows are flagged, plus a dry run ID. Fixes: phone, email, status, fill_id | No |
+| `sift_fix_apply` | The new file's path, a receipt ID and a changes-only file, or why it stopped | A new copy, a receipt and a changes-only file |
 | `sift_fix_undo` | The restored file's path and whether it matches the original | A restored copy |
+| `sift_check_landed` | After an import, which changes reached the CRM, by record ID | No |
+| `sift_summary` | Summary figures for every complete month: order share, activation, repeat, return | Only a history file, when asked |
 
 Every tool takes file paths or a database table, never rows. Results are
 counts, flagged row IDs, file paths and receipt IDs.
@@ -181,6 +183,36 @@ export:
 npx @heyife/siftdata check --source '{"type":"duckdb","path":"/abs/warehouse.duckdb","table":"contacts"}' --rules rules.contacts.json --history runs.jsonl
 ```
 
+## Fix mode: one status and one ID per customer
+
+Two more fixes put each customer's records straight, and a check proves the
+change reached the CRM. Both need a second rules file, passed as `fixRules`.
+
+- **status** sets each record's status from rules you agree once, written in
+  the same conditions as `sift_match`, first rule that fits wins. Records no
+  rule fits, or with no matching account, are flagged and left as they are.
+  See [status.sample.json](../status.sample.json).
+- **fill_id** fills a blank customer ID by matching another field, such as
+  email, to a file that has the ID. It only ever fills blanks, and flags a
+  match that points to two IDs or to an ID another record already has. See
+  [fill.sample.json](../fill.sample.json).
+- **`sift_check_landed`**: after you import the changes file, export the
+  records again and pass both. It says which changes landed, which still show
+  the old value, and which records are gone, by record ID.
+
+Same pattern as every fix: a dry run, then apply with its ID, a receipt and
+an exact undo.
+
+## Summary figures
+
+`sift_summary` works out new customers, order share, revenue, orders per
+active customer, activation rate, time to activation, next-month rate and
+return rate for every complete month, from a definitions file and your
+accounts and orders exports. With a history file it keeps every run, so a
+month's number can be compared later. Definitions:
+[docs/measures.md](../docs/measures.md), sample:
+[measures.sample.json](../measures.sample.json).
+
 ## Guardrails
 
 - **The first run is report only.** Apply needs the `dryRunId` from a dry run of
@@ -202,7 +234,7 @@ Next to the input, for `crm_companies.csv`:
 | --- | --- |
 | `crm_companies.sift-phone-<id>.csv` | The fixed copy |
 | `crm_companies.sift-phone-<id>.receipt.json` | Every changed row, old and new value |
-| `crm_companies.sift-phone-<id>.changes.csv` | Record ID and new value per change, for a CRM import |
+| `crm_companies.sift-phone-<id>.changes.csv` | One row per change: record_id, field, old, new, row. For a CRM import |
 | `crm_companies.sift-undo-<id>.csv` | The original, rebuilt by undo |
 | `nationals.sift-ready-<id>.csv` | Rows to import, from prepare with `write` |
 | `nationals.sift-held-<id>.csv` | Rows held back, with a `sift_reason` column |
@@ -214,16 +246,18 @@ the data.
 
 Sift fixes a copy. The changes file is how the fix gets back to where the data
 lives: one row per change, with the record ID (`row_id_field` in the rules
-file) and the new value. Import it with your CRM's update import, matched on
-the record ID. If your agent is connected to the CRM, it can push the same
-rows through that connection instead. Either way the receipt says what
-changed.
+file), the field, the old value and the new one. Import it with your CRM's
+update import, matched on the record ID. If your agent is connected to the
+CRM, it can push the same rows through that connection instead. Then export
+the records again and run `sift_check_landed` to see that every change
+arrived.
 
 Import the changes file as it is. Opening it in Excel first can turn `+44`
 numbers into formulas.
 
 ## Fixes in this version
 
-UK phone numbers to `+44` then 10 digits, and emails to lowercase with no
-spaces. More fixes will follow the same pattern: a dry run, a receipt, an
+UK phone numbers to `+44` then 10 digits, emails to lowercase with no
+spaces, status from your status rules, and blank customer IDs filled from a
+match. More fixes will follow the same pattern: a dry run, a receipt, an
 exact undo.

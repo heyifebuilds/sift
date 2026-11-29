@@ -1,0 +1,38 @@
+{
+ "rows": 1200,
+ "statuses": {
+  "Active": 400,
+  "Lost": 146,
+  "New": 262,
+  "Sleeping": 239
+ },
+ "changes": 597,
+ "unchanged": 450,
+ "flags": {
+  "no customer ID": 112,
+  "no record in the source file": 41
+ },
+ "share_changed": "49.8%",
+ "moves": {
+  "(blank) to Active": 1,
+  "(blank) to Lost": 1,
+  "(blank) to New": 5,
+  "(blank) to Sleeping": 1,
+  "Active to Lost": 25,
+  "Active to New": 20,
+  "Active to Sleeping": 143,
+  "Churned? to New": 2,
+  "Churned? to Sleeping": 1,
+  "Lost to Active": 26,
+  "Lost to New": 59,
+  "Lost to Sleeping": 21,
+  "New to Active": 62,
+  "New to Lost": 50,
+  "New to Sleeping": 46,
+  "Sleeping to Active": 30,
+  "Sleeping to Lost": 39,
+  "Sleeping to New": 62,
+  "TBC to New": 2,
+  "active customer to New": 1
+ }
+}

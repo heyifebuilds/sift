@@ -2,10 +2,15 @@ import { resolve } from "node:path";
 import { checkSource } from "./check";
 import { countFile, countTable, type CountRequest } from "./count";
 import { applyFix, dryRunFix, SUPPORTED_FIXES, undoFix } from "./fix";
+import { applyFill, dryRunFill } from "./fill";
+import { recordHistory } from "./history";
+import { checkLanded } from "./landed";
 import { matchFiles, matchTables, type MatchRequest } from "./match";
+import { loadDefinitions, measure } from "./measures";
 import { prepareImport, type PrepareRequest } from "./prepare";
 import { profileFile, profileTable } from "./profile";
 import { tableKind } from "./read";
+import { applyStatus, dryRunStatus } from "./status";
 import { loadRules } from "./rules";
 import type { Rules } from "./types";
 import { pickEngine as choose, readInput as input, toSource, type Engine, type Input } from "./engine";
@@ -81,6 +86,23 @@ function rulesFrom(args: Record<string, unknown>): Rules {
 }
 
 const abs = (p: string) => resolve(p);
+
+// Every fix an agent can name. status and fill_id also need a fixRules file.
+const ALL_FIXES = [...SUPPORTED_FIXES, "status", "fill_id"];
+const FIX_HELP =
+  `Fixes: ${SUPPORTED_FIXES.join(", ")} (UK phone to +44 then 10 digits); ` +
+  "status (sets each record's status from a status rules file: ordered rules in the match condition language, first fit wins; records no rule fits, or with no key or source record, are flagged and left as they are); " +
+  "fill_id (fills a blank ID by matching another field to a file that has the ID; only ever fills blanks, and flags a match that points to two IDs or to an ID another record already has). ";
+const fixRulesProp = {
+  type: "string",
+  description: "For status and fill_id: path to the status rules or fill rules JSON file. Use an absolute path.",
+};
+
+function fixRulesFor(args: Record<string, unknown>, fix: string): string | undefined {
+  const p = str(args, "fixRules", false);
+  if ((fix === "status" || fix === "fill_id") && !p) throw new Error(`The ${fix} fix needs fixRules: the path to its rules file.`);
+  return p ? abs(p) : undefined;
+}
 
 export const TOOLS: ToolDef[] = [
   {
@@ -321,28 +343,35 @@ export const TOOLS: ToolDef[] = [
     name: "sift_fix_dry_run",
     title: "Sift: dry run a fix",
     description:
-      `Show what a fix would change and what it would flag, without changing anything or writing any file. Fixes in this build: ${SUPPORTED_FIXES.join(", ")} (UK phone to +44 then 10 digits). ` +
+      "Show what a fix would change and what it would flag, without changing anything or writing any file. " + FIX_HELP +
       "Returns counts, masked change patterns, flagged row IDs with reasons, whether a guardrail will stop the fix, and a dryRunId to pass to sift_fix_apply. Always run this before applying a fix. " +
       WHY_SIFT,
     inputSchema: {
       type: "object",
       properties: {
         file: csvProp,
-        fix: { type: "string", enum: SUPPORTED_FIXES },
+        fix: { type: "string", enum: ALL_FIXES },
         rules: rulesProp,
+        fixRules: fixRulesProp,
       },
       required: ["file", "fix"],
       additionalProperties: false,
     },
     annotations: { readOnlyHint: true, destructiveHint: false, idempotentHint: true, openWorldHint: false },
-    run: (args) => dryRunFix(abs(str(args, "file")!), str(args, "fix")!, rulesFrom(args)),
+    run: (args) => {
+      const file = abs(str(args, "file")!);
+      const fix = str(args, "fix")!;
+      const fr = fixRulesFor(args, fix);
+      if (fix === "status") return dryRunStatus(file, fr!, rulesFrom(args));
+      if (fix === "fill_id") return dryRunFill(file, fr!, rulesFrom(args));
+      return dryRunFix(file, fix, rulesFrom(args));
+    },
   },
   {
     name: "sift_fix_apply",
     title: "Sift: apply a fix to a new file",
     description:
-      "Apply a fix and write the result to a new file next to the input; the input is never overwritten and rows are never deleted. Saves a receipt with the old and new value of every changed row, and returns its path and receipt ID. " +
-      "Also writes a changes file (changesPath): the record ID and new value for each changed row, ready to import into the CRM the data came from, so the fix can go back to the source. " +
+      "Apply a fix and write the result to a new file next to the input; the input is never overwritten and rows are never deleted. Also writes a changes-only file (record_id, field, old, new, row; changesPath), ready to import into the CRM the data came from, so the fix goes back to the source. Saves a receipt with the old and new value of every changed row, and returns its path and receipt ID. Only apply after the person approved the dry run. " + FIX_HELP +
       "Enforces the rules file's guardrails: it stops if there was no dry run of this exact file (pass dryRunId), if the fix would change more than the allowed share of rows, or if the field is hands-off. " +
       "If it stops on the share limit, tell the person why; only pass maxShareChanged (0 to 1, this job only) when they have agreed to raise the limit. " +
       WHY_SIFT,
@@ -350,8 +379,9 @@ export const TOOLS: ToolDef[] = [
       type: "object",
       properties: {
         file: csvProp,
-        fix: { type: "string", enum: SUPPORTED_FIXES },
+        fix: { type: "string", enum: ALL_FIXES },
         rules: rulesProp,
+        fixRules: fixRulesProp,
         dryRunId: { type: "string", description: "The dryRunId from sift_fix_dry_run on this same file and fix." },
         maxShareChanged: { type: "number", minimum: 0, maximum: 1, description: "Raise the share-of-rows limit for this job only. The rules file is not changed." },
       },
@@ -362,10 +392,13 @@ export const TOOLS: ToolDef[] = [
     run: (args) => {
       const max = args.maxShareChanged;
       if (max !== undefined && typeof max !== "number") throw new Error("maxShareChanged must be a number from 0 to 1.");
-      return applyFix(abs(str(args, "file")!), str(args, "fix")!, rulesFrom(args), {
-        dryRunId: str(args, "dryRunId", false),
-        maxShareChanged: max as number | undefined,
-      });
+      const file = abs(str(args, "file")!);
+      const fix = str(args, "fix")!;
+      const fr = fixRulesFor(args, fix);
+      const options = { dryRunId: str(args, "dryRunId", false), maxShareChanged: max as number | undefined };
+      if (fix === "status") return applyStatus(file, fr!, rulesFrom(args), options);
+      if (fix === "fill_id") return applyFill(file, fr!, rulesFrom(args), options);
+      return applyFix(file, fix, rulesFrom(args), options);
     },
   },
   {
@@ -382,5 +415,68 @@ export const TOOLS: ToolDef[] = [
     },
     annotations: { readOnlyHint: false, destructiveHint: false, idempotentHint: true, openWorldHint: false },
     run: (args) => undoFix(abs(str(args, "receipt")!)),
+  },
+  {
+    name: "sift_check_landed",
+    title: "Sift: check a fix landed in the tool",
+    description:
+      "After the changes-only file was imported into the tool, check a fresh export against the fix's receipt. Finds each changed record by its record ID (rows in any order, columns moved) and reports how many landed, still show the old value, show something else, or are missing from the export, with the record IDs that didn't land. Read-only. " +
+      WHY_SIFT,
+    inputSchema: {
+      type: "object",
+      properties: {
+        receipt: { type: "string", description: "Path to the .receipt.json file from sift_fix_apply. Use an absolute path." },
+        export: fileProp("a fresh export from the tool, taken after the import"),
+        recordIdColumn: { type: "string", description: "Optional. The record ID column, if the receipt doesn't name one." },
+      },
+      required: ["receipt", "export"],
+      additionalProperties: false,
+    },
+    annotations: { readOnlyHint: true, destructiveHint: false, idempotentHint: true, openWorldHint: false },
+    run: (args) => checkLanded(abs(str(args, "receipt")!), abs(str(args, "export")!), {
+      recordIdColumn: str(args, "recordIdColumn", false),
+    }),
+  },
+  {
+    name: "sift_summary",
+    title: "Sift: summary figures by month",
+    description:
+      "Work out the summary figures for every complete month, from a definitions file that names the accounts and orders exports, their columns, as_of and the windows. " +
+      "Per month: new customers, order share, revenue, orders per active customer, activation rate and time to activation (by sign-up month), next-month rate, and return rate. " +
+      "A measure whose window hasn't closed by as_of is null, never a guess. Blank or unreadable values are left out and counted in skipped and warnings, never read as 0. " +
+      "With history, it adds this run to a history file that is only ever added to: a run already recorded adds nothing, a past month whose number changed is listed in changes, and different definitions are refused unless allowNewDefinitions is true (only when the person has agreed the measures should change). " +
+      "Use it for an audit's baseline and for every build's starting and follow-up numbers, so they are worked out the same way every time. " +
+      WHY_SIFT,
+    inputSchema: {
+      type: "object",
+      properties: {
+        definitions: { type: "string", description: "Path to the measures definitions JSON file. File paths inside it are read from its own folder. Use an absolute path." },
+        history: { type: "string", description: "Optional. Path to the history file (.jsonl) to add this run to. Use an absolute path." },
+        allowNewDefinitions: { type: "boolean", description: "Only when the person agreed the definitions should change. Starts a new run of history under the new definitions." },
+        months: { type: "integer", minimum: 0, description: "How many of the latest months to hand back. Default 13. 0 for all. The history file always keeps every month." },
+      },
+      required: ["definitions"],
+      additionalProperties: false,
+    },
+    annotations: { readOnlyHint: false, destructiveHint: false, idempotentHint: true, openWorldHint: false },
+    run: (args) => {
+      const result = measure(loadDefinitions(abs(str(args, "definitions")!)));
+      const historyPath = str(args, "history", false);
+      const allow = args.allowNewDefinitions;
+      if (allow !== undefined && typeof allow !== "boolean") throw new Error("allowNewDefinitions must be true or false.");
+      const history = historyPath
+        ? { path: abs(historyPath), ...recordHistory(result, abs(historyPath), { allowNewDefinitions: allow === true }) }
+        : null;
+      const n = args.months ?? 13;
+      if (!Number.isInteger(n) || (n as number) < 0) throw new Error("months must be a whole number, 0 or more.");
+      return {
+        asOf: result.asOf,
+        monthsTotal: result.months.length,
+        months: n === 0 ? result.months : result.months.slice(-(n as number)),
+        skipped: result.skipped,
+        warnings: result.warnings,
+        history,
+      };
+    },
   },
 ];

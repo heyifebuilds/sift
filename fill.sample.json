@@ -1,0 +1,6 @@
+{
+  "field": "customer_id",
+  "match_on": "email",
+  "source": { "file": "test-data/account_users.csv", "match_on": "email", "value": "account_id" },
+  "normalise": ["trim", "lowercase"]
+}

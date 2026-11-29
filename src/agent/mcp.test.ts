@@ -1,7 +1,7 @@
 // Slice 6: the MCP wrapper. Drives the server the way an agent would and checks
 // the slice 3 numbers from test-data/ANSWERS.md come back through it.
 import { afterAll, describe, expect, it } from "vitest";
-import { copyFileSync, mkdtempSync, readFileSync, rmSync } from "node:fs";
+import { copyFileSync, mkdtempSync, readFileSync, rmSync, writeFileSync } from "node:fs";
 import { tmpdir } from "node:os";
 import { join } from "node:path";
 import { fileURLToPath } from "node:url";
@@ -18,7 +18,7 @@ const call = (name: string, args: Record<string, unknown>) => {
 };
 
 describe("MCP handshake", () => {
-  it("initialises and lists the eight tools", () => {
+  it("initialises and lists the ten tools", () => {
     const init = handleMessage({ jsonrpc: "2.0", id: 0, method: "initialize", params: { protocolVersion: "2025-06-18", capabilities: {}, clientInfo: { name: "test", version: "1" } } }) as any;
     expect(init.result.protocolVersion).toBe("2025-06-18");
     expect(init.result.capabilities.tools).toBeDefined();
@@ -26,7 +26,7 @@ describe("MCP handshake", () => {
     const list = handleMessage({ jsonrpc: "2.0", id: 1, method: "tools/list" }) as any;
     expect(list.result.tools.map((t: any) => t.name)).toEqual([
       "sift_profile", "sift_count", "sift_match", "sift_prepare_import", "sift_check",
-      "sift_fix_dry_run", "sift_fix_apply", "sift_fix_undo",
+      "sift_fix_dry_run", "sift_fix_apply", "sift_fix_undo", "sift_check_landed", "sift_summary",
     ]);
   });
 
@@ -212,5 +212,70 @@ describe("preparing an import and checking limits through MCP", () => {
     const r = await tool("sift_check", { file: at("crm_companies.csv"), rules: RULES });
     expect(r.isError).toBe(true);
     expect(r.content[0].text).toMatch(/no limits/);
+  });
+});
+
+describe("sift_summary through MCP", () => {
+  const dir = mkdtempSync(join(tmpdir(), "sift-mcp-measures-"));
+  afterAll(() => rmSync(dir, { recursive: true, force: true }));
+  const DEFS = fileURLToPath(new URL("../../measures.sample.json", import.meta.url));
+  const history = join(dir, "measures-history.jsonl");
+
+  it("hands back the latest 13 months by default, and records the run", () => {
+    const r = call("sift_summary", { definitions: DEFS, history });
+    expect(r.isError).toBe(false);
+    const m = r.structuredContent!;
+    expect(m.monthsTotal).toBe(34);
+    expect(m.months.length).toBe(13);
+    expect(m.months[12]).toMatchObject({ month: "2026-10", active: 222, activeSharePct: "19.3%", repeated: null });
+    expect(m.months[11]).toMatchObject({ month: "2026-09", activationRatePct: "74.1%", repeatRatePct: "44.4%", winBackRatePct: "8.4%" });
+    expect(m.history).toMatchObject({ recorded: true, changes: [] });
+    expect(JSON.stringify(m)).not.toContain("CUS-");
+  });
+
+  it("the same run again records nothing; months: 0 hands back all of them", () => {
+    const r = call("sift_summary", { definitions: DEFS, history, months: 0 });
+    expect(r.structuredContent!.months.length).toBe(34);
+    expect(r.structuredContent!.history.recorded).toBe(false);
+  });
+
+  it("new definitions come back as a readable refusal", () => {
+    const defs = JSON.parse(readFileSync(DEFS, "utf8"));
+    const p = join(dir, "defs-90.json");
+    const testData = fileURLToPath(new URL("../../", import.meta.url));
+    defs.accounts.file = join(testData, defs.accounts.file);
+    defs.orders.file = join(testData, defs.orders.file);
+    defs.dormant_after_days = 90;
+    writeFileSync(p, JSON.stringify(defs));
+    const r = call("sift_summary", { definitions: p, history });
+    expect(r.isError).toBe(true);
+    expect(r.content[0].text).toMatch(/different definitions/);
+  });
+});
+
+describe("fix mode through MCP", () => {
+  const dir = mkdtempSync(join(tmpdir(), "sift-mcp-fixmode-"));
+  afterAll(() => rmSync(dir, { recursive: true, force: true }));
+  const crm = join(dir, "crm_companies.csv");
+  copyFileSync(at("crm_companies.csv"), crm);
+  const sr = JSON.parse(readFileSync(fileURLToPath(new URL("../../status.sample.json", import.meta.url)), "utf8"));
+  sr.source.file = at("product_accounts.csv");
+  const status = join(dir, "status.json");
+  writeFileSync(status, JSON.stringify(sr));
+
+  it("status: dry run, apply with the limit raised, then check it landed", () => {
+    const d = call("sift_fix_dry_run", { file: crm, fix: "status", fixRules: status, rules: RULES });
+    expect(d.isError).toBe(false);
+    expect(d.structuredContent!).toMatchObject({ wouldChange: 597, flagged: 153 });
+    const a = call("sift_fix_apply", { file: crm, fix: "status", fixRules: status, rules: RULES, dryRunId: d.structuredContent!.dryRunId, maxShareChanged: 0.5 });
+    expect(a.structuredContent!).toMatchObject({ status: "applied", rowsChanged: 597 });
+    const l = call("sift_check_landed", { receipt: a.structuredContent!.receiptPath, export: a.structuredContent!.outputPath });
+    expect(l.structuredContent!).toMatchObject({ landed: 597, allLanded: true });
+  });
+
+  it("status without its rules file is a readable error", () => {
+    const r = call("sift_fix_dry_run", { file: crm, fix: "status", rules: RULES });
+    expect(r.isError).toBe(true);
+    expect(r.content[0].text).toMatch(/needs fixRules/);
   });
 });

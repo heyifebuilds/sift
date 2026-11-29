@@ -5,7 +5,7 @@ The data tool your agent can't fudge.
 Sift audits and cleans customer data: CSV, Excel, JSON and Parquet files, and
 read-only database tables. It works two ways:
 
-- **With your agent.** A local MCP server with eight tools. Your agent sends file
+- **With your agent.** A local MCP server with ten tools. Your agent sends file
   paths; Sift counts, fixes and proves it, and sends back counts, flagged row
   IDs and a receipt ID. The rows never pass through the model.
 - **By hand.** A browser app at [siftdata.app/app](https://siftdata.app/app/).
@@ -43,8 +43,10 @@ Built and tested with Claude Code. Other MCP clients should work.
 | `sift_prepare_import` | Rows to hold back before an import, with reasons | Only when asked |
 | `sift_check` | Pass or fail against your limits, and what moved since last time | Only a history file |
 | `sift_fix_dry_run` | What a fix would change and flag | No |
-| `sift_fix_apply` | A new file next to yours, a receipt, and a changes file for your CRM | Yes, never over yours |
+| `sift_fix_apply` | A new file next to yours, a receipt, and a changes-only file for your CRM | Yes, never over yours |
 | `sift_fix_undo` | The original back, checked byte for byte | Yes, a restored copy |
+| `sift_check_landed` | After an import, which changes reached the CRM | No |
+| `sift_summary` | Monthly summary figures: order share, activation, repeat, return | Only a history file |
 
 Profile, count and match read every format above. Big files and databases go
 through a DuckDB engine that runs the same checks as SQL and gives the same
