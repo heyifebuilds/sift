@@ -132,7 +132,7 @@ export function usesDates(c: Condition): boolean {
 
 const DAY_MS = 86_400_000;
 
-function isoToDay(iso: string): number {
+export function isoToDay(iso: string): number {
   const [y, m, d] = iso.split("-").map(Number);
   return Date.UTC(y, m - 1, d) / DAY_MS;
 }

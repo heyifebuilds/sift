@@ -1,5 +1,6 @@
 import { isBlank } from "../lib/normalize";
-import { columnIndex, columnValues, readCsvFile, requireColumn } from "./read";
+import type { Dataset } from "../lib/types";
+import { columnIndex, columnValues, readTable, readTableSync, requireColumn } from "./read";
 import type { Rules } from "./types";
 
 // Slice 2: count. Duplicates on a chosen field (exactly, and after
@@ -52,9 +53,9 @@ export type CountResult = {
   invalid: Record<string, InvalidCount>;
 };
 
-const MAX_INVALID_VALUES = 10;
+export const MAX_INVALID_VALUES = 10;
 
-function applyNormalise(v: string, steps: Normalise[]): string {
+export function applyNormalise(v: string, steps: Normalise[]): string {
   let out = v;
   for (const s of steps) {
     if (s === "trim") out = out.replace(/\s+/g, " ").trim();
@@ -85,7 +86,15 @@ function countDuplicates(
 }
 
 export function countFile(path: string, rules: Rules = {}, request: CountRequest = {}): CountResult {
-  const ds = readCsvFile(path);
+  return countDataset(readTableSync(path), path, rules, request);
+}
+
+/** Any supported format, Parquet included. */
+export async function countTable(path: string, rules: Rules = {}, request: CountRequest = {}): Promise<CountResult> {
+  return countDataset(await readTable(path), path, rules, request);
+}
+
+export function countDataset(ds: Dataset, path: string, rules: Rules = {}, request: CountRequest = {}): CountResult {
 
   // Duplicates.
   const dupAsk = request.duplicates

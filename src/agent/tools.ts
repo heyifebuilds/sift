@@ -1,10 +1,13 @@
+import { statSync } from "node:fs";
 import { resolve } from "node:path";
-import { countFile, type CountRequest } from "./count";
+import { countFile, countTable, type CountRequest } from "./count";
 import { applyFix, dryRunFix, SUPPORTED_FIXES, undoFix } from "./fix";
-import { matchFiles, type MatchRequest } from "./match";
-import { profileFile } from "./profile";
+import { matchFiles, matchTables, type MatchRequest } from "./match";
+import { profileFile, profileTable } from "./profile";
+import { tableKind } from "./read";
 import { loadRules } from "./rules";
 import type { Rules } from "./types";
+import type { Source } from "./duck";
 
 // The six Sift tools an agent can call. Each takes file paths, never rows, and
 // hands back short structured results: counts, what was flagged and why, the
@@ -16,6 +19,7 @@ export type ToolDef = {
   description: string;
   inputSchema: Record<string, unknown>;
   annotations: Record<string, boolean | string>;
+  /** Returns the result, or a promise of it for work that reads through DuckDB. */
   run: (args: Record<string, unknown>) => unknown;
 };
 
@@ -24,7 +28,80 @@ const WHY_SIFT =
   "for any count that will be quoted to someone, and for any change to customer data. " +
   "Sift counts deterministically from the file on disk, never returns the rows, and proves what it did.";
 
-const fileProp = (what: string) => ({ type: "string", description: `Path to ${what}. Use an absolute path.` });
+const fileProp = (what: string) => ({
+  type: "string",
+  description: `Path to ${what}: CSV, TSV, Excel (.xlsx), JSON, JSON Lines or Parquet. Use an absolute path.`,
+});
+const csvProp = { type: "string", description: "Path to the CSV file to fix. Use an absolute path." };
+const sourceProp = {
+  type: "object",
+  description:
+    "Instead of file: rows from a database, read-only. {\"type\":\"duckdb\",\"path\":\"/abs/warehouse.duckdb\",\"table\":\"crm\"} for a DuckDB file, " +
+    "or {\"type\":\"postgres\"|\"mysql\",\"connection\":\"env:NAME\",\"table\":\"schema.table\"} for a live database, where NAME is an environment variable holding the connection string. " +
+    "Give a table or one SELECT query (\"query\"), not both. Live databases are off unless SIFT_ALLOW_DATABASES=1 is set for Sift. Database sources always use the DuckDB engine.",
+  properties: {
+    type: { type: "string", enum: ["duckdb", "postgres", "mysql"] },
+    path: { type: "string" },
+    connection: { type: "string", description: "env:NAME, never the connection string itself." },
+    table: { type: "string" },
+    query: { type: "string", description: "One SELECT statement." },
+  },
+  required: ["type"],
+};
+const engineProp = {
+  type: "string",
+  enum: ["auto", "memory", "duckdb"],
+  description:
+    "Which engine counts. memory reads the file into memory. duckdb runs the same checks as SQL, for files too big for memory and for databases; same numbers either way. " +
+    "auto (default) uses duckdb for databases and for CSV or Parquet files over 100 MB, memory otherwise.",
+};
+
+const BIG_FILE_BYTES = 100 * 1024 * 1024;
+
+type Engine = "memory" | "duckdb";
+
+/** Pick the engine. Databases need DuckDB; big CSV and Parquet files use it
+ * when asked for "auto"; everything else reads into memory. */
+function pickEngine(args: Record<string, unknown>, inputs: Array<{ file?: string; source?: Source }>): Engine {
+  const asked = args.engine ?? "auto";
+  if (asked !== "auto" && asked !== "memory" && asked !== "duckdb") throw new Error("engine must be auto, memory or duckdb.");
+  const hasDatabase = inputs.some((i) => i.source);
+  if (asked === "memory" && hasDatabase) throw new Error("Database sources need the duckdb engine.");
+  if (asked !== "auto") return asked;
+  if (hasDatabase) return "duckdb";
+  const big = inputs.some((i) => {
+    if (!i.file) return false;
+    const kind = tableKind(i.file);
+    if (kind !== "csv" && kind !== "parquet") return false;
+    try {
+      return statSync(i.file).size > BIG_FILE_BYTES;
+    } catch {
+      return false;
+    }
+  });
+  return big ? "duckdb" : "memory";
+}
+
+/** One input: a file path or a database source, exactly one. */
+function input(obj: Record<string, unknown>, label: string): { file?: string; source?: Source } {
+  const file = obj.file;
+  const source = obj.source;
+  if ((file === undefined || file === "") === (source === undefined)) {
+    throw new Error(`${label} needs a file or a source, one of the two.`);
+  }
+  if (source !== undefined) {
+    if (typeof source !== "object" || source === null) throw new Error(`${label}.source must be an object.`);
+    const src = { ...(source as Record<string, unknown>) } as Source & { path?: string };
+    if (typeof src.path === "string") src.path = abs(src.path);
+    return { source: src };
+  }
+  if (typeof file !== "string") throw new Error(`${label}.file must be a string.`);
+  return { file: abs(file) };
+}
+
+const toSource = (i: { file?: string; source?: Source }): Source => i.source ?? { type: "file", path: i.file! };
+const duck = () => import("./duck");
+const tagged = <T extends object>(r: T): T & { engine: Engine } => ({ engine: "memory", ...r });
 const rulesProp = {
   type: "string",
   description: "Optional path to a Sift rules JSON file (key fields, allowed values, formats, hands-off fields, guardrails, as_of date). Use an absolute path.",
@@ -50,18 +127,22 @@ const abs = (p: string) => resolve(p);
 export const TOOLS: ToolDef[] = [
   {
     name: "sift_profile",
-    title: "Sift: profile a CSV",
+    title: "Sift: profile a file or table",
     description:
-      "Profile a CSV file: rows, columns, blank cells per column, blank-like tokens, stray spaces, and, with a rules file, how many values in each formatted column are not in standard form (split into fixable and flag-only). Read-only. " +
+      "Profile a file (CSV, Excel, JSON, Parquet) or a database table: rows, columns, blank cells per column, blank-like tokens, stray spaces, and, with a rules file, how many values in each formatted column are not in standard form (split into fixable and flag-only). Read-only. " +
       WHY_SIFT,
     inputSchema: {
       type: "object",
-      properties: { file: fileProp("the CSV to profile"), rules: rulesProp },
-      required: ["file"],
+      properties: { file: fileProp("the file to profile"), source: sourceProp, rules: rulesProp, engine: engineProp },
       additionalProperties: false,
     },
     annotations: { readOnlyHint: true, destructiveHint: false, idempotentHint: true, openWorldHint: false },
-    run: (args) => profileFile(abs(str(args, "file")!), rulesFrom(args)),
+    run: (args) => {
+      const i = input(args, "sift_profile");
+      const rules = rulesFrom(args);
+      if (pickEngine(args, [i]) === "duckdb") return duck().then((d) => d.duckProfile(toSource(i), rules));
+      return tableKind(i.file!) === "parquet" ? profileTable(i.file!, rules).then(tagged) : tagged(profileFile(i.file!, rules));
+    },
   },
   {
     name: "sift_count",
@@ -72,8 +153,10 @@ export const TOOLS: ToolDef[] = [
     inputSchema: {
       type: "object",
       properties: {
-        file: fileProp("the CSV"),
+        file: fileProp("the file"),
+        source: sourceProp,
         rules: rulesProp,
+        engine: engineProp,
         duplicates: {
           type: "object",
           description: "Which fields make rows duplicates. Defaults to the rules file's duplicates setting.",
@@ -94,23 +177,25 @@ export const TOOLS: ToolDef[] = [
           },
         },
       },
-      required: ["file"],
       additionalProperties: false,
     },
     annotations: { readOnlyHint: true, destructiveHint: false, idempotentHint: true, openWorldHint: false },
     run: (args) => {
+      const i = input(args, "sift_count");
+      const rules = rulesFrom(args);
       const request: CountRequest = {};
       if (args.duplicates) request.duplicates = args.duplicates as CountRequest["duplicates"];
       if (args.missing) request.missing = args.missing as string[];
       if (args.invalid) request.invalid = args.invalid as CountRequest["invalid"];
-      return countFile(abs(str(args, "file")!), rulesFrom(args), request);
+      if (pickEngine(args, [i]) === "duckdb") return duck().then((d) => d.duckCount(toSource(i), rules, request));
+      return tableKind(i.file!) === "parquet" ? countTable(i.file!, rules, request).then(tagged) : tagged(countFile(i.file!, rules, request));
     },
   },
   {
     name: "sift_match",
     title: "Sift: match two files",
     description:
-      "Join two CSV files on one field each and report distinct keys matched, left only, right only and the match rate (matched / left keys), plus blank and repeated keys. " +
+      "Join two files (any mix of CSV, Excel, JSON and Parquet) or database tables on one field each and report distinct keys matched, left only, right only and the match rate (matched / left keys), plus blank and repeated keys. " +
       "Optional checks count rows on either side that meet conditions across the join, e.g. CRM stage is Active but the product file has no order in 90 days. " +
       "Condition grammar (plain JSON): {\"field\":\"left.<col>\"|\"right.<col>\",\"op\":...,\"value\":...} with op one of eq, neq, in, not_in (value is a list), blank, not_blank, gt, gte, lt, lte (numbers), within_days, older_than_days (days before asOf); " +
       "combine with {\"all\":[...]}, {\"any\":[...]}, {\"not\":{...}}; test for a partner row with {\"matched\":true|false}. " +
@@ -125,15 +210,16 @@ export const TOOLS: ToolDef[] = [
       properties: {
         left: {
           type: "object",
-          properties: { file: fileProp("the left CSV"), key: { type: "string", description: "Column to join on in the left file." } },
-          required: ["file", "key"],
+          properties: { file: fileProp("the left file"), source: sourceProp, key: { type: "string", description: "Column to join on in the left file." } },
+          required: ["key"],
         },
         right: {
           type: "object",
-          properties: { file: fileProp("the right CSV"), key: { type: "string", description: "Column to join on in the right file." } },
-          required: ["file", "key"],
+          properties: { file: fileProp("the right file"), source: sourceProp, key: { type: "string", description: "Column to join on in the right file." } },
+          required: ["key"],
         },
         rules: rulesProp,
+        engine: engineProp,
         asOf: { type: "string", description: "\"Today\" for date conditions, YYYY-MM-DD. Defaults to the rules file's as_of." },
         normaliseKeys: { type: "array", items: { type: "string", enum: ["trim", "lowercase"] }, description: "Applied to both keys before comparing. Default exact." },
         checks: {
@@ -157,18 +243,32 @@ export const TOOLS: ToolDef[] = [
     },
     annotations: { readOnlyHint: true, destructiveHint: false, idempotentHint: true, openWorldHint: false },
     run: (args) => {
-      const left = args.left as { file?: unknown; key?: unknown } | undefined;
-      const right = args.right as { file?: unknown; key?: unknown } | undefined;
-      if (!left || typeof left.file !== "string" || typeof left.key !== "string") throw new Error("left needs file and key.");
-      if (!right || typeof right.file !== "string" || typeof right.key !== "string") throw new Error("right needs file and key.");
-      const request: MatchRequest = {
-        left: { file: abs(left.file), key: left.key },
-        right: { file: abs(right.file), key: right.key },
+      const left = args.left as Record<string, unknown> | undefined;
+      const right = args.right as Record<string, unknown> | undefined;
+      if (!left || typeof left.key !== "string") throw new Error("left needs a key, and a file or a source.");
+      if (!right || typeof right.key !== "string") throw new Error("right needs a key, and a file or a source.");
+      const l = input(left, "left");
+      const r = input(right, "right");
+      const rules = rulesFrom(args);
+      const shared = {
         asOf: str(args, "asOf", false),
         normaliseKeys: args.normaliseKeys as MatchRequest["normaliseKeys"],
         checks: args.checks as MatchRequest["checks"],
       };
-      return matchFiles(request, rulesFrom(args));
+      if (pickEngine(args, [l, r]) === "duckdb") {
+        return duck().then((d) => d.duckMatch({
+          left: { source: toSource(l), key: left.key as string },
+          right: { source: toSource(r), key: right.key as string },
+          ...shared,
+        }, rules));
+      }
+      const request: MatchRequest = {
+        left: { file: l.file!, key: left.key },
+        right: { file: r.file!, key: right.key },
+        ...shared,
+      };
+      const parquet = tableKind(l.file!) === "parquet" || tableKind(r.file!) === "parquet";
+      return parquet ? matchTables(request, rules).then(tagged) : tagged(matchFiles(request, rules));
     },
   },
   {
@@ -181,7 +281,7 @@ export const TOOLS: ToolDef[] = [
     inputSchema: {
       type: "object",
       properties: {
-        file: fileProp("the CSV"),
+        file: csvProp,
         fix: { type: "string", enum: SUPPORTED_FIXES },
         rules: rulesProp,
       },
@@ -196,13 +296,14 @@ export const TOOLS: ToolDef[] = [
     title: "Sift: apply a fix to a new file",
     description:
       "Apply a fix and write the result to a new file next to the input; the input is never overwritten and rows are never deleted. Saves a receipt with the old and new value of every changed row, and returns its path and receipt ID. " +
+      "Also writes a changes file (changesPath): the record ID and new value for each changed row, ready to import into the CRM the data came from, so the fix can go back to the source. " +
       "Enforces the rules file's guardrails: it stops if there was no dry run of this exact file (pass dryRunId), if the fix would change more than the allowed share of rows, or if the field is hands-off. " +
       "If it stops on the share limit, tell the person why; only pass maxShareChanged (0 to 1, this job only) when they have agreed to raise the limit. " +
       WHY_SIFT,
     inputSchema: {
       type: "object",
       properties: {
-        file: fileProp("the CSV"),
+        file: csvProp,
         fix: { type: "string", enum: SUPPORTED_FIXES },
         rules: rulesProp,
         dryRunId: { type: "string", description: "The dryRunId from sift_fix_dry_run on this same file and fix." },

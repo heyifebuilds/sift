@@ -172,6 +172,20 @@ describe("slice 5: apply, receipt, undo", () => {
     expect(receipt.output.rows).toBe(1200);
   });
 
+  it("writes a changes file ready for a CRM import: record ID and new value, one row per change", () => {
+    expect(r.changesPath).toMatch(/\.changes\.csv$/);
+    expect(r.filesWritten).toContain(r.changesPath);
+    const lines = readFileSync(r.changesPath, "utf8").trim().split("\n");
+    expect(lines[0]).toBe("record_id,phone");
+    expect(lines.length - 1).toBe(260);
+    const byId = new Map(receipt.changes.map((c) => [c.recordId, c.new]));
+    for (const line of lines.slice(1)) {
+      const [id, phone] = line.split(",");
+      expect(byId.get(id)).toBe(phone);
+    }
+    expect(receipt.changesFile).toBe(r.changesPath);
+  });
+
   it("undo gives back the original file, byte for byte", () => {
     const u = undoFix(r.receiptPath);
     expect(u.rowsRestored).toBe(260);
