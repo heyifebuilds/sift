@@ -183,3 +183,11 @@ pre.code.small { font-size: 12px; }
 @media (prefers-reduced-motion: reduce) {
   *, *::before, *::after { animation: none !important; transition: none !important; scroll-behavior: auto !important; }
 }
+
+/* Next step on every guide: the by-hand cleaner, one click away */
+.next-step { margin: 44px 0 8px; padding: 20px 22px; border: 1px solid var(--line); border-radius: var(--radius); background: var(--panel); }
+.next-step .ns-k { font-family: var(--mono); font-size: 11px; letter-spacing: 0.12em; text-transform: uppercase; color: var(--muted); margin: 0 0 6px; }
+.next-step .ns-t { font-size: 19px; font-weight: 600; margin: 0 0 6px; }
+.next-step .ns-v { margin: 0 0 14px; color: var(--muted); }
+.next-step .btn { margin: 0; }
+.next-step .ns-alt { margin: 12px 0 0; font-size: 14px; }

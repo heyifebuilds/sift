@@ -47,8 +47,9 @@
 <p class="quiet" style="margin-top: 12px">The full key: <a href="https://github.com/heyifebuilds/sift/blob/main/test-data/ANSWERS.md">test-data/ANSWERS.md</a>.</p>
 
 <h2>Guardrails</h2>
+<p class="quiet">These cover Sift for agents. In the browser cleaner you make each change yourself, and you can choose to remove empty or duplicate rows from your export. Your original file is never changed in either.</p>
 <ul class="plain">
-<li>Never deletes a row.</li>
+<li>Never deletes a row. Duplicates are marked, not removed.</li>
 <li>Never edits a field you mark hands-off.</li>
 <li>Never writes over your file.</li>
 <li>Always a dry run first.</li>
@@ -57,13 +58,13 @@
 </ul>
 
 <h2>Receipts and undo</h2>
-<p>Every fix writes a receipt next to your file, or in the folder you choose: each row, its record ID, the old and new value. Undo rebuilds the original from it and checks it byte for byte. A changes-only file goes back into your CRM, and a fresh export proves it landed. For real customer data, the receipt can leave the values out, and <a href="/docs/#files">one command clears Sift's files</a> when the job is done.</p>
+<p>Every fix writes a receipt next to your file, or in the folder you choose: each row, its record ID, the old and new value. Undo rebuilds the original from it and checks it byte for byte. A changes-only file goes back into your CRM, and a fresh export proves it landed. For real customer data, the receipt can leave the values out. Then there is no undo, because the old values are gone, so keep the original export until you are done. <a href="/docs/#files">One command clears Sift's files</a> when the job is done.</p>
 <pre class="code small">{ "row": 2, "recordId": "CRM-100002",
   "old": "(020) 7946 0411", "new": "+442079460411" }</pre>
 
 <h2>Where your data goes</h2>
 <div class="panel">
-<div class="row"><span class="k">With an agent</span><span class="v">Sift reads the file on your machine, or a database you point it at. Your agent gets counts, flagged row IDs and file paths, never names or emails.</span></div>
+<div class="row"><span class="k">With an agent</span><span class="v">Sift reads the file on your machine, or a database you point it at. Sift gives your agent counts, flagged row IDs and file paths, not names or emails unless you allow them in a sample. Your agent can still open a file with its own tools if asked, so <a href="/docs/#privacy">block your exports folder</a> where your client allows it.</span></div>
 <div class="row"><span class="k">By hand</span><span class="v">Nothing leaves your browser. Load the cleaner, turn off your internet, and clean a file anyway. It still works.</span></div>
 </div>
 
