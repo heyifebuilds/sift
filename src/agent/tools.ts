@@ -116,11 +116,18 @@ function optAbs(args: Record<string, unknown>, key: string): string | undefined 
 }
 
 /** A nested {file, column...} object, with every column named a string and the file made absolute. */
-function part(args: Record<string, unknown>, key: string, columns: string[], optional: string[] = []): Record<string, string> | undefined {
+function part(args: Record<string, unknown>, key: string, columns: string[], optional: string[] = [], required = true): Record<string, string> | undefined {
   const v = args[key];
-  if (v === undefined || v === null) return undefined;
-  if (typeof v !== "object" || Array.isArray(v)) throw new Error(`${key} must be an object with file and ${columns.join(", ")}.`);
+  const shape = `{${["file", ...columns, ...optional.map((c) => `${c}?`)].join(", ")}}`;
+  if (v === undefined || v === null) {
+    if (required) throw new Error(`${key} is required: ${shape}.`);
+    return undefined;
+  }
+  if (typeof v !== "object" || Array.isArray(v)) throw new Error(`${key} must be an object: ${shape}.`);
   const o = v as Record<string, unknown>;
+  // A misspelt name would otherwise be dropped without a word, and change the answer.
+  const unknown = Object.keys(o).filter((k) => k !== "file" && !columns.includes(k) && !optional.includes(k));
+  if (unknown.length > 0) throw new Error(`${key} has ${unknown.join(", ")}, which Sift doesn't know. It takes ${shape}. Nothing was read.`);
   const out: Record<string, string> = { file: abs(str(o, "file") ?? "") };
   for (const c of columns) out[c] = str(o, c)!;
   for (const c of optional) {
@@ -691,7 +698,7 @@ export const TOOLS: ToolDef[] = [
     annotations: { readOnlyHint: false, destructiveHint: false, idempotentHint: true, openWorldHint: false },
     run: (args) => {
       const history = str(args, "history", false);
-      const sends = part(args, "sends", ["key", "date"]);
+      const sends = part(args, "sends", ["key", "date"], [], false);
       return measureCompare({
         control: part(args, "control", [], ["key"]) as { file: string; key?: string },
         customers: part(args, "customers", ["key"], ["signupDate"]) as { file: string; key: string; signupDate?: string },
