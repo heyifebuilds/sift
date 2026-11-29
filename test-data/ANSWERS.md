@@ -325,3 +325,20 @@ Worked out by `answer_key_more_fixes.py` in plain Python, not with Sift's code, 
 | mark_duplicates | Share changed | 3.1% |
 
 The company name fix re-cases only names in capitals. It keeps "&", a word with a digit, a word with no vowels (an acronym) and the rules' `keep_capitals` in capitals; legal endings become Ltd, Limited, PLC or LLP; and, of, the go lower case unless first. Marking duplicates adds a last column, `sift_duplicate_of`, with the first copy's record ID; undo takes it off byte for byte.
+
+## Hold-out and lift
+
+Files in `test-data/lift/`, made by `make_lift_data.py` (a made-up company,
+4,000 customers before the start, 200 more after). Every number is in
+`lift-key.json`, from `answer_key_lift.py` in plain Python. The range maths
+was checked against Newcombe's 1998 worked examples (56/70 vs 48/80 gives
+0.0524 to 0.3339; 9/10 vs 3/10 gives 0.1705 to 0.8090).
+
+- Seed `lift-2026-07`, share 0.15: 595 of 4,000 held out. Topping up from the
+  4,200 December export adds 22 and keeps all 595.
+- Quarter from 2026-07-01: 37.7% of 3,405 messaged ordered against 28.9% of
+  595 held out. Lift 8.7 points, range 4.6 to 12.6. Revenue per customer
+  75.26 against 53.06, lift 22.20, range 13.31 to 31.09.
+- The 92 days before: 29.1% against 29.2%, range -4.2 to 3.7. Alike.
+- 7 held-out customers got a message anyway. 79 orders are for customers not
+  in the July file, 1 has an unreadable date, 1 an unreadable value.

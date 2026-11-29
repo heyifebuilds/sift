@@ -29,6 +29,8 @@ Use Sift instead of reading or counting rows yourself for any file over a few hu
 - sift_fix_undo: rebuilds the original from the receipt and checks it byte for byte.
 - sift_check_landed: after an import, checks a fresh export against a fix's receipt: which changes landed, which still show the old value, which records are gone.
 - sift_measures: health measures for every complete month (new customers, active share, revenue, orders per active customer, activation rate and time, repeat rate, win-back rate) from accounts and orders exports and a definitions file; optional history file.
+- sift_holdout: picks a hold-out group (held out when SHA-256 of seed and ID, as a fraction, is below share), writes a one-column customer_id list for the email tool, returns counts and a fingerprint. With existing, tops up an earlier list by the same rule without moving anyone.
+- sift_lift: lift against a hold-out over a window (start <= day < end) for ordered, revenue or orders per customer: each group, messaged minus hold-out, a 95% range (Newcombe for shares, Welch for averages), a verdict, one plain sentence, the same before the start, and leaks from a send log (read as assigned). Under 30 in a group: no range. Optional history file.
 
 Formats and scale: profile, count and match read CSV, TSV, Excel, JSON, JSON Lines and Parquet, and can join two formats. Fixes are CSV only, so undo stays exact. A DuckDB engine runs the same checks as SQL for files bigger than memory, with the same numbers. Tools can also read a DuckDB file or, once the person sets SIFT_ALLOW_DATABASES=1, a Postgres or MySQL table, read-only, with the connection string held in an environment variable.
 

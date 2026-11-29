@@ -18,7 +18,7 @@ const call = (name: string, args: Record<string, unknown>) => {
 };
 
 describe("MCP handshake", () => {
-  it("initialises and lists the eleven tools", () => {
+  it("initialises and lists the thirteen tools", () => {
     const init = handleMessage({ jsonrpc: "2.0", id: 0, method: "initialize", params: { protocolVersion: "2025-06-18", capabilities: {}, clientInfo: { name: "test", version: "1" } } }) as any;
     expect(init.result.protocolVersion).toBe("2025-06-18");
     expect(init.result.capabilities.tools).toBeDefined();
@@ -27,6 +27,7 @@ describe("MCP handshake", () => {
     expect(list.result.tools.map((t: any) => t.name)).toEqual([
       "sift_profile", "sift_count", "sift_match", "sift_prepare_import", "sift_check", "sift_sample",
       "sift_fix_dry_run", "sift_fix_apply", "sift_fix_undo", "sift_check_landed", "sift_measures",
+      "sift_holdout", "sift_lift",
     ]);
   });
 
@@ -314,5 +315,35 @@ describe("more fixes through MCP", () => {
     expect(a).toMatchObject({ status: "applied", rowsChanged: 37 });
     const u = call("sift_fix_undo", { receipt: a.receiptPath }).structuredContent!;
     expect(u.matchesOriginal).toBe(true);
+  });
+});
+
+describe("hold-out and lift through MCP", () => {
+  const dir = mkdtempSync(join(tmpdir(), "sift-mcp-lift-"));
+  afterAll(() => rmSync(dir, { recursive: true, force: true }));
+  const lift = (f: string) => at(`lift/${f}`);
+
+  it("picks the hold-out, then reads 8.7 points of lift against it", () => {
+    const h = call("sift_holdout", { file: lift("lift_customers.csv"), key: "customer_id", share: 0.15, seed: "lift-2026-07", outputDir: dir }).structuredContent!;
+    expect(h).toMatchObject({ eligible: 4000, heldOut: 595 });
+    expect(readFileSync(h.holdoutPath, "utf8")).toBe(readFileSync(lift("lift_holdout.csv"), "utf8"));
+    const r = call("sift_lift", {
+      holdout: { file: h.holdoutPath },
+      customers: { file: lift("lift_customers.csv"), key: "customer_id", signupDate: "signup_date" },
+      orders: { file: lift("lift_orders.csv"), key: "customer_id", date: "order_date", value: "value" },
+      sends: { file: lift("lift_sends.csv"), key: "customer_id", date: "sent_date" },
+      start: "2026-07-01", end: "2026-10-01", outcome: "ordered", label: "H-001", history: join(dir, "lift.jsonl"),
+    }).structuredContent!;
+    expect(r).toMatchObject({ verdict: "higher", groups: { messaged: 3405, holdout: 595 }, leaks: { holdoutMessaged: 7 }, history: { recorded: true } });
+    expect(r.words).toContain("8.7 points higher (range 4.6 to 12.6)");
+    expect(JSON.stringify(r)).not.toMatch(/CUS-L/);
+  });
+
+  it("refuses an outcome it doesn't know", () => {
+    const r = handleMessage({ jsonrpc: "2.0", id: 80, method: "tools/call", params: { name: "sift_lift", arguments: {
+      holdout: { file: lift("lift_holdout.csv") }, customers: { file: lift("lift_customers.csv"), key: "customer_id" },
+      orders: { file: lift("lift_orders.csv"), key: "customer_id", date: "order_date", value: "value" },
+      start: "2026-07-01", end: "2026-10-01", outcome: "clicks" } } }) as any;
+    expect(r.result.isError).toBe(true);
   });
 });
