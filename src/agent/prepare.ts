@@ -1,4 +1,4 @@
-import { basename, dirname, extname, join } from "node:path";
+import { basename, extname, join } from "node:path";
 import Papa from "papaparse";
 import { isBlank } from "../lib/normalize";
 import { normalizeMatrix } from "../lib/parse";
@@ -9,6 +9,7 @@ import type { Source } from "./duck";
 import { loadCsvExact, sha256, SUPPORTED_FIXES, writeNew } from "./fix";
 import { checkerFor } from "./formats";
 import { normaliseKey } from "./match";
+import { outputDir } from "./output";
 import { columnIndex, readTable, requireColumn } from "./read";
 import type { Rules } from "./types";
 
@@ -32,6 +33,8 @@ export type PrepareRequest = {
   asOf?: string;
   /** Write the ready and held files next to the list. CSV lists only. */
   write?: boolean;
+  /** Folder for those files. Default: SIFT_OUTPUT_DIR, else next to the list. */
+  outputDir?: string;
 };
 
 export type PrepareResult = {
@@ -213,7 +216,7 @@ function writeSplit(request: PrepareRequest, path: string, perRow: string[][], r
 
   const tag = sha256(file.sha + JSON.stringify({ against: request.against.map((a) => [a.label, a.key, a.file ?? a.source, a.where]), steps: request.normaliseKeys, asOf: request.asOf })).slice(0, 8);
   const base = basename(path, extname(path));
-  const dir = dirname(path);
+  const dir = outputDir(path, request.outputDir);
   const readyPath = join(dir, `${base}.sift-ready-${tag}.csv`);
   const heldPath = join(dir, `${base}.sift-held-${tag}.csv`);
   writeNew(readyPath, readyText, [file.path]);

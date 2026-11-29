@@ -1,4 +1,4 @@
-import { resolve } from "node:path";
+import { isAbsolute, resolve } from "node:path";
 import { checkSource } from "./check";
 import { countFile, countTable, type CountRequest } from "./count";
 import { applyFix, dryRunFix, SUPPORTED_FIXES, undoFix } from "./fix";
@@ -88,6 +88,18 @@ function rulesFrom(args: Record<string, unknown>): Rules {
 }
 
 const abs = (p: string) => resolve(p);
+
+const outputDirProp = {
+  type: "string",
+  description: "Absolute path of a folder for the files this job writes. Default: the SIFT_OUTPUT_DIR setting, else next to the input. Keep one folder per job and clear it with: siftdata clean <folder>.",
+};
+/** An optional path that must be absolute, so files never land somewhere unexpected. */
+function optAbs(args: Record<string, unknown>, key: string): string | undefined {
+  const v = str(args, key, false);
+  if (v === undefined) return undefined;
+  if (!isAbsolute(v)) throw new Error(`${key} must be an absolute path.`);
+  return v;
+}
 
 // Every fix an agent can name. status and fill_id also need a fixRules file.
 const ALL_FIXES = [...SUPPORTED_FIXES, "status", "fill_id", "mark_duplicates"];
@@ -293,6 +305,7 @@ export const TOOLS: ToolDef[] = [
         normaliseKeys: { type: "array", items: { type: "string", enum: ["trim", "lowercase"] }, description: "Default trim and lowercase." },
         asOf: { type: "string", description: "\"Today\" for date conditions, YYYY-MM-DD. Defaults to the rules file's as_of." },
         write: { type: "boolean", description: "Write the ready and held files. Default false: counts only." },
+        outputDir: outputDirProp,
       },
       required: ["list", "against"],
       additionalProperties: false,
@@ -313,6 +326,7 @@ export const TOOLS: ToolDef[] = [
         normaliseKeys: args.normaliseKeys as PrepareRequest["normaliseKeys"],
         asOf: str(args, "asOf", false),
         write: args.write === true,
+        outputDir: optAbs(args, "outputDir"),
       };
       return prepareImport(request, rulesFrom(args));
     },
@@ -323,7 +337,7 @@ export const TOOLS: ToolDef[] = [
     description:
       "Check a file or table against the limits in the rules file (largest share of rows allowed for duplicates, blank fields, values off the allowed list, values not in standard form) and say pass or fail, with the count and share for each limit. " +
       "With a history file, appends this run and reports what moved since the last run of the same source, so data quality can be watched over time. " +
-      "Use it before an import (check the ready file) and on a schedule against the source. The same check runs without an agent: npx @heyife/siftdata check <file> --rules <rules.json>, exit code 1 on a fail. " +
+      "Use it before an import (check the ready file) and on a schedule against the source. The same check runs without an agent: npx @heyife/siftdata@0.5.1 check <file> --rules <rules.json>, exit code 1 on a fail. " +
       WHY_SIFT,
     inputSchema: {
       type: "object",
@@ -392,6 +406,7 @@ export const TOOLS: ToolDef[] = [
         normaliseKeys: { type: "array", items: { type: "string", enum: ["trim", "lowercase"] }, description: "Default trim." },
         allowPersonalFields: { type: "boolean", description: "Only when the person agreed to send personal values through the model." },
         write: { type: "boolean", description: "Save the trace as a CSV, as evidence." },
+        outputDir: outputDirProp,
       },
       required: ["groups", "trace"],
       additionalProperties: false,
@@ -412,6 +427,7 @@ export const TOOLS: ToolDef[] = [
         normaliseKeys: args.normaliseKeys as SampleRequest["normaliseKeys"],
         allowPersonalFields: args.allowPersonalFields === true,
         write: args.write === true,
+        outputDir: optAbs(args, "outputDir"),
       };
       return sampleAndTrace(request, rulesFrom(args));
     },
@@ -449,7 +465,7 @@ export const TOOLS: ToolDef[] = [
     name: "sift_fix_apply",
     title: "Sift: apply a fix to a new file",
     description:
-      "Apply a fix and write the result to a new file next to the input; the input is never overwritten and rows are never deleted. Also writes a changes-only file (record_id, field, old, new, row; changesPath), ready to import into the CRM the data came from, so the fix goes back to the source. Saves a receipt with the old and new value of every changed row, and returns its path and receipt ID. Only apply after the person approved the dry run. " + FIX_HELP +
+      "Apply a fix and write the result to a new file next to the input (or in outputDir); the input is never overwritten and rows are never deleted. Also writes a changes-only file (record_id, field, old, new, row; changesPath), ready to import into the CRM the data came from, so the fix goes back to the source. Saves a receipt with the old and new value of every changed row, and returns its path and receipt ID. Only apply after the person approved the dry run. " + FIX_HELP +
       "Enforces the rules file's guardrails: it stops if there was no dry run of this exact file (pass dryRunId), if the fix would change more than the allowed share of rows, or if the field is hands-off. " +
       "If it stops on the share limit, tell the person why; only pass maxShareChanged (0 to 1, this job only) when they have agreed to raise the limit. " +
       WHY_SIFT,
@@ -462,6 +478,8 @@ export const TOOLS: ToolDef[] = [
         fixRules: fixRulesProp,
         dryRunId: { type: "string", description: "The dryRunId from sift_fix_dry_run on this same file and fix." },
         maxShareChanged: { type: "number", minimum: 0, maximum: 1, description: "Raise the share-of-rows limit for this job only. The rules file is not changed." },
+        outputDir: outputDirProp,
+        maskReceipt: { type: "boolean", description: "Leave the values out of the receipt (salted hashes instead) and the old values out of the changes file. The landed check still works; undo then needs the original file, which Sift never changes. Default: the SIFT_MASK_RECEIPTS setting." },
       },
       required: ["file", "fix"],
       additionalProperties: false,
@@ -473,7 +491,11 @@ export const TOOLS: ToolDef[] = [
       const file = abs(str(args, "file")!);
       const fix = str(args, "fix")!;
       const fr = fixRulesFor(args, fix);
-      const options = { dryRunId: str(args, "dryRunId", false), maxShareChanged: max as number | undefined };
+      if (args.maskReceipt !== undefined && typeof args.maskReceipt !== "boolean") throw new Error("maskReceipt must be true or false.");
+      const options = {
+        dryRunId: str(args, "dryRunId", false), maxShareChanged: max as number | undefined,
+        outputDir: optAbs(args, "outputDir"), maskReceipt: args.maskReceipt as boolean | undefined,
+      };
       if (fix === "status") return applyStatus(file, fr!, rulesFrom(args), options);
       if (fix === "mark_duplicates") return applyDuplicates(file, rulesFrom(args), options);
       if (fix === "fill_id") return applyFill(file, fr!, rulesFrom(args), options);

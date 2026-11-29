@@ -16,6 +16,10 @@ time.
 Sift runs on your machine and makes no AI calls. It makes no network calls
 either, unless you turn on a live database connection (see What Sift reads).
 
+The config below pins a version (`@0.5.1`), so Sift only changes when you
+change that number. Read the [changelog](https://github.com/heyifebuilds/sift/blob/main/CHANGELOG.md) first, then edit it. Leave the
+version off and npx fetches the newest release on any start.
+
 ## 2. Connect Claude
 
 **Claude Code.** Add `.mcp.json` to the folder you work in, then open a new
@@ -26,7 +30,7 @@ session and approve `sift`:
   "mcpServers": {
     "sift": {
       "command": "npx",
-      "args": ["-y", "@heyife/siftdata"]
+      "args": ["-y", "@heyife/siftdata@0.5.1"]
     }
   }
 }
@@ -104,7 +108,7 @@ and set `SIFT_ALLOW_DATABASES` in Sift's entry in your MCP config:
   "mcpServers": {
     "sift": {
       "command": "npx",
-      "args": ["-y", "@heyife/siftdata"],
+      "args": ["-y", "@heyife/siftdata@0.5.1"],
       "env": {
         "SIFT_ALLOW_DATABASES": "1",
         "CRM_DB": "postgres://readonly_user:password@host:5432/crm"
@@ -172,7 +176,7 @@ moved since the last run of the same source.
 The same check runs without an agent, for n8n, cron or CI:
 
 ```bash
-npx @heyife/siftdata check nationals.csv --rules rules.contacts.json --history runs.jsonl
+npx @heyife/siftdata@0.5.1 check nationals.csv --rules rules.contacts.json --history runs.jsonl
 ```
 
 Exit code 0 when every limit passes, 1 when one fails, 2 when Sift could not
@@ -181,7 +185,7 @@ with `--source` and run it on a schedule to watch the source, not just one
 export:
 
 ```bash
-npx @heyife/siftdata check --source '{"type":"duckdb","path":"/abs/warehouse.duckdb","table":"contacts"}' --rules rules.contacts.json --history runs.jsonl
+npx @heyife/siftdata@0.5.1 check --source '{"type":"duckdb","path":"/abs/warehouse.duckdb","table":"contacts"}' --rules rules.contacts.json --history runs.jsonl
 ```
 
 ## Tracing a sample of customers
@@ -269,7 +273,7 @@ month's number can be compared later. Definitions:
 
 ## Files Sift writes
 
-Next to the input, for `crm_companies.csv`:
+Next to the input, or in the output folder you set, for `crm_companies.csv`:
 
 | File | What it is |
 | --- | --- |
@@ -279,9 +283,70 @@ Next to the input, for `crm_companies.csv`:
 | `crm_companies.sift-undo-<id>.csv` | The original, rebuilt by undo |
 | `nationals.sift-ready-<id>.csv` | Rows to import, from prepare with `write` |
 | `nationals.sift-held-<id>.csv` | Rows held back, with a `sift_reason` column |
+| `crm_companies.sift-sample-<id>.csv` | A sample's trace, from `sift_sample` with `write` |
 
 The receipt and changes file hold real values from your file. Treat them like
 the data.
+
+### One folder, values left out, cleared after
+
+To keep every job's files in one folder, set `SIFT_OUTPUT_DIR` in the config's
+`env`, or pass `outputDir` to a single call. Use an absolute path.
+
+```json
+"sift": {
+  "command": "npx",
+  "args": ["-y", "@heyife/siftdata@0.5.1"],
+  "env": { "SIFT_OUTPUT_DIR": "/Users/you/sift-output", "SIFT_MASK_RECEIPTS": "1" }
+}
+```
+
+With `SIFT_MASK_RECEIPTS=1`, or `maskReceipt` on one fix, the receipt keeps
+record IDs and row numbers but no values: each old and new value becomes a
+salted hash, and the changes file leaves the old values out. The landed check
+still works. Undo doesn't, so keep the original export until you are done;
+Sift never changes it. A hash hides a value from someone reading the receipt,
+but anyone who already knows a value can test for it, so it is not encryption.
+
+When a job is finished, clear the folder:
+
+```bash
+npx @heyife/siftdata@0.5.1 clean /Users/you/sift-output
+npx @heyife/siftdata@0.5.1 clean /Users/you/sift-output --yes
+```
+
+The first lists the files Sift wrote. `--yes` deletes them. Only Sift's own
+file names match, so your files and any folders inside are left alone.
+`--older-than 7` keeps anything newer, for a cron job. Once a receipt is
+gone, so is its undo.
+
+## What leaves your machine
+
+- **Sift for agents: nothing.** No telemetry and no network code, apart from
+  a live database you turn on yourself. Your agent gets counts and record
+  IDs, not rows. `sift_sample` is the one tool that returns values, and it
+  refuses personal fields unless you allow them.
+- **Your agent can still open files itself.** Sift never sends rows, but
+  Claude has its own file tools and will open an export if asked. In Claude
+  Code, block that for your exports folder in `.claude/settings.json`:
+
+  ```json
+  { "permissions": { "deny": ["Read(./exports/**)"] } }
+  ```
+
+  That covers Claude's file tools and simple shell reads such as `cat` and
+  `head`. For every other shell command and script, also turn on Claude
+  Code's [sandbox](https://code.claude.com/docs/en/sandboxing) with a read block on the same folder. Sift runs as
+  its own process, so it can still read the folder. These guard against
+  opening a file by accident; they are not a wall. Claude Desktop has no such
+  setting, so there, tell the agent to use Sift and not open the files.
+- **The website, siftdata.app,** has cookieless, EU-hosted usage analytics
+  that never include file contents. The browser cleaner works on your file
+  inside the tab. It is a hosted page, so if you would rather not trust it,
+  run it from the source: `npm install`, then `npm run dev`.
+- **Each release** is built and published from this repository by GitHub
+  Actions, with npm provenance, so npm shows the exact commit it came from.
+  The [changelog](https://github.com/heyifebuilds/sift/blob/main/CHANGELOG.md) says what changed.
 
 ## Sending a fix back to your CRM
 

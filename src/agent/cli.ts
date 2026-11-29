@@ -1,5 +1,6 @@
 import { resolve } from "node:path";
 import { checkSource, type CheckResult } from "./check";
+import { cleanFolder, renderClean } from "./clean";
 import type { Source } from "./duck";
 import { loadRules } from "./rules";
 import { SERVER_INFO } from "./mcp";
@@ -13,17 +14,22 @@ import { SERVER_INFO } from "./mcp";
 // Exit code 0 when every limit passes, 1 when one fails, 2 when Sift could not
 // run. A pipeline can stop an import on a non-zero exit.
 
-export const CLI_COMMANDS = ["check", "help", "--help", "-h", "version", "--version"];
+export const CLI_COMMANDS = ["check", "clean", "help", "--help", "-h", "version", "--version"];
 
 const USAGE = `Sift ${SERVER_INFO.version}: deterministic checks for customer data.
 
   sift check <file> --rules <rules.json> [options]
   sift check --source '<json>' --rules <rules.json> [options]
+  sift clean <folder> [--older-than <days>] [--yes]
 
 Options:
   --history <file>   Append this run to a JSON Lines file and say what moved since the last run
   --engine <name>    auto (default), memory or duckdb
   --json             Print the full result as JSON
+
+clean lists the files Sift wrote in that folder (fixed copies, receipts,
+changes files, ready and held files, samples) and deletes them only with
+--yes. Your own files and any folders inside are left alone.
 
 Exit code: 0 pass, 1 a limit failed, 2 could not run.
 Run with no arguments to start the MCP server for an agent.
@@ -38,7 +44,7 @@ function parseArgs(argv: string[]): { positional: string[]; flags: Record<string
     const a = argv[i];
     if (a.startsWith("--")) {
       const name = a.slice(2);
-      if (name === "json") flags.json = true;
+      if (name === "json" || name === "yes") flags[name] = true;
       else {
         const v = argv[i + 1];
         if (v === undefined || v.startsWith("--")) throw new Error(`--${name} needs a value.`);
@@ -74,6 +80,23 @@ export async function runCli(argv: string[], out: Out = process.stdout, err: Out
   if (command === "version" || command === "--version") {
     out.write(`${SERVER_INFO.version}\n`);
     return 0;
+  }
+  if (command === "clean") {
+    try {
+      const { positional, flags } = parseArgs(rest);
+      if (positional.length !== 1) throw new Error("clean needs one folder: sift clean <folder> [--older-than <days>] [--yes]");
+      let olderThanDays: number | undefined;
+      if (flags["older-than"] !== undefined) {
+        olderThanDays = Number(flags["older-than"]);
+        if (!Number.isInteger(olderThanDays) || olderThanDays < 0) throw new Error("--older-than takes a whole number of days, e.g. 7.");
+      }
+      const r = cleanFolder(positional[0], { yes: flags.yes === true, olderThanDays });
+      out.write(flags.json ? JSON.stringify(r, null, 2) + "\n" : renderClean(r));
+      return 0;
+    } catch (e) {
+      err.write(`Sift could not clean: ${e instanceof Error ? e.message : String(e)}\n`);
+      return 2;
+    }
   }
   if (command !== "check") {
     err.write(`Unknown command: ${command}\n\n${USAGE}`);

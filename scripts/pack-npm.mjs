@@ -10,4 +10,4 @@ copyFileSync(root("dist-agent/sift-mcp.mjs"), pkg("sift.mjs"));
 chmodSync(pkg("sift.mjs"), 0o755);
 copyFileSync(root("LICENSE"), pkg("LICENSE"));
 for (const r of ["rules.companies.json", "rules.contacts.json"]) copyFileSync(root(r), pkg(`rules/${r}`));
-console.log("packages/siftdata (@heyife/siftdata) is ready. Bump its version in packages/siftdata/package.json, then publish from that folder with: npm publish");
+console.log("packages/siftdata (@heyife/siftdata) is ready. To release: commit, then push a tag named v<version>; GitHub Actions tests it and publishes it with provenance.");

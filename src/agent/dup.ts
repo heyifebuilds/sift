@@ -7,6 +7,7 @@ import {
   guardrailMessage, loadCsvExact, outputPaths, pct, sha256, writeNew,
   type ApplyOptions, type ApplyResult, type Loaded, type Receipt,
 } from "./fix";
+import { outputDir } from "./output";
 import { columnIndex, requireColumn } from "./read";
 import type { Rules } from "./types";
 
@@ -162,7 +163,7 @@ export function applyDuplicates(path: string, rules: Rules = {}, options: ApplyO
   }
 
   const receiptId = `rcpt_${sha256(`receipt\nmark_duplicates\n${file.sha}\n${JSON.stringify(rules.duplicates ?? {})}`).slice(0, 16)}`;
-  const paths = outputPaths(file.path, "mark_duplicates", receiptId);
+  const paths = outputPaths(file.path, "mark_duplicates", receiptId, outputDir(file.path, options.outputDir));
   const idCol = columnIndex(file.ds, p.idName);
   const changes = [...p.marks.entries()].map(([r, firstId]) => ({
     row: r + 1, recordId: file.ds.rows[r][idCol] ?? null, column: DUP_COLUMN,

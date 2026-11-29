@@ -13,7 +13,7 @@ Add this to `.mcp.json` (Claude Code) or Claude Desktop's config:
 ```json
 {
   "mcpServers": {
-    "sift": { "command": "npx", "args": ["-y", "@heyife/siftdata"] }
+    "sift": { "command": "npx", "args": ["-y", "@heyife/siftdata@0.5.1"] }
   }
 }
 ```
@@ -21,7 +21,7 @@ Add this to `.mcp.json` (Claude Code) or Claude Desktop's config:
 ## On the command line
 
 ```bash
-npx @heyife/siftdata check list.csv --rules rules.json --history runs.jsonl
+npx @heyife/siftdata@0.5.1 check list.csv --rules rules.json --history runs.jsonl
 ```
 
 Exit code 0 when every limit in the rules file passes, 1 when one fails, 2 when
@@ -33,4 +33,4 @@ connections are off until `SIFT_ALLOW_DATABASES=1` is set.
 
 MIT licence.
 
-What changed in each version: [CHANGELOG.md](https://github.com/heyifebuilds/sift/blob/main/CHANGELOG.md).
+The version is pinned, so it only changes when you change it. What changed in each version: [CHANGELOG.md](https://github.com/heyifebuilds/sift/blob/main/CHANGELOG.md).
