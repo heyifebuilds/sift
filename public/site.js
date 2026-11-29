@@ -168,6 +168,33 @@
   // cookies or storage, no autocapture, no recording. Off when the build has
   // no PostHog key (self-hosters) and in the cleaner's private mode.
   var PH_KEY = "__SIFT_POSTHOG_KEY__";
+
+  // Browser, OS and device in the names the cleaner app's PostHog library
+  // uses, so both kinds of page view group together. PostHog does not read
+  // the user agent of a raw event, and cookieless mode drops the IP before any
+  // location lookup, so the time zone stands in for where a visitor is.
+  function siftUa(ua) {
+    var b = "Other", o = "Other", d = "Desktop", m;
+    if (/Edg(e|A|iOS)?\//.test(ua)) b = "Microsoft Edge";
+    else if (/OPR\/|Opera/.test(ua)) b = "Opera";
+    else if (/SamsungBrowser\//.test(ua)) b = "Samsung Internet";
+    else if (/CriOS\//.test(ua)) b = "Chrome iOS";
+    else if (/FxiOS\//.test(ua)) b = "Firefox iOS";
+    else if (/Firefox\//.test(ua)) b = "Firefox";
+    else if (/Chrome\//.test(ua)) b = "Chrome";
+    else if (/Safari\//.test(ua)) b = /Mobile\//.test(ua) ? "Mobile Safari" : "Safari";
+    m = ua.match(/(?:Edg\w*|OPR|SamsungBrowser|CriOS|FxiOS|Firefox|Chrome|Version)\/(\d+)/);
+    if (/iPhone|iPad|iPod/.test(ua)) o = "iOS";
+    else if (/Android/.test(ua)) o = "Android";
+    else if (/CrOS/.test(ua)) o = "Chrome OS";
+    else if (/Windows/.test(ua)) o = "Windows";
+    else if (/Mac OS X|Macintosh/.test(ua)) o = "Mac OS X";
+    else if (/Linux/.test(ua)) o = "Linux";
+    if (/iPad|Tablet/.test(ua) || (o === "Android" && !/Mobile/.test(ua))) d = "Tablet";
+    else if (/Mobi|iPhone|iPod/.test(ua)) d = "Mobile";
+    return { browser: b, browserVersion: m ? Number(m[1]) : null, os: o, deviceType: d };
+  }
+
   if (PH_KEY.indexOf("phc_") === 0 && window.fetch) {
     var priv = false;
     try { priv = localStorage.getItem("sift.privateMode") === "1"; } catch (e) { /* no storage */ }
@@ -176,7 +203,15 @@
       var ref = document.referrer || "";
       var refHost = "$direct";
       if (ref) { try { refHost = new URL(ref).host; } catch (e) { refHost = ""; } }
+      var ua = siftUa(navigator.userAgent || "");
+      var tz = null;
+      try { tz = Intl.DateTimeFormat().resolvedOptions().timeZone || null; } catch (e) { /* old browser */ }
       var props = {
+        $browser: ua.browser,
+        $browser_version: ua.browserVersion,
+        $os: ua.os,
+        $device_type: ua.deviceType,
+        $timezone: tz,
         $current_url: loc.href,
         $host: loc.host,
         $pathname: loc.pathname,
