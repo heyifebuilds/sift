@@ -77,6 +77,8 @@
 <div class="row"><span class="k code">sift_fix_undo</span><span class="v quiet">Writes the restored original and checks it matches</span></div>
 <div class="row"><span class="k code">sift_check_landed</span><span class="v quiet">After an import, which changes reached the CRM, by record ID</span></div>
 <div class="row"><span class="k code">sift_summary</span><span class="v quiet">Summary figures for every complete month: order share, activation, repeat, return</span></div>
+<div class="row"><span class="k code">sift_control</span><span class="v quiet">Picks a control group by seed, or tops one up, and writes the list for the email tool</span></div>
+<div class="row"><span class="k code">sift_compare</span><span class="v quiet">Difference against the control: each group, the difference with a 95% range, and the same before the start</span></div>
 </div>
 <p class="quiet">A fix needs a rules file with a share-of-rows limit, or it refuses. A match check counts rows and customers, says how keys were compared, and warns when a customer is on several rows of the other file. topValues on sift_profile lists a column's common values, never a one-row value, and never a personal field unless allowed.</p>
 
@@ -201,6 +203,15 @@ npx @heyife/siftdata@0.6.0 clean /Users/you/sift-output --yes</pre>
 
 <h2 id="measures">Summary figures</h2>
 <p>sift_summary works out order share, activation rate and time, next-month rate and return rate for every complete month, from your accounts and orders exports and a definitions file. With a history file it keeps every run. <a href="https://github.com/heyifebuilds/sift/blob/main/docs/measures.md">Definitions</a>.</p>
+
+<h2 id="difference">Difference against a control</h2>
+<p>A change after a build goes live isn't proof the build caused it. A control is: a small random group who get no email messages.</p>
+<div class="panel">
+<div class="row"><span class="k code">sift_control</span><span class="v quiet">Picks the group by the SHA-256 of a seed and each ID. Same seed, same group. Topping up never moves anyone</span></div>
+<div class="row"><span class="k code">sift_compare</span><span class="v quiet">Each group's number, the difference and a 95% range, the same before the start, and held-out customers messaged anyway</span></div>
+<div class="row"><span class="k">Honest</span><span class="v quiet">A range that includes zero is said in words: the control can't tell it from no difference</span></div>
+</div>
+<p class="quiet">On the test files: 37.7% of messaged customers ordered and 28.9% of the control, 8.7 points higher (range 4.6 to 12.6).</p>
 
 
 <footer class="foot">

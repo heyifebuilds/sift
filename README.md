@@ -5,7 +5,7 @@ The data tool your agent can't fudge.
 Sift audits and cleans customer data: CSV, Excel, JSON and Parquet files, and
 read-only database tables. It works two ways:
 
-- **With your agent.** A local MCP server with eleven tools. Your agent sends file
+- **With your agent.** A local MCP server with thirteen tools. Your agent sends file
   paths; Sift counts, fixes and proves it, and sends back counts, flagged row
   IDs and a receipt ID. The rows never pass through the model.
 - **By hand.** A browser app at [siftdata.app/app](https://siftdata.app/app/).
@@ -54,6 +54,8 @@ are in [docs/agents.md](docs/agents.md).
 | `sift_fix_undo` | The restored file's path and whether it matches the original | A restored copy |
 | `sift_check_landed` | After an import, which changes reached the CRM, by record ID | No |
 | `sift_summary` | Summary figures for every complete month: order share, activation, repeat, return | Only a history file, when asked |
+| `sift_control` | Picks a control group by seed, or tops one up, and writes the list for the email tool | A control list |
+| `sift_compare` | Difference against the control over a window: each group, the difference, a 95% range, and the same before the start | Only a history file, when asked |
 <!-- /docs.md:tools -->
 
 Profile, count and match read every format above. Big files and databases go

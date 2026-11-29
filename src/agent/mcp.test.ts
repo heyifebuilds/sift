@@ -18,7 +18,7 @@ const call = (name: string, args: Record<string, unknown>) => {
 };
 
 describe("MCP handshake", () => {
-  it("initialises and lists the eleven tools", () => {
+  it("initialises and lists the thirteen tools", () => {
     const init = handleMessage({ jsonrpc: "2.0", id: 0, method: "initialize", params: { protocolVersion: "2025-06-18", capabilities: {}, clientInfo: { name: "test", version: "1" } } }) as any;
     expect(init.result.protocolVersion).toBe("2025-06-18");
     expect(init.result.capabilities.tools).toBeDefined();
@@ -27,6 +27,7 @@ describe("MCP handshake", () => {
     expect(list.result.tools.map((t: any) => t.name)).toEqual([
       "sift_profile", "sift_count", "sift_match", "sift_prepare_import", "sift_check", "sift_sample",
       "sift_fix_dry_run", "sift_fix_apply", "sift_fix_undo", "sift_check_landed", "sift_summary",
+      "sift_control", "sift_compare",
     ]);
   });
 
@@ -314,5 +315,35 @@ describe("more fixes through MCP", () => {
     expect(a).toMatchObject({ status: "applied", rowsChanged: 37 });
     const u = call("sift_fix_undo", { receipt: a.receiptPath }).structuredContent!;
     expect(u.matchesOriginal).toBe(true);
+  });
+});
+
+describe("control and difference through MCP", () => {
+  const dir = mkdtempSync(join(tmpdir(), "sift-mcp-difference-"));
+  afterAll(() => rmSync(dir, { recursive: true, force: true }));
+  const difference = (f: string) => at(`difference/${f}`);
+
+  it("picks the control, then reads 8.7 points of difference against it", () => {
+    const h = call("sift_control", { file: difference("lift_customers.csv"), key: "customer_id", share: 0.15, seed: "difference-2026-07", outputDir: dir }).structuredContent!;
+    expect(h).toMatchObject({ eligible: 4000, heldOut: 595 });
+    expect(readFileSync(h.controlPath, "utf8")).toBe(readFileSync(difference("lift_control.csv"), "utf8"));
+    const r = call("sift_compare", {
+      control: { file: h.controlPath },
+      customers: { file: difference("lift_customers.csv"), key: "customer_id", signupDate: "signup_date" },
+      orders: { file: difference("lift_orders.csv"), key: "customer_id", date: "order_date", value: "value" },
+      sends: { file: difference("lift_sends.csv"), key: "customer_id", date: "sent_date" },
+      start: "2026-07-01", end: "2026-10-01", outcome: "ordered", label: "H-001", history: join(dir, "difference.jsonl"),
+    }).structuredContent!;
+    expect(r).toMatchObject({ verdict: "higher", groups: { messaged: 3405, control: 595 }, leaks: { controlMessaged: 7 }, history: { recorded: true } });
+    expect(r.words).toContain("8.7 points higher (range 4.6 to 12.6)");
+    expect(JSON.stringify(r)).not.toMatch(/CUS-L/);
+  });
+
+  it("refuses an outcome it doesn't know", () => {
+    const r = handleMessage({ jsonrpc: "2.0", id: 80, method: "tools/call", params: { name: "sift_compare", arguments: {
+      control: { file: difference("lift_control.csv") }, customers: { file: difference("lift_customers.csv"), key: "customer_id" },
+      orders: { file: difference("lift_orders.csv"), key: "customer_id", date: "order_date", value: "value" },
+      start: "2026-07-01", end: "2026-10-01", outcome: "clicks" } } }) as any;
+    expect(r.result.isError).toBe(true);
   });
 });

@@ -7,6 +7,7 @@ import { applyFill, dryRunFill } from "./fill";
 import { recordHistory } from "./history";
 import { checkLanded } from "./landed";
 import { matchFiles, matchTables, type MatchRequest } from "./match";
+import { measureCompare, pickControl, type Outcome } from "./control";
 import { loadDefinitions, measure } from "./measures";
 import { prepareImport, type PrepareRequest } from "./prepare";
 import { profileFile, profileTable } from "./profile";
@@ -112,6 +113,21 @@ function optAbs(args: Record<string, unknown>, key: string): string | undefined 
   if (v === undefined) return undefined;
   if (!isAbsolute(v)) throw new Error(`${key} must be an absolute path.`);
   return v;
+}
+
+/** A nested {file, column...} object, with every column named a string and the file made absolute. */
+function part(args: Record<string, unknown>, key: string, columns: string[], optional: string[] = []): Record<string, string> | undefined {
+  const v = args[key];
+  if (v === undefined || v === null) return undefined;
+  if (typeof v !== "object" || Array.isArray(v)) throw new Error(`${key} must be an object with file and ${columns.join(", ")}.`);
+  const o = v as Record<string, unknown>;
+  const out: Record<string, string> = { file: abs(str(o, "file") ?? "") };
+  for (const c of columns) out[c] = str(o, c)!;
+  for (const c of optional) {
+    const x = str(o, c, false);
+    if (x !== undefined) out[c] = x;
+  }
+  return out;
 }
 
 // Every fix an agent can name. status and fill_id also need a fixRules file.
@@ -612,6 +628,78 @@ export const TOOLS: ToolDef[] = [
         warnings: result.warnings,
         history,
       };
+    },
+  },
+  {
+    name: "sift_control",
+    title: "Sift: pick a control group",
+    description:
+      "Pick a control: a small random group of customers who get no email messages, so sift_compare can show what the messages added. " +
+      "A customer is held out when the SHA-256 of seed and ID, read as a fraction, is below share, so the same seed always gives the same group and anyone can re-check it. " +
+      "Writes the list as a one-column CSV (customer_id) for the email tool's suppression segment; it never changes the customers file. Returns counts and a fingerprint of the list, never the IDs. " +
+      "To add customers who signed up since, pass the earlier list as existing with the same seed and share: everyone in it stays held out, and new customers are placed by the same rule. " +
+      "Record the seed, share, start date and fingerprint with the audit. " +
+      WHY_SIFT,
+    inputSchema: {
+      type: "object",
+      properties: {
+        file: fileProp("the customers file: everyone who could be messaged"),
+        key: { type: "string", description: "The customer ID column." },
+        share: { type: "number", description: "The share to hold out, more than 0 and at most 0.5. Often 0.1." },
+        seed: { type: "string", description: "Any text, such as control-2026-07. Required: it is how the group is re-made." },
+        existing: { type: "string", description: "Optional. An earlier control list to top up. Use an absolute path." },
+        outputDir: outputDirProp,
+      },
+      required: ["file", "key", "share", "seed"],
+      additionalProperties: false,
+    },
+    annotations: { readOnlyHint: false, destructiveHint: false, idempotentHint: true, openWorldHint: false },
+    run: (args) => {
+      const existing = str(args, "existing", false);
+      return pickControl({
+        file: abs(str(args, "file")!), key: str(args, "key")!, share: args.share as number, seed: str(args, "seed")!,
+        existing: existing ? abs(existing) : undefined, outputDir: optAbs(args, "outputDir"),
+      });
+    },
+  },
+  {
+    name: "sift_compare",
+    title: "Sift: difference against the control",
+    description:
+      "Read what email messages added: compare the messaged group with the control over a window (start <= day < end), for one outcome: ordered (share who placed an order), revenue (per customer) or orders (per customer). " +
+      "Customers come from the customers file, signed up before start when signupDate is named; the control file says who was held out. " +
+      "Returns each group's number, the difference (messaged minus control) with a 95% range, a verdict (higher, lower, no clear difference, or too few under 30 in a group), one plain sentence, and the difference times the messaged group. " +
+      "Also the same for the window of equal length before the start, to show the groups began alike, and with sends, how many held-out customers were messaged anyway: they stay in the control (read as assigned) and are warned on. " +
+      "With history, adds the read to a JSON Lines file once, counts only. Read it each quarter. A range that includes zero means the control can't tell this difference from none: say so, never round it up to a win. " +
+      WHY_SIFT,
+    inputSchema: {
+      type: "object",
+      properties: {
+        control: { type: "object", description: "{file, key?}: the control list. key defaults to customer_id.", properties: { file: { type: "string" }, key: { type: "string" } }, required: ["file"] },
+        customers: { type: "object", description: "{file, key, signupDate?}: everyone who could be messaged.", properties: { file: { type: "string" }, key: { type: "string" }, signupDate: { type: "string" } }, required: ["file", "key"] },
+        orders: { type: "object", description: "{file, key, date, value}: the orders export.", properties: { file: { type: "string" }, key: { type: "string" }, date: { type: "string" }, value: { type: "string" } }, required: ["file", "key", "date", "value"] },
+        sends: { type: "object", description: "Optional {file, key, date}: the email tool's send log, to count leaks.", properties: { file: { type: "string" }, key: { type: "string" }, date: { type: "string" } }, required: ["file", "key", "date"] },
+        start: { type: "string", description: "The day the control started, or the window's first day. YYYY-MM-DD." },
+        end: { type: "string", description: "The day after the window's last day. YYYY-MM-DD." },
+        outcome: { type: "string", enum: ["ordered", "revenue", "orders"] },
+        label: { type: "string", description: "Optional. The control's name, such as the register's H-001. Kept in the history." },
+        history: { type: "string", description: "Optional. A JSON Lines file to add this read to. Use an absolute path." },
+      },
+      required: ["control", "customers", "orders", "start", "end", "outcome"],
+      additionalProperties: false,
+    },
+    annotations: { readOnlyHint: false, destructiveHint: false, idempotentHint: true, openWorldHint: false },
+    run: (args) => {
+      const history = str(args, "history", false);
+      const sends = part(args, "sends", ["key", "date"]);
+      return measureCompare({
+        control: part(args, "control", [], ["key"]) as { file: string; key?: string },
+        customers: part(args, "customers", ["key"], ["signupDate"]) as { file: string; key: string; signupDate?: string },
+        orders: part(args, "orders", ["key", "date", "value"]) as { file: string; key: string; date: string; value: string },
+        sends: sends as { file: string; key: string; date: string } | undefined,
+        start: str(args, "start")!, end: str(args, "end")!, outcome: str(args, "outcome") as Outcome,
+        label: str(args, "label", false), history: history ? abs(history) : undefined,
+      });
     },
   },
 ];
