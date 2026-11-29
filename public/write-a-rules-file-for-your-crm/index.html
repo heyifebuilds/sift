@@ -1,0 +1,82 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="theme-color" content="#0b0b0c">
+<title>Write a rules file for your CRM | Sift</title>
+<meta name="description" content="A Sift rules file says what makes a record complete, which values are allowed, which fields are hands-off, and how much a fix may change. One small JSON file per record type.">
+<link rel="canonical" href="https://siftdata.app/write-a-rules-file-for-your-crm/">
+<meta name="robots" content="index, follow, max-snippet:-1, max-image-preview:large">
+<link rel="icon" href="/favicon.ico" sizes="any">
+<link rel="icon" type="image/svg+xml" href="/favicon.svg">
+<link rel="apple-touch-icon" sizes="180x180" href="/apple-touch-icon.png">
+<link rel="alternate" type="text/markdown" href="/docs.md" title="Sift docs for agents">
+<meta property="og:type" content="article">
+<meta property="og:site_name" content="Sift">
+<meta property="og:url" content="https://siftdata.app/write-a-rules-file-for-your-crm/">
+<meta property="og:title" content="Write a rules file for your CRM | Sift">
+<meta property="og:description" content="A Sift rules file says what makes a record complete, which values are allowed, which fields are hands-off, and how much a fix may change. One small JSON file per record type.">
+<meta property="og:image" content="https://siftdata.app/og-image.png">
+<meta name="twitter:card" content="summary_large_image">
+<link rel="preload" href="/fonts/archivo-latin-400-normal.woff2" as="font" type="font/woff2" crossorigin>
+<link rel="stylesheet" href="/site.css">
+<script type="application/ld+json">{"@context": "https://schema.org", "@graph": [{"@type": "Article", "headline": "Write a rules file for your CRM", "description": "A Sift rules file says what makes a record complete, which values are allowed, which fields are hands-off, and how much a fix may change. One small JSON file per record type.", "url": "https://siftdata.app/write-a-rules-file-for-your-crm/", "author": {"@type": "Person", "name": "Michael Ukaegbu", "url": "https://heyife.io"}, "about": {"@type": "SoftwareApplication", "name": "Sift", "url": "https://siftdata.app/", "codeRepository": "https://github.com/heyifebuilds/sift"}}, {"@type": "FAQPage", "mainEntity": [{"@type": "Question", "name": "Does the rules file change Sift's code?", "acceptedAnswer": {"@type": "Answer", "text": "No. It only sets limits and lists. The same rules file always runs the same checks."}}, {"@type": "Question", "name": "What if the agent raises a limit?", "acceptedAnswer": {"@type": "Answer", "text": "It can only raise it for one job, by passing a value with that call. The rules file itself is never changed."}}]}]}</script>
+</head>
+<body>
+<header class="hdr wrap">
+<a class="logo" href="/" aria-label="Sift home"><svg class="sm" viewBox="80 80 300 140" role="img" aria-label="Sift" shape-rendering="crispEdges"><g class="sw" fill="#ecebe6"><rect x="100" y="120" width="60" height="20"/><rect x="80" y="140" width="20" height="20"/><rect x="100" y="160" width="40" height="20"/><rect x="140" y="180" width="20" height="20"/><rect x="80" y="200" width="60" height="20"/><rect x="180" y="120" width="20" height="100"/><rect x="260" y="80" width="40" height="20"/><rect x="240" y="100" width="20" height="20"/><rect x="220" y="120" width="80" height="20"/><rect x="240" y="140" width="20" height="80"/><rect x="340" y="100" width="20" height="20"/><rect x="320" y="120" width="60" height="20"/><rect x="340" y="140" width="20" height="60"/><rect x="340" y="200" width="40" height="20"/><g class="sd" fill="#ff7a45"><rect x="180" y="80" width="20" height="20"/></g></g></svg></a>
+<nav class="hdr-nav" aria-label="Main"><a class="navl" href="/docs/">Docs</a><a class="navl" href="/proof/">Proof</a><a class="navl" href="/guides/" aria-current="page">Guides</a><a class="navl" href="https://github.com/heyifebuilds/sift">GitHub ↗</a></nav>
+<a class="hdr-cta" href="/app/">Open cleaner</a>
+</header>
+<main class="wrap">
+<p class="mono" style="margin: 32px 0 0"><a href="/guides/#agents" style="color: inherit; text-decoration: none">Guides</a> · For agents</p>
+<h1 style="margin-top: 12px">Write a rules file for your CRM</h1>
+<div class="byline mono"><span>Tools: sift_profile</span><span>Works with Claude Code</span></div>
+<p class="lead">Sift knows generic moves. What matters to your company goes in a rules file: one small JSON file per record type that your agent can draft and you approve once.</p>
+
+<h2>Ask your agent</h2>
+<p class="quiet">With Sift connected (<a href="/docs/">setup takes three steps</a>), paste this and swap in your own paths.</p>
+<div class="code-head"><button type="button" class="ghost small" data-copy="prompt">Copy prompt</button></div>
+<p class="quote" id="prompt">Look at /path/to/crm_companies.csv with sift_profile, then draft a Sift rules file for it like the sample in the Sift repo. Use our real stage names and list any ID or system fields as hands-off. Show me the draft before saving it.</p>
+
+<h2>What Sift sends back</h2>
+<div class="panel">
+<div class="row"><span class="k wide">as_of</span><span class="v">The date &quot;today&quot; means, so counts repeat</span></div>
+<div class="row"><span class="k wide">key_fields</span><span class="v">Fields that must not be blank</span></div>
+<div class="row"><span class="k wide">allowed_stages</span><span class="v">The only stage values that count as valid</span></div>
+<div class="row"><span class="k wide">duplicates</span><span class="v">Which field to match on, and how to normalise it</span></div>
+<div class="row"><span class="k wide">formats</span><span class="v">The standard form for phone, postcode, names</span></div>
+<div class="row"><span class="k wide">hands_off</span><span class="v">Fields Sift must never edit</span></div>
+<div class="row"><span class="k wide">guardrails</span><span class="v">Share-of-rows limit, and report only on the first run</span></div>
+</div>
+<p class="quiet" style="margin-top: 12px">The sample is rules.companies.json in the repo.</p>
+
+<h2>What to do next</h2>
+<ul class="plain">
+<li>Mark every field synced in from another system as hands-off. Sift will refuse to touch it.</li>
+<li>Keep the share-of-rows limit low, around 20%. Raising it for one job is easy; a big surprise change is not.</li>
+<li>Write one file per record type: companies, contacts, deals. They need different rules.</li>
+</ul>
+
+<h2>Questions</h2>
+<div class="panel">
+<div class="row"><span class="v"><strong>Does the rules file change Sift&#x27;s code?</strong><br>No. It only sets limits and lists. The same rules file always runs the same checks.</span></div>
+<div class="row"><span class="v"><strong>What if the agent raises a limit?</strong><br>It can only raise it for one job, by passing a value with that call. The rules file itself is never changed.</span></div>
+</div>
+
+<h2>More guides for agents</h2>
+<div class="cards">
+<a class="card" href="/audit-crm-export-with-ai-agent/"><span class="mono">Guide <span class="arr" aria-hidden="true">→</span></span><span class="v">Audit a CRM export with your agent</span></a>
+<a class="card" href="/find-active-accounts-not-ordering/"><span class="mono">Guide <span class="arr" aria-hidden="true">→</span></span><span class="v">Find Active accounts that stopped ordering</span></a>
+<a class="card" href="/stop-emailing-lost-and-unsubscribed-contacts/"><span class="mono">Guide <span class="arr" aria-hidden="true">→</span></span><span class="v">Check who you&#x27;re emailing that you shouldn&#x27;t</span></a>
+</div>
+
+<footer class="foot">
+<a class="by" href="https://heyife.io" aria-label="By heyife">by <svg class="hm" viewBox="80 80 520 180" role="img" aria-label="heyife" shape-rendering="crispEdges"><g class="lh" fill="#ecebe6"><rect x="80" y="80" width="20" height="20"/><rect x="80" y="100" width="20" height="20"/><rect x="80" y="120" width="60" height="20"/><rect x="80" y="140" width="20" height="20"/><rect x="140" y="140" width="20" height="20"/><rect x="80" y="160" width="20" height="20"/><rect x="140" y="160" width="20" height="20"/><rect x="80" y="180" width="20" height="20"/><rect x="140" y="180" width="20" height="20"/><rect x="80" y="200" width="20" height="20"/><rect x="140" y="200" width="20" height="20"/></g><g class="lo" fill="#ecebe6"><rect x="460" y="80" width="40" height="20"/><rect x="440" y="100" width="20" height="20"/><rect x="200" y="120" width="40" height="20"/><rect x="280" y="120" width="20" height="20"/><rect x="340" y="120" width="20" height="20"/><rect x="420" y="120" width="80" height="20"/><rect x="540" y="120" width="40" height="20"/><rect x="180" y="140" width="20" height="20"/><rect x="240" y="140" width="20" height="20"/><rect x="280" y="140" width="20" height="20"/><rect x="340" y="140" width="20" height="20"/><rect x="440" y="140" width="20" height="20"/><rect x="520" y="140" width="20" height="20"/><rect x="580" y="140" width="20" height="20"/><rect x="180" y="160" width="80" height="20"/><rect x="280" y="160" width="20" height="20"/><rect x="340" y="160" width="20" height="20"/><rect x="440" y="160" width="20" height="20"/><rect x="520" y="160" width="80" height="20"/><rect x="180" y="180" width="20" height="20"/><rect x="280" y="180" width="20" height="20"/><rect x="340" y="180" width="20" height="20"/><rect x="440" y="180" width="20" height="20"/><rect x="520" y="180" width="20" height="20"/><rect x="200" y="200" width="60" height="20"/><rect x="300" y="200" width="60" height="20"/><rect x="440" y="200" width="20" height="20"/><rect x="540" y="200" width="60" height="20"/><rect x="340" y="220" width="20" height="20"/><rect x="300" y="240" width="40" height="20"/></g><g class="li" fill="#ecebe6"><rect x="380" y="120" width="20" height="20"/><rect x="380" y="140" width="20" height="20"/><rect x="380" y="160" width="20" height="20"/><rect x="380" y="180" width="20" height="20"/><rect x="380" y="200" width="20" height="20"/><g class="ld" fill="#ff7a45"><rect x="380" y="80" width="20" height="20"/></g></g></svg></a>
+<span class="links"><a href="/docs/">Docs</a><a href="/proof/">Proof</a><a href="https://github.com/heyifebuilds/sift">GitHub</a><a href="/guides/">Guides</a><a href="/llms.txt">llms.txt</a><a href="/privacy/">Privacy</a><a href="/terms/">Terms</a></span>
+</footer>
+</main>
+<script src="/site.js" defer></script>
+</body>
+</html>

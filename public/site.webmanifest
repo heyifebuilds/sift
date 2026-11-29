@@ -1,8 +1,8 @@
 {
   "name": "Sift",
   "short_name": "Sift",
-  "theme_color": "#0a0a0a",
-  "background_color": "#0a0a0a",
+  "theme_color": "#0b0b0c",
+  "background_color": "#0b0b0c",
   "display": "standalone",
   "icons": [
     {
@@ -16,7 +16,7 @@
       "type": "image/png"
     },
     {
-      "src": "/icon-512.png",
+      "src": "/icon-maskable-512.png",
       "sizes": "512x512",
       "type": "image/png",
       "purpose": "maskable"
