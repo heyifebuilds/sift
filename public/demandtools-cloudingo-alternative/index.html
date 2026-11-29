@@ -32,7 +32,7 @@
         { "@type": "Question", "name": "Is there a free alternative to DemandTools or Cloudingo?", "acceptedAnswer": { "@type": "Answer", "text": "For pre-import cleanup, yes. Sift is a free, browser-based tool that cleans and dedupes a contact or account list before it enters Salesforce. DemandTools and Cloudingo are paid tools that run inside Salesforce to dedupe, merge, and mass-update records that are already in the org. They solve different halves of the problem. Sift keeps the mess from arriving; DemandTools and Cloudingo clean up a mess that is already there." } },
         { "@type": "Question", "name": "How much do DemandTools and Cloudingo cost?", "acceptedAnswer": { "@type": "Answer", "text": "Per Vendr, DemandTools runs roughly 11 dollars per Salesforce license per month, with a median around 4,825 dollars a year at 50 seats, and its shift to org-based pricing drew loud complaints. Cloudingo is commonly cited in the range of 2,500 to 6,000 dollars a year. Sift is free. If your only goal is to stop importing dirty lists, cleaning the file first costs nothing." } },
         { "@type": "Question", "name": "Can Sift dedupe records already inside Salesforce?", "acceptedAnswer": { "@type": "Answer", "text": "No. Sift has no live CRM connection and no API, and it never touches records in your org. It works on the file on your device. If you already have a dirty org to clean in place, or you need scheduled mass-merge and mass-update jobs across live records at scale, DemandTools or Cloudingo is the right tool. Sift's job is the file, before import." } },
-        { "@type": "Question", "name": "Does Sift upload my Salesforce data anywhere?", "acceptedAnswer": { "@type": "Answer", "text": "No. Sift is a static web app with no backend. Your file is processed entirely in your browser, which you can verify by disconnecting your internet after the page loads; the cleaning still works. Nothing is uploaded and no API keys or Salesforce credentials are involved." } }
+        { "@type": "Question", "name": "Does Sift upload my Salesforce data anywhere?", "acceptedAnswer": { "@type": "Answer", "text": "No. Nothing is uploaded. Your file is processed entirely in your browser, which you can verify by disconnecting your internet after the page loads; the cleaning still works. Nothing is uploaded and no API keys or Salesforce credentials are involved." } }
       ]
     }
     </script>
@@ -101,7 +101,7 @@
       </ol>
 
       <div class="note">
-        Privacy note: Sift is a static web app with no backend. Your file is processed entirely on
+        Privacy note: nothing is uploaded. Your file is processed entirely on
         your device, which you can verify by disconnecting your internet after the page loads; the
         cleaning still works. No API keys, no Salesforce credentials, nothing uploaded.
       </div>
