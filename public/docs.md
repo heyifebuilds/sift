@@ -470,8 +470,9 @@ exact undo.
 Sift doesn't ask who you are, so I only hear how it's used if you tell me.
 
 - **Follow releases.** On [GitHub](https://github.com/heyifebuilds/sift), choose Watch, then Custom, then
-  Releases. Or add the [release feed](https://github.com/heyifebuilds/sift/releases.atom) to an RSS reader. Read the
+  Releases. Each release is also posted in Announcements.
+  Or add the [release feed](https://github.com/heyifebuilds/sift/releases.atom) to an RSS reader. Read the
   changelog before you move your pin.
-- **Tell me how you use it.** Fill in a [short form on GitHub](https://github.com/heyifebuilds/sift/issues/new?template=how-i-use-sift.yml),
-  which is public, or [message me on LinkedIn](https://www.linkedin.com/in/michael-ukaegbu/), which isn't. Describe
+- **Tell me how you use it.** Post in [Show and tell](https://github.com/heyifebuilds/sift/discussions/categories/show-and-tell) on
+  GitHub, which is public, or [message me on LinkedIn](https://www.linkedin.com/in/michael-ukaegbu/), which isn't. Describe
   what you do; never paste customer data.
