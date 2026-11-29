@@ -7,6 +7,7 @@ import { normalizeMatrix } from "../lib/parse";
 import type { Dataset } from "../lib/types";
 import { encodeCell, scanCsv, spliceText, type CellSpan } from "./csvspans";
 import { companyNameCase, email, ukPhone, ukPostcode, type FormatChecker } from "./formats";
+import { maskReceipts, maskValue, newSalt, outputDir } from "./output";
 import { columnIndex, tableKind } from "./read";
 import type { Rules } from "./types";
 
@@ -237,6 +238,12 @@ export type ApplyOptions = {
   /** Raise the share-of-rows limit for this job only, 0 to 1. The rules file
    * is not changed. */
   maxShareChanged?: number;
+  /** Folder for the new files. Default: SIFT_OUTPUT_DIR, else next to the input. */
+  outputDir?: string;
+  /** Leave values out of the receipt (salted hashes instead) and the old
+   * values out of the changes file. Undo then needs the original file.
+   * Default: SIFT_MASK_RECEIPTS=1. */
+  maskReceipt?: boolean;
 };
 
 export type Receipt = {
@@ -255,7 +262,10 @@ export type Receipt = {
   limitUsed: number | null;
   limitRaisedForThisJob: boolean;
   guardrails: string[];
-  changes: Array<{ row: number; recordId: string | null; column: string; old: string; new: string; oldRaw: string; newRaw: string }>;
+  changes: Array<{ row: number; recordId: string | null; column: string; old: string; new: string; oldRaw: string; newRaw: string; oldHash?: string; newHash?: string }>;
+  /** Set when the values were left out: old and new are blank, and oldHash
+   * and newHash hold maskValue(salt, value) instead. */
+  masked?: { salt: string };
   flagged: PlannedFlag[];
   /** For the status fix: the rules file it applied, so the receipt names them exactly. */
   statusRules?: { path: string; sha256: string };
@@ -322,8 +332,7 @@ export type ApplyResult =
       filesWritten: string[];
     };
 
-export function outputPaths(inputPath: string, fix: string, receiptId: string) {
-  const dir = dirname(inputPath);
+export function outputPaths(inputPath: string, fix: string, receiptId: string, dir: string = dirname(inputPath)) {
   const ext = extname(inputPath) || ".csv";
   const base = basename(inputPath, extname(inputPath));
   const tag = receiptId.slice(5, 13);
@@ -427,7 +436,9 @@ export function applyPlanned(file: Loaded, p: ApplyPlan, rules: Rules, options: 
   }
 
   const receiptId = p.receiptId;
-  const paths = outputPaths(file.path, fix, receiptId);
+  const paths = outputPaths(file.path, fix, receiptId, outputDir(file.path, options.outputDir));
+  const mask = maskReceipts(options.maskReceipt);
+  const salt = mask ? newSalt() : "";
   const guardrails = [
     "never_delete_rows: rows in equals rows out",
     "never_edit_hands_off_fields: only the fixed column changed",
@@ -453,10 +464,16 @@ export function applyPlanned(file: Loaded, p: ApplyPlan, rules: Rules, options: 
     limitUsed: limit,
     limitRaisedForThisJob: raised,
     guardrails,
-    changes: p.changes.map((c) => ({
-      row: c.row, recordId: c.recordId, column: p.column,
-      old: c.oldValue, new: c.newValue, oldRaw: c.oldRaw, newRaw: c.newRaw,
-    })),
+    changes: p.changes.map((c) => mask
+      ? {
+          row: c.row, recordId: c.recordId, column: p.column, old: "", new: "", oldRaw: "", newRaw: "",
+          oldHash: maskValue(salt, c.oldValue), newHash: maskValue(salt, c.newValue),
+        }
+      : {
+          row: c.row, recordId: c.recordId, column: p.column,
+          old: c.oldValue, new: c.newValue, oldRaw: c.oldRaw, newRaw: c.newRaw,
+        }),
+    ...(mask ? { masked: { salt } } : {}),
     flagged: p.flags,
     ...(p.statusRules ? { statusRules: p.statusRules } : {}),
     ...(p.fillRules ? { fillRules: p.fillRules } : {}),
@@ -466,7 +483,7 @@ export function applyPlanned(file: Loaded, p: ApplyPlan, rules: Rules, options: 
   // The changes-only file: what a CRM import needs, and nothing else.
   const changesText = Papa.unparse([
     ["record_id", "field", "old", "new", "row"],
-    ...p.changes.map((c) => [c.recordId ?? "", p.column, c.oldValue, c.newValue, String(c.row)]),
+    ...p.changes.map((c) => [c.recordId ?? "", p.column, mask ? "" : c.oldValue, c.newValue, String(c.row)]),
   ]) + "\n";
   receipt.changesFile = { path: paths.changes, sha256: sha256(changesText) };
 
@@ -517,6 +534,11 @@ export function undoFix(receiptPath: string): UndoResult {
     throw new Error(`Could not read a receipt at ${receiptPath}.`);
   }
   if (receipt.kind !== "sift-fix-receipt") throw new Error(`${receiptPath} is not a Sift receipt.`);
+  if (receipt.masked) {
+    throw new Error(
+      `This receipt was written with values masked, so it can't undo the fix. Sift never changes the input: the original is ${receipt.input.path} (sha256 ${receipt.input.sha256}). Nothing was written.`,
+    );
+  }
 
   const fixed = loadCsvExact(receipt.output.path);
   if (fixed.sha !== receipt.output.sha256) {
@@ -542,7 +564,7 @@ export function undoFix(receiptPath: string): UndoResult {
   });
   const restored = Buffer.from(fixed.bom + spliceText(fixed.body, splices), "utf8");
   const restoredSha = sha256(restored);
-  const paths = outputPaths(receipt.input.path, receipt.fix, receipt.receiptId);
+  const paths = outputPaths(receipt.input.path, receipt.fix, receipt.receiptId, dirname(receipt.output.path));
   writeNew(paths.restored, restored, [resolve(receipt.input.path), fixed.path]);
   return {
     status: "undone",

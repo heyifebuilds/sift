@@ -1,6 +1,7 @@
 import { readFileSync } from "node:fs";
 import { resolve } from "node:path";
 import type { Receipt } from "./fix";
+import { maskValue } from "./output";
 import { readCsvFile, requireColumn } from "./read";
 
 // Fix mode: did the changes land? Given a receipt and a fresh export from the
@@ -49,7 +50,8 @@ export function checkLanded(receiptPath: string, exportPath: string, options: { 
   for (const r of ds.rows) {
     const id = (r[idCol] ?? "").trim();
     if (id === "") continue;
-    const v = (r[col] ?? "").trim();
+    const raw = (r[col] ?? "").trim();
+    const v = receipt.masked ? maskValue(receipt.masked.salt, raw) : raw;
     const set = values.get(id);
     if (set) set.add(v);
     else values.set(id, new Set([v]));
@@ -64,9 +66,9 @@ export function checkLanded(receiptPath: string, exportPath: string, options: { 
     if (!seen) {
       notFound++;
       miss("record not in the export");
-    } else if (seen.size === 1 && seen.has(c.new.trim())) {
+    } else if (seen.size === 1 && seen.has(receipt.masked ? c.newHash! : c.new.trim())) {
       landed++;
-    } else if (seen.size === 1 && seen.has(c.old.trim())) {
+    } else if (seen.size === 1 && seen.has(receipt.masked ? c.oldHash! : c.old.trim())) {
       stillOld++;
       miss("still shows the old value");
     } else {

@@ -7,6 +7,26 @@ separately in plain Python, so each version lists its test count.
 
 Sift is MIT licensed. See [LICENSE](LICENSE).
 
+## 0.5.1, 29 Nov 2026
+
+For running Sift on real customer data at work.
+
+- **Pinned installs.** Every install line names the version, so Sift only
+  changes when you change it. One script keeps the server, the package and
+  the docs on the same number, and a test fails if they drift.
+- **One output folder.** `SIFT_OUTPUT_DIR`, or `outputDir` on a call, puts
+  every file a job writes in one place.
+- **Masked receipts.** `SIFT_MASK_RECEIPTS=1`, or `maskReceipt` on a fix,
+  keeps values out of the receipt (salted hashes) and old values out of the
+  changes file. The landed check still works. Undo needs the original.
+- **`siftdata clean <folder>`** lists the files Sift wrote and deletes them
+  with `--yes`. `--older-than <days>` keeps newer ones.
+- **What leaves your machine**, in the docs: nothing from the agent tool, how
+  to stop your agent opening exports itself, and what the website collects.
+- **Releases from GitHub.** Version tags, and publishing by GitHub Actions
+  with npm provenance.
+- 391 tests.
+
 ## 0.5.0, 29 Nov 2026
 
 Three more fixes, each with the same dry run, guardrails, receipt, changes

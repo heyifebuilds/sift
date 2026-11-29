@@ -25,13 +25,25 @@ Please give a reasonable time to fix it before you make it public.
   values for each field named, for those customers only, and refuses personal
   fields such as email, phone and names unless they are allowed.
 - **Fixes never overwrite.** Every fix writes a new file, a receipt and a
-  changes file next to the input, never over it, and undo is checked byte for
-  byte.
+  changes file next to the input (or in `SIFT_OUTPUT_DIR`), never over it,
+  and undo is checked byte for byte.
+- **No telemetry.** The agent tool has no network code apart from the opt-in
+  database above. The website, siftdata.app, has cookieless usage analytics
+  that never include file contents.
+- **You choose when it changes.** Install lines pin a version. Each release
+  is built and published from this repository by GitHub Actions with npm
+  provenance, so npm shows the commit it came from, and
+  [CHANGELOG.md](CHANGELOG.md) says what changed.
 
 ## What to keep safe yourself
 
 - Receipts, changes files and held files contain real values from your data.
-  Treat them like the data.
+  Treat them like the data. Keep them in one folder (`SIFT_OUTPUT_DIR`), leave
+  values out of receipts (`SIFT_MASK_RECEIPTS=1`), and clear the folder when a
+  job is done (`siftdata clean <folder> --yes`).
+- Sift never sends rows to your agent, but the agent's own file tools can open
+  an export. In Claude Code, deny `Read` on your exports folder.
+- Pin the version, and read the changelog before you change it.
 - For a live database, use a read-only database user. Its connection string
   sits in your MCP config file on your machine.
 - Only open spreadsheets you are willing to have parsed. Sift uses SheetJS
@@ -40,4 +52,4 @@ Please give a reasonable time to fix it before you make it public.
 ## Supported versions
 
 The latest release on npm (`@heyife/siftdata`) gets fixes. Older versions do
-not.
+not, so when a fix lands, the changelog says so and you move your pin.

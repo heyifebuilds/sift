@@ -22,7 +22,7 @@ Desktop's config:
 ```json
 {
   "mcpServers": {
-    "sift": { "command": "npx", "args": ["-y", "@heyife/siftdata"] }
+    "sift": { "command": "npx", "args": ["-y", "@heyife/siftdata@0.5.1"] }
   }
 }
 ```
@@ -32,6 +32,11 @@ To run from source instead: `npm install`, `npm run agent:build`, and point
 `node` at `dist-agent/sift-mcp.mjs`. Full steps: [docs/agents.md](docs/agents.md).
 
 Built and tested with Claude Code. Other MCP clients should work.
+
+The version is pinned, so Sift only changes when you change that number. Read
+[CHANGELOG.md](CHANGELOG.md) before you do. What leaves your machine (nothing,
+from the agent tool), one output folder, masked receipts and `siftdata clean`
+are in [docs/agents.md](docs/agents.md).
 
 ## The tools
 
@@ -57,7 +62,7 @@ CSV only, so undo stays exact. Details: [docs/agents.md](docs/agents.md).
 The same checks run without an agent, for n8n, cron or CI:
 
 ```bash
-npx @heyife/siftdata check list.csv --rules rules.contacts.json --history runs.jsonl
+npx @heyife/siftdata@0.5.1 check list.csv --rules rules.contacts.json --history runs.jsonl
 ```
 
 Exit code 0 pass, 1 a limit failed, 2 could not run.

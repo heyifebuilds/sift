@@ -1,5 +1,5 @@
 import { createHash } from "node:crypto";
-import { basename, dirname, extname, join } from "node:path";
+import { basename, extname, join } from "node:path";
 import Papa from "papaparse";
 import { isBlank } from "../lib/normalize";
 import type { Dataset } from "../lib/types";
@@ -7,6 +7,7 @@ import { evaluate, makeContext, usesDates, validateCondition, type Condition, ty
 import type { Source } from "./duck";
 import { writeNew } from "./fix";
 import { normaliseKey } from "./match";
+import { outputDir } from "./output";
 import { loadAny } from "./prepare";
 import { columnIndex, requireColumn } from "./read";
 import type { Rules } from "./types";
@@ -41,6 +42,8 @@ export type SampleRequest = {
   allowPersonalFields?: boolean;
   /** Write the trace as a CSV next to the first group's file, as audit evidence. */
   write?: boolean;
+  /** Folder for that CSV. Default: SIFT_OUTPUT_DIR, else next to the first group's file. */
+  outputDir?: string;
 };
 
 export type TraceHit = {
@@ -248,7 +251,7 @@ export async function sampleAndTrace(request: SampleRequest, rules: Rules = {}):
     }
     const text = Papa.unparse({ fields: ["group", "id", "source", "found", "rows", "field", "values"], data }, { newline: "\n" }) + "\n";
     const tag = createHash("sha256").update(JSON.stringify({ seed, asOf, groups, trace: request.trace.map((t) => [t.label, t.key, t.fields]) })).digest("hex").slice(0, 8);
-    const path = join(dirname(first.file), `${basename(first.file, extname(first.file))}.sift-sample-${tag}.csv`);
+    const path = join(outputDir(first.file, request.outputDir), `${basename(first.file, extname(first.file))}.sift-sample-${tag}.csv`);
     writeNew(path, text, [first.file]);
     result.samplePath = path;
     result.filesWritten = [path];
