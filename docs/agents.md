@@ -305,6 +305,30 @@ everyone else.
   who were messaged anyway. They stay in the hold-out, read as assigned.
 - **A range that includes zero** means the hold-out can't tell this lift from
   none. Sift says so in words. Under 30 customers in a group, it gives no range.
+- **`extra`** is the lift times the messaged group: how many more customers
+  ordered, or how much more revenue or how many more orders, than without the
+  messages, with its range. Revenue is in the orders file's own currency.
+
+Pick the hold-out the day suppression starts, then read it each quarter:
+
+```json
+{"tool": "sift_holdout", "args": {"file": "/abs/customers.csv", "key": "customer_id",
+  "share": 0.1, "seed": "holdout-2026-07", "outputDir": "/abs/audit/evidence"}}
+
+{"tool": "sift_lift", "args": {
+  "holdout": {"file": "/abs/audit/evidence/customers.sift-holdout-e053dcfe.csv"},
+  "customers": {"file": "/abs/customers.csv", "key": "customer_id", "signupDate": "signup_date"},
+  "orders": {"file": "/abs/orders.csv", "key": "customer_id", "date": "order_date", "value": "value"},
+  "sends": {"file": "/abs/sends.csv", "key": "customer_id", "date": "sent_date"},
+  "start": "2026-07-01", "end": "2026-10-01", "outcome": "ordered",
+  "label": "H-001", "history": "/abs/audit/lift-history.jsonl"}}
+```
+
+A name Sift doesn't know in `holdout`, `customers`, `orders` or `sends` is
+refused, never dropped: a misspelt `signupDate` would otherwise count later
+sign-ups in the wrong group. Use a customers export at least as new as the
+orders export. Many orders "for customers not in the customers file" means it
+isn't.
 
 On the test files: 3,405 messaged and 595 held out. In the quarter after the
 start, 37.7% of messaged customers ordered and 28.9% of the hold-out: 8.7

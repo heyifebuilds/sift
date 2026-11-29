@@ -153,3 +153,28 @@ describe("sift_lift reads lift against the hold-out", () => {
     expect(r.history).toBeNull();
   });
 });
+
+describe("found by the end-to-end run", () => {
+  it("sift_holdout warns about blank and repeated IDs", () => {
+    const r = pickHoldout({ file: at("lift/lift_customers.csv"), key: "customer_id", share: 0.15, seed: "lift-2026-07", outputDir: dir });
+    expect(r.warnings).toContain("1 row(s) have no customer ID, so they can't be placed in either group.");
+    expect(r.warnings).toContain("1 row(s) repeat a customer ID already in the file. Each customer is placed once.");
+  });
+
+  it("held-out customers who signed up after the start are counted apart, not as missing", () => {
+    const r = measureLift(lift({
+      holdout: { file: at("lift/lift_holdout_dec.csv") },
+      customers: { file: at("lift/lift_customers_dec.csv"), key: "customer_id", signupDate: "signup_date" },
+    }));
+    expect(r.skipped).toMatchObject({ holdoutSignedUpOnOrAfterStart: KEY.topUp.added, holdoutNotInCustomers: 0 });
+    expect(r.warnings.some((w) => w.includes("aren't in the customers file"))).toBe(false);
+    expect(r.groups).toEqual({ messaged: KEY.lift.messaged, holdout: KEY.lift.holdout });
+  });
+
+  it("the history keeps the read's warnings", () => {
+    const history = join(dir, "lift-history-warnings.jsonl");
+    measureLift(lift({ history, label: "H-001" }));
+    const line = JSON.parse(readFileSync(history, "utf8").trim());
+    expect(line.warnings.some((w: string) => w.includes("7 held-out customers got a message"))).toBe(true);
+  });
+});

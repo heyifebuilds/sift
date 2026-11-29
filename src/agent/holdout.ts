@@ -36,11 +36,15 @@ const fraction = (seed: string, id: string) =>
 export const fingerprintIds = (ids: Iterable<string>) =>
   createHash("sha256").update([...ids].sort().join("\n"), "utf8").digest("hex");
 
-function distinctIds(ds: Dataset, col: number): string[] {
+function distinctIds(ds: Dataset, col: number, counts?: { blank: number; repeated: number }): string[] {
   const seen = new Set<string>();
   for (const row of ds.rows) {
     const v = (row[col] ?? "").trim();
-    if (v !== "") seen.add(v);
+    if (v === "") {
+      if (counts) counts.blank++;
+    } else if (seen.has(v)) {
+      if (counts) counts.repeated++;
+    } else seen.add(v);
   }
   return [...seen];
 }
@@ -96,9 +100,12 @@ export function pickHoldout(request: HoldoutRequest): HoldoutResult {
     throw new Error(`share must be more than 0 and at most 0.5, such as 0.1 for 10%. Got ${share}.`);
   }
   const ds = readTableSync(file);
-  const ids = distinctIds(ds, requireColumn(ds, key, "The customers file"));
+  const counts = { blank: 0, repeated: 0 };
+  const ids = distinctIds(ds, requireColumn(ds, key, "The customers file"), counts);
   const rule = ids.filter((id) => fraction(seed, id) < share);
   const warnings: string[] = [];
+  if (counts.blank > 0) warnings.push(`${counts.blank} row(s) have no customer ID, so they can't be placed in either group.`);
+  if (counts.repeated > 0) warnings.push(`${counts.repeated} row(s) repeat a customer ID already in the file. Each customer is placed once.`);
 
   let held: string[];
   let kept: number | null = null;
@@ -194,6 +201,8 @@ export type LiftResult = {
   skipped: {
     customersNoSignup: number;
     signedUpOnOrAfterStart: number;
+    /** Held-out customers who signed up on or after the start: not in this window. Expected after a top-up. */
+    holdoutSignedUpOnOrAfterStart: number;
     holdoutNotInCustomers: number;
     ordersUnknownCustomer: number;
     ordersBadDate: number;
@@ -315,8 +324,15 @@ export function measureLift(request: LiftRequest): LiftResult {
   const oId = requireColumn(ods, request.orders.key, "The orders file");
   const oDate = requireColumn(ods, request.orders.date, "The orders file");
   const oValue = requireColumn(ods, request.orders.value, "The orders file");
-  const skipped = { customersNoSignup: noSignup.size, signedUpOnOrAfterStart: after, holdoutNotInCustomers: 0, ordersUnknownCustomer: 0, ordersBadDate: 0, ordersBadValue: 0 };
-  skipped.holdoutNotInCustomers = heldIds.filter((id) => !population.has(id)).length;
+  const skipped = {
+    customersNoSignup: noSignup.size, signedUpOnOrAfterStart: after, holdoutSignedUpOnOrAfterStart: 0,
+    holdoutNotInCustomers: 0, ordersUnknownCustomer: 0, ordersBadDate: 0, ordersBadValue: 0,
+  };
+  for (const id of heldIds) {
+    if (population.has(id)) continue;
+    if (signup.has(id)) skipped.holdoutSignedUpOnOrAfterStart++;
+    else skipped.holdoutNotInCustomers++;
+  }
   const per = { in: new Map<string, [number, number]>(), before: new Map<string, [number, number]>() };
   for (const row of ods.rows) {
     const id = (row[oId] ?? "").trim();
@@ -391,9 +407,9 @@ export function measureLift(request: LiftRequest): LiftResult {
   if (beforeAlike === false) {
     warnings.push("The two groups already differed before the start, so this hold-out may not be a fair comparison. Check how it was chosen.");
   }
-  if (skipped.holdoutNotInCustomers > 0) warnings.push(`${skipped.holdoutNotInCustomers} held-out customer(s) aren't in the customers file for this window, so they aren't counted.`);
+  if (skipped.holdoutNotInCustomers > 0) warnings.push(`${skipped.holdoutNotInCustomers} held-out customer(s) aren't in the customers file at all, so they aren't counted. Check the export is the latest.`);
   if (skipped.ordersBadDate + skipped.ordersBadValue > 0) warnings.push(`${skipped.ordersBadDate} order(s) with an unreadable date and ${skipped.ordersBadValue} with an unreadable value were left out.`);
-  if (skipped.ordersUnknownCustomer > 0) warnings.push(`${skipped.ordersUnknownCustomer} order(s) belong to customers not in the customers file, and were left out.`);
+  if (skipped.ordersUnknownCustomer > 0) warnings.push(`${skipped.ordersUnknownCustomer} order(s) belong to customers not in the customers file, and were left out. Many of them usually means the customers export is older than the orders export.`);
 
   const result: LiftResult = {
     label: request.label ?? null, outcome, start, end, beforeStart,
@@ -410,6 +426,7 @@ function recordLift(r: LiftResult, path: string): NonNullable<LiftResult["histor
     label: r.label, outcome: r.outcome, start: r.start, end: r.end, before_start: r.beforeStart,
     holdout_fingerprint: r.holdoutFingerprint, groups: r.groups, in: r.in, before: r.before,
     verdict: r.verdict, words: r.words, before_alike: r.beforeAlike, extra: r.extra, leaks: r.leaks, skipped: r.skipped,
+    warnings: r.warnings,
   };
   const line = JSON.stringify(entry);
   if (existsSync(path)) {

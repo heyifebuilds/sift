@@ -339,6 +339,21 @@ describe("hold-out and lift through MCP", () => {
     expect(JSON.stringify(r)).not.toMatch(/CUS-L/);
   });
 
+  it("refuses a misspelt argument instead of dropping it, and names a missing one", () => {
+    const args = {
+      holdout: { file: lift("lift_holdout.csv") }, customers: { file: lift("lift_customers.csv"), key: "customer_id", signup: "signup_date" },
+      orders: { file: lift("lift_orders.csv"), key: "customer_id", date: "order_date", value: "value" },
+      start: "2026-07-01", end: "2026-10-01", outcome: "ordered",
+    };
+    const bad = call("sift_lift", args);
+    expect(bad.isError).toBe(true);
+    expect(bad.content[0].text).toMatch(/customers has signup, which Sift doesn't know\. It takes \{file, key, signupDate\?\}/);
+    const { orders: _, ...noOrders } = args;
+    const missing = call("sift_lift", { ...noOrders, customers: { file: lift("lift_customers.csv"), key: "customer_id" } });
+    expect(missing.isError).toBe(true);
+    expect(missing.content[0].text).toMatch(/orders is required: \{file, key, date, value\}/);
+  });
+
   it("refuses an outcome it doesn't know", () => {
     const r = handleMessage({ jsonrpc: "2.0", id: 80, method: "tools/call", params: { name: "sift_lift", arguments: {
       holdout: { file: lift("lift_holdout.csv") }, customers: { file: lift("lift_customers.csv"), key: "customer_id" },
