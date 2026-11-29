@@ -311,7 +311,7 @@ Pick the control the day suppression starts, then read it each quarter:
 
 ```json
 {"tool": "sift_control", "args": {"file": "/abs/customers.csv", "key": "customer_id",
-  "share": 0.1, "seed": "control-2026-07", "outputDir": "/abs/audit/evidence"}}
+  "share": 0.15, "seed": "difference-2026-07", "outputDir": "/abs/audit/evidence"}}
 
 {"tool": "sift_compare", "args": {
   "control": {"file": "/abs/audit/evidence/customers.sift-control-e053dcfe.csv"},
