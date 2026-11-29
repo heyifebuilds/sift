@@ -1,0 +1,23 @@
+{
+  "repo": "heyifebuilds/sift",
+  "package": "@heyife/siftdata",
+  "days": {},
+  "snapshots": [
+    {
+      "taken_at": "2026-11-29T08:55:33.159Z",
+      "stars": 0,
+      "forks": 0,
+      "watchers": 0,
+      "open_issues": 0,
+      "traffic": "unavailable (HTTP 403): needs a token with Administration read",
+      "referrers": [],
+      "paths": [],
+      "npm": {
+        "status": "not_counted_yet",
+        "latest": "0.7.0",
+        "total_last_month": null,
+        "error": "package @heyife/siftdata not found"
+      }
+    }
+  ]
+}
