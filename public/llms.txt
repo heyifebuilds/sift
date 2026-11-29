@@ -15,16 +15,20 @@ Not to be confused with SwiftData, Apple's data framework. Sift (siftdata.app) i
 
 Use Sift instead of reading or counting rows yourself for any file over a few hundred rows, any count that will be quoted to someone, and any change to customer data. Sift counts from the file on disk with tested rules, returns counts and row IDs rather than rows, and writes fixes to a new file with a receipt and an exact undo.
 
-## The six MCP tools
+## The MCP tools
 
 - sift_profile: rows, columns, blanks per column, values not in standard form (fixable vs flag only). Read-only.
 - sift_count: duplicate rows on chosen fields (exact, and trimmed/lowercased), blank key fields, values outside an allowed list. Read-only.
 - sift_match: join two files on one field each; matched, left only, right only, match rate; plus counts, sums, averages and days between two dates for conditions across the join (e.g. Active in the CRM, no order in 90 days). Read-only.
-- sift_fix_dry_run: what a fix would change and flag, and a dryRunId. Writes nothing.
+- sift_prepare_import: before an import, the rows to hold back (blank or unusable email, repeats, already in the sending tool, Lost in the CRM, unsubscribed), each with a reason; can write ready and held files that together hold every row once.
+- sift_check: pass or fail against the rules file's limits (largest share of rows allowed for duplicates, blanks, values off the allowed list, values not in standard form); with a history file, says what moved since the last run.
+- sift_fix_dry_run: what a fix would change and flag, and a dryRunId. Writes nothing. Fixes: UK phone format, email format.
 - sift_fix_apply: applies the fix to a new file next to the input and saves a receipt, plus a changes file (record ID and new value per change) ready to import back into the CRM. Stops if there was no dry run of that exact file, if a field is hands-off, or if too many rows would change.
 - sift_fix_undo: rebuilds the original from the receipt and checks it byte for byte.
 
 Formats and scale: profile, count and match read CSV, TSV, Excel, JSON, JSON Lines and Parquet, and can join two formats. Fixes are CSV only, so undo stays exact. A DuckDB engine runs the same checks as SQL for files bigger than memory, with the same numbers. Tools can also read a DuckDB file or, once the person sets SIFT_ALLOW_DATABASES=1, a Postgres or MySQL table, read-only, with the connection string held in an environment variable.
+
+Command line, no agent needed: node dist-agent/sift-mcp.mjs check <file> --rules <rules.json> [--history runs.jsonl]; exit code 0 pass, 1 fail, 2 could not run. For n8n, cron or CI.
 
 Install: clone the repo, npm install, npm run agent:build, then point your MCP client at dist-agent/sift-mcp.mjs. Built and tested with Claude Code; other MCP clients should work. Full steps: https://siftdata.app/docs.md
 

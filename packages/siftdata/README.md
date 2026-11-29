@@ -1,0 +1,34 @@
+# siftdata
+
+Sift audits and cleans customer data for AI agents. It counts, checks and fixes
+deterministically, never returns rows to the model, and every fix has a
+receipt and an exact undo. No AI runs inside.
+
+Source, docs and answer key: https://github.com/heyifebuilds/sift
+
+## With an agent (MCP)
+
+Add this to `.mcp.json` (Claude Code) or Claude Desktop's config:
+
+```json
+{
+  "mcpServers": {
+    "sift": { "command": "npx", "args": ["-y", "siftdata"] }
+  }
+}
+```
+
+## On the command line
+
+```bash
+npx siftdata check list.csv --rules rules.json --history runs.jsonl
+```
+
+Exit code 0 when every limit in the rules file passes, 1 when one fails, 2 when
+Sift could not run. Sample rules files are in `rules/`.
+
+Reads CSV, TSV, Excel, JSON, JSON Lines and Parquet. Big files and read-only
+databases go through DuckDB, installed as an optional dependency. Live database
+connections are off until `SIFT_ALLOW_DATABASES=1` is set.
+
+MIT licence.

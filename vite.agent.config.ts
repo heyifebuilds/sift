@@ -14,7 +14,7 @@ export default defineConfig({
     // node_modules when the DuckDB engine or a Parquet file needs it.
     rollupOptions: {
       external: ["@duckdb/node-api", /^@duckdb\//],
-      output: { format: "es", entryFileNames: "sift-mcp.mjs", inlineDynamicImports: true },
+      output: { format: "es", entryFileNames: "sift-mcp.mjs", inlineDynamicImports: true, banner: "#!/usr/bin/env node" },
     },
   },
   ssr: { noExternal: true, external: ["@duckdb/node-api"], target: "node" },

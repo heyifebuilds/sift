@@ -5,7 +5,7 @@
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <meta name="theme-color" content="#0b0b0c">
 <title>Sift docs: add Sift to your agent</title>
-<meta name="description" content="Install Sift, connect Claude, and run the six tools: profile, count, match, dry run, apply with a receipt, and undo. Runs on your machine.">
+<meta name="description" content="Install Sift, connect Claude, and run the tools: profile, count, match, prepare an import, check against limits, dry run, apply with a receipt, and undo. Runs on your machine.">
 <link rel="canonical" href="https://siftdata.app/docs/">
 <meta name="robots" content="index, follow, max-snippet:-1, max-image-preview:large">
 <link rel="icon" href="/favicon.ico" sizes="any">
@@ -16,7 +16,7 @@
 <meta property="og:site_name" content="Sift">
 <meta property="og:url" content="https://siftdata.app/docs/">
 <meta property="og:title" content="Sift docs: add Sift to your agent">
-<meta property="og:description" content="Install Sift, connect Claude, and run the six tools: profile, count, match, dry run, apply with a receipt, and undo. Runs on your machine.">
+<meta property="og:description" content="Install Sift, connect Claude, and run the tools: profile, count, match, prepare an import, check against limits, dry run, apply with a receipt, and undo. Runs on your machine.">
 <meta property="og:image" content="https://siftdata.app/og-image.png">
 <meta name="twitter:card" content="summary_large_image">
 <link rel="preload" href="/fonts/archivo-latin-400-normal.woff2" as="font" type="font/woff2" crossorigin>
@@ -31,7 +31,7 @@
 </header>
 <div class="doc-grid wrap-wide">
 <nav class="rail" aria-label="On this page">
-<a href="#install">1. Install</a><a href="#connect">2. Connect</a><a href="#try">3. Try it</a><a href="#tools">The tools</a><a href="#reads">What it reads</a><a href="#rules">Rules file</a><a href="#files">Files it writes</a><a href="#crm">Back to your CRM</a>
+<a href="#install">1. Install</a><a href="#connect">2. Connect</a><a href="#try">3. Try it</a><a href="#tools">The tools</a><a href="#import">Before an import</a><a href="#limits">Checks over time</a><a href="#reads">What it reads</a><a href="#rules">Rules file</a><a href="#files">Files it writes</a><a href="#crm">Back to your CRM</a>
 </nav>
 <main>
 <h1>Add Sift to your agent.</h1>
@@ -67,15 +67,41 @@ npm run agent:build</pre>
 <div class="big">1,010<small>matched</small></div><div class="big">41<small>CRM only</small></div><div class="big">140<small>product only</small></div><div class="big">96.1%<small>match rate</small></div>
 </div></div>
 
-<h2 id="tools">The six tools</h2>
+<h2 id="tools">The tools</h2>
 <div class="panel">
 <div class="row"><span class="k code">sift_profile</span><span class="v quiet">Rows, columns, blanks, values not in standard form</span></div>
 <div class="row"><span class="k code">sift_count</span><span class="v quiet">Duplicates, blank key fields, values not on an allowed list</span></div>
 <div class="row"><span class="k code">sift_match</span><span class="v quiet">Matched, left only, right only, match rate, and counts, sums, averages and days between two dates for checks across the join</span></div>
+<div class="row"><span class="k code">sift_prepare_import</span><span class="v quiet">Rows to hold back before an import, with a reason each. Can write ready and held files</span></div>
+<div class="row"><span class="k code">sift_check</span><span class="v quiet">Pass or fail against your limits, and what moved since the last run</span></div>
 <div class="row"><span class="k code">sift_fix_dry_run</span><span class="v quiet">What would change and why rows are flagged. Writes nothing</span></div>
 <div class="row"><span class="k code">sift_fix_apply</span><span class="v quiet">Writes a new copy, a receipt and a changes file, or says why it stopped</span></div>
 <div class="row"><span class="k code">sift_fix_undo</span><span class="v quiet">Writes the restored original and checks it matches</span></div>
 </div>
+
+<h2 id="import">Before an import</h2>
+<p>For a list headed into a sending tool, one prompt does the whole run:</p>
+<p class="quote">Use Sift with rules.contacts.json on nationals.csv. Dry run the email fix and apply it if it's under the limit. Then prepare the fixed file for import, holding back anyone already in smartlead_export.csv, Lost in crm.csv, or unsubscribed in comms.csv. Write the ready and held files and check the ready file against the limits.</p>
+<div class="panel">
+<div class="row"><span class="k">Email fix</span><span class="v quiet">Capitals, spaces, mailto:, a name around the address. A missing @ or a typo like gmial.com is flagged, never guessed</span></div>
+<div class="row"><span class="k">Hold back</span><span class="v quiet">Blank or unusable emails, repeats, and anyone in the files you name, each with its reason</span></div>
+<div class="row"><span class="k">Two files</span><span class="v quiet">Ready to import, and held with a sift_reason column. Every row in exactly one</span></div>
+<div class="row"><span class="k">Check</span><span class="v quiet">Pass or fail for the ready file against your limits</span></div>
+</div>
+<p class="quiet">On the test list: 96 emails fixed, 21 flagged, 149 rows held back, 651 ready, and the ready file passes.</p>
+
+<h2 id="limits">Checks that can fail, and over time</h2>
+<p>Limits in the rules file are the largest share of rows allowed. Over a limit fails. With a history file, each run says what moved since the last one.</p>
+<div class="code-head"><button type="button" class="ghost small" data-copy="cmd-limits">Copy limits</button></div>
+<pre class="code small" id="cmd-limits">"limits": {
+  "duplicates": 0.01,
+  "missing": { "email": 0.02, "first_name": 0.05 },
+  "not_standard": { "email": 0.05 }
+}</pre>
+<p>The same check runs without an agent, for n8n, cron or CI. Exit code 1 on a fail, so a pipeline can stop the import:</p>
+<div class="code-head"><button type="button" class="ghost small" data-copy="cmd-check">Copy command</button></div>
+<pre class="code small" id="cmd-check">node dist-agent/sift-mcp.mjs check nationals.csv --rules rules.contacts.json --history runs.jsonl</pre>
+<p class="quiet">Point it at a warehouse table with --source and run it on a schedule to watch the source, not just one export.</p>
 
 <h2 id="reads">What Sift reads</h2>
 <div class="panel">
@@ -117,6 +143,8 @@ npm run agent:build</pre>
 <div class="row"><span class="k code">crm.sift-phone-&lt;id&gt;.receipt.json</span><span class="v quiet">Every change, old and new</span></div>
 <div class="row"><span class="k code">crm.sift-phone-&lt;id&gt;.changes.csv</span><span class="v quiet">Record ID and new value, for a CRM import</span></div>
 <div class="row"><span class="k code">crm.sift-undo-&lt;id&gt;.csv</span><span class="v quiet">The original, rebuilt</span></div>
+<div class="row"><span class="k code">list.sift-ready-&lt;id&gt;.csv</span><span class="v quiet">Rows to import</span></div>
+<div class="row"><span class="k code">list.sift-held-&lt;id&gt;.csv</span><span class="v quiet">Rows held back, with the reason</span></div>
 </div>
 <p class="note" style="margin-top: 18px">The receipt and changes file hold real values from your file. Treat them like the data.</p>
 

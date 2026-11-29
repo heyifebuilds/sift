@@ -5,7 +5,7 @@ The data tool your agent can't fudge.
 Sift audits and cleans customer data: CSV, Excel, JSON and Parquet files, and
 read-only database tables. It works two ways:
 
-- **With your agent.** A local MCP server with six tools. Your agent sends file
+- **With your agent.** A local MCP server with eight tools. Your agent sends file
   paths; Sift counts, fixes and proves it, and sends back counts, flagged row
   IDs and a receipt ID. The rows never pass through the model.
 - **By hand.** A browser app at [siftdata.app/app](https://siftdata.app/app/).
@@ -37,6 +37,8 @@ Built and tested with Claude Code. Other MCP clients should work.
 | `sift_profile` | Rows, columns, blanks, values not in standard form | No |
 | `sift_count` | Duplicates, blank key fields, values not on an allowed list | No |
 | `sift_match` | Two files joined, match rate, checks across the join | No |
+| `sift_prepare_import` | Rows to hold back before an import, with reasons | Only when asked |
+| `sift_check` | Pass or fail against your limits, and what moved since last time | Only a history file |
 | `sift_fix_dry_run` | What a fix would change and flag | No |
 | `sift_fix_apply` | A new file next to yours, a receipt, and a changes file for your CRM | Yes, never over yours |
 | `sift_fix_undo` | The original back, checked byte for byte | Yes, a restored copy |
@@ -45,6 +47,14 @@ Profile, count and match read every format above. Big files and databases go
 through a DuckDB engine that runs the same checks as SQL and gives the same
 numbers. Live database connections are off until you turn them on. Fixes are
 CSV only, so undo stays exact. Details: [docs/agents.md](docs/agents.md).
+
+The same checks run without an agent, for n8n, cron or CI:
+
+```bash
+node dist-agent/sift-mcp.mjs check list.csv --rules rules.contacts.json --history runs.jsonl
+```
+
+Exit code 0 pass, 1 a limit failed, 2 could not run.
 
 ## Guardrails
 

@@ -14,3 +14,9 @@ dist
 dist-agent
 .mcp.json
 *.tsbuildinfo
+
+# Built into the npm package by npm run npm:pack
+packages/siftdata/sift.mjs
+packages/siftdata/LICENSE
+packages/siftdata/rules/
+packages/siftdata/*.tgz
