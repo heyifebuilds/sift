@@ -23,8 +23,9 @@ For running Sift on real customer data at work.
   with `--yes`. `--older-than <days>` keeps newer ones.
 - **What leaves your machine**, in the docs: nothing from the agent tool, how
   to stop your agent opening exports itself, and what the website collects.
-- **Releases from GitHub.** Version tags, and publishing by GitHub Actions
-  with npm provenance.
+- **Releases from GitHub.** Version tags. GitHub Actions builds and stages
+  each release on npm with provenance, and it goes live only after the
+  maintainer approves it with two-step sign-in.
 - 391 tests.
 
 ## 0.5.0, 29 Nov 2026

@@ -1,7 +1,9 @@
-# Publish @heyife/siftdata to npm when a version tag is pushed, e.g. v0.5.1.
+# Stage @heyife/siftdata on npm when a version tag is pushed, e.g. v0.5.1.
 # npm trusted publishing: no npm token is stored anywhere. npm checks that the
 # package came from this workflow in this repository and records provenance,
-# so the npm page shows the commit each version was built from.
+# so the npm page shows the commit each version was built from. The workflow
+# can only stage a version: it goes live when the maintainer approves it on
+# npmjs.com with 2FA, so a compromised workflow alone cannot publish.
 name: Publish
 
 on:
@@ -21,8 +23,8 @@ jobs:
         with:
           node-version: 24
           registry-url: https://registry.npmjs.org
-      - name: npm 11, which trusted publishing needs
-        run: npm install -g npm@11
+      - name: npm 11.21.3, for trusted publishing and npm stage
+        run: npm install -g npm@11.21.3
       - run: npm ci
       - run: npm run typecheck
       - run: npm test
@@ -34,9 +36,9 @@ jobs:
           test "$v" = "$GITHUB_REF_NAME" || { echo "Tag $GITHUB_REF_NAME but the package says $v"; exit 1; }
           git diff --exit-code || { echo "npm:pack changed tracked files: run it and commit before tagging"; exit 1; }
           node scripts/release-notes.mjs "$GITHUB_REF_NAME" > release-notes.md
-      - name: Publish to npm
+      - name: Stage on npm, for approval with 2FA
         working-directory: packages/siftdata
-        run: npm publish --access public
+        run: npm stage publish . --access public --provenance
       - name: GitHub release
         env:
           GH_TOKEN: ${{ github.token }}

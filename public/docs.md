@@ -347,8 +347,9 @@ gone, so is its undo.
   that never include file contents. The browser cleaner works on your file
   inside the tab. It is a hosted page, so if you would rather not trust it,
   run it from the source: `npm install`, then `npm run dev`.
-- **Each release** is built and published from this repository by GitHub
-  Actions, with npm provenance, so npm shows the exact commit it came from.
+- **Each release** is built from this repository by GitHub Actions, with npm
+  provenance, so npm shows the exact commit it came from. It goes live only
+  after the maintainer approves it on npm with two-step sign-in.
   The [changelog](https://github.com/heyifebuilds/sift/blob/main/CHANGELOG.md) says what changed.
 
 ## Sending a fix back to your CRM
