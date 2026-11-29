@@ -313,7 +313,7 @@ Pick the hold-out the day suppression starts, then read it each quarter:
 
 ```json
 {"tool": "sift_holdout", "args": {"file": "/abs/customers.csv", "key": "customer_id",
-  "share": 0.1, "seed": "holdout-2026-07", "outputDir": "/abs/audit/evidence"}}
+  "share": 0.15, "seed": "lift-2026-07", "outputDir": "/abs/audit/evidence"}}
 
 {"tool": "sift_lift", "args": {
   "holdout": {"file": "/abs/audit/evidence/customers.sift-holdout-e053dcfe.csv"},
