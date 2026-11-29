@@ -24,7 +24,7 @@ const FIXES: Record<string, FixDef> = {
 export const SUPPORTED_FIXES = Object.keys(FIXES);
 
 export const sha256 = (b: Buffer | string) => createHash("sha256").update(b).digest("hex");
-const pct = (x: number) => `${(Math.round(x * 1000) / 10).toFixed(1)}%`;
+export const pct = (x: number) => `${(Math.round(x * 1000) / 10).toFixed(1)}%`;
 const mask = (v: string) => v.replace(/\d/g, "9");
 
 // --- Shared planning -------------------------------------------------------
@@ -152,7 +152,7 @@ function receiptIdFor(file: Loaded, fix: string): string {
   return `rcpt_${sha256(`receipt\n${fix}\n${file.sha}`).slice(0, 16)}`;
 }
 
-function guardrailMessage(share: number, limit: number): string {
+export function guardrailMessage(share: number, limit: number): string {
   return `This fix would change ${pct(share)} of rows, over the ${pct(limit)} limit in the rules file. Sift stopped. To run it anyway, raise the limit for this job only by passing maxShareChanged.`;
 }
 
@@ -252,9 +252,34 @@ export type Receipt = {
   guardrails: string[];
   changes: Array<{ row: number; recordId: string | null; column: string; old: string; new: string; oldRaw: string; newRaw: string }>;
   flagged: PlannedFlag[];
-  /** The changes file: record ID and new value, one row per change, ready to
-   * import back into the CRM the data came from. */
-  changesFile: string;
+  /** For the status fix: the rules file it applied, so the receipt names them exactly. */
+  statusRules?: { path: string; sha256: string };
+  /** For fill_id: the fill rules file it applied. */
+  fillRules?: { path: string; sha256: string };
+  /** The column that names each record, so a re-export can be checked. null when there is none. */
+  recordIdColumn?: string | null;
+  /** The changes-only file for a CRM import: record_id, field, old, new, row. */
+  changesFile?: { path: string; sha256: string };
+};
+
+/** What any fix hands to the shared apply step. */
+export type ApplyPlan = {
+  fix: string;
+  column: string;
+  standardForm: string;
+  col: number;
+  rows: number;
+  changes: PlannedChange[];
+  flags: PlannedFlag[];
+  share: number;
+  limit: number | null;
+  dryRunId: string;
+  receiptId: string;
+  statusRules?: { path: string; sha256: string };
+  fillRules?: { path: string; sha256: string };
+  /** The fix may only fill blank cells. Then a hands-off column may be filled,
+   * and any change to a cell that wasn't blank stops the job. */
+  fillBlanksOnly?: boolean;
 };
 
 export type ApplyResult =
@@ -275,7 +300,7 @@ export type ApplyResult =
       receiptId: string;
       receiptPath: string;
       outputPath: string;
-      /** Record ID and new value per change, for a CRM import. */
+      /** One row per change (record_id, field, old, new, row), for the CRM import. */
       changesPath: string;
       file: string;
       fix: string;
@@ -318,6 +343,16 @@ export function writeNew(path: string, data: Buffer | string, forbidden: string[
 export function applyFix(path: string, fix: string, rules: Rules = {}, options: ApplyOptions = {}): ApplyResult {
   const file = loadCsvExact(path);
   const p = plan(file, fix, rules);
+  return applyPlanned(file, {
+    fix, column: p.def.column, standardForm: p.def.checker.name, col: p.col, rows: p.rows,
+    changes: p.changes, flags: p.flags, share: p.share, limit: p.limit,
+    dryRunId: dryRunIdFor(file, fix), receiptId: receiptIdFor(file, fix),
+  }, rules, options);
+}
+
+/** The shared apply step: guardrails, a new file, checks before writing, a receipt. */
+export function applyPlanned(file: Loaded, p: ApplyPlan, rules: Rules, options: ApplyOptions): ApplyResult {
+  const fix = p.fix;
   const stopped = (reason: string): ApplyResult => ({
     status: "stopped",
     reason,
@@ -337,8 +372,8 @@ export function applyFix(path: string, fix: string, rules: Rules = {}, options: 
     if (!options.dryRunId) {
       return stopped("The rules say the first run is report only. Run the dry run first, then apply with its dryRunId.");
     }
-    if (options.dryRunId !== dryRunIdFor(file, fix)) {
-      return stopped("That dryRunId does not match this file and fix. The file may have changed since the dry run. Run the dry run again.");
+    if (options.dryRunId !== p.dryRunId) {
+      return stopped("That dryRunId does not match this file and fix. The file or the rules may have changed since the dry run. Run the dry run again.");
     }
   }
 
@@ -374,19 +409,24 @@ export function applyFix(path: string, fix: string, rules: Rules = {}, options: 
       const before = file.ds.rows[r][c] ?? "";
       const after = check.rows[r][c] ?? "";
       if (before === after) continue;
-      if (c !== p.col || !changedRows.has(r) || handsOff.has(c)) {
+      const filling = p.fillBlanksOnly === true && c === p.col && isBlank(before);
+      if (p.fillBlanksOnly && c === p.col && !isBlank(before)) {
+        throw new Error(`Internal check failed: row ${r + 1} ${file.ds.columns[c]} wasn't blank, and this fix only fills blanks. Nothing was written.`);
+      }
+      if (c !== p.col || !changedRows.has(r) || (handsOff.has(c) && !filling)) {
         throw new Error(`Internal check failed: row ${r + 1} column ${file.ds.columns[c]} changed unexpectedly. Nothing was written.`);
       }
     }
   }
 
-  const receiptId = receiptIdFor(file, fix);
+  const receiptId = p.receiptId;
   const paths = outputPaths(file.path, fix, receiptId);
   const guardrails = [
     "never_delete_rows: rows in equals rows out",
     "never_edit_hands_off_fields: only the fixed column changed",
     "never_overwrite_input: output written to a new file",
   ];
+  if (p.fillBlanksOnly) guardrails.push("fill_blanks_only: only blank cells were filled; no existing value changed");
   if (rules.guardrails?.report_only_on_first_run) guardrails.push("report_only_on_first_run: dry run ID matched");
   if (limit !== null) guardrails.push(`stop_if_share_of_rows_changed_over: ${pct(p.share)} within ${pct(limit)}${raised ? " (raised for this job)" : ""}`);
 
@@ -396,8 +436,8 @@ export function applyFix(path: string, fix: string, rules: Rules = {}, options: 
     version: 1,
     appliedAt: new Date().toISOString(),
     fix,
-    column: p.def.column,
-    standardForm: p.def.checker.name,
+    column: p.column,
+    standardForm: p.standardForm,
     input: { path: file.path, sha256: file.sha, rows: p.rows },
     output: { path: paths.output, sha256: sha256(outBytes), rows: check.rows.length },
     rowsChanged: p.changes.length,
@@ -407,26 +447,26 @@ export function applyFix(path: string, fix: string, rules: Rules = {}, options: 
     limitRaisedForThisJob: raised,
     guardrails,
     changes: p.changes.map((c) => ({
-      row: c.row, recordId: c.recordId, column: p.def.column,
+      row: c.row, recordId: c.recordId, column: p.column,
       old: c.oldValue, new: c.newValue, oldRaw: c.oldRaw, newRaw: c.newRaw,
     })),
     flagged: p.flags,
-    changesFile: paths.changes,
+    ...(p.statusRules ? { statusRules: p.statusRules } : {}),
+    ...(p.fillRules ? { fillRules: p.fillRules } : {}),
+    recordIdColumn: rules.row_id_field ?? null,
   };
 
-  // The changes file: what a CRM import needs to update the records the data
-  // came from. The record ID column is the rules file's row_id_field; without
-  // one, rows are named by their row number in the file.
-  const idField = rules.row_id_field && p.changes.every((c) => c.recordId !== null) ? rules.row_id_field : "row";
-  const changesCsv = Papa.unparse({
-    fields: [idField, p.def.column],
-    data: p.changes.map((c) => [idField === "row" ? String(c.row) : c.recordId, c.newValue]),
-  }, { newline: "\n" }) + "\n";
+  // The changes-only file: what a CRM import needs, and nothing else.
+  const changesText = Papa.unparse([
+    ["record_id", "field", "old", "new", "row"],
+    ...p.changes.map((c) => [c.recordId ?? "", p.column, c.oldValue, c.newValue, String(c.row)]),
+  ]) + "\n";
+  receipt.changesFile = { path: paths.changes, sha256: sha256(changesText) };
 
   writeNew(paths.output, outBytes, [file.path]);
+  writeNew(paths.changes, changesText, [file.path]);
   // A re-run on the same input gives the same output; keep the first receipt.
   if (!existsSync(paths.receipt)) writeNew(paths.receipt, JSON.stringify(receipt, null, 2) + "\n", [file.path]);
-  writeNew(paths.changes, changesCsv, [file.path]);
 
   return {
     status: "applied",
@@ -444,7 +484,7 @@ export function applyFix(path: string, fix: string, rules: Rules = {}, options: 
     shareChangedPct: pct(p.share),
     limitUsed: limit,
     limitRaisedForThisJob: raised,
-    filesWritten: [paths.output, paths.receipt, paths.changes],
+    filesWritten: [paths.output, paths.changes, paths.receipt],
   };
 }
 

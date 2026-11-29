@@ -1,0 +1,16 @@
+{
+  "as_of": "2026-11-01",
+  "accounts": {
+    "file": "test-data/product_accounts.csv",
+    "id": "account_id",
+    "signup_date": "signup_date"
+  },
+  "orders": {
+    "file": "test-data/orders.csv",
+    "account_id": "account_id",
+    "date": "order_date",
+    "value": "value"
+  },
+  "activation_window_days": 30,
+  "dormant_after_days": 60
+}

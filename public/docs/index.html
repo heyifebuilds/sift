@@ -31,7 +31,7 @@
 </header>
 <div class="doc-grid wrap-wide">
 <nav class="rail" aria-label="On this page">
-<a href="#install">1. Install</a><a href="#connect">2. Connect</a><a href="#try">3. Try it</a><a href="#tools">The tools</a><a href="#import">Before an import</a><a href="#limits">Checks over time</a><a href="#reads">What it reads</a><a href="#rules">Rules file</a><a href="#files">Files it writes</a><a href="#crm">Back to your CRM</a>
+<a href="#install">1. Install</a><a href="#connect">2. Connect</a><a href="#try">3. Try it</a><a href="#tools">The tools</a><a href="#import">Before an import</a><a href="#limits">Checks over time</a><a href="#reads">What it reads</a><a href="#rules">Rules file</a><a href="#files">Files it writes</a><a href="#crm">Back to your CRM</a><a href="#fixmode">Fix mode</a><a href="#measures">Health measures</a>
 </nav>
 <main>
 <h1>Add Sift to your agent.</h1>
@@ -73,6 +73,8 @@
 <div class="row"><span class="k code">sift_fix_dry_run</span><span class="v quiet">What would change and why rows are flagged. Writes nothing</span></div>
 <div class="row"><span class="k code">sift_fix_apply</span><span class="v quiet">Writes a new copy, a receipt and a changes file, or says why it stopped</span></div>
 <div class="row"><span class="k code">sift_fix_undo</span><span class="v quiet">Writes the restored original and checks it matches</span></div>
+<div class="row"><span class="k code">sift_check_landed</span><span class="v quiet">After an import, which changes reached the CRM, by record ID</span></div>
+<div class="row"><span class="k code">sift_measures</span><span class="v quiet">Health measures for every complete month: active share, activation, repeat, win-back</span></div>
 </div>
 
 <h2 id="import">Before an import</h2>
@@ -137,7 +139,7 @@
 <div class="panel">
 <div class="row"><span class="k code">crm.sift-phone-&lt;id&gt;.csv</span><span class="v quiet">The fixed copy</span></div>
 <div class="row"><span class="k code">crm.sift-phone-&lt;id&gt;.receipt.json</span><span class="v quiet">Every change, old and new</span></div>
-<div class="row"><span class="k code">crm.sift-phone-&lt;id&gt;.changes.csv</span><span class="v quiet">Record ID and new value, for a CRM import</span></div>
+<div class="row"><span class="k code">crm.sift-phone-&lt;id&gt;.changes.csv</span><span class="v quiet">One row per change: record ID, field, old, new</span></div>
 <div class="row"><span class="k code">crm.sift-undo-&lt;id&gt;.csv</span><span class="v quiet">The original, rebuilt</span></div>
 <div class="row"><span class="k code">list.sift-ready-&lt;id&gt;.csv</span><span class="v quiet">Rows to import</span></div>
 <div class="row"><span class="k code">list.sift-held-&lt;id&gt;.csv</span><span class="v quiet">Rows held back, with the reason</span></div>
@@ -145,8 +147,20 @@
 <p class="note" style="margin-top: 18px">The receipt and changes file hold real values from your file. Treat them like the data.</p>
 
 <h2 id="crm">Back to your CRM</h2>
-<p>Sift fixes a copy. The changes file is how the fix gets back to where the data lives: the record ID and the new value, one row per change. Import it with your CRM's update import, matched on the record ID. If your agent is connected to the CRM, it can push the same rows through that connection.</p>
+<p>Sift fixes a copy. The changes file is how the fix gets back to where the data lives: the record ID, the field, the old value and the new one, one row per change. Import it with your CRM's update import, matched on the record ID, or let an agent connected to the CRM push the same rows. Then export again and run sift_check_landed to see every change arrived.</p>
 <p class="quiet">Import the file as it is. Opening it in Excel first can turn +44 numbers into formulas.</p>
+
+<h2 id="fixmode">Fix mode</h2>
+<p>Two more fixes put each customer's records straight. Both take a second rules file, passed as fixRules.</p>
+<div class="panel">
+<div class="row"><span class="k code">status</span><span class="v quiet">Sets each record's status from rules you agree once, first fit wins. Anything no rule fits is flagged, not guessed</span></div>
+<div class="row"><span class="k code">fill_id</span><span class="v quiet">Fills a blank customer ID from a match on email. Only ever fills blanks; an ambiguous match is flagged</span></div>
+<div class="row"><span class="k code">sift_check_landed</span><span class="v quiet">After the import, checks a fresh export against the receipt: landed, still old, or gone</span></div>
+</div>
+
+<h2 id="measures">Health measures</h2>
+<p>sift_measures works out active share, activation rate and time, repeat rate and win-back rate for every complete month, from your accounts and orders exports and a definitions file. With a history file it keeps every run. <a href="https://github.com/heyifebuilds/sift/blob/main/docs/measures.md">Definitions</a>.</p>
+
 
 <footer class="foot">
 <a class="by" href="https://heyife.io" aria-label="By heyife">by <svg class="hm" viewBox="80 80 520 180" role="img" aria-label="heyife" shape-rendering="crispEdges"><g class="lh" fill="#ecebe6"><rect x="80" y="80" width="20" height="20"/><rect x="80" y="100" width="20" height="20"/><rect x="80" y="120" width="60" height="20"/><rect x="80" y="140" width="20" height="20"/><rect x="140" y="140" width="20" height="20"/><rect x="80" y="160" width="20" height="20"/><rect x="140" y="160" width="20" height="20"/><rect x="80" y="180" width="20" height="20"/><rect x="140" y="180" width="20" height="20"/><rect x="80" y="200" width="20" height="20"/><rect x="140" y="200" width="20" height="20"/></g><g class="lo" fill="#ecebe6"><rect x="460" y="80" width="40" height="20"/><rect x="440" y="100" width="20" height="20"/><rect x="200" y="120" width="40" height="20"/><rect x="280" y="120" width="20" height="20"/><rect x="340" y="120" width="20" height="20"/><rect x="420" y="120" width="80" height="20"/><rect x="540" y="120" width="40" height="20"/><rect x="180" y="140" width="20" height="20"/><rect x="240" y="140" width="20" height="20"/><rect x="280" y="140" width="20" height="20"/><rect x="340" y="140" width="20" height="20"/><rect x="440" y="140" width="20" height="20"/><rect x="520" y="140" width="20" height="20"/><rect x="580" y="140" width="20" height="20"/><rect x="180" y="160" width="80" height="20"/><rect x="280" y="160" width="20" height="20"/><rect x="340" y="160" width="20" height="20"/><rect x="440" y="160" width="20" height="20"/><rect x="520" y="160" width="80" height="20"/><rect x="180" y="180" width="20" height="20"/><rect x="280" y="180" width="20" height="20"/><rect x="340" y="180" width="20" height="20"/><rect x="440" y="180" width="20" height="20"/><rect x="520" y="180" width="20" height="20"/><rect x="200" y="200" width="60" height="20"/><rect x="300" y="200" width="60" height="20"/><rect x="440" y="200" width="20" height="20"/><rect x="540" y="200" width="60" height="20"/><rect x="340" y="220" width="20" height="20"/><rect x="300" y="240" width="40" height="20"/></g><g class="li" fill="#ecebe6"><rect x="380" y="120" width="20" height="20"/><rect x="380" y="140" width="20" height="20"/><rect x="380" y="160" width="20" height="20"/><rect x="380" y="180" width="20" height="20"/><rect x="380" y="200" width="20" height="20"/><g class="ld" fill="#ff7a45"><rect x="380" y="80" width="20" height="20"/></g></g></svg></a>

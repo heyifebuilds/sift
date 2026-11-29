@@ -103,7 +103,72 @@ File: `product_accounts.csv`, from `signup_date` to `first_order_date`.
 
 Median and average are given to one decimal, rounded half up. A blank or unreadable date is skipped and counted, never read as 0. A negative gap is kept and counted, since it usually means a data problem worth flagging.
 
-## Other formats, the DuckDB engine and the changes file (slice 9)
+## Health measures (from slice 9)
+
+`orders.csv` has one fake order per row, made by `make_orders.py` with a fixed seed. It agrees with `product_accounts.csv` on every account's first and last order date and total value, to the penny.
+
+| Check | Answer |
+| --- | --- |
+| Orders | 26,241 |
+| Accounts with orders | 860 |
+| Accounts whose summary says 1 order but gives two different dates | 12 |
+| Accounts where `orders.csv` and `order_count` disagree | 12, the same ones: each has an order on both dates |
+| Revenue across every month | 5,702,327.58, the same as the total of `total_value` |
+
+The 12 are on purpose. A summary table that has drifted from the order records is a real audit finding.
+
+Definitions are in `docs/measures.md`. "Today" is 2026-11-01, so the months are January 2024 to October 2026: 34 complete months. Activation needs a 30-day window after the month's last sign-up, and repeat needs the next month complete, so neither is given for October 2026. Dormant means ordered before the month but not in the 60 days before it. Rates are percentages to one decimal, rounded half up. Worked out by `answer_key_measures.py` in plain Python, not with Sift's code.
+
+| Month | New | Active | Signed up by month end | Active share | Revenue | Orders | Orders per active | Activated in 30 days | Activation rate | Time to activation | Ordered again next month | Repeat rate | Dormant | Won back | Win-back rate |
+| --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- |
+| 2024-01 | 34 | 1 | 34 | 2.9% | 66.11 | 1 | 1.00 | 1 | 2.9% | 15.0 days | 1 | 100.0% | 0 | 0 | none |
+| 2025-06 | 31 | 125 | 614 | 20.4% | 127,918.36 | 545 | 4.36 | 2 | 6.5% | 6.0 days | 102 | 81.6% | 42 | 4 | 9.5% |
+| 2025-12 | 24 | 235 | 833 | 28.2% | 202,419.62 | 948 | 4.03 | 4 | 16.7% | 13.0 days | 199 | 84.7% | 101 | 8 | 7.9% |
+| 2026-09 | 27 | 374 | 1,133 | 33.0% | 594,996.52 | 2,775 | 7.42 | 20 | 74.1% | 4.0 days | 166 | 44.4% | 251 | 21 | 8.4% |
+| 2026-10 | 17 | 222 | 1,150 | 19.3% | 410,236.40 | 1,815 | 8.18 | not yet | not yet | not yet | not yet | not yet | 263 | 17 | 6.5% |
+
+Every other month is printed by the script, and the tests check all 34.
+
+## Status fix (fix mode, from slice 1)
+
+`status.sample.json` sets `stage` on each `crm_companies.csv` row from its product record, through `customer_id` to `account_id`. Four rules, first match wins: Lost (last order more than 180 days before today), Slipping (more than 60), Active (0 to 60), New (never ordered). "Today" is 2026-11-01. Worked out by `answer_key_status.py` in plain Python, not with Sift's code, which also writes `status-key.json`.
+
+| Check | Answer |
+| --- | --- |
+| Rows | 1,200 |
+| Given a status | 1,047 |
+| Active | 400 |
+| Slipping | 239 |
+| Lost | 146 |
+| New | 262 |
+| Flagged, no customer ID | 112 |
+| Flagged, no record in the product file | 41 |
+| Would change | 597 |
+| Already right | 450 |
+| Share of rows that would change | 49.8%, over the 20% guardrail |
+| Marked Lost but never ordered, so New by these rules | 59 |
+| Marked Active but last ordered more than 60 days ago, so Slipping | 143 |
+
+Flagged rows keep the stage they have. Sift never guesses a status.
+
+## Fill blank customer IDs (fix mode, from slice 4)
+
+`account_users.csv` is a fake product user list made by `make_account_users.py` with a fixed seed: 392 users, each with an email and an account. `fill.sample.json` fills blank `customer_id` in `crm_companies.csv` from it by email, trimmed and lowercased on both sides. Worked out by `answer_key_fill_id.py` in plain Python, not with Sift's code, which also writes `fill-id-key.json`.
+
+| Check | Answer |
+| --- | --- |
+| CRM rows | 1,200 |
+| Already have a customer ID, never touched | 1,088 |
+| Would fill | 70 |
+| Flagged, no match in the user list | 28 |
+| Flagged, the email matches two different accounts | 8 |
+| Flagged, the matching account is already on another CRM record | 6 |
+| Share of rows that would change | 5.8%, within the 20% guardrail |
+| Would fill without trimming and lowercasing | 0 |
+
+`customer_id` is hands-off in the sample rules. The fill may still fill a blank one, and Sift checks before writing that no existing value changed.
+
+## Other formats, the DuckDB engine and the changes file
 
 No new numbers. Every number above must come out the same however the data
 arrives:
@@ -122,7 +187,7 @@ Applying the phone fix to `crm_companies.csv` also writes a changes file: a
 header of `record_id,phone`, then 260 rows, one per changed row, each with the
 same record ID and new phone as the receipt.
 
-## An outreach list before it goes into a sending tool (slice 10)
+## An outreach list before it goes into a sending tool
 
 New files: `outreach_nationals.csv`, 800 invented prospects headed for a
 sending tool, and `smartlead_existing.csv`, 400 people already in that tool.
