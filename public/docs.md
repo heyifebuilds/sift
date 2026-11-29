@@ -6,6 +6,9 @@ what it did.
 
 Built and tested with Claude Code. Other MCP clients should work.
 
+Latest release: 0.4.0. MIT licence. What changed in each version:
+[CHANGELOG.md](https://github.com/heyifebuilds/sift/blob/main/CHANGELOG.md).
+
 ## 1. Install
 
 Needs Node 18 or newer. There is nothing else to install: Claude starts Sift
