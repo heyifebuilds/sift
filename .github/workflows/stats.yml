@@ -1,0 +1,60 @@
+# Once a day, record GitHub traffic, stars and npm downloads before GitHub's
+# 14-day window drops them. Writes stats/history.json on the `stats` branch,
+# which holds nothing else. Totals only: no names, accounts or IP addresses.
+#
+# Two optional settings (repo Settings > Secrets and variables > Actions):
+# - secret SIFT_STATS_TOKEN: a fine-grained token for this repo only, with
+#   "Administration: read". GitHub's traffic numbers need it; the built-in
+#   token can't read them. Without it, stars, forks and npm are still recorded.
+# - variable POSTHOG_KEY: the site's public PostHog key (phc_...). When set,
+#   the same totals also go to PostHog for the usage dashboard.
+name: Stats
+
+on:
+  schedule:
+    - cron: "17 6 * * *"
+  workflow_dispatch:
+
+permissions:
+  contents: write # push to the stats branch
+
+concurrency:
+  group: stats
+  cancel-in-progress: false
+
+jobs:
+  snapshot:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@d23441a48e516b6c34aea4fa41551a30e30af803 # v6.1.0
+        with:
+          sparse-checkout: scripts/stats-snapshot.mjs
+          sparse-checkout-cone-mode: false
+      - uses: actions/setup-node@249970729cb0ef3589644e2896645e5dc5ba9c38 # v6.5.0
+        with:
+          node-version: 24
+      - name: Check out the stats branch
+        run: |
+          if git ls-remote --exit-code --heads origin stats >/dev/null; then
+            git fetch --depth=1 origin stats
+            git worktree add stats-data FETCH_HEAD
+          else
+            git worktree add --detach stats-data
+            git -C stats-data checkout --orphan stats
+            git -C stats-data rm -rfq --ignore-unmatch .
+          fi
+          # Vercel builds every branch; this one holds data, so switch it off.
+          echo '{ "git": { "deploymentEnabled": false } }' > stats-data/vercel.json
+      - name: Record today's numbers
+        env:
+          GH_TOKEN: ${{ secrets.SIFT_STATS_TOKEN || github.token }}
+          POSTHOG_KEY: ${{ vars.POSTHOG_KEY }}
+        run: node scripts/stats-snapshot.mjs stats-data/history.json
+      - name: Commit to the stats branch
+        working-directory: stats-data
+        run: |
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git add history.json vercel.json
+          git commit -qm "Stats: $(date -u +%F)"
+          git push origin HEAD:refs/heads/stats
