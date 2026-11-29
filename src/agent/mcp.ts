@@ -5,7 +5,7 @@ import { TOOLS } from "./tools";
 // else goes to stderr. No AI calls, and no network unless the person turns on
 // a live database source (SIFT_ALLOW_DATABASES=1).
 
-export const SERVER_INFO = { name: "sift", title: "Sift", version: "0.3.1" };
+export const SERVER_INFO = { name: "sift", title: "Sift", version: "0.4.0" };
 const SUPPORTED_VERSIONS = ["2025-06-18", "2025-03-26", "2024-11-05"];
 
 const INSTRUCTIONS =

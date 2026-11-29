@@ -264,3 +264,45 @@ four decimals (117 of 800 is exactly 0.14625, so 0.1463).
 Run against the original list and then the fixed list with the same history
 file, the check reports not_standard.email going from 117 to 21 and duplicates
 from 26 to 27.
+
+## Sample and trace customers across files
+
+The audit traces 20 new and 10 won customers through every tool (SEE-3,
+ACT-3, KNOW-5). Worked out by `answer_key_sample.py` in plain Python, not with
+Sift's code. "Today" is 2026-11-01, the seed is `audit-2026-11`.
+
+A sample is repeatable: each eligible customer ID is ranked by the SHA-256 of
+`<seed>:<id>`, lowest first. The same seed and files give the same customers,
+whatever order the rows are in. A new seed gives a fresh sample.
+
+| Group | Who is eligible | Eligible | Sampled |
+| --- | --- | --- | --- |
+| new | CRM stage New, created in the last 365 days | 82 | 20 |
+| won | Product first order in the last 90 days | 135 | 10 |
+
+The new sample, in rank order: CUS-00479 CUS-00831 CUS-00334 CUS-00010
+CUS-00861 CUS-01025 CUS-01113 CUS-01092 CUS-00277 CUS-01028 CUS-00274
+CUS-00770 CUS-00326 CUS-00615 CUS-01020 CUS-00540 CUS-01117 CUS-00971
+CUS-00661 CUS-00751.
+
+The won sample: CUS-00494 CUS-01110 CUS-00479 CUS-01134 CUS-00600 CUS-00249
+CUS-00146 CUS-00997 CUS-00896 CUS-00008. CUS-00479 is in both samples.
+
+Traced through four files, matched on the customer ID:
+
+| Found in | new (of 20) | won (of 10) |
+| --- | --- | --- |
+| CRM (`crm_companies.csv`) | 20 | 10 |
+| Product (`product_accounts.csv`) | 19 | 10 |
+| Comms (`comms_contacts.csv`) | 18 | 9 |
+| Orders (`orders.csv`) | 16 | 10 |
+
+What the trace shows for the first of each:
+
+| Customer | CRM | Product | Comms | Orders |
+| --- | --- | --- | --- | --- |
+| CUS-00479 | stage New, owner Chris Doyle, last activity 2026-08-22 | signed up 2026-07-17, first order 2026-08-26, 21 orders | subscribed, Reorder nudge, last sent 2026-10-23 | 21 rows |
+| CUS-00494 | stage Active, owner Pat Nolan, last activity 2026-09-16 | signed up 2026-04-21, first order 2026-10-04, 43 orders | subscribed, Newsletter, last sent 2026-07-11 | 43 rows |
+
+Two findings an audit would write down: CUS-00479 is still New in the CRM after
+21 orders, and one won customer has no comms record at all.

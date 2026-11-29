@@ -9,6 +9,7 @@ import { matchFiles, matchTables, type MatchRequest } from "./match";
 import { loadDefinitions, measure } from "./measures";
 import { prepareImport, type PrepareRequest } from "./prepare";
 import { profileFile, profileTable } from "./profile";
+import { sampleAndTrace, type SampleRequest } from "./sample";
 import { tableKind } from "./read";
 import { applyStatus, dryRunStatus } from "./status";
 import { loadRules } from "./rules";
@@ -337,6 +338,78 @@ export const TOOLS: ToolDef[] = [
       const i = input(args, "sift_check");
       const history = str(args, "history", false);
       return checkSource({ ...i, engine: args.engine as "auto" | "memory" | "duckdb" | undefined, history: history ? abs(history) : undefined }, rulesFrom(args));
+    },
+  },
+  {
+    name: "sift_sample",
+    title: "Sift: sample customers and trace them through every file",
+    description:
+      "Pick a repeatable sample of customers and follow each one through every file or table you name, e.g. 20 new and 10 won customers through the CRM, the product, comms and orders, to check nothing is dropped at a handover and every touch is on the record. " +
+      "Each group names its file, the ID column, a size and an optional where condition on its own rows (fields as left.<column>, the sift_match grammar; dates need asOf or the rules file's as_of). " +
+      "The sample is ranked by the SHA-256 of seed and ID, so the same seed always gives the same customers; record the seed in the audit. At most 100 customers in all. " +
+      "For each customer and file it returns found or missing, the row count, and up to five values for each field you list. This is the one Sift tool that returns values, so it refuses personal fields (email, phone, names, addresses) unless allowPersonalFields is true and the person agreed. " +
+      "With write true, saves the trace as a CSV next to the first group's file, as audit evidence. " +
+      WHY_SIFT,
+    inputSchema: {
+      type: "object",
+      properties: {
+        seed: { type: "string", description: "Any text. Default sift. The same seed gives the same sample." },
+        asOf: { type: "string", description: "\"Today\" for date conditions, YYYY-MM-DD. Defaults to the rules file's as_of." },
+        groups: {
+          type: "array",
+          items: {
+            type: "object",
+            properties: {
+              name: { type: "string", description: "e.g. new or won." },
+              file: fileProp("the file to sample from"),
+              source: sourceProp,
+              key: { type: "string", description: "The customer ID column." },
+              size: { type: "integer", minimum: 1 },
+              where: { type: "object", description: "Optional condition on this file's rows, fields as left.<column>." },
+            },
+            required: ["name", "key", "size"],
+          },
+        },
+        trace: {
+          type: "array",
+          items: {
+            type: "object",
+            properties: {
+              label: { type: "string", description: "e.g. CRM, comms, orders." },
+              file: fileProp("the file to follow the sample through"),
+              source: sourceProp,
+              key: { type: "string", description: "The customer ID column in this file." },
+              fields: { type: "array", items: { type: "string" }, description: "Columns whose values to show: dates, stage, owner, journey. Not personal fields." },
+            },
+            required: ["label", "key"],
+          },
+        },
+        rules: rulesProp,
+        normaliseKeys: { type: "array", items: { type: "string", enum: ["trim", "lowercase"] }, description: "Default trim." },
+        allowPersonalFields: { type: "boolean", description: "Only when the person agreed to send personal values through the model." },
+        write: { type: "boolean", description: "Save the trace as a CSV, as evidence." },
+      },
+      required: ["groups", "trace"],
+      additionalProperties: false,
+    },
+    annotations: { readOnlyHint: false, destructiveHint: false, idempotentHint: true, openWorldHint: false },
+    run: (args) => {
+      if (!Array.isArray(args.groups) || !Array.isArray(args.trace)) throw new Error("groups and trace must both be lists.");
+      const request: SampleRequest = {
+        seed: str(args, "seed", false),
+        asOf: str(args, "asOf", false),
+        groups: (args.groups as Array<Record<string, unknown>>).map((g, i) => ({
+          ...input(g, `groups[${i}]`), name: g.name as string, key: g.key as string, size: g.size as number,
+          where: g.where as SampleRequest["groups"][number]["where"],
+        })),
+        trace: (args.trace as Array<Record<string, unknown>>).map((t, i) => ({
+          ...input(t, `trace[${i}]`), label: t.label as string, key: t.key as string, fields: t.fields as string[] | undefined,
+        })),
+        normaliseKeys: args.normaliseKeys as SampleRequest["normaliseKeys"],
+        allowPersonalFields: args.allowPersonalFields === true,
+        write: args.write === true,
+      };
+      return sampleAndTrace(request, rulesFrom(args));
     },
   },
   {
