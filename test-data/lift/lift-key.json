@@ -1,0 +1,82 @@
+{
+  "pick": {
+    "eligible": 4000,
+    "heldOut": 595,
+    "messaged": 3405,
+    "fingerprint": "e053dcfee9f27f5c5481926de30638511a8d0750cbf69f3e782b9092337020df"
+  },
+  "topUp": {
+    "eligible": 4200,
+    "kept": 595,
+    "added": 22,
+    "heldOut": 617,
+    "fingerprint": "0dbcee7c8343691625384e043f60ab6a06bd42020475b86badd13644fcbf832e"
+  },
+  "lift": {
+    "start": "2026-07-01",
+    "end": "2026-10-01",
+    "beforeStart": "2026-03-31",
+    "messaged": 3405,
+    "holdout": 595,
+    "signedUpAfterStart": 0,
+    "skipped": {
+      "unknownCustomer": 79,
+      "badDate": 1,
+      "badValue": 1
+    },
+    "leaked": 7,
+    "messagedReached": 3405,
+    "ordered": {
+      "in": {
+        "messaged": 0.3765,
+        "holdout": 0.2891,
+        "messagedCount": 1282,
+        "holdoutCount": 172,
+        "lift": 0.0874,
+        "low": 0.0464,
+        "high": 0.1261
+      },
+      "before": {
+        "messaged": 0.2913,
+        "holdout": 0.2924,
+        "messagedCount": 992,
+        "holdoutCount": 174,
+        "lift": -0.0011,
+        "low": -0.0418,
+        "high": 0.0373
+      }
+    },
+    "revenue": {
+      "in": {
+        "messaged": 75.2573,
+        "holdout": 53.059,
+        "lift": 22.1982,
+        "low": 13.3065,
+        "high": 31.09
+      },
+      "before": {
+        "messaged": 56.9826,
+        "holdout": 60.6389,
+        "lift": -3.6563,
+        "low": -13.2625,
+        "high": 5.9499
+      }
+    },
+    "orders": {
+      "in": {
+        "messaged": 0.7562,
+        "holdout": 0.5563,
+        "lift": 0.1999,
+        "low": 0.1134,
+        "high": 0.2865
+      },
+      "before": {
+        "messaged": 0.5736,
+        "holdout": 0.5882,
+        "lift": -0.0147,
+        "low": -0.1037,
+        "high": 0.0744
+      }
+    }
+  }
+}
