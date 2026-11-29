@@ -7,6 +7,14 @@ separately in plain Python, so each version lists its test count.
 
 Sift is MIT licensed. See [LICENSE](LICENSE).
 
+## 0.7.1, 29 Nov 2026
+
+0.7.0 as it was meant to be: difference against a control, with 0.6.1's
+separator fixes. The 0.7.0 package was built before 0.6.1 and leaves those
+fixes out. Use 0.7.1, not 0.7.0.
+
+- 479 tests.
+
 ## 0.7.0, 29 Nov 2026
 
 Difference against a control: what email messages added, not just what
@@ -29,7 +37,7 @@ changed after they started. Thirteen tools.
   typo stops the call instead of changing the answer.
 - The range maths is checked against Newcombe's published examples, and every
   number against a plain Python answer key on fake data with a planted difference.
-- Includes 0.6.1's separator fixes.
+- Built before 0.6.1, so it leaves out 0.6.1's separator fixes. Use 0.7.1.
 
 ## 0.6.1, 29 Nov 2026
 
