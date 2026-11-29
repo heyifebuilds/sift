@@ -6,7 +6,7 @@ what it did.
 
 Built and tested with Claude Code. Other MCP clients should work.
 
-Latest release: 0.4.0. MIT licence. What changed in each version:
+Latest release: 0.5.0. MIT licence. What changed in each version:
 [CHANGELOG.md](https://github.com/heyifebuilds/sift/blob/main/CHANGELOG.md).
 
 ## 1. Install
