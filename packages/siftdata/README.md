@@ -13,7 +13,7 @@ Add this to `.mcp.json` (Claude Code) or Claude Desktop's config:
 ```json
 {
   "mcpServers": {
-    "sift": { "command": "npx", "args": ["-y", "@heyife/siftdata@0.5.1"] }
+    "sift": { "command": "npx", "args": ["-y", "@heyife/siftdata@0.6.0"] }
   }
 }
 ```
@@ -21,7 +21,7 @@ Add this to `.mcp.json` (Claude Code) or Claude Desktop's config:
 ## On the command line
 
 ```bash
-npx @heyife/siftdata@0.5.1 check list.csv --rules rules.json --history runs.jsonl
+npx @heyife/siftdata@0.6.0 check list.csv --rules rules.json --history runs.jsonl
 ```
 
 Exit code 0 when every limit in the rules file passes, 1 when one fails, 2 when

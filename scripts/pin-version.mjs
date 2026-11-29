@@ -22,6 +22,8 @@ const rules = [
   [new RegExp(`npx (-y )?@heyife/siftdata(?:@${V})?(?=\\s)`, "g"), `npx $1@heyife/siftdata@${version}`],
   [new RegExp(`Latest release: ${V}`, "g"), `Latest release: ${version}`],
   [new RegExp(`>Release ${V}<`, "g"), `>Release ${version}<`],
+  // Prose: "The config pins a version (`@x.y.z`)"
+  [new RegExp(`(pins a version \\(\`?@)${V}`, "g"), `$1${version}`],
 ];
 
 let changed = 0;
