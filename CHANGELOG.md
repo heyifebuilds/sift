@@ -29,7 +29,21 @@ changed after they started. Thirteen tools.
   typo stops the call instead of changing the answer.
 - The range maths is checked against Newcombe's published examples, and every
   number against a plain Python answer key on fake data with a planted lift.
-- 479 tests.
+- Includes 0.6.1's separator fixes.
+
+## 0.6.1, 29 Nov 2026
+
+A fix for files that use a different separator, found from real first users.
+
+- **Full-width separators.** A CSV split on full-width commas or semicolons
+  (common in Chinese and Japanese locale exports) read as one column with no
+  problems, so a broken read looked clean. Profile, count and match now read
+  it into its real columns, the same way the website does.
+- **Fixes refuse non-comma files.** A fix edits cells by their comma
+  positions, so a file split on semicolons, tabs or anything else is now
+  refused with a plain message instead of being edited in the wrong place.
+  Profile, count and match still read it.
+- 456 tests.
 
 ## 0.6.0, 29 Nov 2026
 
