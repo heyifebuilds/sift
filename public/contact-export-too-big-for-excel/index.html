@@ -1,0 +1,182 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <meta name="theme-color" content="#0a0a0a" />
+    <title>Contact export too big for Excel? Clean a CSV over 1,048,576 rows (free, in your browser)</title>
+    <meta name="description" content="Excel stops at 1,048,576 rows and drops the rest of a bigger CSV. How to clean a contact export that size: split it, use Power Query, or clean the whole file in your browser with Sift&#x27;s Large file mode (beta). Nothing uploaded." />
+    <link rel="canonical" href="https://siftdata.app/contact-export-too-big-for-excel/" />
+    <meta name="robots" content="index, follow, max-snippet:-1" />
+    <meta property="og:type" content="article" />
+    <meta property="og:url" content="https://siftdata.app/contact-export-too-big-for-excel/" />
+    <meta property="og:title" content="My contact list export is too big for Excel. How do I clean it?" />
+    <meta property="og:description" content="Excel stops at 1,048,576 rows. Split the file, use Power Query, or clean the whole CSV in your browser with Sift&#x27;s Large file mode (beta). Nothing uploaded." />
+    <link rel="stylesheet" href="/site.css" />
+    <link rel="stylesheet" href="/page.css" />
+    <link rel="icon" href="/favicon.ico" sizes="any" />
+    <link rel="icon" type="image/svg+xml" href="/favicon.svg" />
+    <link rel="apple-touch-icon" sizes="180x180" href="/apple-touch-icon.png" />
+    <link rel="manifest" href="/site.webmanifest" />
+    <meta property="og:image" content="https://siftdata.app/og-image.png" />
+    <meta name="twitter:card" content="summary_large_image" />
+    <meta name="twitter:image" content="https://siftdata.app/og-image.png" />
+    <script type="application/ld+json">{"@context": "https://schema.org", "@graph": [{"@type": "Article", "headline": "My contact list export is too big for Excel. How do I clean it?", "description": "Excel stops at 1,048,576 rows and drops the rest of a bigger CSV. How to clean a contact export that size: split it, use Power Query, or clean the whole file in your browser with Sift's Large file mode (beta). Nothing uploaded.", "url": "https://siftdata.app/contact-export-too-big-for-excel/", "dateModified": "2026-11-29", "author": {"@type": "Person", "name": "Michael Ukaegbu", "url": "https://www.linkedin.com/in/michael-ukaegbu/", "sameAs": ["https://www.linkedin.com/in/michael-ukaegbu/", "https://x.com/heyife_", "https://github.com/heyifebuilds"]}, "about": {"@type": "SoftwareApplication", "name": "Sift", "url": "https://siftdata.app/", "codeRepository": "https://github.com/heyifebuilds/sift"}}, {"@type": "FAQPage", "mainEntity": [{"@type": "Question", "name": "What happens when I open a CSV with more than 1,048,576 rows in Excel?", "acceptedAnswer": {"@type": "Answer", "text": "Excel loads the first 1,048,576 rows, including the header, and leaves the rest out. It warns that the data set is too large for the grid, and if you save over the file, the rows it did not load are gone. On a 1.2 million row test file, that is 151,425 rows missing."}}, {"@type": "Question", "name": "How do I clean a CSV that is too big for Excel?", "acceptedAnswer": {"@type": "Answer", "text": "Either split it into pieces under the row limit and clean each one, load it with Power Query to count and summarise it, or clean the whole file in one go with a tool built for big files. Sift's Large file mode (beta) reads CSV and TSV files in your browser, trims spaces, blanks out placeholders like N/A, normalises phone numbers, drops empty and duplicate rows, and downloads a cleaned CSV. Nothing is uploaded."}}, {"@type": "Question", "name": "Can I remove duplicates from a CSV with over a million rows?", "acceptedAnswer": {"@type": "Answer", "text": "Yes. In Sift's Large file mode, Remove duplicate rows drops rows that are identical in every column after cleaning, and Preview changes tells you how many rows will go before you download. It does not match the same person across different rows, such as one email on two rows with different phone numbers. For that, split the file and use the normal flow, or count duplicates by email with Sift for agents."}}, {"@type": "Question", "name": "Is it safe to clean a large customer export in an online tool?", "acceptedAnswer": {"@type": "Answer", "text": "With Sift there is no upload. Large file mode reads the file inside your browser tab with an in-browser SQL engine, so the contacts never leave your device. Its size limit is your browser's memory."}}]}]}</script>
+  </head>
+  <body>
+    <div class="wrap">
+      <header class="hdr">
+<a class="logo" href="/" aria-label="Sift home"><svg class="sm" viewBox="80 80 300 140" role="img" aria-label="Sift" shape-rendering="crispEdges"><g class="sw" fill="#ecebe6"><rect x="100" y="120" width="60" height="20"/><rect x="80" y="140" width="20" height="20"/><rect x="100" y="160" width="40" height="20"/><rect x="140" y="180" width="20" height="20"/><rect x="80" y="200" width="60" height="20"/><rect x="180" y="120" width="20" height="100"/><rect x="260" y="80" width="40" height="20"/><rect x="240" y="100" width="20" height="20"/><rect x="220" y="120" width="80" height="20"/><rect x="240" y="140" width="20" height="80"/><rect x="340" y="100" width="20" height="20"/><rect x="320" y="120" width="60" height="20"/><rect x="340" y="140" width="20" height="60"/><rect x="340" y="200" width="40" height="20"/><g class="sd" fill="#ff7a45"><rect x="180" y="80" width="20" height="20"/></g></g></svg></a>
+<nav class="hdr-nav" aria-label="Main"><a class="navl" href="/docs/">Docs</a><a class="navl" href="/proof/">Proof</a><a class="navl" href="/guides/">Guides</a><a class="navl" href="https://github.com/heyifebuilds/sift">GitHub ↗</a></nav>
+<a class="hdr-cta" href="/app/">Open cleaner</a>
+</header>
+
+      <p class="eyebrow">Big files</p>
+      <h1>My contact list export is too big for Excel. How do I clean it?</h1>
+      <p class="lede">
+        Don't open it in Excel and save it: Excel stops at 1,048,576 rows and drops the rest, and
+        saving keeps only what it loaded. Split the file into pieces Excel can hold, or clean the
+        whole file in one go with a tool made for big files. Sift's Large file mode (beta) does the
+        common cleans on CSVs of millions of rows, in your browser, with nothing uploaded.
+      </p>
+      <p><a class="btn primary cta" href="/app/">Clean a big CSV in Sift, free →</a></p>
+
+      <h2>What Excel does with a file this big</h2>
+      <p>
+        A sheet holds 1,048,576 rows. When a CSV has more, Excel loads that many, counting the
+        header, and warns that the data set is too large for the grid. Everything after that row is
+        not in the workbook. Save over the original and those rows are gone from the file too.
+      </p>
+      <p>
+        The rows you can see still look fine, which is the trap. Every count, filter and
+        duplicate check you run is for part of the file.
+      </p>
+
+      <h2>The Excel ways</h2>
+      <ul>
+        <li><strong>Split the file.</strong> Cut the CSV into pieces under the limit (on a Mac or
+          Linux, <code>split -l 1000000 export.csv part_</code> in Terminal does it), clean each
+          piece the same way, and stitch them back together. Only the first piece keeps the header
+          row, so copy it onto the others. Duplicates that sit in two different pieces will not be
+          found.</li>
+        <li><strong>Power Query.</strong> In Excel for Windows, Data, From Text/CSV, then load to a
+          PivotTable instead of a sheet. Microsoft's own advice for this warning. Power Query reads
+          the whole file, so counts and summaries are right. The rows still do not fit on a sheet,
+          so this is for analysing the file, not for getting a cleaned copy back out.</li>
+        <li><strong>Ask for a smaller export.</strong> Filter in the CRM first (by owner, region or
+          created date) and export a few files instead of one. Often the quickest fix if you
+          control the export.</li>
+      </ul>
+
+      <h2>What Excel would have hidden</h2>
+      <p>
+        We tried this on a test file of 1,200,000 rows: Sift's fake 1,200-row CRM export, stacked
+        1,000 times. That makes every row appear 1,000 times, so the right answers are easy to
+        check. The file is about 160 MB.
+      </p>
+      <div class="ba">
+        <div class="ba-row ba-head"><span>Question</span><span></span><span>Excel's view / the whole file</span></div>
+        <div class="ba-row"><span class="ba-before">Data rows, under the header</span><span class="ba-arrow">→</span><span class="ba-after">1,048,575 / 1,200,000</span></div>
+        <div class="ba-row"><span class="ba-before">Rows left out</span><span class="ba-arrow">→</span><span class="ba-after">151,425</span></div>
+        <div class="ba-row"><span class="ba-before">Rows with no customer ID</span><span class="ba-arrow">→</span><span class="ba-after">97,866 / 112,000</span></div>
+      </div>
+      <p class="quiet">
+        Test file: <a href="https://github.com/heyifebuilds/sift/blob/main/test-data/crm_companies.csv">crm_companies.csv</a>,
+        fake data in Sift's public repository, with its own answers in
+        <a href="https://github.com/heyifebuilds/sift/blob/main/test-data/ANSWERS.md">ANSWERS.md</a>.
+        Stack its rows 1,000 times under one header to rebuild the big file.
+      </p>
+
+      <h2>Clean it in Sift's Large file mode</h2>
+      <p>
+        Large file mode is in beta. It runs an SQL engine (DuckDB) inside your browser tab, so it
+        reads the whole file without loading it into a sheet. Its limit is your browser's memory.
+      </p>
+      <ol>
+        <li><strong>Open the cleaner and click Use Large file mode</strong>, below the drop zone.
+          Files over 150MB have to go this way; the normal flow stops there.</li>
+        <li><strong>Drop the CSV or TSV.</strong> Excel files are not taken here; export a CSV from
+          the CRM instead. Sift shows the row count, each column's type, how much of it is missing
+          and roughly how many distinct values it has, and the first 50 rows.</li>
+        <li><strong>Pick the cleans under Clean and export.</strong> Trim whitespace, turn
+          placeholder blanks (N/A, NULL, -) into empty, normalise phone numbers in columns named
+          phone, mobile, tel or fax, drop fully-empty rows, and remove duplicate rows are on to
+          start. Standardise casing (title-cases every text column except email and web address columns,
+          lowercases emails, keeps acronyms) is off, because it
+          applies to every text column, IDs and stage names included.</li>
+        <li><strong>Click Preview changes.</strong> It counts every change across the whole file,
+          by column, with real examples, and how many rows will be removed. Nothing has changed
+          yet.</li>
+        <li><strong>Click Clean &amp; download CSV.</strong> You get a new file ending in
+          <code>-cleaned.csv</code>. Your original is not touched.</li>
+      </ol>
+      <p>On the 1,200,000-row test file, with the options as they start, Preview changes said:</p>
+      <div class="ba">
+        <div class="ba-row ba-head"><span>Change</span><span></span><span>Across the whole file</span></div>
+        <div class="ba-row"><span class="ba-before">Stray spaces trimmed from emails</span><span class="ba-arrow">→</span><span class="ba-after">10,000 cells</span></div>
+        <div class="ba-row"><span class="ba-before">Phones normalised, e.g. (020) 7946 0338</span><span class="ba-arrow">→</span><span class="ba-after">210,000 cells, e.g. 02079460338</span></div>
+        <div class="ba-row"><span class="ba-before">Rows removed (empty / duplicate)</span><span class="ba-arrow">→</span><span class="ba-after">1,198,800 rows</span></div>
+      </div>
+      <p>
+        The download has 1,200 rows: one of each, because every other row was an exact copy. The
+        trim and phone counts are exactly 1,000 times what the same cleans find on the 1,200-row
+        file.
+      </p>
+
+      <div class="note">
+        Privacy note: the file stays on your device. Large file mode reads it inside your browser
+        tab and nothing is uploaded. You can check: once it has read one file, disconnect from the
+        internet and load another. It still works.
+      </div>
+
+      <h2>What Large file mode can't do</h2>
+      <ul>
+        <li><strong>Duplicates that are not exact.</strong> Remove duplicate rows only drops rows
+          that match in every column after cleaning. The same email on two rows with different
+          phone numbers stays as two rows, and two rows that differ only in the capitals of an email
+          are kept apart unless Standardise casing is on. For duplicates by email or
+          fuzzy matches on name and company, use the normal flow on a file under 150MB (see
+          <a href="/remove-duplicates-csv/">remove duplicates from a CSV</a>).</li>
+        <li><strong>Dates, fuzzy merging and the readiness check</strong> are in the normal flow
+          only, along with its other tools. Splitting the cleaned file into pieces under 150MB is
+          one way to use them.</li>
+        <li><strong>Excel files.</strong> Large file mode takes CSV and TSV. An .xlsx sheet cannot
+          hold over 1,048,576 rows anyway, so a bigger export will be a CSV.</li>
+        <li><strong>Exact distinct counts in the profile.</strong> The distinct count per column is
+          an estimate, which keeps the profile fast. The change and row counts in Preview changes
+          are exact.</li>
+        <li><strong>Rows Excel already threw away.</strong> If someone opened the export in Excel
+          and saved it, the missing rows are not in the file. Export it again from the CRM.</li>
+      </ul>
+      <p>
+        Working with an AI agent? Sift for agents reads files of this size on your machine and
+        gives exact counts with <code>sift_profile</code> and <code>sift_count</code>, including
+        duplicates by email. <a href="/docs/">Set up Sift for agents</a>.
+      </p>
+
+      <section class="next-step" aria-label="Next step">
+      <p class="ns-k">Next step</p>
+      <p class="ns-t">Clean the whole file, not the first million rows</p>
+      <p class="ns-v">Open Large file mode, drop your CSV, and preview every change before you download. Nothing is uploaded.</p>
+      <p><a class="btn primary cta" href="/app/">Clean a big CSV in Sift →</a></p>
+      <p class="ns-alt quiet">Doing this with an AI agent instead? <a href="/docs/">Set up Sift for agents</a>.</p>
+      </section>
+
+      <h2>Related guides</h2>
+      <div class="related">
+        <a href="/excel-ruined-my-csv/">Excel ruined my CSV: how to fix it</a>
+        <a href="/remove-duplicates-csv/">Remove duplicates from a CSV</a>
+        <a href="/sift-vs-excel/">Cleaning a contact list in Excel vs Sift</a>
+        <a href="/csv-too-big-for-chatgpt/">My CSV is too big for ChatGPT, Claude or Gemini</a>
+        <a href="/guides/">All guides</a>
+      </div>
+
+
+      <footer class="foot">
+<a class="by" href="https://github.com/heyifebuilds" aria-label="By heyife on GitHub">by <svg class="hm" viewBox="80 80 520 180" role="img" aria-label="heyife" shape-rendering="crispEdges"><g class="lh" fill="#ecebe6"><rect x="80" y="80" width="20" height="20"/><rect x="80" y="100" width="20" height="20"/><rect x="80" y="120" width="60" height="20"/><rect x="80" y="140" width="20" height="20"/><rect x="140" y="140" width="20" height="20"/><rect x="80" y="160" width="20" height="20"/><rect x="140" y="160" width="20" height="20"/><rect x="80" y="180" width="20" height="20"/><rect x="140" y="180" width="20" height="20"/><rect x="80" y="200" width="20" height="20"/><rect x="140" y="200" width="20" height="20"/></g><g class="lo" fill="#ecebe6"><rect x="460" y="80" width="40" height="20"/><rect x="440" y="100" width="20" height="20"/><rect x="200" y="120" width="40" height="20"/><rect x="280" y="120" width="20" height="20"/><rect x="340" y="120" width="20" height="20"/><rect x="420" y="120" width="80" height="20"/><rect x="540" y="120" width="40" height="20"/><rect x="180" y="140" width="20" height="20"/><rect x="240" y="140" width="20" height="20"/><rect x="280" y="140" width="20" height="20"/><rect x="340" y="140" width="20" height="20"/><rect x="440" y="140" width="20" height="20"/><rect x="520" y="140" width="20" height="20"/><rect x="580" y="140" width="20" height="20"/><rect x="180" y="160" width="80" height="20"/><rect x="280" y="160" width="20" height="20"/><rect x="340" y="160" width="20" height="20"/><rect x="440" y="160" width="20" height="20"/><rect x="520" y="160" width="80" height="20"/><rect x="180" y="180" width="20" height="20"/><rect x="280" y="180" width="20" height="20"/><rect x="340" y="180" width="20" height="20"/><rect x="440" y="180" width="20" height="20"/><rect x="520" y="180" width="20" height="20"/><rect x="200" y="200" width="60" height="20"/><rect x="300" y="200" width="60" height="20"/><rect x="440" y="200" width="20" height="20"/><rect x="540" y="200" width="60" height="20"/><rect x="340" y="220" width="20" height="20"/><rect x="300" y="240" width="40" height="20"/></g><g class="li" fill="#ecebe6"><rect x="380" y="120" width="20" height="20"/><rect x="380" y="140" width="20" height="20"/><rect x="380" y="160" width="20" height="20"/><rect x="380" y="180" width="20" height="20"/><rect x="380" y="200" width="20" height="20"/><g class="ld" fill="#ff7a45"><rect x="380" y="80" width="20" height="20"/></g></g></svg></a>
+<span class="end"><span class="links"><a href="/llms.txt">llms.txt</a><a href="/privacy/">Privacy</a><a href="/terms/">Terms</a></span><span class="social"><a href="https://www.linkedin.com/in/michael-ukaegbu/" aria-label="LinkedIn" rel="me"><svg viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path d="M20.45 20.45h-3.55v-5.57c0-1.33-.03-3.04-1.85-3.04-1.85 0-2.14 1.45-2.14 2.94v5.67H9.35V9h3.41v1.56h.05c.48-.9 1.64-1.83 3.37-1.83 3.6 0 4.27 2.37 4.27 4.46v6.26ZM5.34 7.43a2.06 2.06 0 1 1 0-4.13 2.06 2.06 0 0 1 0 4.13ZM7.12 20.45H3.56V9h3.56v11.45ZM22.22 0H1.77C.79 0 0 .77 0 1.73v20.54C0 23.23.79 24 1.77 24h20.45c.98 0 1.78-.77 1.78-1.73V1.73C24 .77 23.2 0 22.22 0Z"/></svg></a><a href="https://x.com/heyife_" aria-label="X" rel="me"><svg viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path d="M18.9 1.15h3.68l-8.04 9.19L24 22.85h-7.41l-5.8-7.59-6.64 7.59H.47l8.6-9.83L0 1.15h7.59l5.24 6.93ZM17.61 20.64h2.04L6.49 3.24H4.3Z"/></svg></a><a href="https://github.com/heyifebuilds/sift" aria-label="GitHub"><svg viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path d="M12 .3a12 12 0 0 0-3.8 23.38c.6.12.82-.26.82-.57v-2.04c-3.34.72-4.04-1.61-4.04-1.61-.55-1.39-1.33-1.76-1.33-1.76-1.09-.74.08-.73.08-.73 1.2.08 1.84 1.24 1.84 1.24 1.07 1.83 2.81 1.3 3.5 1 .1-.78.42-1.31.76-1.61-2.67-.3-5.47-1.33-5.47-5.93 0-1.31.47-2.38 1.24-3.22-.14-.3-.54-1.52.1-3.18 0 0 1.01-.32 3.3 1.23a11.5 11.5 0 0 1 6 0c2.28-1.55 3.29-1.23 3.29-1.23.64 1.66.24 2.88.12 3.18a4.65 4.65 0 0 1 1.23 3.22c0 4.61-2.8 5.63-5.48 5.92.43.37.81 1.1.81 2.22v3.29c0 .32.21.69.82.57A12 12 0 0 0 12 .3Z"/></svg></a></span></span>
+</footer>
+    </div>
+    <script src="/site.js" defer></script>
+  </body>
+</html>
