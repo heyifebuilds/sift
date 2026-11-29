@@ -4,7 +4,7 @@
     <meta charset="UTF-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1.0" />
     <meta name="theme-color" content="#0a0a0a" />
-    <title>Let Claude Code or Cursor work on a customer CSV without the model seeing the rows | Sift</title>
+    <title>Let an AI agent like Claude Code work on a customer CSV without seeing the rows | Sift</title>
     <meta name="description" content="Give your AI agent a local tool that reads customer files on your machine and hands back counts, record IDs and receipts, not rows. Then stop the agent opening the files itself. Setup, the prompt, and what it does not protect." />
     <link rel="canonical" href="https://siftdata.app/ai-agent-customer-csv-without-seeing-rows/" />
     <meta name="robots" content="index, follow, max-snippet:-1" />
@@ -21,7 +21,7 @@
     <meta property="og:image" content="https://siftdata.app/og-image.png" />
     <meta name="twitter:card" content="summary_large_image" />
     <meta name="twitter:image" content="https://siftdata.app/og-image.png" />
-    <script type="application/ld+json">{"@context": "https://schema.org", "@graph": [{"@type": "Article", "headline": "Let an AI agent work on a customer CSV without seeing the rows", "description": "Give your AI agent a local tool that reads customer files on your machine and hands back counts, record IDs and receipts, not rows. Then stop the agent opening the files itself. Setup, the prompt, and what it does not protect.", "url": "https://siftdata.app/ai-agent-customer-csv-without-seeing-rows/", "dateModified": "2026-11-29", "author": {"@type": "Person", "name": "Michael Ukaegbu", "url": "https://www.linkedin.com/in/michael-ukaegbu/", "sameAs": ["https://www.linkedin.com/in/michael-ukaegbu/", "https://x.com/heyife_", "https://github.com/heyifebuilds"]}, "about": {"@type": "SoftwareApplication", "name": "Sift", "url": "https://siftdata.app/", "codeRepository": "https://github.com/heyifebuilds/sift"}}, {"@type": "FAQPage", "mainEntity": [{"@type": "Question", "name": "Can an AI agent analyse customer data without seeing it?", "acceptedAnswer": {"@type": "Answer", "text": "Yes, if the agent works through a tool that reads the file on your machine and returns only results. Sift is an MCP server that does this: its tools return counts, record IDs, dry runs and receipts, never the rows. You also need to stop the agent opening the file with its own tools; in Claude Code, a deny rule in .claude/settings.json does that for your exports folder."}}, {"@type": "Question", "name": "Is redacting PII before sending it to the model enough?", "acceptedAnswer": {"@type": "Answer", "text": "Redaction keeps names and emails out of the prompt, but the model still reads every other row, and its counts and changes on a big file are still worked out by reading. Keeping the rows out entirely, and letting a tool count and change them, solves both."}}, {"@type": "Question", "name": "Does Sift send my data anywhere?", "acceptedAnswer": {"@type": "Answer", "text": "Sift for agents has no telemetry and no network code, apart from a live database connection you turn on yourself. Your agent receives counts and record IDs. The one tool that returns values, sift_sample, refuses personal fields unless you allow them."}}, {"@type": "Question", "name": "Does this work with Cursor or ChatGPT?", "acceptedAnswer": {"@type": "Answer", "text": "Sift is an MCP server, built and tested with Claude Code, and it connects to Claude Desktop too. Other MCP clients should work. The settings that block the agent's own file reads are specific to Claude Code."}}]}]}</script>
+    <script type="application/ld+json">{"@context": "https://schema.org", "@graph": [{"@type": "Article", "headline": "Let an AI agent work on a customer CSV without seeing the rows", "description": "Give your AI agent a local tool that reads customer files on your machine and hands back counts, record IDs and receipts, not rows. Then stop the agent opening the files itself. Setup, the prompt, and what it does not protect.", "url": "https://siftdata.app/ai-agent-customer-csv-without-seeing-rows/", "dateModified": "2026-11-29", "author": {"@type": "Person", "name": "Michael Ukaegbu", "url": "https://www.linkedin.com/in/michael-ukaegbu/", "sameAs": ["https://www.linkedin.com/in/michael-ukaegbu/", "https://x.com/heyife_", "https://github.com/heyifebuilds"]}, "about": {"@type": "SoftwareApplication", "name": "Sift", "url": "https://siftdata.app/", "codeRepository": "https://github.com/heyifebuilds/sift"}}, {"@type": "FAQPage", "mainEntity": [{"@type": "Question", "name": "Can an AI agent analyse customer data without seeing it?", "acceptedAnswer": {"@type": "Answer", "text": "Yes, if the agent works through a tool that reads the file on your machine and returns only results. Sift is an MCP server that does this: its tools return counts, record IDs, dry runs and receipts, never the rows. You also need to stop the agent opening the file with its own tools; in Claude Code, a deny rule in .claude/settings.json does that for your exports folder."}}, {"@type": "Question", "name": "Is redacting PII before sending it to the model enough?", "acceptedAnswer": {"@type": "Answer", "text": "Redaction keeps names and emails out of the prompt, but the model still reads every other row, and its counts and changes on a big file are still worked out by reading. Keeping the rows out entirely, and letting a tool count and change them, solves both."}}, {"@type": "Question", "name": "Does Sift send my data anywhere?", "acceptedAnswer": {"@type": "Answer", "text": "Sift for agents has no telemetry and no network code, apart from a live database connection you turn on yourself. Your agent receives counts and record IDs. The one tool that returns values from single records, sift_sample, refuses personal fields unless you allow them."}}, {"@type": "Question", "name": "Does this work with Cursor or ChatGPT?", "acceptedAnswer": {"@type": "Answer", "text": "Sift is an MCP server, built and tested with Claude Code, and it connects to Claude Desktop too. Other MCP clients should work. The settings that block the agent's own file reads are specific to Claude Code."}}]}]}</script>
   </head>
   <body>
     <div class="wrap">
@@ -36,8 +36,8 @@
       <p class="lede">
         Give the agent a tool that reads the file on your own machine and hands back counts, record
         IDs and receipts instead of rows, then stop the agent opening the file itself. The model
-        still decides what to check and explains what the numbers mean. The customer rows never go
-        into the conversation.
+        still decides what to check and explains what the numbers mean. The customer rows stay on
+        your machine; the conversation gets numbers and IDs.
       </p>
       <p><a class="btn primary cta" href="/docs/">Set up Sift for agents →</a></p>
 
@@ -61,7 +61,7 @@
       <h2>What the agent gets, and what stays on your machine</h2>
       <div class="ba">
         <div class="ba-row ba-head"><span>The agent asks</span><span></span><span>It gets back</span></div>
-        <div class="ba-row"><span class="ba-before">What is in this file?</span><span class="ba-arrow">→</span><span class="ba-after">Rows, columns, blanks, values not in standard form (sift_profile)</span></div>
+        <div class="ba-row"><span class="ba-before">What is in this file?</span><span class="ba-arrow">→</span><span class="ba-after">Rows, columns, blanks, and with a rules file, values not in standard form (sift_profile)</span></div>
         <div class="ba-row"><span class="ba-before">How many duplicates?</span><span class="ba-arrow">→</span><span class="ba-after">Counts, exact and after trim and lowercase (sift_count)</span></div>
         <div class="ba-row"><span class="ba-before">Who is in both files?</span><span class="ba-arrow">→</span><span class="ba-after">Matched, only in one, only in the other (sift_match)</span></div>
         <div class="ba-row"><span class="ba-before">Fix the phone numbers</span><span class="ba-arrow">→</span><span class="ba-after">A dry run first, then a new file, a receipt ID and an undo (sift_fix_dry_run, sift_fix_apply, sift_fix_undo)</span></div>
@@ -70,7 +70,7 @@
         When the agent needs to know what a column holds, <code>sift_profile</code> can list the
         most common values, but only values found on two or more rows, so no single record's value
         leaves the file, and personal fields such as email, phone, names and addresses show counts
-        only unless you allow them. The one tool that returns values, <code>sift_sample</code>,
+        only unless you allow them. The one tool that returns values from single records, <code>sift_sample</code>,
         refuses personal fields unless you allow them.
       </p>
 
@@ -96,9 +96,9 @@
 
       <h2>What this does not protect</h2>
       <ul>
-        <li><strong>The deny rule and the sandbox guard against accidents. They are not a
-          wall.</strong> They stop the agent opening the folder by mistake; they are not a security
-          boundary against someone determined.</li>
+        <li><strong>The deny rule and the sandbox guard against accidents.</strong> They stop the
+          agent opening the folder by mistake. They are not a security boundary against someone
+          determined.</li>
         <li><strong>Claude Desktop has no such setting.</strong> There, the prompt is the only thing
           keeping the agent on Sift's tools.</li>
         <li><strong>Counts and record IDs do reach the model.</strong> If your record IDs identify

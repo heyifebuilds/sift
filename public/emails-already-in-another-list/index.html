@@ -36,8 +36,9 @@
       <p class="lede">
         Match the two lists on email, after trimming spaces and ignoring capital letters. Every email
         that turns up in the other list is already there; the rest are new. Spreadsheet formulas can
-        do this, but a stray space or a capital letter is enough to hide a match. On the same two
-        files the answer can be 0, 23 or 84 depending on how you compare. Sift trims and ignores case
+        do this, but a stray space is enough to hide a match from a formula, and a capital letter is
+        enough in many other tools. On the same two files the answer can be 0, 23 or 84 depending on
+        how you compare. Sift trims and ignores case
         for you, in your browser, with nothing uploaded.
       </p>
       <p><a class="btn primary cta" href="/app/">Compare two lists in Sift, free →</a></p>
@@ -56,8 +57,9 @@
           have.</li>
       </ol>
       <p>
-        <code>XLOOKUP</code> and <code>MATCH</code> work the same way, and all three already ignore
-        capital letters. What they do not ignore is spaces. An address exported as
+        <code>XLOOKUP</code> and <code>MATCH</code> work the same way, and the same formulas work in
+        Google Sheets. All of them already ignore capital letters, so <code>LOWER</code> only matters
+        if you take the clean key into another tool. What they do not ignore is spaces. An address exported as
         <code>jane@acme.com </code>, with a space on the end, never matches <code>jane@acme.com</code>.
         <code>TRIM</code> fixes ordinary spaces but not the non-breaking spaces that web forms and
         some exports paste in; for those you also need
@@ -86,8 +88,8 @@
         <div class="ba-row"><span class="ba-before">jsmith@gmail.com</span><span class="ba-arrow">→</span><span class="ba-after">j.smith@gmail.com (not matched, see below)</span></div>
       </div>
       <p class="quiet">
-        Test files: <a href="https://github.com/heyifebuilds/sift/tree/main/test-data">crm_companies.csv
-        and account_users.csv</a>, with the expected answers in ANSWERS.md.
+        Test files: <a href="https://github.com/heyifebuilds/sift/blob/main/test-data/crm_companies.csv">crm_companies.csv</a> and
+        <a href="https://github.com/heyifebuilds/sift/blob/main/test-data/account_users.csv">account_users.csv</a>, both fake, in Sift's public repository.
       </p>
 
       <h2>Compare two lists in Sift</h2>
@@ -107,23 +109,25 @@
           export.</li>
       </ol>
       <p>
-        With an AI agent, Sift's <code>sift_match</code> tool does the same comparison on two files
-        on your machine and reports how many emails are in both, only in the first, and only in the
-        second. Your agent gets the counts, not the rows. <a href="/docs/">Set up Sift for
+        With an AI agent, Sift's <code>sift_match</code> tool compares two files on your machine and
+        reports how many emails are in both, only in the first, and only in the second. It compares
+        exactly unless asked otherwise, so tell your agent to trim and lowercase the keys
+        (<code>normaliseKeys</code>); on the test files that is the difference between 0 and 84.
+        Your agent gets the counts, not the rows. <a href="/docs/">Set up Sift for
         agents</a>.
       </p>
 
       <div class="note">
-        Privacy note: both files stay on your device. Sift is a static web app with no backend; you
-        can check by disconnecting from the internet after the page loads, and the comparison still
-        works.
+        Privacy note: both files stay on your device. They are read inside the browser tab and never
+        uploaded; you can check by disconnecting from the internet after the page loads, and the
+        comparison still works.
       </div>
 
       <h2>What this can't tell you</h2>
       <ul>
         <li><strong>Gmail dots and plus signs.</strong> Gmail treats <code>j.smith@gmail.com</code>
-          and <code>jsmith+news@gmail.com</code> as the same inbox. Sift compares the addresses as
-          written, so those count as different.</li>
+          and <code>jsmith+news@gmail.com</code> as the same inbox. Sift trims and ignores case but
+          does not remove dots or plus tags, so those count as different addresses.</li>
         <li><strong>Typos.</strong> <code>jane@acme.con</code> will not match
           <code>jane@acme.com</code>. To catch the same person under a misspelled email, match on
           name and company instead with <a href="/fuzzy-duplicates-excel/">fuzzy duplicate
