@@ -466,3 +466,14 @@ UK phone numbers to `+44` then 10 digits, emails to lowercase with no
 spaces, status from your status rules, and blank customer IDs filled from a
 match. More fixes will follow the same pattern: a dry run, a receipt, an
 exact undo.
+
+## Updates and feedback
+
+Sift doesn't ask who you are, so I only hear how it's used if you tell me.
+
+- **Follow releases.** On [GitHub](https://github.com/heyifebuilds/sift), choose Watch, then Custom, then
+  Releases. Or add the [release feed](https://github.com/heyifebuilds/sift/releases.atom) to an RSS reader. Read the
+  changelog before you move your pin.
+- **Tell me how you use it.** Fill in a [short form on GitHub](https://github.com/heyifebuilds/sift/issues/new?template=how-i-use-sift.yml),
+  which is public, or [message me on LinkedIn](https://www.linkedin.com/in/michael-ukaegbu/), which isn't. Describe
+  what you do; never paste customer data.
