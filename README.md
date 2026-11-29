@@ -117,6 +117,13 @@ setting and command must be named, none that doesn't exist, and any tool
 count must be right. The version comes from `packages/siftdata/package.json`
 and is written in by `npm run npm:pack`.
 
+## Updates and feedback
+
+- **Follow releases:** Watch, then Custom, then Releases, at the top of this
+  page, or the [release feed](https://github.com/heyifebuilds/sift/releases.atom).
+- **Tell me how you use it:** a [short form](https://github.com/heyifebuilds/sift/issues/new?template=how-i-use-sift.yml) (public), or
+  [a message on LinkedIn](https://www.linkedin.com/in/michael-ukaegbu/) (private). Never paste customer data.
+
 ## Licence
 
 MIT. What changed in each version is in [CHANGELOG.md](CHANGELOG.md).

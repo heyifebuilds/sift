@@ -39,3 +39,5 @@ agent's name; never anything from your files). See
 MIT licence.
 
 The version is pinned, so it only changes when you change it. What changed in each version: [CHANGELOG.md](https://github.com/heyifebuilds/sift/blob/main/CHANGELOG.md).
+
+Follow releases with the [release feed](https://github.com/heyifebuilds/sift/releases.atom). Tell me how you use Sift: [short form](https://github.com/heyifebuilds/sift/issues/new?template=how-i-use-sift.yml) or [LinkedIn](https://www.linkedin.com/in/michael-ukaegbu/).
