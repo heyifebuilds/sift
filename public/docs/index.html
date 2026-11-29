@@ -35,17 +35,12 @@
 </nav>
 <main>
 <h1>Add Sift to your agent.</h1>
-<div class="byline mono"><span>Three steps</span><span>About five minutes</span><span>Node 18 or newer</span></div>
+<div class="byline mono"><span>Three steps</span><span>About two minutes</span><span>Node 18 or newer</span></div>
 <p class="lead">Sift runs on your own machine as an MCP server. Nothing is hosted, and no file leaves your computer.</p>
 <p class="quiet">Built and tested with Claude Code. Other MCP clients should work. Plain-text version: <a href="/docs.md">/docs.md</a>.</p>
 
 <h2 id="install">1. Install</h2>
-<div class="code-head"><button type="button" class="ghost small" data-copy="cmd-install">Copy commands</button></div>
-<pre class="code" id="cmd-install">git clone https://github.com/heyifebuilds/sift
-cd sift
-npm install
-npm run agent:build</pre>
-<p class="quiet">This builds one file, dist-agent/sift-mcp.mjs. That file is the server.</p>
+<p>Needs Node 18 or newer. Nothing else: Claude starts Sift with npx, which fetches the published package (<a href="https://www.npmjs.com/package/@heyife/siftdata">@heyife/siftdata</a>) the first time.</p>
 
 <h2 id="connect">2. Connect Claude</h2>
 <p><strong>Claude Code.</strong> Add .mcp.json to the folder you work in, then approve sift in a new session.</p>
@@ -53,15 +48,16 @@ npm run agent:build</pre>
 <pre class="code small" id="cmd-config">{
   "mcpServers": {
     "sift": {
-      "command": "node",
-      "args": ["/path/to/sift/dist-agent/sift-mcp.mjs"]
+      "command": "npx",
+      "args": ["-y", "@heyife/siftdata"]
     }
   }
 }</pre>
 <p><strong>Claude Desktop.</strong> Settings, Developer, Edit Config. Add the same "sift" entry inside mcpServers, then restart.</p>
+<p class="quiet">From source instead: clone the repo, npm install, npm run agent:build, and point "node" at dist-agent/sift-mcp.mjs.</p>
 
 <h2 id="try">3. Try it on the test files</h2>
-<p>The repo ships fake files and an answer key. Paste this to Claude and check its numbers against the key.</p>
+<p>The repo ships fake files and an answer key in test-data/. Clone it or download that folder, then paste this to Claude and check its numbers against the key.</p>
 <p class="quote">Use Sift to match test-data/crm_companies.csv on customer_id to test-data/product_accounts.csv on account_id. Tell me matched, CRM only, product only and the match rate.</p>
 <div class="panel"><div class="nums">
 <div class="big">1,010<small>matched</small></div><div class="big">41<small>CRM only</small></div><div class="big">140<small>product only</small></div><div class="big">96.1%<small>match rate</small></div>
@@ -100,7 +96,7 @@ npm run agent:build</pre>
 }</pre>
 <p>The same check runs without an agent, for n8n, cron or CI. Exit code 1 on a fail, so a pipeline can stop the import:</p>
 <div class="code-head"><button type="button" class="ghost small" data-copy="cmd-check">Copy command</button></div>
-<pre class="code small" id="cmd-check">node dist-agent/sift-mcp.mjs check nationals.csv --rules rules.contacts.json --history runs.jsonl</pre>
+<pre class="code small" id="cmd-check">npx @heyife/siftdata check nationals.csv --rules rules.contacts.json --history runs.jsonl</pre>
 <p class="quiet">Point it at a warehouse table with --source and run it on a schedule to watch the source, not just one export.</p>
 
 <h2 id="reads">What Sift reads</h2>
@@ -113,8 +109,8 @@ npm run agent:build</pre>
 <p>A live database is the one thing Sift reaches over the network, so it is off until you turn it on. Keep the connection string in Sift's MCP config; the agent only sees its name.</p>
 <div class="code-head"><button type="button" class="ghost small" data-copy="cmd-db">Copy config</button></div>
 <pre class="code small" id="cmd-db">"sift": {
-  "command": "node",
-  "args": ["/path/to/sift/dist-agent/sift-mcp.mjs"],
+  "command": "npx",
+  "args": ["-y", "@heyife/siftdata"],
   "env": {
     "SIFT_ALLOW_DATABASES": "1",
     "CRM_DB": "postgres://readonly_user:password@host:5432/crm"
