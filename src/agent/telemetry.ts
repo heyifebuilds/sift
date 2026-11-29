@@ -18,9 +18,9 @@
 
 import { randomUUID } from "node:crypto";
 
-/** The shipping switch. While false, nothing is ever sent, even with
- * SIFT_TELEMETRY=1. Flip to true once the privacy wording is approved. */
-export const PING_SHIPPED = false;
+/** The shipping switch. Shipped in 0.7.2: still off unless the person sets
+ * SIFT_TELEMETRY=1 (see telemetryOn). */
+export const PING_SHIPPED = true;
 
 const ENDPOINT = "https://eu.i.posthog.com/i/v0/e/";
 /** The site's public PostHog key (project 207869). It already ships in the site's page code. */
