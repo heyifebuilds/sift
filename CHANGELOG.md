@@ -7,6 +7,25 @@ separately in plain Python, so each version lists its test count.
 
 Sift is MIT licensed. See [LICENSE](LICENSE).
 
+## Unreleased
+
+The gaps the audit runs found, fixed before Sift's first run on real data.
+
+- **Every flagged row.** Dry runs count flagged rows by reason. With
+  `flaggedFile` a dry run writes all of them (row, record_id, reason) to a
+  CSV for review, not just the first 50.
+- **No rules file, no fix.** A dry run or apply refuses without a rules file
+  that sets a share-of-rows limit.
+- **Real moves told apart.** The status dry run marks each change as a real
+  `move`, a `cleared_invalid` value ("TBC to New") or a `filled_blank`.
+- **Customers as well as rows.** Each match check counts distinct customers
+  next to rows, says how keys were compared, and warns when a customer is on
+  several rows of the other file.
+- **What a field holds.** `sift_profile` with `topValues` lists each column's
+  most common values: only values on two or more rows, and personal fields
+  as counts only unless allowed.
+- 442 tests.
+
 ## 0.5.1, 29 Nov 2026
 
 For running Sift on real customer data at work.

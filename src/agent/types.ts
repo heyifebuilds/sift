@@ -79,4 +79,27 @@ export type ProfileResult = {
   formats: Record<string, FormatCount>;
   /** Columns named in rules.formats or key_fields that the file does not have. */
   missingColumns: string[];
+  /** The most common values per column, only when asked for (topValues). */
+  values?: Record<string, ColumnValues>;
+};
+
+/** Ask the profile for the most common values in some columns. */
+export type ValuesRequest = {
+  /** How many values to show per column, 1 to 20. */
+  topValues: number;
+  /** Which columns. Default: every column. */
+  columns?: string[];
+  /** Show personal fields (email, phone, names, addresses) too. Only when the person agreed. */
+  allowPersonalFields?: boolean;
+};
+
+export type ColumnValues = {
+  /** Distinct non-blank values. */
+  distinct: number;
+  /** Distinct values on one row only. Never shown, so no single record's value leaves the file. */
+  onlyOnce: number;
+  /** The most common values on two or more rows, most first, then in byte order. Long values cut at 60 characters. */
+  top: Array<{ value: string; rows: number }>;
+  /** Why values were not shown, for a personal field. */
+  withheld?: string;
 };

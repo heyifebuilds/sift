@@ -64,13 +64,13 @@ rest are in [test-data/ANSWERS.md](https://github.com/heyifebuilds/sift/blob/mai
 
 | Tool | Gives back | Writes files |
 | --- | --- | --- |
-| `sift_profile` | Rows, columns, blanks, values not in standard form | No |
+| `sift_profile` | Rows, columns, blanks, values not in standard form, and on request the most common values in each column | No |
 | `sift_count` | Duplicates (exact and trimmed/lowercased), blank key fields, values not on an allowed list | No |
-| `sift_match` | Matched, left only, right only, match rate, and counts, sums, averages and days between two dates for checks across the join | No |
+| `sift_match` | Matched, left only, right only, match rate, and rows, customers, sums, averages and days between two dates for checks across the join | No |
 | `sift_prepare_import` | Rows to hold back before an import, with a reason each, and optional ready and held files | Only when asked |
 | `sift_check` | Pass or fail against the rules file's limits, and what moved since the last run | Only a history file, when asked |
 | `sift_sample` | A repeatable sample of customers, traced through every file: found, missing, and the fields you name | Only when asked |
-| `sift_fix_dry_run` | What a fix would change and why rows are flagged, plus a dry run ID. Fixes: phone, email, postcode, company_name, mark_duplicates, status, fill_id | No |
+| `sift_fix_dry_run` | What a fix would change, how many rows each reason flagged, and a dry run ID. Fixes: phone, email, postcode, company_name, mark_duplicates, status, fill_id | Only the flagged-rows file, when asked |
 | `sift_fix_apply` | The new file's path, a receipt ID and a changes-only file, or why it stopped | A new copy, a receipt and a changes-only file |
 | `sift_fix_undo` | The restored file's path and whether it matches the original | A restored copy |
 | `sift_check_landed` | After an import, which changes reached the CRM, by record ID | No |
@@ -78,6 +78,23 @@ rest are in [test-data/ANSWERS.md](https://github.com/heyifebuilds/sift/blob/mai
 
 Every tool takes file paths or a database table, never rows. Results are
 counts, flagged row IDs, file paths and receipt IDs.
+
+### Reading the numbers right
+
+- **Rows or customers.** A customer can sit on several rows. Each match check
+  gives `count` (rows) and `customers` (distinct IDs), and says so when they
+  differ. Quote customers when you mean customers.
+- **How keys were compared.** The match result says whether keys were
+  compared exactly or trimmed and lowercased first (`keysNormalised`, and a
+  note in plain English).
+- **A key on several rows of the other file.** A condition on the other file
+  holds if any one of that customer's rows meets it. When that can happen,
+  the check says how many customers it applies to (`otherSideRepeats`).
+- **What a field holds.** `sift_profile` with `topValues` lists the most
+  common values in each column, with row counts. It only shows values found
+  on two or more rows, so no single record's value leaves the file, and
+  personal fields (email, phone, names, addresses) show counts only unless
+  the person allows them.
 
 ## What Sift reads
 
@@ -241,6 +258,9 @@ change reached the CRM. Both need a second rules file, passed as `fixRules`.
 - **status** sets each record's status from rules you agree once, written in
   the same conditions as `sift_match`, first rule that fits wins. Records no
   rule fits, or with no matching account, are flagged and left as they are.
+  The dry run says what kind each change is: a real `move` between stages
+  ("Active to Lost"), a `cleared_invalid` value that was never a stage ("TBC
+  to New"), or a `filled_blank`, so a sales team can see the real moves.
   See [status.sample.json](https://github.com/heyifebuilds/sift/blob/main/status.sample.json).
 - **fill_id** fills a blank customer ID by matching another field, such as
   email, to a file that has the ID. It only ever fills blanks, and flags a
@@ -265,6 +285,13 @@ month's number can be compared later. Definitions:
 
 ## Guardrails
 
+- **No rules file, no fix.** A dry run or apply needs a rules file that sets a
+  share-of-rows limit (`stop_if_share_of_rows_changed_over`). Without one it
+  refuses, because no guardrail would apply.
+- **Every flagged row is a decision for you.** A dry run counts flagged rows
+  by reason and shows the first 50. Pass `flaggedFile` and it writes all of
+  them (row, record_id, reason) to a CSV you can review. That is the only
+  file a dry run writes.
 - **The first run is report only.** Apply needs the `dryRunId` from a dry run of
   the same file. If the file changed since, apply stops.
 - **Share of rows changed.** The sample rules stop any fix that would change

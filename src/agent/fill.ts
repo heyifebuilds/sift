@@ -4,7 +4,7 @@ import { isBlank } from "../lib/normalize";
 import { encodeCell } from "./csvspans";
 import {
   applyPlanned, guardrailMessage, loadCsvExact as load, pct, sha256,
-  type ApplyOptions, type ApplyResult, type Loaded, type PlannedChange, type PlannedFlag,
+  flaggedOut, type ApplyOptions, type ApplyResult, type DryRunOptions, type FlaggedOut, type Loaded, type PlannedChange, type PlannedFlag,
 } from "./fix";
 import { readCsvFile, requireColumn } from "./read";
 import type { Rules } from "./types";
@@ -156,20 +156,17 @@ export type FillDryRunResult = {
   shareChangedPct: string;
   guardrail: { limit: number | null; wouldStop: boolean; message: string | null };
   flagReasons: Record<string, number>;
-  /** Rows that need a person, by row number and row ID. Capped at 50. */
-  flaggedRows: PlannedFlag[];
-  flaggedRowsTruncated: boolean;
-  filesWritten: [];
-};
+} & FlaggedOut;
 
-export function dryRunFill(path: string, fillRulesPath: string, rules: Rules = {}): FillDryRunResult {
+export function dryRunFill(path: string, fillRulesPath: string, rules: Rules = {}, options: DryRunOptions = {}): FillDryRunResult {
   const file = load(path);
   const fr = loadFillRules(fillRulesPath);
   const p = planFill(file, fr, rules);
   const wouldStop = p.limit !== null && p.share > p.limit;
+  const dryRunId = fillDryRunId(file, fr);
   return {
     status: "dry_run",
-    dryRunId: fillDryRunId(file, fr),
+    dryRunId,
     file: file.path,
     fix: "fill_id",
     column: p.column,
@@ -182,9 +179,7 @@ export function dryRunFill(path: string, fillRulesPath: string, rules: Rules = {
     shareChangedPct: pct(p.share),
     guardrail: { limit: p.limit, wouldStop, message: wouldStop ? guardrailMessage(p.share, p.limit!) : null },
     flagReasons: p.flagReasons,
-    flaggedRows: p.flags.slice(0, 50),
-    flaggedRowsTruncated: p.flags.length > 50,
-    filesWritten: [],
+    ...flaggedOut(file.path, "fill_id", dryRunId, p.flags, options),
   };
 }
 
