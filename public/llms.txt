@@ -71,6 +71,7 @@ For people who would rather approve each change themselves. Runs entirely in the
 - Why your AI agent should not clean a big CSV by itself: https://siftdata.app/why-your-agent-shouldnt-clean-a-big-csv/
 - Let an AI agent work on a customer CSV without seeing the rows: https://siftdata.app/ai-agent-customer-csv-without-seeing-rows/
 - ChatGPT gave the wrong count from my CSV, how to check it (rows vs distinct emails vs customers): https://siftdata.app/check-ai-csv-count/
+- My CSV is too big for ChatGPT, Claude or Gemini (upload limits, and cleaning or counting it locally instead): https://siftdata.app/csv-too-big-for-chatgpt/
 
 ## Guides
 
@@ -79,6 +80,12 @@ All guides: https://siftdata.app/guides/
 - Step-by-step: clean a CSV and get it import-ready: https://siftdata.app/guide/
 - Clean a CSV for HubSpot / Salesforce / Pipedrive / Zoho CRM / Dynamics 365: https://siftdata.app/how-to-clean-a-csv-for-hubspot/ (and sibling pages per CRM)
 - Excel ruined your CSV (leading zeros, scientific notation, dates, mojibake): https://siftdata.app/excel-ruined-my-csv/
+- Contact export too big for Excel (over 1,048,576 rows), cleaning it in Large file mode: https://siftdata.app/contact-export-too-big-for-excel/
+- CSV opens in one column in Excel (semicolon vs comma separators): https://siftdata.app/csv-opens-in-one-column/
+- Fix garbled accents in a CSV (Ã© instead of é, mojibake): https://siftdata.app/fix-garbled-accents-csv/
+- Clean up data in Excel without formulas (Flash Fill, Text to Columns, Remove Duplicates, or Sift): https://siftdata.app/clean-excel-data-without-formulas/
+- Fix ALL CAPS contact names before importing (and where title-casing goes wrong): https://siftdata.app/fix-all-caps-names/
+- GoHighLevel "Could not parse the phone number" on CSV import: https://siftdata.app/gohighlevel-could-not-parse-phone/
 - Cleaning a contact list in Excel vs Sift: https://siftdata.app/sift-vs-excel/
 - Find which emails in one list are already in another (compare two lists, free, nothing uploaded): https://siftdata.app/emails-already-in-another-list/
 - Should you paste your contact list into ChatGPT to clean it: https://siftdata.app/chatgpt-csv-cleaning/

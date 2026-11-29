@@ -1,0 +1,182 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <meta name="theme-color" content="#0a0a0a" />
+    <title>Fix ALL CAPS contact names before a CRM import (Excel, HubSpot, or free in your browser)</title>
+    <meta name="description" content="Turn JOHN SMITH into John Smith before you import. The Excel PROPER way and why it breaks McDonald and VP of Sales, what HubSpot can and can&#x27;t do, and a free in-browser fix that keeps acronyms and O&#x27;Brien. Nothing uploaded." />
+    <link rel="canonical" href="https://siftdata.app/fix-all-caps-names/" />
+    <meta name="robots" content="index, follow, max-snippet:-1" />
+    <meta property="og:type" content="article" />
+    <meta property="og:url" content="https://siftdata.app/fix-all-caps-names/" />
+    <meta property="og:title" content="Fix ALL CAPS contact names before importing" />
+    <meta property="og:description" content="JOHN SMITH to John Smith before a CRM import. PROPER, HubSpot&#x27;s option, a free in-browser fix, and the names no tool can guess. Nothing uploaded." />
+    <link rel="stylesheet" href="/site.css" />
+    <link rel="stylesheet" href="/page.css" />
+    <link rel="icon" href="/favicon.ico" sizes="any" />
+    <link rel="icon" type="image/svg+xml" href="/favicon.svg" />
+    <link rel="apple-touch-icon" sizes="180x180" href="/apple-touch-icon.png" />
+    <link rel="manifest" href="/site.webmanifest" />
+    <meta property="og:image" content="https://siftdata.app/og-image.png" />
+    <meta name="twitter:card" content="summary_large_image" />
+    <meta name="twitter:image" content="https://siftdata.app/og-image.png" />
+    <script type="application/ld+json">{"@context": "https://schema.org", "@graph": [{"@type": "Article", "headline": "My contact names are in ALL CAPS. How do I fix them before importing?", "description": "Turn JOHN SMITH into John Smith before you import. The Excel PROPER way and why it breaks McDonald and VP of Sales, what HubSpot can and can't do, and a free in-browser fix that keeps acronyms and O'Brien. Nothing uploaded.", "url": "https://siftdata.app/fix-all-caps-names/", "dateModified": "2026-11-29", "author": {"@type": "Person", "name": "Michael Ukaegbu", "url": "https://www.linkedin.com/in/michael-ukaegbu/", "sameAs": ["https://www.linkedin.com/in/michael-ukaegbu/", "https://x.com/heyife_", "https://github.com/heyifebuilds"]}, "about": {"@type": "SoftwareApplication", "name": "Sift", "url": "https://siftdata.app/", "codeRepository": "https://github.com/heyifebuilds/sift"}}, {"@type": "FAQPage", "mainEntity": [{"@type": "Question", "name": "How do I change ALL CAPS names to proper case in Excel?", "acceptedAnswer": {"@type": "Answer", "text": "Excel has no Change Case button. Add a helper column with =PROPER(A2), fill it down, copy it, paste it back as values over the original names, then delete the helper column. PROPER capitalizes the first letter of each word and lowercases everything else, so check names like McDonald and job titles like VP of Sales afterwards."}}, {"@type": "Question", "name": "Can HubSpot fix the capitalization of contact names?", "acceptedAnswer": {"@type": "Answer", "text": "HubSpot's tool for this is the Format data workflow action. It can change a property to title case, but it needs Data Hub Professional or Enterprise, it runs on records already in HubSpot, and it lowercases every letter after the first, so McDonald becomes Mcdonald. Fixing the file before you import is simpler."}}, {"@type": "Question", "name": "Why does MCDONALD become Mcdonald?", "acceptedAnswer": {"@type": "Answer", "text": "Because in an all-caps name there is nothing to say where the second capital goes. MCDONALD could be McDonald or Mcdonald, and MACDONALD could be MacDonald or Macdonald. Sift, Excel and HubSpot all produce Mcdonald from MCDONALD. Sift does keep a name that is already written McDonald as it is."}}, {"@type": "Question", "name": "Is it safe to fix contact names in an online tool?", "acceptedAnswer": {"@type": "Answer", "text": "With Sift, the file is processed in your browser and nothing is uploaded. You can check by disconnecting from the internet after the page loads: the cleaning still works."}}]}]}</script>
+  </head>
+  <body>
+    <div class="wrap">
+      <header class="hdr">
+<a class="logo" href="/" aria-label="Sift home"><svg class="sm" viewBox="80 80 300 140" role="img" aria-label="Sift" shape-rendering="crispEdges"><g class="sw" fill="#ecebe6"><rect x="100" y="120" width="60" height="20"/><rect x="80" y="140" width="20" height="20"/><rect x="100" y="160" width="40" height="20"/><rect x="140" y="180" width="20" height="20"/><rect x="80" y="200" width="60" height="20"/><rect x="180" y="120" width="20" height="100"/><rect x="260" y="80" width="40" height="20"/><rect x="240" y="100" width="20" height="20"/><rect x="220" y="120" width="80" height="20"/><rect x="240" y="140" width="20" height="80"/><rect x="340" y="100" width="20" height="20"/><rect x="320" y="120" width="60" height="20"/><rect x="340" y="140" width="20" height="60"/><rect x="340" y="200" width="40" height="20"/><g class="sd" fill="#ff7a45"><rect x="180" y="80" width="20" height="20"/></g></g></svg></a>
+<nav class="hdr-nav" aria-label="Main"><a class="navl" href="/docs/">Docs</a><a class="navl" href="/proof/">Proof</a><a class="navl" href="/guides/">Guides</a><a class="navl" href="https://github.com/heyifebuilds/sift">GitHub ↗</a></nav>
+<a class="hdr-cta" href="/app/">Open cleaner</a>
+</header>
+
+      <p class="eyebrow">Format fields for import</p>
+      <h1>My contact names are in ALL CAPS. How do I fix them before importing?</h1>
+      <p class="lede">
+        Convert them to title case in the file before you import, so JOHN SMITH lands in your CRM as
+        John Smith. Use a tool that keeps acronyms like VP and LLC in capitals and capitalizes after
+        an apostrophe, so O'BRIEN becomes O'Brien. Excel's PROPER function gets you most of the way.
+        Sift does it in your browser with nothing uploaded, and shows you the changes before it
+        makes them. No tool can tell that MCDONALD should be McDonald, so check those by hand.
+      </p>
+      <p><a class="btn primary cta" href="/app/">Fix the casing in Sift, free →</a></p>
+
+      <h2>The Excel way</h2>
+      <p>
+        Excel has no Change Case button. Microsoft's own answer is the <code>PROPER</code> function:
+      </p>
+      <ol>
+        <li><strong>Add a helper column</strong> next to the names.</li>
+        <li><strong>Type <code>=PROPER(A2)</code></strong> in its first cell (A being the name column)
+          and fill it down.</li>
+        <li><strong>Copy the helper column and paste it as values</strong> over the original names, so
+          you keep the text and not the formula.</li>
+        <li><strong>Delete the helper column</strong> and save.</li>
+      </ol>
+      <p>
+        <code>PROPER</code> capitalizes the first letter of each word, and any letter after a character
+        that is not a letter, then lowercases everything else. That handles JOHN SMITH and O'BRIEN.
+        It also lowercases capitals you wanted to keep: a name already written McDonald becomes
+        Mcdonald, and VP OF SALES becomes Vp Of Sales. Power Query's Capitalize Each Word also
+        lowercases every letter after the first.
+      </p>
+      <p>
+        If you import into HubSpot, its tool for this is the Format data workflow action, which can
+        set a property to title case. It needs Data Hub Professional or Enterprise, it runs on records
+        that are already in HubSpot, and it also lowercases every letter after the first. Fixing the
+        file before the import is usually simpler.
+      </p>
+
+      <h2>What Sift's casing fix does</h2>
+      <p>
+        These are real outputs of Sift's title-case function, run on each value as written:
+      </p>
+      <div class="ba">
+        <div class="ba-row ba-head"><span>In your file</span><span></span><span>After Sift</span></div>
+        <div class="ba-row"><span class="ba-before">JOHN SMITH</span><span class="ba-arrow">→</span><span class="ba-after">John Smith</span></div>
+        <div class="ba-row"><span class="ba-before">SINEAD O'BRIEN</span><span class="ba-arrow">→</span><span class="ba-after">Sinead O'Brien</span></div>
+        <div class="ba-row"><span class="ba-before">ANNE-MARIE</span><span class="ba-arrow">→</span><span class="ba-after">Anne-Marie</span></div>
+        <div class="ba-row"><span class="ba-before">MARCO DE LA CRUZ</span><span class="ba-arrow">→</span><span class="ba-after">Marco de la Cruz</span></div>
+        <div class="ba-row"><span class="ba-before">LUDWIG VAN BEETHOVEN</span><span class="ba-arrow">→</span><span class="ba-after">Ludwig van Beethoven</span></div>
+        <div class="ba-row"><span class="ba-before">JOSÉ ÁLVAREZ</span><span class="ba-arrow">→</span><span class="ba-after">José Álvarez</span></div>
+        <div class="ba-row"><span class="ba-before">jOHN sMITH</span><span class="ba-arrow">→</span><span class="ba-after">John Smith</span></div>
+        <div class="ba-row"><span class="ba-before">McDonald</span><span class="ba-arrow">→</span><span class="ba-after">McDonald (kept as written)</span></div>
+        <div class="ba-row"><span class="ba-before">VP OF SALES</span><span class="ba-arrow">→</span><span class="ba-after">VP of Sales</span></div>
+        <div class="ba-row"><span class="ba-before">SEXTON-OWENS LLC</span><span class="ba-arrow">→</span><span class="ba-after">Sexton-Owens LLC</span></div>
+      </div>
+      <p>
+        A name that already has deliberate mixed case, like McDonald or RevOps, is left alone. Small
+        connecting words such as de, la and van stay lowercase inside a name. Known acronyms such as
+        VP, CEO, HR and LLC stay in capitals.
+      </p>
+
+      <h2>Fix ALL CAPS names in Sift</h2>
+      <ol>
+        <li><strong>Load your file</strong> in the cleaner: CSV, TSV, or an Excel .xlsx or .xls file.
+          It is processed in your browser; nothing is uploaded.</li>
+        <li><strong>Open the Clean tab.</strong> If a name column is all uppercase, Sift suggests
+          <strong>Standardise casing</strong> for it, with the note "Names are all uppercase. Set them
+          to Title Case." It also suggests it when the same value appears in different casings, such
+          as JOHN SMITH and John Smith.</li>
+        <li><strong>Tick the fix and read the preview.</strong> The "What changed" panel shows example
+          cells before and after. Nothing changes until you click <strong>Apply</strong>.</li>
+        <li><strong>Fix the few it got wrong.</strong> In the Reshape tab, <strong>Map values</strong>
+          lists a column's most common values. Type McDonald next to Mcdonald, and every matching cell
+          is rewritten.</li>
+        <li><strong>Export</strong> a CSV or .xlsx file. The change log lists every cell that changed,
+          with its value before and after.</li>
+      </ol>
+      <p>
+        If the emails are in capitals too, Sift suggests <strong>Lowercase emails</strong> for the
+        email column as a separate fix.
+      </p>
+
+      <div class="note">
+        Privacy note: your file is processed in your browser and nothing is uploaded. You can check by
+        disconnecting from the internet after the page loads: the cleaning still works.
+      </div>
+
+      <h2>What Sift can't fix</h2>
+      <p>
+        An all-caps name has lost the information about where its capitals go. These are real Sift
+        outputs that you may need to correct by hand:
+      </p>
+      <div class="ba">
+        <div class="ba-row ba-head"><span>In your file</span><span></span><span>After Sift</span></div>
+        <div class="ba-row"><span class="ba-before">MCDONALD</span><span class="ba-arrow">→</span><span class="ba-after">Mcdonald</span></div>
+        <div class="ba-row"><span class="ba-before">MCKENZIE</span><span class="ba-arrow">→</span><span class="ba-after">Mckenzie</span></div>
+        <div class="ba-row"><span class="ba-before">MACDONALD</span><span class="ba-arrow">→</span><span class="ba-after">Macdonald</span></div>
+        <div class="ba-row"><span class="ba-before">LEBLANC</span><span class="ba-arrow">→</span><span class="ba-after">Leblanc</span></div>
+        <div class="ba-row"><span class="ba-before">JOHN SMITH III</span><span class="ba-arrow">→</span><span class="ba-after">John Smith Iii</span></div>
+        <div class="ba-row"><span class="ba-before">LI WEI</span><span class="ba-arrow">→</span><span class="ba-after">LI Wei</span></div>
+        <div class="ba-row"><span class="ba-before">JO</span><span class="ba-arrow">→</span><span class="ba-after">JO</span></div>
+        <div class="ba-row"><span class="ba-before">DE LA CRUZ</span><span class="ba-arrow">→</span><span class="ba-after">DE la Cruz</span></div>
+        <div class="ba-row"><span class="ba-before">IBM</span><span class="ba-arrow">→</span><span class="ba-after">Ibm</span></div>
+      </div>
+      <ul>
+        <li><strong>Mc, Mac and other inner capitals.</strong> Sift does not guess them from all caps.
+          MCDONALD becomes Mcdonald. MACDONALD could be MacDonald or Macdonald, and only the person
+          knows which.</li>
+        <li><strong>Two-letter words stay in capitals.</strong> Sift treats any two-letter all-caps
+          word as an acronym, so short names such as JO, LI or NG are left as they are, and so is a
+          leading DE or DA.</li>
+        <li><strong>Roman numerals and three-letter acronyms</strong> that are not on Sift's list
+          get title-cased, so III becomes Iii and IBM becomes Ibm in an all-caps value.</li>
+        <li><strong>A column that is only partly in capitals.</strong> Sift suggests the casing fix
+          when a name column is entirely one case, or when the same value appears in different
+          casings. If most names are fine and a few unrelated ones are in caps, it may not suggest it.
+          Use Map values for those.</li>
+      </ul>
+      <p>
+        Map values shows the 60 most common values in a column, so it suits a handful of repeated
+        names. For a long tail of one-off surnames, sort the exported file and check the Mc and Mac
+        names by eye.
+      </p>
+
+      <section class="next-step" aria-label="Next step">
+      <p class="ns-k">Next step</p>
+      <p class="ns-t">Fix the casing before you import</p>
+      <p class="ns-v">Load your list, approve the casing fix, and review the changes before they are made. Nothing is uploaded.</p>
+      <p><a class="btn primary cta" href="/app/">Fix the casing in Sift →</a></p>
+      <p class="ns-alt quiet">Names in one column? <a href="/split-full-names/">Split them into first and last name</a> first.</p>
+      </section>
+
+      <h2>Related guides</h2>
+      <div class="related">
+        <a href="/split-full-names/">Split a full name into first and last name</a>
+        <a href="/how-to-clean-a-csv-for-hubspot/">Clean a CSV before importing into HubSpot</a>
+        <a href="/prepare-a-list-for-crm-import/">How to prepare a list for a CRM import</a>
+        <a href="/clean-excel-data-without-formulas/">Clean up data in Excel without formulas</a>
+        <a href="/guides/">All guides</a>
+      </div>
+
+
+      <footer class="foot">
+<a class="by" href="https://github.com/heyifebuilds" aria-label="By heyife on GitHub">by <svg class="hm" viewBox="80 80 520 180" role="img" aria-label="heyife" shape-rendering="crispEdges"><g class="lh" fill="#ecebe6"><rect x="80" y="80" width="20" height="20"/><rect x="80" y="100" width="20" height="20"/><rect x="80" y="120" width="60" height="20"/><rect x="80" y="140" width="20" height="20"/><rect x="140" y="140" width="20" height="20"/><rect x="80" y="160" width="20" height="20"/><rect x="140" y="160" width="20" height="20"/><rect x="80" y="180" width="20" height="20"/><rect x="140" y="180" width="20" height="20"/><rect x="80" y="200" width="20" height="20"/><rect x="140" y="200" width="20" height="20"/></g><g class="lo" fill="#ecebe6"><rect x="460" y="80" width="40" height="20"/><rect x="440" y="100" width="20" height="20"/><rect x="200" y="120" width="40" height="20"/><rect x="280" y="120" width="20" height="20"/><rect x="340" y="120" width="20" height="20"/><rect x="420" y="120" width="80" height="20"/><rect x="540" y="120" width="40" height="20"/><rect x="180" y="140" width="20" height="20"/><rect x="240" y="140" width="20" height="20"/><rect x="280" y="140" width="20" height="20"/><rect x="340" y="140" width="20" height="20"/><rect x="440" y="140" width="20" height="20"/><rect x="520" y="140" width="20" height="20"/><rect x="580" y="140" width="20" height="20"/><rect x="180" y="160" width="80" height="20"/><rect x="280" y="160" width="20" height="20"/><rect x="340" y="160" width="20" height="20"/><rect x="440" y="160" width="20" height="20"/><rect x="520" y="160" width="80" height="20"/><rect x="180" y="180" width="20" height="20"/><rect x="280" y="180" width="20" height="20"/><rect x="340" y="180" width="20" height="20"/><rect x="440" y="180" width="20" height="20"/><rect x="520" y="180" width="20" height="20"/><rect x="200" y="200" width="60" height="20"/><rect x="300" y="200" width="60" height="20"/><rect x="440" y="200" width="20" height="20"/><rect x="540" y="200" width="60" height="20"/><rect x="340" y="220" width="20" height="20"/><rect x="300" y="240" width="40" height="20"/></g><g class="li" fill="#ecebe6"><rect x="380" y="120" width="20" height="20"/><rect x="380" y="140" width="20" height="20"/><rect x="380" y="160" width="20" height="20"/><rect x="380" y="180" width="20" height="20"/><rect x="380" y="200" width="20" height="20"/><g class="ld" fill="#ff7a45"><rect x="380" y="80" width="20" height="20"/></g></g></svg></a>
+<span class="end"><span class="links"><a href="/llms.txt">llms.txt</a><a href="/privacy/">Privacy</a><a href="/terms/">Terms</a></span><span class="social"><a href="https://www.linkedin.com/in/michael-ukaegbu/" aria-label="LinkedIn" rel="me"><svg viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path d="M20.45 20.45h-3.55v-5.57c0-1.33-.03-3.04-1.85-3.04-1.85 0-2.14 1.45-2.14 2.94v5.67H9.35V9h3.41v1.56h.05c.48-.9 1.64-1.83 3.37-1.83 3.6 0 4.27 2.37 4.27 4.46v6.26ZM5.34 7.43a2.06 2.06 0 1 1 0-4.13 2.06 2.06 0 0 1 0 4.13ZM7.12 20.45H3.56V9h3.56v11.45ZM22.22 0H1.77C.79 0 0 .77 0 1.73v20.54C0 23.23.79 24 1.77 24h20.45c.98 0 1.78-.77 1.78-1.73V1.73C24 .77 23.2 0 22.22 0Z"/></svg></a><a href="https://x.com/heyife_" aria-label="X" rel="me"><svg viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path d="M18.9 1.15h3.68l-8.04 9.19L24 22.85h-7.41l-5.8-7.59-6.64 7.59H.47l8.6-9.83L0 1.15h7.59l5.24 6.93ZM17.61 20.64h2.04L6.49 3.24H4.3Z"/></svg></a><a href="https://github.com/heyifebuilds/sift" aria-label="GitHub"><svg viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path d="M12 .3a12 12 0 0 0-3.8 23.38c.6.12.82-.26.82-.57v-2.04c-3.34.72-4.04-1.61-4.04-1.61-.55-1.39-1.33-1.76-1.33-1.76-1.09-.74.08-.73.08-.73 1.2.08 1.84 1.24 1.84 1.24 1.07 1.83 2.81 1.3 3.5 1 .1-.78.42-1.31.76-1.61-2.67-.3-5.47-1.33-5.47-5.93 0-1.31.47-2.38 1.24-3.22-.14-.3-.54-1.52.1-3.18 0 0 1.01-.32 3.3 1.23a11.5 11.5 0 0 1 6 0c2.28-1.55 3.29-1.23 3.29-1.23.64 1.66.24 2.88.12 3.18a4.65 4.65 0 0 1 1.23 3.22c0 4.61-2.8 5.63-5.48 5.92.43.37.81 1.1.81 2.22v3.29c0 .32.21.69.82.57A12 12 0 0 0 12 .3Z"/></svg></a></span></span>
+</footer>
+    </div>
+    <script src="/site.js" defer></script>
+  </body>
+</html>
