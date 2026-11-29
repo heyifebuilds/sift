@@ -7,6 +7,30 @@ separately in plain Python, so each version lists its test count.
 
 Sift is MIT licensed. See [LICENSE](LICENSE).
 
+## 0.7.0, 29 Nov 2026
+
+Difference against a control: what email messages added, not just what
+changed after they started. Thirteen tools.
+
+- **`sift_control`** picks a control group. A customer is held out when the
+  SHA-256 of a seed and their ID, read as a fraction, is below the share, so
+  the same seed always gives the same group. It writes a one-column list for
+  the email tool and returns counts and a fingerprint, never IDs. With
+  `existing` it tops up an earlier list with new sign-ups and never moves
+  anyone. Warns on blank and repeated IDs.
+- **`sift_compare`** reads it over a window: the share who ordered, revenue or
+  orders per customer in each group, the difference with a 95% range (Newcombe's
+  for shares, Welch's for averages), and the same before the start to show
+  the groups began alike. With a send log it counts held-out customers who
+  were messaged anyway; they stay in the control. A range that includes zero
+  is said in words. Under 30 in a group, no range. An optional history file
+  keeps each read once.
+- **Unknown argument names are refused** in `sift_compare`'s file objects, so a
+  typo stops the call instead of changing the answer.
+- The range maths is checked against Newcombe's published examples, and every
+  number against a plain Python answer key on fake data with a planted difference.
+- 479 tests.
+
 ## 0.6.0, 29 Nov 2026
 
 The gaps the audit runs found, fixed before Sift's first run on real data.
