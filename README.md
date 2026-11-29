@@ -115,7 +115,7 @@ and is written in by `npm run npm:pack`.
 ## Licence
 
 MIT. What changed in each version is in [CHANGELOG.md](CHANGELOG.md).
-Part of [Constellations](https://heyife.io), a library of tools by heyife.
+Part of [Constellations](https://github.com/heyifebuilds), a library of tools by heyife.
 
 ## Security
 
