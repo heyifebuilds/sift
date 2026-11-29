@@ -12,9 +12,9 @@ Please give a reasonable time to fix it before you make it public.
 ## What Sift promises, and how it keeps them
 
 - **Your data stays on your machine.** Sift reads files from disk and runs
-  locally. It makes no AI calls and sends nothing anywhere. The one exception
-  is a live Postgres or MySQL source, which is off until the person running
-  Sift sets `SIFT_ALLOW_DATABASES=1`.
+  locally. It makes no AI calls and sends no data anywhere. The exceptions
+  are a live Postgres or MySQL source, which is off until the person running
+  Sift sets `SIFT_ALLOW_DATABASES=1`, and the usage ping below.
 - **Databases are read-only.** They are attached read-only, and a query must be
   a single SELECT. Connection strings come from environment variables, never
   from chat, and are kept out of error messages.
@@ -27,8 +27,12 @@ Please give a reasonable time to fix it before you make it public.
 - **Fixes never overwrite.** Every fix writes a new file, a receipt and a
   changes file next to the input (or in `SIFT_OUTPUT_DIR`), never over it,
   and undo is checked byte for byte.
-- **No telemetry.** The agent tool has no network code apart from the opt-in
-  database above. The website, siftdata.app, has cookieless usage analytics
+- **Telemetry is opt-in.** The agent tool makes no network calls apart from
+  the opt-in database above and a usage ping that is off unless
+  `SIFT_TELEMETRY=1` is set. The ping sends the tool's name, Sift's version,
+  whether the call worked, a row band and the agent's name to PostHog (EU),
+  never anything from files. `DO_NOT_TRACK=1` always turns it off. See
+  `src/agent/telemetry.ts`. The website, siftdata.app, has cookieless usage analytics
   that never include file contents.
 - **You choose when it changes.** Install lines pin a version. Each release
   is built from this repository by GitHub Actions with npm provenance, so npm

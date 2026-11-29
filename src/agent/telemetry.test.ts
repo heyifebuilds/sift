@@ -9,9 +9,14 @@ const tick = () => new Promise((r) => setImmediate(r));
 afterEach(() => { vi.restoreAllMocks(); setClient(undefined); });
 
 describe("turning it on and off", () => {
-  it("is not shipped yet, so nothing is ever sent, even when asked for", () => {
-    expect(PING_SHIPPED).toBe(false);
-    expect(telemetryOn({ SIFT_TELEMETRY: "1" })).toBe(false);
+  it("is shipped, but still off unless asked for", () => {
+    expect(PING_SHIPPED).toBe(true);
+    expect(telemetryOn({})).toBe(false);
+    expect(telemetryOn({ SIFT_TELEMETRY: "1" })).toBe(true);
+    expect(telemetryOn({ SIFT_TELEMETRY: "1", DO_NOT_TRACK: "1" })).toBe(false);
+  });
+  it("is off until shipped, even when asked for", () => {
+    expect(telemetryOn({ SIFT_TELEMETRY: "1" }, false)).toBe(false);
   });
   it("once shipped: off by default, on with SIFT_TELEMETRY=1, and DO_NOT_TRACK always wins", () => {
     expect(telemetryOn({}, true)).toBe(false);
@@ -68,16 +73,27 @@ describe("never in the way", () => {
     await tick();
     await tick();
   });
-  it("through the MCP server today: a tool call with SIFT_TELEMETRY=1 makes no network request", async () => {
-    const f = vi.spyOn(globalThis, "fetch");
+  it("through the MCP server: nothing is sent unless SIFT_TELEMETRY=1", async () => {
+    const f = vi.spyOn(globalThis, "fetch").mockResolvedValue(new Response("{}"));
+    const file = fileURLToPath(new URL("../../test-data/crm_companies.csv", import.meta.url));
+    const call = (id: number) => handleMessage({ jsonrpc: "2.0", id, method: "tools/call", params: { name: "sift_profile", arguments: { file } } }) as any;
+    handleMessage({ jsonrpc: "2.0", id: 0, method: "initialize", params: { clientInfo: { name: "test" } } });
+    expect(call(1).result.isError).toBe(false);
+    await tick();
+    expect(f).not.toHaveBeenCalled();
     process.env.SIFT_TELEMETRY = "1";
     try {
-      handleMessage({ jsonrpc: "2.0", id: 0, method: "initialize", params: { clientInfo: { name: "test" } } });
-      const file = fileURLToPath(new URL("../../test-data/crm_companies.csv", import.meta.url));
-      const r = handleMessage({ jsonrpc: "2.0", id: 1, method: "tools/call", params: { name: "sift_profile", arguments: { file } } }) as any;
-      expect(r.result.isError).toBe(false);
+      expect(call(2).result.isError).toBe(false);
       await tick();
-      expect(f).not.toHaveBeenCalled();
+      expect(f).toHaveBeenCalledTimes(1);
+      const [url, init] = f.mock.calls[0] as [string, RequestInit];
+      expect(url).toBe("https://eu.i.posthog.com/i/v0/e/");
+      const body = JSON.parse(String(init.body));
+      expect(body.event).toBe("agent_tool_call");
+      expect(Object.keys(body.properties).sort()).toEqual(["$geoip_disable", "$lib", "$process_person_profile", "client", "ok", "rows", "tool", "version"]);
+      expect(body.properties.tool).toBe("sift_profile");
+      expect(body.properties.client).toBe("test");
+      expect(JSON.stringify(body)).not.toContain("crm_companies");
     } finally {
       delete process.env.SIFT_TELEMETRY;
     }

@@ -30,7 +30,7 @@
       "@type": "WebPage",
       "name": "Privacy policy",
       "url": "https://siftdata.app/privacy/",
-      "description": "Sift processes your spreadsheet files entirely in your browser and never uploads them, and Sift for agents runs on your own computer and sends nothing to us. The only personal data collected is feedback you choose to send, with your email so we can reply, plus anonymous usage analytics that never include file contents.",
+      "description": "Sift processes your spreadsheet files entirely in your browser and never uploads them, and Sift for agents runs on your own computer and sends us nothing unless you turn on its usage ping. The only personal data collected is feedback you choose to send, with your email so we can reply, plus anonymous usage analytics that never include file contents.",
       "isPartOf": { "@type": "WebSite", "name": "Sift", "url": "https://siftdata.app/" }
     }
     </script>
@@ -51,7 +51,7 @@
         choose to hand over: feedback you send us, with the email address you send it with, plus
         anonymous usage analytics that never include the
         contents of your files. Sift for agents, the version your AI agent runs on your own
-        computer, sends us nothing at all.
+        computer, sends us nothing unless you turn on its usage ping.
       </p>
 
       <div class="note">
@@ -77,8 +77,8 @@
       <p>
         Sift for agents is a program you run on your own computer, started by your AI agent (for
         example Claude Code). It reads files from your disk and writes its results there. It sends
-        nothing to us: it has no analytics, no telemetry and no network code, apart from a connection
-        to your own database if you turn one on, which goes straight to that database, read-only.
+        us nothing unless you turn on its usage ping, apart from a connection to your own database
+        if you turn one on, which goes straight to that database, read-only.
       </p>
       <ul>
         <li>We never see the files it reads, the numbers it works out, or the files it writes.</li>
@@ -91,6 +91,12 @@
         <li>Its receipts and changes files hold real values from your data and stay on your
           machine. You can keep values out of receipts, keep every file in one folder, and delete
           them when a job is done. See <a href="/docs/#files">Files Sift writes</a>.</li>
+        <li>The usage ping is off unless you set <code>SIFT_TELEMETRY=1</code>. When on, each
+          tool call sends PostHog (EU) the tool's name, Sift's version, whether it worked, the row
+          count in a band and your agent's name, with a random id that is new each time Sift starts.
+          It never includes your files, their names or anything in them. PostHog sees the network
+          address the request comes from, as any server does. <code>DO_NOT_TRACK=1</code> or
+          <code>SIFT_TELEMETRY=0</code> turns it off.</li>
         <li>Installing it downloads the package from npm, which sees that request as it does for any
           package. We get npm's public download counts, never who installed it.</li>
       </ul>
@@ -155,8 +161,8 @@
       <p>
         The third-party services we rely on, none of which ever receive your file contents, are: the
         site host (Vercel), cookieless product analytics hosted in the EU (PostHog), our database
-        (Supabase), our record tool (Airtable), and an instant notification service (Telegram). None
-        of them is involved in Sift for agents. Which of them touches your data depends on what you do:
+        (Supabase), our record tool (Airtable), and an instant notification service (Telegram). Only
+        PostHog is involved in Sift for agents, and only if you turn on its usage ping. Which of them touches your data depends on what you do:
       </p>
       <ul>
         <li>If you <strong>send feedback</strong>, your note and email are stored in Supabase, which
