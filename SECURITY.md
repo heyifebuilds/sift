@@ -31,8 +31,9 @@ Please give a reasonable time to fix it before you make it public.
   database above. The website, siftdata.app, has cookieless usage analytics
   that never include file contents.
 - **You choose when it changes.** Install lines pin a version. Each release
-  is built and published from this repository by GitHub Actions with npm
-  provenance, so npm shows the commit it came from, and
+  is built from this repository by GitHub Actions with npm provenance, so npm
+  shows the commit it came from. The workflow can only stage a version; it
+  goes live when the maintainer approves it with two-step sign-in. And
   [CHANGELOG.md](CHANGELOG.md) says what changed.
 
 ## What to keep safe yourself

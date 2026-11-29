@@ -35,7 +35,7 @@ Formats and scale: profile, count and match read CSV, TSV, Excel, JSON, JSON Lin
 Command line, no agent needed: npx @heyife/siftdata@0.5.1 check <file> --rules <rules.json> [--history runs.jsonl]; exit code 0 pass, 1 fail, 2 could not run. For n8n, cron or CI.
 
 Install: add {"command": "npx", "args": ["-y", "@heyife/siftdata@0.5.1"]} as an MCP server (npm package @heyife/siftdata, Node 18 or newer). Or from source: clone the repo, npm install, npm run agent:build, and run dist-agent/sift-mcp.mjs. Built and tested with Claude Code; other MCP clients should work. Full steps: https://siftdata.app/docs.md
-The version in the install line is pinned, so Sift only changes when the person changes it. Releases are published from the GitHub repository by GitHub Actions with npm provenance.
+The version in the install line is pinned, so Sift only changes when the person changes it. Releases are built from the GitHub repository by GitHub Actions with npm provenance, and go live only after the maintainer approves them with two-step sign-in.
 
 Files and privacy: fixes, imports and samples write new files next to the input, or in one folder set by SIFT_OUTPUT_DIR (or outputDir on a call). SIFT_MASK_RECEIPTS=1 (or maskReceipt on a fix) keeps values out of receipts: salted hashes instead; the landed check still works, undo then needs the original. `siftdata clean <folder>` lists Sift's files, and deletes them with --yes. The agent tool has no telemetry and no network code apart from an opted-in database. The agent's own file tools can still open an export; in Claude Code, deny Read on the exports folder.
 
