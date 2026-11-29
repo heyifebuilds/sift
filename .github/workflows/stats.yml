@@ -26,10 +26,9 @@ jobs:
   snapshot:
     runs-on: ubuntu-latest
     steps:
+      # A full checkout: a sparse one would also hide history.json in the
+      # stats-data worktree, so each run would start from nothing.
       - uses: actions/checkout@d23441a48e516b6c34aea4fa41551a30e30af803 # v6.1.0
-        with:
-          sparse-checkout: scripts/stats-snapshot.mjs
-          sparse-checkout-cone-mode: false
       - uses: actions/setup-node@249970729cb0ef3589644e2896645e5dc5ba9c38 # v6.5.0
         with:
           node-version: 24
