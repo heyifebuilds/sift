@@ -1,6 +1,1 @@
-<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 64 64" width="64" height="64">
-  <rect width="64" height="64" rx="14" fill="#0a0a0a"></rect>
-  <rect x="15" y="17" width="34" height="7" rx="3.5" fill="#fafafa"></rect>
-  <rect x="15" y="28.5" width="34" height="7" rx="3.5" fill="#fafafa"></rect>
-  <rect x="15" y="40" width="34" height="7" rx="3.5" fill="#fafafa"></rect>
-</svg>
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 512 512" shape-rendering="crispEdges"><rect width="512" height="512" rx="96" fill="#0b0b0c" shape-rendering="auto"/><rect x="144" y="172" width="56" height="56" fill="#ecebe6"/><rect x="200" y="172" width="56" height="56" fill="#ecebe6"/><rect x="256" y="172" width="56" height="56" fill="#ecebe6"/><rect x="88" y="228" width="56" height="56" fill="#ecebe6"/><rect x="144" y="284" width="56" height="56" fill="#ecebe6"/><rect x="200" y="284" width="56" height="56" fill="#ecebe6"/><rect x="256" y="340" width="56" height="56" fill="#ecebe6"/><rect x="88" y="396" width="56" height="56" fill="#ecebe6"/><rect x="144" y="396" width="56" height="56" fill="#ecebe6"/><rect x="200" y="396" width="56" height="56" fill="#ecebe6"/><rect x="368" y="172" width="56" height="56" fill="#ecebe6"/><rect x="368" y="228" width="56" height="56" fill="#ecebe6"/><rect x="368" y="284" width="56" height="56" fill="#ecebe6"/><rect x="368" y="340" width="56" height="56" fill="#ecebe6"/><rect x="368" y="396" width="56" height="56" fill="#ecebe6"/><rect x="368" y="60" width="56" height="56" fill="#ff7a45"/></svg>

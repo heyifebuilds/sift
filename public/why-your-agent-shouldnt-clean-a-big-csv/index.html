@@ -1,0 +1,79 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="theme-color" content="#0b0b0c">
+<title>Why your AI agent should not clean a big CSV by itself | Sift</title>
+<meta name="description" content="Claude is good at deciding what to check and what the numbers mean. Counting and changing thousands of customer rows by reading them is a different job. When to let it, and when to hand it to a tool.">
+<link rel="canonical" href="https://siftdata.app/why-your-agent-shouldnt-clean-a-big-csv/">
+<meta name="robots" content="index, follow, max-snippet:-1, max-image-preview:large">
+<link rel="icon" href="/favicon.ico" sizes="any">
+<link rel="icon" type="image/svg+xml" href="/favicon.svg">
+<link rel="apple-touch-icon" sizes="180x180" href="/apple-touch-icon.png">
+<link rel="alternate" type="text/markdown" href="/docs.md" title="Sift docs for agents">
+<meta property="og:type" content="article">
+<meta property="og:site_name" content="Sift">
+<meta property="og:url" content="https://siftdata.app/why-your-agent-shouldnt-clean-a-big-csv/">
+<meta property="og:title" content="Why your AI agent should not clean a big CSV by itself | Sift">
+<meta property="og:description" content="Claude is good at deciding what to check and what the numbers mean. Counting and changing thousands of customer rows by reading them is a different job. When to let it, and when to hand it to a tool.">
+<meta property="og:image" content="https://siftdata.app/og-image.png">
+<meta name="twitter:card" content="summary_large_image">
+<link rel="preload" href="/fonts/archivo-latin-400-normal.woff2" as="font" type="font/woff2" crossorigin>
+<link rel="stylesheet" href="/site.css">
+<script type="application/ld+json">{"@context": "https://schema.org", "@graph": [{"@type": "Article", "headline": "Why your AI agent should not clean a big CSV by itself", "description": "Claude is good at deciding what to check and what the numbers mean. Counting and changing thousands of customer rows by reading them is a different job. When to let it, and when to hand it to a tool.", "url": "https://siftdata.app/why-your-agent-shouldnt-clean-a-big-csv/", "author": {"@type": "Person", "name": "Michael Ukaegbu", "url": "https://heyife.io"}, "about": {"@type": "SoftwareApplication", "name": "Sift", "url": "https://siftdata.app/", "codeRepository": "https://github.com/heyifebuilds/sift"}}, {"@type": "FAQPage", "mainEntity": [{"@type": "Question", "name": "Is this only for Claude?", "acceptedAnswer": {"@type": "Answer", "text": "Sift is built and tested with Claude Code. It is an MCP server, so other MCP clients should work."}}, {"@type": "Question", "name": "Does Sift use AI?", "acceptedAnswer": {"@type": "Answer", "text": "No. It runs tested rules on your machine. That is why the same file always gives the same answer."}}]}]}</script>
+</head>
+<body>
+<header class="hdr wrap">
+<a class="logo" href="/" aria-label="Sift home"><svg class="sm" viewBox="80 80 300 140" role="img" aria-label="Sift" shape-rendering="crispEdges"><g class="sw" fill="#ecebe6"><rect x="100" y="120" width="60" height="20"/><rect x="80" y="140" width="20" height="20"/><rect x="100" y="160" width="40" height="20"/><rect x="140" y="180" width="20" height="20"/><rect x="80" y="200" width="60" height="20"/><rect x="180" y="120" width="20" height="100"/><rect x="260" y="80" width="40" height="20"/><rect x="240" y="100" width="20" height="20"/><rect x="220" y="120" width="80" height="20"/><rect x="240" y="140" width="20" height="80"/><rect x="340" y="100" width="20" height="20"/><rect x="320" y="120" width="60" height="20"/><rect x="340" y="140" width="20" height="60"/><rect x="340" y="200" width="40" height="20"/><g class="sd" fill="#ff7a45"><rect x="180" y="80" width="20" height="20"/></g></g></svg></a>
+<nav class="hdr-nav" aria-label="Main"><a class="navl" href="/docs/">Docs</a><a class="navl" href="/proof/">Proof</a><a class="navl" href="/guides/" aria-current="page">Guides</a><a class="navl" href="https://github.com/heyifebuilds/sift">GitHub ↗</a></nav>
+<a class="hdr-cta" href="/app/">Open cleaner</a>
+</header>
+<main class="wrap">
+<p class="mono" style="margin: 32px 0 0"><a href="/guides/#agents" style="color: inherit; text-decoration: none">Guides</a> · For agents</p>
+<h1 style="margin-top: 12px">Why your AI agent should not clean a big CSV by itself</h1>
+<div class="byline mono"><span>Tools: any Sift tool</span><span>Works with Claude Code</span></div>
+<p class="lead">For twenty rows, let your agent do it. Past a few hundred, or once a number will be quoted to someone, or the data will be changed, give it a tool that counts and changes rows exactly.</p>
+
+<h2>Ask your agent</h2>
+<p class="quiet">With Sift connected (<a href="/docs/">setup takes three steps</a>), paste this and swap in your own paths.</p>
+<div class="code-head"><button type="button" class="ghost small" data-copy="prompt">Copy prompt</button></div>
+<p class="quote" id="prompt">Before you count or change anything in /path/to/file.csv yourself, use Sift. Use its tools for every count you report to me and every change to the data, and tell me the receipt ID for any change.</p>
+
+<h2>What Sift sends back</h2>
+<div class="panel">
+<div class="row"><span class="k wide">The count</span><span class="v">Agent alone: works it out from the rows, two runs can differ. With a tool: tested rules, same file, same number.</span></div>
+<div class="row"><span class="k wide">Your data</span><span class="v">Agent alone: every row goes through the model. With a tool: rows stay on your machine.</span></div>
+<div class="row"><span class="k wide">Big files</span><span class="v">Agent alone: more rows, more usage, more lost track. With a tool: a path costs the same at 50 or 50,000 rows.</span></div>
+<div class="row"><span class="k wide">Changes</span><span class="v">Agent alone: no record, no undo. With a tool: a dry run, a receipt, an exact undo.</span></div>
+</div>
+<p class="quiet" style="margin-top: 12px">This is the split Sift is built around: the agent decides, Sift does the exact part.</p>
+
+<h2>What to do next</h2>
+<ul class="plain">
+<li>Keep the agent for the thinking: which checks matter, what a number means, what to fix first.</li>
+<li>Hand off any count you will quote, any file over a few hundred rows, and any change to customer data.</li>
+<li>Ask for the receipt ID with every change, so you can show what changed and undo it.</li>
+</ul>
+
+<h2>Questions</h2>
+<div class="panel">
+<div class="row"><span class="v"><strong>Is this only for Claude?</strong><br>Sift is built and tested with Claude Code. It is an MCP server, so other MCP clients should work.</span></div>
+<div class="row"><span class="v"><strong>Does Sift use AI?</strong><br>No. It runs tested rules on your machine. That is why the same file always gives the same answer.</span></div>
+</div>
+
+<h2>More guides for agents</h2>
+<div class="cards">
+<a class="card" href="/audit-crm-export-with-ai-agent/"><span class="mono">Guide <span class="arr" aria-hidden="true">→</span></span><span class="v">Audit a CRM export with your agent</span></a>
+<a class="card" href="/find-active-accounts-not-ordering/"><span class="mono">Guide <span class="arr" aria-hidden="true">→</span></span><span class="v">Find Active accounts that stopped ordering</span></a>
+<a class="card" href="/stop-emailing-lost-and-unsubscribed-contacts/"><span class="mono">Guide <span class="arr" aria-hidden="true">→</span></span><span class="v">Check who you&#x27;re emailing that you shouldn&#x27;t</span></a>
+</div>
+
+<footer class="foot">
+<a class="by" href="https://heyife.io" aria-label="By heyife">by <svg class="hm" viewBox="80 80 520 180" role="img" aria-label="heyife" shape-rendering="crispEdges"><g class="lh" fill="#ecebe6"><rect x="80" y="80" width="20" height="20"/><rect x="80" y="100" width="20" height="20"/><rect x="80" y="120" width="60" height="20"/><rect x="80" y="140" width="20" height="20"/><rect x="140" y="140" width="20" height="20"/><rect x="80" y="160" width="20" height="20"/><rect x="140" y="160" width="20" height="20"/><rect x="80" y="180" width="20" height="20"/><rect x="140" y="180" width="20" height="20"/><rect x="80" y="200" width="20" height="20"/><rect x="140" y="200" width="20" height="20"/></g><g class="lo" fill="#ecebe6"><rect x="460" y="80" width="40" height="20"/><rect x="440" y="100" width="20" height="20"/><rect x="200" y="120" width="40" height="20"/><rect x="280" y="120" width="20" height="20"/><rect x="340" y="120" width="20" height="20"/><rect x="420" y="120" width="80" height="20"/><rect x="540" y="120" width="40" height="20"/><rect x="180" y="140" width="20" height="20"/><rect x="240" y="140" width="20" height="20"/><rect x="280" y="140" width="20" height="20"/><rect x="340" y="140" width="20" height="20"/><rect x="440" y="140" width="20" height="20"/><rect x="520" y="140" width="20" height="20"/><rect x="580" y="140" width="20" height="20"/><rect x="180" y="160" width="80" height="20"/><rect x="280" y="160" width="20" height="20"/><rect x="340" y="160" width="20" height="20"/><rect x="440" y="160" width="20" height="20"/><rect x="520" y="160" width="80" height="20"/><rect x="180" y="180" width="20" height="20"/><rect x="280" y="180" width="20" height="20"/><rect x="340" y="180" width="20" height="20"/><rect x="440" y="180" width="20" height="20"/><rect x="520" y="180" width="20" height="20"/><rect x="200" y="200" width="60" height="20"/><rect x="300" y="200" width="60" height="20"/><rect x="440" y="200" width="20" height="20"/><rect x="540" y="200" width="60" height="20"/><rect x="340" y="220" width="20" height="20"/><rect x="300" y="240" width="40" height="20"/></g><g class="li" fill="#ecebe6"><rect x="380" y="120" width="20" height="20"/><rect x="380" y="140" width="20" height="20"/><rect x="380" y="160" width="20" height="20"/><rect x="380" y="180" width="20" height="20"/><rect x="380" y="200" width="20" height="20"/><g class="ld" fill="#ff7a45"><rect x="380" y="80" width="20" height="20"/></g></g></svg></a>
+<span class="links"><a href="/docs/">Docs</a><a href="/proof/">Proof</a><a href="https://github.com/heyifebuilds/sift">GitHub</a><a href="/guides/">Guides</a><a href="/llms.txt">llms.txt</a><a href="/privacy/">Privacy</a><a href="/terms/">Terms</a></span>
+</footer>
+</main>
+<script src="/site.js" defer></script>
+</body>
+</html>

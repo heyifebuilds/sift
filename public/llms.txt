@@ -45,6 +45,16 @@ For people who would rather approve each change themselves. Runs entirely in the
 - No live CRM connection; it produces files you import.
 - No third-party enrichment, no upload, no account.
 
+## Guides for agents
+
+- Audit a CRM export with your AI agent, without pasting the data: https://siftdata.app/audit-crm-export-with-ai-agent/
+- Find Active accounts that stopped ordering: https://siftdata.app/find-active-accounts-not-ordering/
+- Check who you are emailing that you should not be: https://siftdata.app/stop-emailing-lost-and-unsubscribed-contacts/
+- Fix phone numbers with a receipt and an undo: https://siftdata.app/fix-phone-numbers-with-receipt-and-undo/
+- Write a rules file for your CRM: https://siftdata.app/write-a-rules-file-for-your-crm/
+- Put a number on revenue at stake from stalled accounts: https://siftdata.app/revenue-at-stake-stalled-accounts/
+- Why your AI agent should not clean a big CSV by itself: https://siftdata.app/why-your-agent-shouldnt-clean-a-big-csv/
+
 ## Guides
 
 All guides: https://siftdata.app/guides/
