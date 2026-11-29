@@ -229,7 +229,7 @@ slipping customer get a task. `sift_sample` picks them and does the following.
 - **For each customer and file:** found or missing, how many rows, and up to
   five values for each field you name. Missing is the finding: a won customer
   with no comms record was dropped.
-- **Personal fields stay out.** This is the one tool that returns values, so
+- **Personal fields stay out.** This is the one tool that returns values from single records, so
   it refuses email, phone, names and addresses unless you allow them.
 - **Evidence.** With `write`, the trace is saved as a CSV next to the file.
 
@@ -409,7 +409,7 @@ gone, so is its undo.
 
 - **Sift for agents: nothing.** No telemetry and no network code, apart from
   a live database you turn on yourself. Your agent gets counts and record
-  IDs, not rows. `sift_sample` is the one tool that returns values, and it
+  IDs, not rows. `sift_sample` is the one tool that returns values from single records, and it
   refuses personal fields unless you allow them.
 - **Your agent can still open files itself.** Sift never sends rows, but
   Claude has its own file tools and will open an export if asked. In Claude
