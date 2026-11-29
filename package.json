@@ -3,7 +3,7 @@
   "private": true,
   "version": "0.1.0",
   "type": "module",
-  "description": "Sift \u2014 a privacy-first spreadsheet cleaner. Audit your data, approve each fix, download a clean file. Nothing ever leaves your browser.",
+  "description": "Sift — a privacy-first spreadsheet cleaner. Audit your data, approve each fix, download a clean file. Nothing ever leaves your browser.",
   "scripts": {
     "dev": "vite",
     "build": "tsc -b && vite build",
@@ -22,7 +22,7 @@
     "posthog-js": "^1.392.0",
     "react": "^19.0.0",
     "react-dom": "^19.0.0",
-    "xlsx": "^0.18.5"
+    "xlsx": "https://cdn.sheetjs.com/xlsx-0.20.3/xlsx-0.20.3.tgz"
   },
   "devDependencies": {
     "@types/papaparse": "^5.3.14",
@@ -33,7 +33,7 @@
     "pdf-lib": "^1.17.1",
     "typescript": "^5.6.3",
     "vite": "^6.0.0",
-    "vitest": "^2.1.8"
+    "vitest": "^5.1.2"
   },
   "optionalDependencies": {
     "@duckdb/node-api": "^2.0.1-r.1"
