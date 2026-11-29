@@ -164,6 +164,7 @@ describe("one version everywhere", () => {
       expect(s, f).not.toMatch(/"-y",\s*"@heyife\/siftdata"/);
       expect(s, f).not.toMatch(/npx (-y )?@heyife\/siftdata\s/);
       for (const m of s.matchAll(/Latest release: (\d+\.\d+\.\d+)/g)) expect(m[1], f).toBe(version);
+      for (const m of s.matchAll(/pins a version \(`?@(\d+\.\d+\.\d+)/g)) expect(m[1], f).toBe(version);
     }
     expect(pinned).toBeGreaterThan(10);
   });
