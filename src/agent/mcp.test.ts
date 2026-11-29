@@ -155,3 +155,31 @@ describe("the other tools through MCP", () => {
     expect(readFileSync(u.restoredPath).equals(readFileSync(at("crm_companies.csv")))).toBe(true);
   });
 });
+
+describe("other formats and the DuckDB engine through MCP", () => {
+  it("profiles a Parquet file", async () => {
+    const reply = (await handleMessage({ jsonrpc: "2.0", id: 50, method: "tools/call", params: { name: "sift_profile", arguments: { file: at("formats/crm_companies.parquet"), rules: RULES } } })) as any;
+    expect(reply.result.isError).toBe(false);
+    expect(reply.result.structuredContent.rows).toBe(1200);
+    expect(reply.result.structuredContent.formats.phone.fixable).toBe(260);
+  });
+  it("counts with the DuckDB engine and says so", async () => {
+    const reply = (await handleMessage({ jsonrpc: "2.0", id: 51, method: "tools/call", params: { name: "sift_count", arguments: { file: at("crm_companies.csv"), rules: RULES, engine: "duckdb" } } })) as any;
+    const c = reply.result.structuredContent;
+    expect(c.engine).toBe("duckdb");
+    expect([c.duplicates.exact.duplicateRows, c.duplicates.normalised.duplicateRows, c.invalid.stage.invalid]).toEqual([27, 37, 9]);
+  });
+  it("matches an Excel file to a JSON file", async () => {
+    const reply = (await handleMessage({ jsonrpc: "2.0", id: 52, method: "tools/call", params: { name: "sift_match", arguments: {
+      left: { file: at("formats/crm_companies.xlsx"), key: "customer_id" },
+      right: { file: at("formats/product_accounts.json"), key: "account_id" },
+    } } })) as any;
+    const m = reply.result.structuredContent;
+    expect([m.matched, m.leftOnly, m.rightOnly, m.matchRatePct]).toEqual([1010, 41, 140, "96.1%"]);
+  });
+  it("refuses to fix a file that is not a CSV, and says why", async () => {
+    const reply = (await handleMessage({ jsonrpc: "2.0", id: 53, method: "tools/call", params: { name: "sift_fix_dry_run", arguments: { file: at("formats/crm_companies.xlsx"), fix: "phone", rules: RULES } } })) as any;
+    expect(reply.result.isError).toBe(true);
+    expect(reply.result.content[0].text).toMatch(/CSV/);
+  });
+});

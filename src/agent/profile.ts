@@ -1,6 +1,7 @@
 import { isBlank, isBlankToken, needsTrim } from "../lib/normalize";
 import { checkerFor } from "./formats";
-import { columnIndex, columnValues, readCsvFile } from "./read";
+import type { Dataset } from "../lib/types";
+import { columnIndex, columnValues, readTable, readTableSync } from "./read";
 import type { FormatCount, ProfileResult, Rules } from "./types";
 
 // Slice 1: look. Read a CSV and report rows, columns, blanks per column, and
@@ -8,7 +9,15 @@ import type { FormatCount, ProfileResult, Rules } from "./types";
 // returns a row.
 
 export function profileFile(path: string, rules: Rules = {}): ProfileResult {
-  const ds = readCsvFile(path);
+  return profileDataset(readTableSync(path), path, rules);
+}
+
+/** Any supported format, Parquet included. */
+export async function profileTable(path: string, rules: Rules = {}): Promise<ProfileResult> {
+  return profileDataset(await readTable(path), path, rules);
+}
+
+export function profileDataset(ds: Dataset, path: string, rules: Rules = {}): ProfileResult {
 
   const blanks: Record<string, number> = {};
   const blankTokens: Record<string, number> = {};

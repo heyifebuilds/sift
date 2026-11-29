@@ -1,5 +1,7 @@
 import { readFileSync } from "node:fs";
+import { extname } from "node:path";
 import Papa from "papaparse";
+import * as XLSX from "xlsx";
 import { normalizeMatrix } from "../lib/parse";
 import type { Dataset } from "../lib/types";
 
@@ -41,4 +43,117 @@ export function requireColumn(ds: Dataset, name: string, fileLabel = "The file")
     throw new Error(`${fileLabel} has no column called ${name}. Columns are: ${ds.columns.join(", ")}.`);
   }
   return idx;
+}
+
+// --- Other formats ----------------------------------------------------------
+// Excel, JSON and Parquet are read into the same Dataset the CSV reader makes:
+// every cell as text, the first row as the header. So every check runs the same
+// code and gives the same answer whatever the file format.
+
+export type TableKind = "csv" | "excel" | "json" | "jsonl" | "parquet";
+
+const KINDS: Record<string, TableKind> = {
+  ".csv": "csv", ".tsv": "csv", ".txt": "csv",
+  ".xlsx": "excel", ".xlsm": "excel", ".xls": "excel",
+  ".json": "json", ".jsonl": "jsonl", ".ndjson": "jsonl",
+  ".parquet": "parquet", ".pq": "parquet",
+};
+
+export const SUPPORTED_EXTENSIONS = Object.keys(KINDS);
+
+export function tableKind(path: string): TableKind {
+  const kind = KINDS[extname(path).toLowerCase()];
+  if (!kind) {
+    throw new Error(`Sift can't read ${extname(path) || "that"} files. It reads ${SUPPORTED_EXTENSIONS.join(", ")}.`);
+  }
+  return kind;
+}
+
+function readBytes(path: string): Buffer {
+  try {
+    return readFileSync(path);
+  } catch {
+    throw new Error(`Could not read the file at ${path}.`);
+  }
+}
+
+/** A JSON value as cell text: numbers and booleans as written, null as blank,
+ * nested objects as compact JSON. */
+function cellText(v: unknown): string {
+  if (v === null || v === undefined) return "";
+  if (typeof v === "string") return v;
+  if (typeof v === "number" || typeof v === "boolean" || typeof v === "bigint") return String(v);
+  return JSON.stringify(v);
+}
+
+/** Records to a Dataset: columns are every key, in the order first seen. */
+export function datasetFromRecords(records: unknown[], label: string): Dataset {
+  const columns: string[] = [];
+  const seen = new Set<string>();
+  records.forEach((r, i) => {
+    if (typeof r !== "object" || r === null || Array.isArray(r)) {
+      throw new Error(`${label}: record ${i + 1} is not an object with named fields.`);
+    }
+    for (const k of Object.keys(r)) if (!seen.has(k)) { seen.add(k); columns.push(k); }
+  });
+  const rows = records.map((r) => columns.map((c) => cellText((r as Record<string, unknown>)[c])));
+  return normalizeMatrix([columns, ...rows]);
+}
+
+function readJson(path: string): Dataset {
+  let parsed: unknown;
+  try {
+    parsed = JSON.parse(readBytes(path).toString("utf8"));
+  } catch (e) {
+    if (e instanceof Error && e.message.startsWith("Could not read")) throw e;
+    throw new Error(`${path} is not valid JSON.`);
+  }
+  // A list of records, or an object holding exactly one list of records.
+  if (!Array.isArray(parsed) && typeof parsed === "object" && parsed !== null) {
+    const lists = Object.values(parsed).filter(Array.isArray);
+    if (lists.length === 1) parsed = lists[0];
+  }
+  if (!Array.isArray(parsed)) throw new Error(`${path} should hold a list of records, like [{"id": 1, ...}, ...].`);
+  return datasetFromRecords(parsed, path);
+}
+
+function readJsonLines(path: string): Dataset {
+  const lines = readBytes(path).toString("utf8").split(/\r?\n/).filter((l) => l.trim() !== "");
+  const records = lines.map((l, i) => {
+    try {
+      return JSON.parse(l);
+    } catch {
+      throw new Error(`${path}: line ${i + 1} is not valid JSON.`);
+    }
+  });
+  return datasetFromRecords(records, path);
+}
+
+function readExcel(path: string): Dataset {
+  const book = XLSX.read(readBytes(path), { type: "buffer" });
+  const sheet = book.Sheets[book.SheetNames[0]];
+  if (!sheet) throw new Error(`${path} has no sheets.`);
+  const matrix = XLSX.utils.sheet_to_json<unknown[]>(sheet, { header: 1, raw: false, defval: "" });
+  return normalizeMatrix(matrix);
+}
+
+/** Read any supported file except Parquet, which needs DuckDB (see readTable). */
+export function readTableSync(path: string): Dataset {
+  switch (tableKind(path)) {
+    case "csv": return readCsvFile(path);
+    case "excel": return readExcel(path);
+    case "json": return readJson(path);
+    case "jsonl": return readJsonLines(path);
+    case "parquet":
+      throw new Error("Internal: Parquet files are read with readTable.");
+  }
+}
+
+/** Read any supported file, Parquet included. */
+export async function readTable(path: string): Promise<Dataset> {
+  if (tableKind(path) === "parquet") {
+    const { readParquetDataset } = await import("./duck");
+    return readParquetDataset(path);
+  }
+  return readTableSync(path);
 }

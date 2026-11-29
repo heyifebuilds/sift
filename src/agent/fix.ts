@@ -7,7 +7,7 @@ import { normalizeMatrix } from "../lib/parse";
 import type { Dataset } from "../lib/types";
 import { encodeCell, scanCsv, spliceText, type CellSpan } from "./csvspans";
 import { ukPhone, type FormatChecker } from "./formats";
-import { columnIndex } from "./read";
+import { columnIndex, tableKind } from "./read";
 import type { Rules } from "./types";
 
 // Slices 4 and 5: one fix, run as a dry run, then applied to a new file with a
@@ -40,6 +40,11 @@ type Loaded = {
 
 function load(path: string): Loaded {
   const abs = resolve(path);
+  if (tableKind(abs) !== "csv") {
+    throw new Error(
+      "Fixes work on CSV files. Sift writes a fix by swapping only the changed cells in the original text, which is what makes undo exact. Save the sheet or export as CSV, then run the fix on that. Profile, count and match read every format.",
+    );
+  }
   let bytes: Buffer;
   try {
     bytes = readFileSync(abs);
@@ -244,6 +249,9 @@ export type Receipt = {
   guardrails: string[];
   changes: Array<{ row: number; recordId: string | null; column: string; old: string; new: string; oldRaw: string; newRaw: string }>;
   flagged: PlannedFlag[];
+  /** The changes file: record ID and new value, one row per change, ready to
+   * import back into the CRM the data came from. */
+  changesFile: string;
 };
 
 export type ApplyResult =
@@ -264,6 +272,8 @@ export type ApplyResult =
       receiptId: string;
       receiptPath: string;
       outputPath: string;
+      /** Record ID and new value per change, for a CRM import. */
+      changesPath: string;
       file: string;
       fix: string;
       rowsIn: number;
@@ -285,6 +295,7 @@ function outputPaths(inputPath: string, fix: string, receiptId: string) {
   return {
     output: join(dir, `${base}.sift-${fix}-${tag}${ext}`),
     receipt: join(dir, `${base}.sift-${fix}-${tag}.receipt.json`),
+    changes: join(dir, `${base}.sift-${fix}-${tag}.changes.csv`),
     restored: join(dir, `${base}.sift-undo-${tag}${ext}`),
   };
 }
@@ -397,17 +408,29 @@ export function applyFix(path: string, fix: string, rules: Rules = {}, options: 
       old: c.oldValue, new: c.newValue, oldRaw: c.oldRaw, newRaw: c.newRaw,
     })),
     flagged: p.flags,
+    changesFile: paths.changes,
   };
+
+  // The changes file: what a CRM import needs to update the records the data
+  // came from. The record ID column is the rules file's row_id_field; without
+  // one, rows are named by their row number in the file.
+  const idField = rules.row_id_field && p.changes.every((c) => c.recordId !== null) ? rules.row_id_field : "row";
+  const changesCsv = Papa.unparse({
+    fields: [idField, p.def.column],
+    data: p.changes.map((c) => [idField === "row" ? String(c.row) : c.recordId, c.newValue]),
+  }, { newline: "\n" }) + "\n";
 
   writeNew(paths.output, outBytes, [file.path]);
   // A re-run on the same input gives the same output; keep the first receipt.
   if (!existsSync(paths.receipt)) writeNew(paths.receipt, JSON.stringify(receipt, null, 2) + "\n", [file.path]);
+  writeNew(paths.changes, changesCsv, [file.path]);
 
   return {
     status: "applied",
     receiptId,
     receiptPath: paths.receipt,
     outputPath: paths.output,
+    changesPath: paths.changes,
     file: file.path,
     fix,
     rowsIn: p.rows,
@@ -418,7 +441,7 @@ export function applyFix(path: string, fix: string, rules: Rules = {}, options: 
     shareChangedPct: pct(p.share),
     limitUsed: limit,
     limitRaisedForThisJob: raised,
-    filesWritten: [paths.output, paths.receipt],
+    filesWritten: [paths.output, paths.receipt, paths.changes],
   };
 }
 

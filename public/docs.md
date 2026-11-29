@@ -18,7 +18,8 @@ npm run agent:build
 ```
 
 This builds one file, `dist-agent/sift-mcp.mjs`. That file is the server. It
-runs on your machine, makes no network calls and no AI calls.
+runs on your machine and makes no AI calls. It makes no network calls either,
+unless you turn on a live database connection (see What Sift reads).
 
 ## 2. Connect Claude
 
@@ -59,11 +60,59 @@ rest are in [test-data/ANSWERS.md](https://github.com/heyifebuilds/sift/blob/mai
 | `sift_count` | Duplicates (exact and trimmed/lowercased), blank key fields, values not on an allowed list | No |
 | `sift_match` | Matched, left only, right only, match rate, and counts, sums, averages and days between two dates for checks across the join | No |
 | `sift_fix_dry_run` | What a fix would change and why rows are flagged, plus a dry run ID | No |
-| `sift_fix_apply` | The new file's path and a receipt ID, or why it stopped | A new copy and a receipt |
+| `sift_fix_apply` | The new file's path, a receipt ID and a changes file, or why it stopped | A new copy, a receipt and a changes file |
 | `sift_fix_undo` | The restored file's path and whether it matches the original | A restored copy |
 
-Every tool takes file paths, never rows. Results are counts, flagged row IDs,
-file paths and receipt IDs.
+Every tool takes file paths or a database table, never rows. Results are
+counts, flagged row IDs, file paths and receipt IDs.
+
+## What Sift reads
+
+**Files.** CSV, TSV, Excel (.xlsx), JSON, JSON Lines and Parquet. Profile,
+count and match read them all, and a match can join two different formats.
+Fixes work on CSV only: Sift writes a fix by swapping just the changed cells
+in the original text, which is what makes undo exact.
+
+**Big files.** Sift has two engines that give the same numbers. The memory
+engine reads the file into memory. The DuckDB engine runs the same checks as
+SQL, so a file can be far bigger than memory. Sift picks DuckDB for CSV and
+Parquet files over 100 MB, and an agent can ask for either with `engine`. On a
+1.2 million row test file, every count came out at exactly 1,000 times the
+answer key.
+
+**Warehouse exports.** Export a table from Snowflake or BigQuery as Parquet
+and point Sift at the file.
+
+**Databases, read-only.** A tool can take `source` instead of `file`:
+
+- A DuckDB file: `{"type": "duckdb", "path": "/abs/warehouse.duckdb", "table": "crm"}`
+- Postgres or MySQL: `{"type": "postgres", "connection": "env:CRM_DB", "table": "public.companies"}`
+
+Give a `table` or one SELECT `query`. Databases are opened read-only, and
+anything but a single SELECT is refused.
+
+A live database is the one thing Sift reaches over the network, so it is off
+until you turn it on. Put the connection string in an environment variable
+and set `SIFT_ALLOW_DATABASES` in Sift's entry in your MCP config:
+
+```json
+{
+  "mcpServers": {
+    "sift": {
+      "command": "node",
+      "args": ["/path/to/sift/dist-agent/sift-mcp.mjs"],
+      "env": {
+        "SIFT_ALLOW_DATABASES": "1",
+        "CRM_DB": "postgres://readonly_user:password@host:5432/crm"
+      }
+    }
+  }
+}
+```
+
+The agent only ever sees `env:CRM_DB`, never the password. Use a read-only
+database user as well. The first connection downloads DuckDB's Postgres or
+MySQL extension.
 
 ## The rules file
 
@@ -93,9 +142,23 @@ Next to the input, for `crm_companies.csv`:
 | --- | --- |
 | `crm_companies.sift-phone-<id>.csv` | The fixed copy |
 | `crm_companies.sift-phone-<id>.receipt.json` | Every changed row, old and new value |
+| `crm_companies.sift-phone-<id>.changes.csv` | Record ID and new value per change, for a CRM import |
 | `crm_companies.sift-undo-<id>.csv` | The original, rebuilt by undo |
 
-The receipt holds real values from your file. Treat it like the data.
+The receipt and changes file hold real values from your file. Treat them like
+the data.
+
+## Sending a fix back to your CRM
+
+Sift fixes a copy. The changes file is how the fix gets back to where the data
+lives: one row per change, with the record ID (`row_id_field` in the rules
+file) and the new value. Import it with your CRM's update import, matched on
+the record ID. If your agent is connected to the CRM, it can push the same
+rows through that connection instead. Either way the receipt says what
+changed.
+
+Import the changes file as it is. Opening it in Excel first can turn `+44`
+numbers into formulas.
 
 ## Fixes in this version
 

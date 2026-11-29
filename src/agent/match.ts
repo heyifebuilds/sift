@@ -4,7 +4,7 @@ import {
   cellToDay, evaluate, makeContext, usesDates, validateCondition, validateDatePair,
   type Condition, type RowView, type Side,
 } from "./conditions";
-import { columnIndex, columnValues, readCsvFile, requireColumn } from "./read";
+import { columnIndex, columnValues, readTable, readTableSync, requireColumn } from "./read";
 import type { Rules } from "./types";
 
 // Slice 3: match. Join two files on one field each and report matched, left
@@ -94,7 +94,7 @@ export type MatchResult = {
   checks: MatchCheckResult[];
 };
 
-function normaliseKey(v: string, steps: Array<"trim" | "lowercase">): string {
+export function normaliseKey(v: string, steps: Array<"trim" | "lowercase">): string {
   let out = v;
   for (const s of steps) out = s === "trim" ? out.trim() : out.toLowerCase();
   return out;
@@ -137,28 +137,19 @@ export function toPence(raw: string): number | null {
   return pence;
 }
 
-const roundHalfUp = (x: number) => Math.sign(x) * Math.round(Math.abs(x));
+export const roundHalfUp = (x: number) => Math.sign(x) * Math.round(Math.abs(x));
 
-const pct = (x: number) => `${(Math.round(x * 1000) / 10).toFixed(1)}%`;
+export const pct = (x: number) => `${(Math.round(x * 1000) / 10).toFixed(1)}%`;
 
-export function matchFiles(request: MatchRequest, rules: Rules = {}): MatchResult {
-  const steps = request.normaliseKeys ?? [];
-  const L = indexSide(readCsvFile(request.left.file), request.left.key, steps, "The left file");
-  const R = indexSide(readCsvFile(request.right.file), request.right.key, steps, "The right file");
-
-  let matched = 0;
-  for (const k of L.byKey.keys()) if (R.byKey.has(k)) matched++;
-  const leftOnly = L.byKey.size - matched;
-  const rightOnly = R.byKey.size - matched;
-  const matchRate = L.byKey.size === 0 ? 0 : matched / L.byKey.size;
-
-  const rowsMatched = (a: Side_, b: Side_) => a.keys.filter((k) => k !== "" && b.byKey.has(k)).length;
-  const several = (s: Side_) => [...s.byKey.values()].filter((v) => v.length > 1).length;
-
-  // Conditions.
-  const checks = request.checks ?? [];
-  const sides: Record<Side, Side_> = { left: L, right: R };
-  const hasColumn = (side: Side, column: string) => columnIndex(sides[side].ds, column) !== -1;
+/** Check a list of match checks against the columns each side has, and work
+ * out "today" for date conditions. Shared by both engines, so a typo fails the
+ * same way wherever the data lives. */
+export function validateChecks(
+  checks: MatchCheck[],
+  hasColumn: (side: Side, column: string) => boolean,
+  asOfIn: string | undefined,
+  rules: Rules,
+): string | null {
   checks.forEach((c, i) => {
     if (c.rows !== "left" && c.rows !== "right") {
       throw new Error(`checks[${i}].rows must be "left" or "right".`);
@@ -179,13 +170,46 @@ export function matchFiles(request: MatchRequest, rules: Rules = {}): MatchResul
       }
     }
   });
-  const asOf = request.asOf ?? rules.as_of ?? null;
+  const asOf = asOfIn ?? rules.as_of ?? null;
   if (asOf !== null && !/^\d{4}-\d{2}-\d{2}$/.test(asOf)) {
     throw new Error(`asOf must be an ISO date like 2026-11-01, got ${asOf}.`);
   }
   if (asOf === null && checks.some((c) => usesDates(c.where))) {
     throw new Error("A date condition needs asOf, or as_of in the rules file. Sift never uses the clock, so counts stay repeatable.");
   }
+
+  return asOf;
+}
+
+export function matchFiles(request: MatchRequest, rules: Rules = {}): MatchResult {
+  return matchDatasets(readTableSync(request.left.file), readTableSync(request.right.file), request, rules);
+}
+
+/** Any supported formats, Parquet included; the two files can differ. */
+export async function matchTables(request: MatchRequest, rules: Rules = {}): Promise<MatchResult> {
+  const [l, r] = await Promise.all([readTable(request.left.file), readTable(request.right.file)]);
+  return matchDatasets(l, r, request, rules);
+}
+
+export function matchDatasets(leftDs: Dataset, rightDs: Dataset, request: MatchRequest, rules: Rules = {}): MatchResult {
+  const steps = request.normaliseKeys ?? [];
+  const L = indexSide(leftDs, request.left.key, steps, "The left file");
+  const R = indexSide(rightDs, request.right.key, steps, "The right file");
+
+  let matched = 0;
+  for (const k of L.byKey.keys()) if (R.byKey.has(k)) matched++;
+  const leftOnly = L.byKey.size - matched;
+  const rightOnly = R.byKey.size - matched;
+  const matchRate = L.byKey.size === 0 ? 0 : matched / L.byKey.size;
+
+  const rowsMatched = (a: Side_, b: Side_) => a.keys.filter((k) => k !== "" && b.byKey.has(k)).length;
+  const several = (s: Side_) => [...s.byKey.values()].filter((v) => v.length > 1).length;
+
+  // Conditions.
+  const checks = request.checks ?? [];
+  const sides: Record<Side, Side_> = { left: L, right: R };
+  const hasColumn = (side: Side, column: string) => columnIndex(sides[side].ds, column) !== -1;
+  const asOf = validateChecks(checks, hasColumn, request.asOf, rules);
 
   const results: MatchCheckResult[] = checks.map((check) => {
     const self = sides[check.rows];

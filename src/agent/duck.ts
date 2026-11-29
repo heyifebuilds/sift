@@ -1,0 +1,644 @@
+import { existsSync } from "node:fs";
+import { isBlank, isBlankToken, needsTrim } from "../lib/normalize";
+import type { Dataset } from "../lib/types";
+import { cellToDay, isoToDay, type Condition, type Side } from "./conditions";
+import {
+  applyNormalise, MAX_INVALID_VALUES,
+  type CountRequest, type CountResult, type DuplicateCount, type InvalidCount, type Normalise,
+} from "./count";
+import { checkerFor } from "./formats";
+import {
+  normaliseKey, pct, roundHalfUp, toPence, validateChecks,
+  type MatchCheck, type MatchCheckResult, type MatchResult,
+} from "./match";
+import { readTableSync, tableKind } from "./read";
+import type { FormatCount, ProfileResult, Rules } from "./types";
+
+// The DuckDB engine. The same checks as the in-memory engine, run as SQL, so
+// they work on files too big to hold in memory and on databases.
+//
+// DuckDB does the reading, joining and adding up. Every judgement about a
+// single value (is it blank, is it a date and which day, is it a number, is a
+// phone in standard form) calls Sift's own JavaScript, registered inside
+// DuckDB as a function. So both engines decide each value with the same code,
+// and give the same numbers.
+//
+// Read-only. Databases are attached READ_ONLY, queries must be one SELECT, and
+// nothing here writes to a source. A database connection is the one thing that
+// leaves the machine, so it is opt-in: it needs a connection string held in an
+// environment variable, never typed into chat.
+
+type Duck = typeof import("@duckdb/node-api");
+type Conn = Awaited<ReturnType<Awaited<ReturnType<Duck["DuckDBInstance"]["create"]>>["connect"]>>;
+
+const NO_DUCK =
+  'The DuckDB engine needs the @duckdb/node-api package, which is not installed here. Run npm install in the Sift folder, or use engine "memory".';
+
+let duckModule: Promise<Duck> | null = null;
+function loadDuck(): Promise<Duck> {
+  duckModule ??= import("@duckdb/node-api").catch(() => {
+    duckModule = null;
+    throw new Error(NO_DUCK);
+  });
+  return duckModule;
+}
+
+/** True when the DuckDB package loads on this machine. */
+export async function duckAvailable(): Promise<boolean> {
+  try {
+    await loadDuck();
+    return true;
+  } catch {
+    return false;
+  }
+}
+
+export type Run = (sql: string) => Promise<unknown[][]>;
+
+/** Open a private in-memory DuckDB with Sift's checks registered, run fn,
+ * then close it. Nothing persists between calls. */
+export async function withDuck<T>(fn: (run: Run, conn: Conn) => Promise<T>): Promise<T> {
+  const duck = await loadDuck();
+  const instance = await duck.DuckDBInstance.create(":memory:");
+  const conn = await instance.connect();
+  try {
+    registerChecks(duck, conn);
+    const run: Run = async (sql) => (await conn.runAndReadAll(sql)).getRows() as unknown[][];
+    // No surprise downloads: an extension is only installed when a database
+    // source asks for one by name.
+    await run("SET autoinstall_known_extensions = false");
+    await run("SET autoload_known_extensions = false");
+    return await fn(run, conn);
+  } finally {
+    conn.closeSync();
+    instance.closeSync();
+  }
+}
+
+function registerChecks(duck: Duck, conn: Conn): void {
+  const { VARCHAR, BOOLEAN, INTEGER, BIGINT, DOUBLE, DuckDBScalarFunction } = duck;
+  type T = Parameters<typeof DuckDBScalarFunction.create>[0]["returnType"];
+  const fn = (name: string, params: T[], returnType: T, f: (...a: any[]) => unknown) =>
+    conn.registerScalarFunction(DuckDBScalarFunction.create({
+      name,
+      returnType,
+      parameterTypes: params,
+      mainFunction: (_info, input, out) => {
+        const cols = params.map((_, k) => input.getColumnVector(k));
+        for (let r = 0; r < input.rowCount; r++) out.setItem(r, f(...cols.map((c) => c.getItem(r))) as never);
+        out.flush();
+      },
+    }));
+  const steps = (s: string) => (s ? s.split(",") : []) as Normalise[];
+  fn("sift_blank", [VARCHAR], BOOLEAN, (v: string) => isBlank(v));
+  fn("sift_blank_token", [VARCHAR], BOOLEAN, (v: string) => !isBlank(v) && isBlankToken(v));
+  fn("sift_untrimmed", [VARCHAR], BOOLEAN, (v: string) => needsTrim(v));
+  fn("sift_format", [VARCHAR, VARCHAR], VARCHAR, (column: string, v: string) => {
+    if (isBlank(v)) return "blank";
+    const checker = checkerFor(column);
+    return checker ? checker.check(v).status : null;
+  });
+  fn("sift_day", [VARCHAR], INTEGER, (v: string) => cellToDay(v) ?? null);
+  fn("sift_bad_date", [VARCHAR], BOOLEAN, (v: string) => cellToDay(v) === undefined);
+  fn("sift_pence", [VARCHAR], BIGINT, (v: string) => {
+    const p = toPence(v);
+    return p === null ? null : BigInt(p);
+  });
+  fn("sift_num", [VARCHAR], DOUBLE, (v: string) => {
+    if (v.trim() === "") return null;
+    const n = Number(v.replace(/,/g, ""));
+    return Number.isNaN(n) ? null : n;
+  });
+  fn("sift_num_eq", [VARCHAR, DOUBLE], BOOLEAN, (v: string, x: number) => v.trim() !== "" && Number(v) === x);
+  fn("sift_norm", [VARCHAR, VARCHAR], VARCHAR, (v: string, s: string) => applyNormalise(v, steps(s)));
+  fn("sift_key", [VARCHAR, VARCHAR], VARCHAR, (v: string, s: string) =>
+    isBlank(v) ? null : normaliseKey(v, steps(s) as Array<"trim" | "lowercase">));
+}
+
+// --- Sources ----------------------------------------------------------------
+
+/** Where the rows come from. A file (CSV, Parquet, Excel, JSON), a DuckDB
+ * database file, or a live Postgres or MySQL database. Database sources name a
+ * table or give one SELECT query. */
+export type Source =
+  | { type: "file"; path: string }
+  | { type: "duckdb"; path: string; table?: string; query?: string }
+  | { type: "postgres" | "mysql"; connection: string; table?: string; query?: string };
+
+type Table = {
+  /** The working copy inside DuckDB, columns c0, c1, ... plus __rid. */
+  name: string;
+  /** Column names as Sift shows them, by position. */
+  columns: string[];
+  label: string;
+  rows: number;
+};
+
+const lit = (s: string) => `'${s.replace(/'/g, "''")}'`;
+const ident = (s: string) => `"${s.replace(/"/g, '""')}"`;
+const num = (x: number) => `CAST(${lit(String(x))} AS DOUBLE)`;
+const n = (v: unknown) => (v === null || v === undefined ? 0 : Number(v));
+
+/** A label for results: the file path, or where in the database. */
+export function sourceLabel(src: Source): string {
+  if (src.type === "file") return src.path;
+  const where = src.type === "duckdb" ? src.path : src.connection;
+  return `${src.type}:${where}${src.table ? `#${src.table}` : " (query)"}`;
+}
+
+function checkQuery(query: string): string {
+  const q = query.trim().replace(/;\s*$/, "");
+  if (q.includes(";")) {
+    throw new Error("A query must be one SELECT statement, with no other statement after it. Sift only reads.");
+  }
+  if (!/^(select|with|from)\b/i.test(q)) {
+    throw new Error("A query must be one SELECT statement (WITH ... SELECT is fine). Sift only reads, so anything else is refused.");
+  }
+  return q;
+}
+
+function connectionString(connection: string): { value: string; name: string } {
+  const m = /^env:([A-Za-z_][A-Za-z0-9_]*)$/.exec(connection ?? "");
+  if (!m) {
+    throw new Error('connection must be "env:NAME": the name of an environment variable that holds the connection string. That way a password never passes through chat.');
+  }
+  const value = process.env[m[1]];
+  if (!value) {
+    throw new Error(`The environment variable ${m[1]} is not set. Put the database connection string in it before starting Sift.`);
+  }
+  // A live database is the one thing Sift reaches over the network, so it is
+  // off until the person turns it on for Sift itself.
+  if (process.env.SIFT_ALLOW_DATABASES !== "1") {
+    throw new Error("Live database connections are off. To turn them on, set SIFT_ALLOW_DATABASES=1 in the env of Sift's entry in your MCP config. Sift only reads.");
+  }
+  return { value, name: m[1] };
+}
+
+class Session {
+  private count = 0;
+  private attached = new Map<string, string>();
+  constructor(readonly run: Run, private conn: Conn) {}
+
+  next(prefix: string): string {
+    this.count += 1;
+    return `${prefix}${this.count}`;
+  }
+
+  private async attach(key: string, sql: (alias: string) => string, onError: (e: Error) => Error): Promise<string> {
+    const known = this.attached.get(key);
+    if (known) return known;
+    const alias = this.next("src");
+    try {
+      await this.run(sql(alias));
+    } catch (e) {
+      throw onError(e instanceof Error ? e : new Error(String(e)));
+    }
+    this.attached.set(key, alias);
+    return alias;
+  }
+
+  async load(src: Source): Promise<Table> {
+    const label = sourceLabel(src);
+    if (!src || typeof src !== "object" || !("type" in src)) throw new Error("A source needs a type: file, duckdb, postgres or mysql.");
+    if (src.type === "file") {
+      if (!existsSync(src.path)) throw new Error(`Could not read the file at ${src.path}.`);
+      const kind = tableKind(src.path);
+      if (kind === "parquet") return this.materialise(`SELECT * FROM read_parquet(${lit(src.path)})`, label, true);
+      if (kind === "csv") {
+        return this.materialise(
+          `SELECT * FROM read_csv(${lit(src.path)}, header = true, all_varchar = true, null_padding = true, strict_mode = false, skip = 0)`,
+          label, true,
+        );
+      }
+      // Excel and JSON: read the way the in-memory engine reads them.
+      return this.fromDataset(readTableSync(src.path), label);
+    }
+
+    let alias: string;
+    if (src.type === "duckdb") {
+      if (!existsSync(src.path)) throw new Error(`Could not read the database file at ${src.path}.`);
+      alias = await this.attach(`duckdb:${src.path}`, (a) => `ATTACH ${lit(src.path)} AS ${a} (READ_ONLY)`,
+        (e) => new Error(`Could not open ${src.path} as a DuckDB database: ${e.message}`));
+    } else if (src.type === "postgres" || src.type === "mysql") {
+      const { value, name } = connectionString(src.connection);
+      const scrub = (msg: string) => msg.split(value).join(`<${name}>`);
+      alias = await this.attach(`${src.type}:${name}`, (a) => `INSTALL ${src.type}; LOAD ${src.type}; ATTACH ${lit(value)} AS ${a} (TYPE ${src.type}, READ_ONLY)`,
+        (e) => new Error(`Could not connect to the ${src.type} database in ${name}: ${scrub(e.message)}`));
+    } else {
+      throw new Error(`Unknown source type ${(src as { type: string }).type}. Use file, duckdb, postgres or mysql.`);
+    }
+
+    const hasTable = typeof src.table === "string" && src.table !== "";
+    const hasQuery = typeof src.query === "string" && src.query !== "";
+    if (hasTable === hasQuery) throw new Error("A database source needs a table or a query, one of the two.");
+    if (hasTable) {
+      const ref = `${alias}.${src.table!.split(".").map(ident).join(".")}`;
+      try {
+        return await this.materialise(`SELECT * FROM ${ref}`, label, false);
+      } catch (e) {
+        const msg = e instanceof Error ? e.message : String(e);
+        if (/does not exist|not found/i.test(msg)) throw new Error(`There is no table called ${src.table} in ${label.replace(/#.*$/, "")}.`);
+        throw e;
+      }
+    }
+    const q = checkQuery(src.query!);
+    await this.run(`USE ${alias}`);
+    try {
+      return await this.materialise(`SELECT * FROM (${q}) AS q`, label, false);
+    } finally {
+      await this.run("USE memory");
+    }
+  }
+
+  /** Copy the rows into a working table: every cell as text, blanks as "",
+   * a row number, and the header tidied the way the in-memory reader does. */
+  private async materialise(sql: string, label: string, dropTrailingBlankRows: boolean): Promise<Table> {
+    const described = await this.run(`DESCRIBE ${sql}`);
+    const raw = described.map((r) => String(r[0]));
+    const columns = raw.map((h, i) => {
+      const t = h.replace(/\s+/g, " ").trim();
+      return t === "" ? `Column ${i + 1}` : t;
+    });
+    const name = `memory.main.${this.next("t")}`;
+    const cells = raw.map((h, i) => `COALESCE(CAST(${ident(h)} AS VARCHAR), '') AS c${i}`);
+    await this.run(`CREATE TABLE ${name} AS SELECT row_number() OVER () AS __rid${cells.map((c) => `, ${c}`).join("")} FROM (${sql}) AS src`);
+    if (dropTrailingBlankRows && columns.length > 0) {
+      // A file's trailing empty lines are not rows, as in the in-memory reader.
+      const blankRow = columns.map((_, i) => `c${i} = ''`).join(" AND ");
+      await this.run(`DELETE FROM ${name} WHERE __rid > (SELECT COALESCE(max(__rid), 0) FROM ${name} WHERE NOT (${blankRow}))`);
+    }
+    const [[rows]] = await this.run(`SELECT count(*) FROM ${name}`);
+    return { name, columns, label, rows: n(rows) };
+  }
+
+  async fromDataset(ds: Dataset, label: string): Promise<Table> {
+    const short = this.next("t");
+    const name = `memory.main.${short}`;
+    await this.run(`CREATE TABLE ${name} (__rid BIGINT${ds.columns.map((_, i) => `, c${i} VARCHAR`).join("")})`);
+    const appender = await this.conn.createAppender(short, "main", "memory");
+    ds.rows.forEach((row, r) => {
+      appender.appendBigInt(BigInt(r + 1));
+      ds.columns.forEach((_, i) => appender.appendVarchar(row[i] ?? ""));
+      appender.endRow();
+    });
+    appender.flushSync();
+    appender.closeSync();
+    return { name, columns: ds.columns.slice(), label, rows: ds.rows.length };
+  }
+}
+
+async function withSession<T>(fn: (s: Session) => Promise<T>): Promise<T> {
+  return withDuck((run, conn) => fn(new Session(run, conn)));
+}
+
+/** Column position by name: exact first, then ignoring case. -1 when absent. */
+function colIndex(t: Table, name: string): number {
+  const exact = t.columns.indexOf(name);
+  if (exact !== -1) return exact;
+  const lower = name.toLowerCase();
+  return t.columns.findIndex((c) => c.toLowerCase() === lower);
+}
+
+function needCol(t: Table, name: string, label = "The file"): string {
+  const i = colIndex(t, name);
+  if (i === -1) throw new Error(`${label} has no column called ${name}. Columns are: ${t.columns.join(", ")}.`);
+  return `c${i}`;
+}
+
+/** Read a Parquet file into a Dataset, for the in-memory engine. */
+export async function readParquetDataset(path: string): Promise<Dataset> {
+  return withSession(async (s) => {
+    const t = await s.load({ type: "file", path });
+    const cols = t.columns.map((_, i) => `c${i}`).join(", ");
+    const rows = cols ? await s.run(`SELECT ${cols} FROM ${t.name} ORDER BY __rid`) : [];
+    return { columns: t.columns, rows: rows.map((r) => r.map((v) => String(v))) };
+  });
+}
+
+/** Day numbers for a list of values, read by DuckDB through Sift's date
+ * reader. null for blank, undefined for not a readable date. */
+export async function duckDays(values: string[]): Promise<Array<number | null | undefined>> {
+  return withSession(async (s) => {
+    const t = await s.fromDataset({ columns: ["v"], rows: values.map((v) => [v]) }, "values");
+    const rows = await s.run(`SELECT sift_blank(c0), sift_day(c0) FROM ${t.name} ORDER BY __rid`);
+    return rows.map(([blank, day]) => (blank ? null : day === null ? undefined : Number(day)));
+  });
+}
+
+// --- Profile ------------------------------------------------------------------
+
+export type DuckProfileResult = ProfileResult & { engine: "duckdb" };
+
+export async function duckProfile(src: Source, rules: Rules = {}): Promise<DuckProfileResult> {
+  return withSession(async (s) => {
+    const t = await s.load(src);
+    const aggs = t.columns.flatMap((_, i) => [
+      `count_if(sift_blank(c${i}))`, `count_if(sift_blank_token(c${i}))`, `count_if(sift_untrimmed(c${i}))`,
+    ]);
+    const [row] = await s.run(`SELECT count(*)${aggs.map((a) => `, ${a}`).join("")} FROM ${t.name}`);
+    const blanks: Record<string, number> = {};
+    const blankTokens: Record<string, number> = {};
+    const untrimmed: Record<string, number> = {};
+    t.columns.forEach((name, i) => {
+      blanks[name] = n(row[1 + i * 3]);
+      blankTokens[name] = n(row[2 + i * 3]);
+      untrimmed[name] = n(row[3 + i * 3]);
+    });
+
+    const formats: Record<string, FormatCount> = {};
+    const missingColumns: string[] = [];
+    for (const column of Object.keys(rules.formats ?? {})) {
+      const i = colIndex(t, column);
+      if (i === -1) {
+        missingColumns.push(column);
+        continue;
+      }
+      const checker = checkerFor(column);
+      if (!checker) continue;
+      const counts = new Map<string, number>();
+      for (const [status, count] of await s.run(
+        `SELECT f, count(*) FROM (SELECT sift_format(${lit(column)}, c${i}) AS f FROM ${t.name}) GROUP BY f`,
+      )) counts.set(String(status), n(count));
+      const fixable = counts.get("fixable") ?? 0;
+      const flagOnly = counts.get("flag") ?? 0;
+      formats[column] = {
+        standardForm: checker.name,
+        standard: counts.get("standard") ?? 0,
+        notStandard: fixable + flagOnly,
+        fixable,
+        flagOnly,
+        blank: counts.get("blank") ?? 0,
+      };
+    }
+    for (const key of rules.key_fields ?? []) {
+      if (colIndex(t, key) === -1 && !missingColumns.includes(key)) missingColumns.push(key);
+    }
+    return {
+      engine: "duckdb",
+      file: t.label,
+      rows: t.rows,
+      columns: t.columns.length,
+      columnNames: t.columns.slice(),
+      blanks,
+      blankTokens,
+      untrimmed,
+      formats,
+      missingColumns,
+    };
+  });
+}
+
+// --- Count --------------------------------------------------------------------
+
+export type DuckCountResult = CountResult & { engine: "duckdb" };
+
+export async function duckCount(src: Source, rules: Rules = {}, request: CountRequest = {}): Promise<DuckCountResult> {
+  return withSession(async (s) => {
+    const t = await s.load(src);
+
+    const dupAsk = request.duplicates
+      ?? (rules.duplicates ? { fields: rules.duplicates.match_on, normalise: rules.duplicates.normalise ?? [] } : undefined);
+    let duplicates: CountResult["duplicates"] = null;
+    if (dupAsk && dupAsk.fields.length > 0) {
+      const cols = dupAsk.fields.map((f) => needCol(t, f));
+      const normalise = dupAsk.normalise ?? [];
+      const dups = async (steps: Normalise[]): Promise<DuplicateCount> => {
+        const parts = cols.map((c, i) => `sift_norm(${c}, ${lit(steps.join(","))}) AS p${i}`).join(", ");
+        const allBlank = cols.map((_, i) => `sift_blank(p${i})`).join(" AND ");
+        const key = `list_value(${cols.map((_, i) => `p${i}`).join(", ")})`;
+        const [[kept, distinct, skipped]] = await s.run(
+          `SELECT count(*) FILTER (WHERE NOT (${allBlank})), count(DISTINCT CASE WHEN NOT (${allBlank}) THEN ${key} END), count(*) FILTER (WHERE ${allBlank}) FROM (SELECT ${parts} FROM ${t.name})`,
+        );
+        return { duplicateRows: n(kept) - n(distinct), distinctValues: n(distinct), blanksSkipped: n(skipped) };
+      };
+      duplicates = {
+        fields: dupAsk.fields.slice(),
+        normalise: normalise.slice(),
+        exact: await dups([]),
+        normalised: normalise.length > 0 ? await dups(normalise) : null,
+      };
+    }
+
+    const missing: Record<string, number> = {};
+    for (const field of request.missing ?? rules.key_fields ?? []) {
+      const [[count]] = await s.run(`SELECT count_if(sift_blank(${needCol(t, field)})) FROM ${t.name}`);
+      missing[field] = n(count);
+    }
+
+    const invalidAsk = request.invalid
+      ?? (rules.allowed_stages && colIndex(t, "stage") !== -1 ? [{ field: "stage", allowed: rules.allowed_stages }] : []);
+    const invalid: Record<string, InvalidCount> = {};
+    for (const { field, allowed } of invalidAsk) {
+      const c = needCol(t, field);
+      const list = `[${allowed.map(lit).join(", ")}]::VARCHAR[]`;
+      const [[valid, blank]] = await s.run(
+        `SELECT count_if(NOT sift_blank(${c}) AND list_contains(${list}, ${c})), count_if(sift_blank(${c})) FROM ${t.name}`,
+      );
+      const bad = await s.run(
+        `SELECT ${c}, count(*) FROM ${t.name} WHERE NOT sift_blank(${c}) AND NOT list_contains(${list}, ${c}) GROUP BY ${c}`,
+      );
+      const sorted = bad
+        .map(([value, count]) => ({ value: String(value), count: n(count) }))
+        .sort((a, b) => b.count - a.count || a.value.localeCompare(b.value));
+      invalid[field] = {
+        allowed: allowed.slice(),
+        valid: n(valid),
+        invalid: sorted.reduce((sum, v) => sum + v.count, 0),
+        blank: n(blank),
+        values: sorted.slice(0, MAX_INVALID_VALUES),
+        truncated: sorted.length > MAX_INVALID_VALUES,
+      };
+    }
+
+    return { engine: "duckdb", file: t.label, rows: t.rows, duplicates, missing, invalid };
+  });
+}
+
+// --- Match --------------------------------------------------------------------
+
+export type DuckMatchRequest = {
+  left: { source: Source; key: string };
+  right: { source: Source; key: string };
+  normaliseKeys?: Array<"trim" | "lowercase">;
+  asOf?: string;
+  checks?: MatchCheck[];
+};
+
+export type DuckMatchResult = MatchResult & { engine: "duckdb" };
+
+const SQL_OP: Record<string, string> = { eq: "=", gt: ">", gte: ">=", lt: "<", lte: "<=" };
+
+export async function duckMatch(request: DuckMatchRequest, rules: Rules = {}): Promise<DuckMatchResult> {
+  return withSession(async (s) => {
+    const loaded = { left: await s.load(request.left.source), right: await s.load(request.right.source) };
+    const steps = (request.normaliseKeys ?? []).join(",");
+    const keyed: Record<Side, string> = { left: "", right: "" };
+    for (const side of ["left", "right"] as Side[]) {
+      const t = loaded[side];
+      const c = needCol(t, request[side].key, side === "left" ? "The left file" : "The right file");
+      keyed[side] = `memory.main.${s.next("k")}`;
+      await s.run(`CREATE TABLE ${keyed[side]} AS SELECT *, sift_key(${c}, ${lit(steps)}) AS __k FROM ${t.name}`);
+    }
+    const L = keyed.left;
+    const R = keyed.right;
+
+    const stats = async (a: string, b: string) => {
+      const [[rows, blankKeys, distinctKeys]] = await s.run(`SELECT count(*), count_if(__k IS NULL), count(DISTINCT __k) FROM ${a}`);
+      const [[several]] = await s.run(`SELECT count(*) FROM (SELECT __k FROM ${a} WHERE __k IS NOT NULL GROUP BY __k HAVING count(*) > 1)`);
+      const [[rowsMatched]] = await s.run(`SELECT count(*) FROM ${a} WHERE __k IN (SELECT __k FROM ${b} WHERE __k IS NOT NULL)`);
+      return { rows: n(rows), blankKeys: n(blankKeys), distinctKeys: n(distinctKeys), keysOnSeveralRows: n(several), rowsMatched: n(rowsMatched) };
+    };
+    const ls = await stats(L, R);
+    const rs = await stats(R, L);
+    const [[matchedRaw]] = await s.run(
+      `SELECT count(*) FROM (SELECT DISTINCT __k FROM ${L} WHERE __k IS NOT NULL) WHERE __k IN (SELECT __k FROM ${R} WHERE __k IS NOT NULL)`,
+    );
+    const matched = n(matchedRaw);
+    const matchRate = ls.distinctKeys === 0 ? 0 : matched / ls.distinctKeys;
+
+    const checks = request.checks ?? [];
+    const hasColumn = (side: Side, column: string) => colIndex(loaded[side], column) !== -1;
+    const asOf = validateChecks(checks, hasColumn, request.asOf, rules);
+    const asOfDay = asOf ? isoToDay(asOf) : null;
+
+    const results: MatchCheckResult[] = [];
+    for (const check of checks) {
+      const self = check.rows;
+      const S = keyed[self];
+      const O = keyed[self === "left" ? "right" : "left"];
+      const leaves: string[] = [];
+      const dateFields = new Map<string, { side: Side; col: string }>();
+      const field = (f: string) => {
+        const [, side, column] = f.match(/^(left|right)\.(.+)$/)!;
+        const col = `c${colIndex(loaded[side as Side], column)}`;
+        return { side: side as Side, ref: `${side === self ? "s" : "o"}.${col}`, col };
+      };
+      const leaf = (side: Side, expr: string) => {
+        leaves.push(side === self ? `bool_or(${expr})` : `bool_or(CASE WHEN o.__rid IS NULL THEN false ELSE ${expr} END)`);
+        return `l${leaves.length - 1}`;
+      };
+      const same = (v: string, x: string | number) =>
+        typeof x === "number" ? `sift_num_eq(${v}, ${num(x)})` : `(${v} = ${lit(String(x))})`;
+      const compile = (c: Condition): string => {
+        if ("all" in c) return `(${c.all.map(compile).join(" AND ")})`;
+        if ("any" in c) return `(${c.any.map(compile).join(" OR ")})`;
+        if ("not" in c) return `(NOT ${compile(c.not)})`;
+        if ("matched" in c) {
+          leaves.push("bool_or(o.__rid IS NOT NULL)");
+          return c.matched ? `l${leaves.length - 1}` : `(NOT l${leaves.length - 1})`;
+        }
+        if ("days_between" in c) {
+          const [a, b] = c.days_between.map(field);
+          dateFields.set(c.days_between[0], { side: a.side, col: a.col });
+          dateFields.set(c.days_between[1], { side: b.side, col: b.col });
+          return leaf(a.side, `COALESCE((sift_day(${b.ref}) - sift_day(${a.ref})) ${SQL_OP[c.op]} ${num(c.value)}, false)`);
+        }
+        const f = field(c.field);
+        const v = f.ref;
+        const value = c.value;
+        switch (c.op) {
+          case "blank": return leaf(f.side, `sift_blank(${v})`);
+          case "not_blank": return leaf(f.side, `NOT sift_blank(${v})`);
+          case "eq": return leaf(f.side, same(v, value as string | number));
+          case "neq": return leaf(f.side, `NOT ${same(v, value as string | number)}`);
+          case "in":
+          case "not_in": {
+            const items = value as Array<string | number>;
+            const hit = items.length ? `(${items.map((x) => same(v, x)).join(" OR ")})` : "false";
+            return leaf(f.side, c.op === "in" ? hit : `NOT ${hit}`);
+          }
+          case "gt": case "gte": case "lt": case "lte":
+            return leaf(f.side, `COALESCE(sift_num(${v}) ${SQL_OP[c.op]} ${num(value as number)}, false)`);
+          case "within_days":
+          case "older_than_days": {
+            dateFields.set(c.field, { side: f.side, col: f.col });
+            const age = `(${asOfDay} - sift_day(${v}))`;
+            const test = c.op === "within_days" ? `${age} BETWEEN 0 AND ${num(value as number)}` : `${age} > ${num(value as number)}`;
+            return leaf(f.side, `COALESCE(${test}, false)`);
+          }
+        }
+      };
+      const tree = compile(check.where);
+      const sumCol = check.sum ? `s.${field(check.sum).col}` : null;
+      const dayCols = check.days ? check.days.map((d) => `s.${field(d).col}`) : null;
+      const [[count, pence, values, gaps, gapSum, gapMin, gapMax, gapMedian, negative]] = await s.run(`
+        WITH g AS (
+          SELECT s.__rid, ${leaves.map((l, i) => `${l} AS l${i}`).join(", ")}
+          FROM ${S} s LEFT JOIN ${O} o ON s.__k = o.__k
+          GROUP BY s.__rid
+        ), hit AS (SELECT __rid FROM g WHERE ${tree})
+        SELECT count(*), sum(p), count(p), count(gap), sum(gap), min(gap), max(gap), quantile_cont(gap, 0.5), count_if(gap < 0)
+        FROM (
+          SELECT ${sumCol ? `sift_pence(${sumCol})` : "NULL::BIGINT"} AS p,
+                 ${dayCols ? `sift_day(${dayCols[1]}) - sift_day(${dayCols[0]})` : "NULL::INTEGER"} AS gap
+          FROM hit JOIN ${S} s USING (__rid)
+        )`);
+
+      const warnings: string[] = [];
+      for (const [name, { side, col }] of dateFields) {
+        const [[bad]] = await s.run(`SELECT count_if(sift_bad_date(${col})) FROM ${keyed[side]}`);
+        if (n(bad) > 0) {
+          warnings.push(`${name}: ${n(bad)} value(s) are not readable dates, so a date condition on them counts as not met.`);
+        }
+      }
+      const result: MatchCheckResult = { name: check.name, rows: self, count: n(count), of: loaded[self].rows, warnings };
+      if (check.sum) {
+        const total = n(pence);
+        const k = n(values);
+        const skipped = n(count) - k;
+        result.sum = {
+          field: check.sum,
+          total: total / 100,
+          average: k === 0 ? null : roundHalfUp(total / k) / 100,
+          values: k,
+          skipped,
+        };
+        if (skipped > 0) {
+          warnings.push(`${skipped} value(s) in ${check.sum} were blank or not numbers, so they were left out of the sum and average.`);
+        }
+      }
+      if (check.days) {
+        const k = n(gaps);
+        const one = (x: number) => roundHalfUp(x * 10) / 10;
+        const daysSkipped = n(count) - k;
+        const neg = n(negative);
+        result.days = {
+          from: check.days[0], to: check.days[1],
+          median: k === 0 ? null : one(Number(gapMedian)),
+          average: k === 0 ? null : one(n(gapSum) / k),
+          min: k === 0 ? null : n(gapMin),
+          max: k === 0 ? null : n(gapMax),
+          values: k, skipped: daysSkipped, negative: neg,
+        };
+        if (daysSkipped > 0) {
+          warnings.push(`${daysSkipped} row(s) were skipped because a date in ${check.days[0]} or ${check.days[1]} was blank or unreadable.`);
+        }
+        if (neg > 0) {
+          warnings.push(`${neg} row(s) have ${check.days[1]} before ${check.days[0]}, so their gap is negative. Worth checking.`);
+        }
+      }
+      results.push(result);
+    }
+
+    return {
+      engine: "duckdb",
+      left: {
+        file: loaded.left.label, key: request.left.key, rows: ls.rows,
+        blankKeys: ls.blankKeys, distinctKeys: ls.distinctKeys, keysOnSeveralRows: ls.keysOnSeveralRows,
+      },
+      right: {
+        file: loaded.right.label, key: request.right.key, rows: rs.rows,
+        blankKeys: rs.blankKeys, distinctKeys: rs.distinctKeys, keysOnSeveralRows: rs.keysOnSeveralRows,
+      },
+      matched,
+      leftOnly: ls.distinctKeys - matched,
+      rightOnly: rs.distinctKeys - matched,
+      matchRate: Math.round(matchRate * 10000) / 10000,
+      matchRatePct: pct(matchRate),
+      leftRowsMatched: ls.rowsMatched,
+      rightRowsMatched: rs.rowsMatched,
+      asOf,
+      checks: results,
+    };
+  });
+}

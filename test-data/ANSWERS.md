@@ -102,3 +102,22 @@ File: `product_accounts.csv`, from `signup_date` to `first_order_date`.
 | Their median gap | 5.0 days |
 
 Median and average are given to one decimal, rounded half up. A blank or unreadable date is skipped and counted, never read as 0. A negative gap is kept and counted, since it usually means a data problem worth flagging.
+
+## Other formats, the DuckDB engine and the changes file (slice 9)
+
+No new numbers. Every number above must come out the same however the data
+arrives:
+
+- from the CSVs in this folder;
+- from the same rows saved as Excel, JSON, JSON Lines and Parquet in
+  `formats/` (made by `scripts/make-format-fixtures.mjs`, every value as text),
+  including a match of the Excel CRM file to the Parquet product file;
+- from the DuckDB engine reading the CSVs, the Parquet files, a DuckDB database
+  table and a SELECT query on that table.
+
+The DuckDB engine must also read every date to the same day as the in-memory
+engine, and blank or unreadable dates the same way.
+
+Applying the phone fix to `crm_companies.csv` also writes a changes file: a
+header of `record_id,phone`, then 260 rows, one per changed row, each with the
+same record ID and new phone as the receipt.
