@@ -102,7 +102,7 @@ function optAbs(args: Record<string, unknown>, key: string): string | undefined 
 }
 
 // Every fix an agent can name. status and fill_id also need a fixRules file.
-const ALL_FIXES = [...SUPPORTED_FIXES, "status", "fill_id", "mark_duplicates"];
+export const ALL_FIXES = [...SUPPORTED_FIXES, "status", "fill_id", "mark_duplicates"];
 const FIX_HELP =
   "Fixes: phone (UK phone to +44 then 10 digits); email (lowercase, no stray spaces or mailto:, guesses flagged); " +
   "postcode (UK postcode to capitals with one space before the last three characters); " +
