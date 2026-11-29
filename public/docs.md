@@ -61,7 +61,7 @@ rest are in [test-data/ANSWERS.md](https://github.com/heyifebuilds/sift/blob/mai
 | `sift_prepare_import` | Rows to hold back before an import, with a reason each, and optional ready and held files | Only when asked |
 | `sift_check` | Pass or fail against the rules file's limits, and what moved since the last run | Only a history file, when asked |
 | `sift_sample` | A repeatable sample of customers, traced through every file: found, missing, and the fields you name | Only when asked |
-| `sift_fix_dry_run` | What a fix would change and why rows are flagged, plus a dry run ID. Fixes: phone, email, status, fill_id | No |
+| `sift_fix_dry_run` | What a fix would change and why rows are flagged, plus a dry run ID. Fixes: phone, email, postcode, company_name, mark_duplicates, status, fill_id | No |
 | `sift_fix_apply` | The new file's path, a receipt ID and a changes-only file, or why it stopped | A new copy, a receipt and a changes-only file |
 | `sift_fix_undo` | The restored file's path and whether it matches the original | A restored copy |
 | `sift_check_landed` | After an import, which changes reached the CRM, by record ID | No |
@@ -208,6 +208,21 @@ sleeping customer get a task. `sift_sample` picks them and does the following.
 On the test files: 82 eligible new customers and 135 won, 20 and 10 sampled.
 One won customer has no comms record, and one is still New in the CRM after
 21 orders.
+
+## Format fixes and duplicates
+
+Three fixes that need no second rules file:
+
+- **postcode** writes a UK postcode in capitals with one space before the
+  last three characters. A value that isn't a postcode shape is flagged.
+- **company_name** re-cases a name written all in capitals: "ABBOTT
+  BUILDERS LTD" becomes "Abbott Builders Ltd". It keeps "&", words with a
+  digit, words with no vowels (HSBC) and anything in the rules file's
+  `keep_capitals` list in capitals. Names in mixed case are left alone.
+- **mark_duplicates** never merges or deletes. It adds a last column,
+  `sift_duplicate_of`, with the record ID of the first copy on every
+  duplicate, matched the way the rules file's `duplicates` says. Undo takes
+  the column off again.
 
 ## Fix mode: one status and one ID per customer
 

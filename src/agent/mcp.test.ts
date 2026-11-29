@@ -298,3 +298,21 @@ describe("sift_sample through MCP", () => {
     expect(bad.content[0].text).toMatch(/personal/);
   });
 });
+
+describe("more fixes through MCP", () => {
+  const dir = mkdtempSync(join(tmpdir(), "sift-mcp-more-"));
+  afterAll(() => rmSync(dir, { recursive: true, force: true }));
+  const crm = join(dir, "crm_companies.csv");
+  copyFileSync(at("crm_companies.csv"), crm);
+
+  it("postcode and company_name dry runs, and mark_duplicates applied then undone", () => {
+    expect(call("sift_fix_dry_run", { file: crm, fix: "postcode", rules: RULES }).structuredContent!.wouldChange).toBe(140);
+    expect(call("sift_fix_dry_run", { file: crm, fix: "company_name", rules: RULES }).structuredContent!.wouldChange).toBe(80);
+    const d = call("sift_fix_dry_run", { file: crm, fix: "mark_duplicates", rules: RULES }).structuredContent!;
+    expect(d).toMatchObject({ wouldMark: 37, column: "sift_duplicate_of" });
+    const a = call("sift_fix_apply", { file: crm, fix: "mark_duplicates", rules: RULES, dryRunId: d.dryRunId }).structuredContent!;
+    expect(a).toMatchObject({ status: "applied", rowsChanged: 37 });
+    const u = call("sift_fix_undo", { receipt: a.receiptPath }).structuredContent!;
+    expect(u.matchesOriginal).toBe(true);
+  });
+});
