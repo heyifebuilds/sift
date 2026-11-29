@@ -3,7 +3,7 @@ import { existsSync, readFileSync, writeFileSync } from "node:fs";
 import { basename, dirname, extname, join, resolve } from "node:path";
 import Papa from "papaparse";
 import { isBlank } from "../lib/normalize";
-import { normalizeMatrix } from "../lib/parse";
+import { normalizeMatrix, parseCsvText } from "../lib/parse";
 import type { Dataset } from "../lib/types";
 import { encodeCell, scanCsv, spliceText, type CellSpan } from "./csvspans";
 import { companyNameCase, email, ukPhone, ukPostcode, type FormatChecker } from "./formats";
@@ -65,7 +65,15 @@ export function loadCsvExact(path: string): Loaded {
   }
   const bom = text.charCodeAt(0) === 0xfeff ? "﻿" : "";
   const body = text.slice(bom.length);
-  const parsed = Papa.parse<string[]>(body, { skipEmptyLines: false });
+  // Fixes splice cells by comma position (see csvspans), so a file split on
+  // anything else would be edited in the wrong place. Refuse it plainly.
+  const parsed = parseCsvText(body);
+  if (parsed.delimiter !== ",") {
+    const shown = parsed.delimiter === "\t" ? "tabs" : `"${parsed.delimiter}"`;
+    throw new Error(
+      `This file separates columns with ${shown}, not commas. Sift's fixes only edit comma-separated files, so nothing was changed. Profile, count and match still read it. Re-save it as a comma CSV to fix it.`,
+    );
+  }
   const ds = normalizeMatrix(parsed.data as unknown[][]);
   return { path: abs, bytes, sha: sha256(bytes), bom, body, ds, spans: scanCsv(body) };
 }

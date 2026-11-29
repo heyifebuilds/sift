@@ -1,8 +1,7 @@
 import { readFileSync } from "node:fs";
 import { extname } from "node:path";
-import Papa from "papaparse";
 import * as XLSX from "xlsx";
-import { normalizeMatrix } from "../lib/parse";
+import { normalizeMatrix, parseCsvText } from "../lib/parse";
 import type { Dataset } from "../lib/types";
 
 // Read a CSV from disk into the same Dataset shape the site uses, through the
@@ -17,7 +16,7 @@ export function readCsvFile(path: string): Dataset {
     throw new Error(`Could not read the file at ${path}.`);
   }
   if (text.charCodeAt(0) === 0xfeff) text = text.slice(1); // strip a UTF-8 BOM
-  const result = Papa.parse<string[]>(text, { skipEmptyLines: false });
+  const result = parseCsvText(text);
   if ((!result.data || result.data.length === 0) && result.errors.length > 0) {
     throw new Error(`Could not parse ${path} as CSV: ${result.errors[0].message}`);
   }
