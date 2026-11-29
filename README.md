@@ -121,7 +121,7 @@ and is written in by `npm run npm:pack`.
 
 - **Follow releases:** Watch, then Custom, then Releases, at the top of this
   page, or the [release feed](https://github.com/heyifebuilds/sift/releases.atom).
-- **Tell me how you use it:** a [short form](https://github.com/heyifebuilds/sift/issues/new?template=how-i-use-sift.yml) (public), or
+- **Tell me how you use it:** a post in [Show and tell](https://github.com/heyifebuilds/sift/discussions/categories/show-and-tell) (public), or
   [a message on LinkedIn](https://www.linkedin.com/in/michael-ukaegbu/) (private). Never paste customer data.
 
 ## Licence
