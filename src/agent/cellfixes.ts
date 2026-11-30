@@ -305,7 +305,7 @@ function formatIso(iso: string, pattern: string): string {
 const NUMERIC_DATE = /^(\d{1,2})[/\-.](\d{1,2})[/\-.](\d{2,4})$/;
 
 /** 03/04/2026: both parts could be a month, and they differ. */
-function isAmbiguousDate(v: string): boolean {
+export function isAmbiguousDate(v: string): boolean {
   const m = v.trim().match(NUMERIC_DATE);
   return m !== null && Number(m[1]) <= 12 && Number(m[2]) <= 12 && Number(m[1]) !== Number(m[2]);
 }
