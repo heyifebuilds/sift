@@ -49,7 +49,7 @@ agent's name; never anything from your files). See
 | Tool | Gives back | Writes files |
 | --- | --- | --- |
 | `sift_profile` | Rows, columns, blanks, values not in standard form, and on request the most common values in each column | No |
-| `sift_count` | Duplicates (exact and trimmed/lowercased), blank key fields, values not on an allowed list | No |
+| `sift_count` | Duplicates (exact and trimmed/lowercased), blank key fields, values not on an allowed list, and rows meeting a condition with a sum and average | No |
 | `sift_match` | Matched, left only, right only, match rate, and rows, customers, sums, averages and days between two dates for checks across the join | No |
 | `sift_prepare_import` | Rows to hold back before an import, with a reason each, and optional ready and held files | Only when asked |
 | `sift_reshape` | Proposes a column mapping to another system's layout, then with the agreed mapping writes a new CSV in that layout, with readiness counts and a receipt | Only with an agreed mapping |

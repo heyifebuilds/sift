@@ -66,7 +66,7 @@ rest are in [test-data/ANSWERS.md](https://github.com/heyifebuilds/sift/blob/mai
 | Tool | Gives back | Writes files |
 | --- | --- | --- |
 | `sift_profile` | Rows, columns, blanks, values not in standard form, and on request the most common values in each column | No |
-| `sift_count` | Duplicates (exact and trimmed/lowercased), blank key fields, values not on an allowed list | No |
+| `sift_count` | Duplicates (exact and trimmed/lowercased), blank key fields, values not on an allowed list, and rows meeting a condition with a sum and average | No |
 | `sift_match` | Matched, left only, right only, match rate, and rows, customers, sums, averages and days between two dates for checks across the join | No |
 | `sift_prepare_import` | Rows to hold back before an import, with a reason each, and optional ready and held files | Only when asked |
 | `sift_reshape` | Proposes a column mapping to another system's layout, then with the agreed mapping writes a new CSV in that layout, with readiness counts and a receipt | Only with an agreed mapping |
@@ -286,6 +286,17 @@ field has another name.
 
 The dry run describes changes without quoting values, apart from a lookup
 table's own entries.
+
+## Counts with conditions on one file
+
+`sift_count` takes `where`, written as in `sift_match` but with plain column
+names, such as `{"field": "status", "op": "eq", "value": "open"}`. It returns
+how many rows meet it and their share of the file. Add `sum` to total one
+column over those rows, with an average. Blanks and text are left out of the
+sum and counted, never treated as 0. Date conditions use `asOf` or the rules
+file's `as_of`.
+
+On the test invoices: 7 open, worth 6,123.75.
 
 ## Reshape into another system's layout
 
