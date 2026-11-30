@@ -405,3 +405,17 @@ Join: `invoice_no` to `invoice_no`, exactly. "Today" is 2026-11-01.
 | Open invoices (sift_count where) | 7, worth 6,123.75, average 1,020.63 |
 
 The average is 6,123.75 over the 6 amounts given, 1,020.625, rounded half up.
+
+## Due soon: renewals_due.csv (due_within_days)
+
+"Today" is 2026-11-01. 8 members.
+
+| Check | Answer |
+| --- | --- |
+| Renewal due in the next 30 days (0 to 30 days after today) | 3, fees 840.00 (M-01 on the day, M-07, M-02 on day 30) |
+| Due within 0 days (today only) | 1 |
+| Due within 31 days | 4 |
+| Renewal date in the last 30 days (within_days, looking back) | 2 |
+
+M-04 renewed yesterday, so it is past, not due. M-05 is blank and M-06
+("soon") is not a date: neither counts.

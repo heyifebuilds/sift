@@ -1,0 +1,9 @@
+member_id,name,plan,renewal_date,annual_fee
+M-01,Ava Test,Gold,2026-11-01,480.00
+M-02,Ben Test,Silver,2026-12-01,240.00
+M-03,Cal Test,Gold,2026-12-02,480.00
+M-04,Dee Test,Bronze,2026-10-31,120.00
+M-05,Eve Test,Silver,,240.00
+M-06,Fin Test,Gold,soon,480.00
+M-07,Gus Test,Bronze,2026-11-11,120.00
+M-08,Hal Test,Silver,2026-12-16,240.00
