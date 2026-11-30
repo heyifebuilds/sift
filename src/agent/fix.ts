@@ -18,7 +18,17 @@ import type { Rules } from "./types";
 // cellfixes.ts (trim, case, map_values, number) for any column. The input
 // file is never written to.
 
-type FixDef = { column: string; checker: FormatChecker; label: string; make?: (rules: Rules) => FormatChecker };
+type FixDef = {
+  column: string;
+  checker: FormatChecker;
+  label: string;
+  make?: (rules: Rules) => FormatChecker;
+  /** General fixes build their checker once the file is read, so they can
+   * see its columns (set_if) or the whole column (strip_currency). */
+  build?: (ds: Dataset, col: number) => FormatChecker;
+  /** Only ever fills blank cells (blank_to). Checked again before writing. */
+  fillBlanksOnly?: boolean;
+};
 
 /** Which column a fix edits and its settings. Contact fixes default to their
  * own column; general fixes need one named. */
@@ -141,7 +151,14 @@ function resolveFix(fix: string, rules: Rules, spec: FixSpec): FixDef {
   const general = Object.hasOwn(GENERAL_FIXES, fix) ? GENERAL_FIXES[fix] : undefined;
   if (general) {
     if (spec.column === undefined) throw new Error(`The ${fix} fix needs column: the name of the column to change.`);
-    def = { column: spec.column, label: general.label, checker: general.build(spec.params ?? {}, rules) };
+    const params = spec.params ?? {};
+    // Settings are checked now, before the file is read, so a typo fails first.
+    general.validate(params, rules);
+    def = {
+      column: spec.column, label: general.label, checker: { name: general.label, check: () => ({ status: "standard" }) },
+      build: (ds, col) => general.build(params, rules, ds, col),
+      fillBlanksOnly: general.fillBlanksOnly === true,
+    };
   } else {
     const known = Object.hasOwn(FIXES, fix) ? FIXES[fix] : undefined;
     if (!known) throw new Error(`Sift has no fix called ${fix}. Fixes in this build: ${SUPPORTED_FIXES.join(", ")}.`);
@@ -170,6 +187,7 @@ function plan(file: Loaded, fix: string, rules: Rules, spec: FixSpec = {}): Plan
   if (handsOffCols.includes(col)) {
     throw new Error(`The rules file lists ${file.ds.columns[col]} as hands-off, so Sift will not edit it.`);
   }
+  if (def.build) def.checker = def.build(file.ds, col);
   const idCol = rules.row_id_field ? columnIndex(file.ds, rules.row_id_field) : -1;
   if (file.spans.length < file.ds.rows.length + 1) {
     throw new Error("Sift could not line the file's cells up with its rows (is it comma-separated?). Nothing was changed.");
@@ -183,9 +201,14 @@ function plan(file: Loaded, fix: string, rules: Rules, spec: FixSpec = {}): Plan
     const value = r[col] ?? "";
     const span = file.spans[i + 1]?.[col];
     const recordId = idCol === -1 ? null : r[idCol] ?? null;
-    if (isBlank(value)) { blank++; return; }
-    const verdict = def.checker.check(value);
-    if (verdict.status === "standard") { unchanged++; return; }
+    const blankCell = isBlank(value);
+    if (blankCell && !def.checker.blanks) { blank++; return; }
+    const verdict = def.checker.checkRow ? def.checker.checkRow(value, r) : def.checker.check(value);
+    if (verdict.status === "standard") {
+      if (blankCell) blank++;
+      else unchanged++;
+      return;
+    }
     if (verdict.status === "flag") { flags.push({ row: i + 1, recordId, reason: verdict.reason }); return; }
     // Safety: the cell we will splice must hold exactly the value we checked.
     if (!span || span.value !== value) {
@@ -241,6 +264,8 @@ export type DryRunResult = {
   changePatterns: Array<{ from: string; to: string; rows: number }>;
   /** How many rows each reason flagged. */
   flagReasons: Record<string, number>;
+  /** Extra counts some fixes give, such as set_if's conditionMet. */
+  details?: Record<string, number>;
   /** The fix's settings, echoed back when it had any. */
   params?: FixParams;
 } & FlaggedOut;
@@ -323,6 +348,7 @@ export function dryRunFix(path: string, fix: string, rules: Rules = {}, options:
     },
     changePatterns: [...patterns.values()].sort((a, b) => b.rows - a.rows || a.from.localeCompare(b.from)),
     flagReasons: flagReasons(p.flags),
+    ...(p.def.checker.report ? { details: p.def.checker.report() } : {}),
     ...flaggedOut(file.path, fix, dryRunId, p.flags, options),
   };
 }
@@ -465,6 +491,7 @@ export function applyFix(path: string, fix: string, rules: Rules = {}, options: 
     changes: p.changes, flags: p.flags, share: p.share, limit: p.limit,
     dryRunId: dryRunIdFor(file, p.key), receiptId: receiptIdFor(file, p.key),
     ...(options.params !== undefined ? { params: options.params } : {}),
+    ...(p.def.fillBlanksOnly ? { fillBlanksOnly: true } : {}),
   }, rules, options);
 }
 

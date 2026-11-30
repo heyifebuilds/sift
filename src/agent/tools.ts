@@ -150,15 +150,19 @@ const FIX_HELP =
   "trim (takes spaces off both ends and collapses double spaces; no params); " +
   "case (params {\"style\": \"upper\"|\"lower\"|\"title\"|\"sentence\"}; title keeps acronyms and known brand spellings); " +
   "map_values (exact lookup, params {\"map\": {\"from\": \"to\"}} or {\"mapName\": \"<name>\"} from the rules file's value_maps; a value not in the table is flagged and left as it is, never matched loosely); " +
-  "number (params {\"op\": \"add\"|\"multiply\"|\"round\", \"value\": 5 or \"+5%\", \"decimals\": 2}; exact decimal arithmetic, rounded half up, by default to the value's own decimal places; text, currency symbols and two decimal points are flagged, not guessed). " +
+  "number (params {\"op\": \"add\"|\"multiply\"|\"round\", \"value\": 5 or \"+5%\", \"decimals\": 2}; exact decimal arithmetic, rounded half up, by default to the value's own decimal places; text, currency symbols and two decimal points are flagged, not guessed); " +
+  "date_format (params {\"to\": \"YYYY-MM-DD\"} using YYYY, MM, M, MMM, MMMM, DD, D, and optional \"order\": \"day_first\"|\"month_first\" or the rules file's date_order; without an order a date like 03/04/2026 is flagged, as are two-digit years, times of day and unreadable dates); " +
+  "strip_currency (takes off currency symbols and thousands separators; a column mixing currencies is flagged); " +
+  "set_if (params {\"value\": \"review\", \"where\": <condition on this file's columns, as in sift_count>, \"asOf\"}; sets the column where the condition holds, and the dry run's details.conditionMet says how many rows it hit); " +
+  "blank_to (params {\"value\": \"Unknown\"}; fills blank cells only). " +
   "phone, email, postcode and company_name also take column when the field has another name. ";
 const fixColumnProp = {
   type: "string",
-  description: "The column to change. Needed for trim, case, map_values and number; optional for phone, email, postcode and company_name when the field has another name.",
+  description: "The column to change. Needed for trim, case, map_values, number, date_format, strip_currency, set_if and blank_to; optional for phone, email, postcode and company_name when the field has another name.",
 };
 const fixParamsProp = {
   type: "object",
-  description: "Settings for case (style), map_values (map or mapName) and number (op, value, decimals). See the tool description.",
+  description: "Settings for case (style), map_values (map or mapName), number (op, value, decimals), date_format (to, order), set_if (value, where, asOf) and blank_to (value). See the tool description.",
 };
 
 /** column and params, only for the fixes that take them. */

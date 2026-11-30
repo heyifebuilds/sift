@@ -196,6 +196,10 @@ npx @heyife/siftdata@0.7.2 clean /Users/you/sift-output --yes</pre>
 <div class="row"><span class="k code">case</span><span class="v quiet">Any column: upper, lower, title or sentence case</span></div>
 <div class="row"><span class="k code">map_values</span><span class="v quiet">Any column: swaps values by an exact lookup table. Anything not in the table is flagged, not guessed</span></div>
 <div class="row"><span class="k code">number</span><span class="v quiet">Any column: add, multiply or round with exact decimals. Text and currency symbols are flagged</span></div>
+<div class="row"><span class="k code">date_format</span><span class="v quiet">Any column: rewrites dates in one format. A date that could be either way round is flagged unless you set the order</span></div>
+<div class="row"><span class="k code">strip_currency</span><span class="v quiet">Any column: takes off currency symbols and thousands separators. Mixed currencies are flagged</span></div>
+<div class="row"><span class="k code">set_if</span><span class="v quiet">Any column: sets a value where a condition on the same file holds</span></div>
+<div class="row"><span class="k code">blank_to</span><span class="v quiet">Any column: fills blank cells with a value, and only blank cells</span></div>
 </div>
 
 <h2 id="fixmode">Fix mode</h2>
