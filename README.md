@@ -54,7 +54,7 @@ agent's name; never anything from your files). See
 | `sift_prepare_import` | Rows to hold back before an import, with a reason each, and optional ready and held files | Only when asked |
 | `sift_check` | Pass or fail against the rules file's limits, and what moved since the last run | Only a history file, when asked |
 | `sift_sample` | A repeatable sample of customers, traced through every file: found, missing, and the fields you name | Only when asked |
-| `sift_fix_dry_run` | What a fix would change, how many rows each reason flagged, and a dry run ID. Fixes: phone, email, postcode, company_name, mark_duplicates, status, fill_id | Only the flagged-rows file, when asked |
+| `sift_fix_dry_run` | What a fix would change, how many rows each reason flagged, and a dry run ID. Fixes: phone, email, postcode, company_name, trim, case, map_values, number, mark_duplicates, status, fill_id | Only the flagged-rows file, when asked |
 | `sift_fix_apply` | The new file's path, a receipt ID and a changes-only file, or why it stopped | A new copy, a receipt and a changes-only file |
 | `sift_fix_undo` | The restored file's path and whether it matches the original | A restored copy |
 | `sift_check_landed` | After an import, which changes reached the CRM, by record ID | No |
