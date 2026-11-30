@@ -1,0 +1,7 @@
+{
+  "record_type": "bank statement lines",
+  "guardrails": {
+    "stop_if_share_of_rows_changed_over": 0.9,
+    "report_only_on_first_run": true
+  }
+}

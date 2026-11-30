@@ -1,0 +1,13 @@
+po_number,supplier,order_date,amount
+40201,Example Supplies Ltd,2026-09-28,820.00
+40202,Sample Timber Co,2026-09-30,1450.00
+40203,Demo Fixings,2026-10-01,312.40
+40204,Example Supplies Ltd,2026-10-02,1240.00
+40205,Test Paints,2026-10-06,95.80
+40206,Sample Timber Co,2026-10-09,2280.00
+40207,Demo Fixings,2026-10-20,385.50
+40208,Test Paints,2026-10-27,140.00
+40209,Example Supplies Ltd,2026-11-02,615.00
+40210,Sample Timber Co,2026-11-10,2100.00
+40211,Demo Fixings,2026-11-12,57.30
+40212,Test Paints,2026-11-18,760.25

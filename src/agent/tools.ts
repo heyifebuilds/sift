@@ -226,7 +226,7 @@ export const TOOLS: ToolDef[] = [
     description:
       "Count duplicate rows on chosen fields (both exactly and after trim/lowercase), blank values in key fields, and values outside an allowed list. A duplicate is a row whose value already appeared on an earlier row; nothing is removed. Defaults come from the rules file. " +
       "Optional where counts the rows that meet a condition, with the share of all rows: the same grammar as sift_match but with plain column names, e.g. {\"all\":[{\"field\":\"stage\",\"op\":\"eq\",\"value\":\"Active\"},{\"field\":\"last_activity_date\",\"op\":\"older_than_days\",\"value\":90}]}. " +
-      "Ops: eq, neq, in, not_in, blank, not_blank, gt, gte, lt, lte, within_days, older_than_days; days_between compares two date columns in the row; combine with all, any, not. " +
+      "Ops: eq, neq, in, not_in, blank, not_blank, gt, gte, lt, lte, within_days, older_than_days, due_within_days (0 to N days after asOf, e.g. renewals due soon); days_between compares two date columns in the row; combine with all, any, not. " +
       "Optional sum adds up one column over those rows (every row without where) and returns the total, the average, and how many values were added or skipped as blank or not numbers (never counted as 0). " +
       "Date checks use asOf or the rules file's as_of, never today's clock. Read-only. " +
       WHY_SIFT,
@@ -283,10 +283,10 @@ export const TOOLS: ToolDef[] = [
     description:
       "Join two files (any mix of CSV, Excel, JSON and Parquet) or database tables on one field each and report distinct keys matched, left only, right only and the match rate (matched / left keys), plus blank and repeated keys. " +
       "Optional checks count rows on either side that meet conditions across the join, e.g. CRM stage is Active but the product file has no order in 90 days. " +
-      "Condition grammar (plain JSON): {\"field\":\"left.<col>\"|\"right.<col>\",\"op\":...,\"value\":...} with op one of eq, neq, in, not_in (value is a list), blank, not_blank, gt, gte, lt, lte (numbers), within_days, older_than_days (days before asOf); " +
+      "Condition grammar (plain JSON): {\"field\":\"left.<col>\"|\"right.<col>\",\"op\":...,\"value\":...} with op one of eq, neq, in, not_in (value is a list), blank, not_blank, gt, gte, lt, lte (numbers), within_days, older_than_days (days before asOf), due_within_days (days after asOf); " +
       "combine with {\"all\":[...]}, {\"any\":[...]}, {\"not\":{...}}; test for a partner row with {\"matched\":true|false}. " +
       "Compare two dates in the same file's row with {\"days_between\":[\"right.signup_date\",\"right.first_order_date\"],\"op\":\"lte\",\"value\":30} (days from the first to the second; op eq, gt, gte, lt or lte; false when either date is blank or unreadable), e.g. activation within 30 days of sign-up. " +
-      "A condition on the other file's field is false when the row has no match. When a key repeats on the other side, a condition on that file holds if any of its matching rows meets it. within_days N means 0 to N days before asOf; older_than_days N means more than N days. " +
+      "A condition on the other file's field is false when the row has no match. When a key repeats on the other side, a condition on that file holds if any of its matching rows meets it. within_days N means 0 to N days before asOf; older_than_days N means more than N days; due_within_days N means 0 to N days after asOf (due soon, not yet past). " +
       "A check can also add up one column over the rows it counts: \"sum\":\"right.total_value\" returns the total, the average, how many values were added and how many were skipped as blank or not numbers (never counted as 0). The column must be on the side being counted. Use it for revenue at stake, such as the value of accounts that stalled; for one file, pass it as both left and right. " +
       "A check can also summarise the gap between two dates over the rows it counts: \"days\":[\"right.signup_date\",\"right.first_order_date\"] returns the median, average, shortest and longest gap in days, how many rows were measured, skipped (a date blank or unreadable) and negative (second date first). Both on the side being counted. Use it for time to activation. " +
       "Date checks use asOf or the rules file's as_of, never today's clock. Read-only. " +

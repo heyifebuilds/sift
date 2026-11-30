@@ -1,0 +1,13 @@
+account_id,business_name,account_type,total_spent
+W01,Test Deli One,trade,"4,820.00"
+W02,Test Cafe Two,trade,"3,150.50"
+W03,Test Bakery Three,trade,980.00
+W04,Test Farm Shop Four,trade,"2,200.00"
+W05,Test Grocer Five,trade,0.00
+W06,Test Hotel Six,trade,"6,475.25"
+W07,Retail Customer Seven,retail,300.00
+W08,Test Pub Eight,trade,"1,640.00"
+W09,Test Cafe Nine,trade,
+W10,Test Deli Ten,trade,"2,775.00"
+W11,Test Restaurant Eleven,trade,"1,210.00"
+W12,Test Hotel Twelve,trade,"5,300.00"
