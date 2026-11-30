@@ -1,0 +1,21 @@
+ticket_id,opened,channel,category,priority,status,customer_email
+5001,2026-11-02,email,billing,low,closed,test.person01@example.com
+5002,2026-11-02,chat,login,high,closed,test.person02@example.com
+5003,2026-11-03,email,billing,medium,open,test.person03@example.com
+5004,2026-11-03,phone,delivery,high,open,test.person04@example.com
+5005,2026-11-04,chat,login,medium,closed,test.person05@example.com
+5006,2026-11-04,email,refund,low,closed,test.person01@example.com
+5007,2026-11-05,chat,billing,low,closed,test.person06@example.com
+5008,2026-11-05,email,delivery,medium,open,test.person07@example.com
+5009,2026-11-06,phone,login,high,closed,test.person08@example.com
+5010,2026-11-06,chat,billing,medium,pending,test.person09@example.com
+5011,2026-11-07,email,refund,high,open,test.person10@example.com
+5012,2026-11-07,chat,delivery,low,closed,test.person11@example.com
+5013,2026-11-08,email,billing,low,closed,test.person12@example.com
+5014,2026-11-09,chat,login,medium,open,test.person02@example.com
+5015,2026-11-09,phone,billing,high,closed,test.person13@example.com
+5016,2026-11-10,email,delivery,,closed,test.person14@example.com
+5017,2026-11-10,chat,refund,medium,pending,test.person15@example.com
+5018,2026-11-11,email,billing,low,open,test.person16@example.com
+5019,2026-11-12,web form,account closure,low,closed,test.person17@example.com
+5020,2026-11-12,chat,billing,medium,closed,test.person18@example.com

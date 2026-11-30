@@ -292,9 +292,12 @@ names, such as `{"field": "status", "op": "eq", "value": "open"}`. It returns
 how many rows meet it and their share of the file. Add `sum` to total one
 column over those rows, with an average. Blanks and text are left out of the
 sum and counted, never treated as 0. Date conditions use `asOf` or the rules
-file's `as_of`.
+file's `as_of`: `within_days` and `older_than_days` look back from it, and
+`due_within_days` looks forward (0 to N days after it), for renewals or
+contracts due soon. The same three work in `sift_match` and `set_if`.
 
-On the test invoices: 7 open, worth 6,123.75.
+On the test invoices: 7 open, worth 6,123.75. On the test renewals: 3 due in
+the next 30 days, worth 840.00.
 
 ## Reshape into another system's layout
 

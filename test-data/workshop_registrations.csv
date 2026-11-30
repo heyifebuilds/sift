@@ -1,0 +1,15 @@
+email,name,ticket,status
+ana.example@example.com,Ana Example,Standard,booked
+ben.example@example.com,Ben Example,Standard,booked
+cat.example@example.com,Cat Example,Concession,booked
+dan.example@example.com,Dan Example,Standard,cancelled
+eve.example@example.com,Eve Example,Standard,booked
+fin.example@example.com,Fin Example,Concession,booked
+gia.example@example.com,Gia Example,Standard,booked
+hugo.example@example.com,Hugo Example,Standard,cancelled
+isla.example@example.com,Isla Example,Standard,booked
+joe.example@example.com,Joe Example,Concession,booked
+kim.example@example.com,Kim Example,Standard,booked
+leo.example@example.com,Leo Example,Standard,booked
+mia.example@example.com,Mia Example,Standard,booked
+ben.example@example.com,Ben Example,Standard,booked

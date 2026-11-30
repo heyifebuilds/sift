@@ -1,0 +1,13 @@
+employee_id,name,department,status,monthly_pay
+E01,Staff Member One,Warehouse,active,2100.00
+E02,Staff Member Two,Warehouse,active,1850.00
+E03,Staff Member Three,Kitchen,active,2400.00
+E04,Staff Member Four,Kitchen,leaver,1600.00
+E05,Staff Member Five,Front of house,active,1950.00
+E06,Staff Member Six,Kitchen,active,2250.00
+E07,Staff Member Seven,Front of house,active,1700.00
+E08,Staff Member Eight,Warehouse,active,2050.00
+E09,Staff Member Nine,Front of house,active,1800.00
+E10,Staff Member Ten,Kitchen,active,
+E11,Staff Member Eleven,Warehouse,leaver,1500.00
+E12,Staff Member Twelve,Front of house,active,2300.00

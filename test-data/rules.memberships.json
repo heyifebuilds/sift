@@ -1,0 +1,10 @@
+{
+  "record_type": "memberships",
+  "as_of": "2026-11-01",
+  "row_id_field": "member_id",
+  "hands_off": ["member_id", "end_date", "renewed_on"],
+  "guardrails": {
+    "stop_if_share_of_rows_changed_over": 0.5,
+    "report_only_on_first_run": true
+  }
+}

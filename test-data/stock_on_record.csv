@@ -1,0 +1,21 @@
+sku,description,qty_on_record,unit_cost
+SKU-1001,Test Widget Small,40,2.50
+SKU-1002,Test Widget Large,25,4.75
+SKU-1003,Sample Bracket,60,1.20
+SKU-1004,Sample Hinge,18,3.10
+SKU-1005,Demo Clamp,12,6.00
+SKU-1006,Demo Spacer,100,0.35
+SKU-1007,Fake Bolt M6,250,0.12
+SKU-1008,Fake Bolt M8,180,0.18
+SKU-1009,Example Nut M6,300,0.05
+SKU-1010,Example Nut M8,220,0.07
+SKU-1011,Placeholder Washer,500,0.02
+SKU-1012,Mock Hook,35,1.95
+SKU-1013,Mock Rail 1m,14,12.40
+SKU-1014,Mock Rail 2m,30,21.80
+SKU-1015,Dummy Panel,9,38.00
+SKU-1016,Dummy Cover,22,7.25
+SKU-1017,Test Gasket,75,0.90
+SKU-1018,Test Seal,8,2.60
+SKU-1019,Sample Cap,0,0.40
+SKU-1020,Sample Plug,45,0.55

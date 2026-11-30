@@ -419,3 +419,410 @@ The average is 6,123.75 over the 6 amounts given, 1,020.625, rounded half up.
 
 M-04 renewed yesterday, so it is past, not due. M-05 is blank and M-06
 ("soon") is not a date: neither counts.
+
+## Guide files: jobs, column fixes, formats and tools
+
+Small files behind the guides on siftdata.app. Each has its own test in
+`src/agent/guides-*.test.ts`, with answers worked out by hand first.
+
+### Matching jobs
+
+### stock_on_hand.csv matched to stock_sales.csv
+
+Join: `sku` to `sku`, exactly. "Today" is 2026-11-30, so 90 days back is 2026-09-01 (still recent).
+
+| Check | Answer |
+| --- | --- |
+| Products with a sale on file | 9 of 12 (3 SKUs on several sales rows) |
+| SKUs sold that are not on the stock list | 1 (SKU-199) |
+| qty_on_hand above 0, no sale in 90 days (including never sold) | 6, worth 1,427.00 (one stock_value is blank and left out) |
+| Never sold (no match) | 3, worth 275.00 (one blank) |
+
+SKU-105 sold exactly 90 days back (2026-09-01) and is not stale; SKU-106 sold 91 days back and is. SKU-108 has no recent sale but 0 on hand, so it is left out.
+
+### software_seats.csv matched to app_logins.csv
+
+Join: `seat_email` to `user_email`. "Today" is 2026-11-30, so 60 days back is 2026-10-01 (still recent).
+
+| Check | Answer |
+| --- | --- |
+| Trimmed and lowercased: seats with a login | 9 of 12; 1 login with no seat |
+| Trimmed and lowercased: no login in 60 days (including never) | 6, 96.00 a month (one monthly_cost blank) |
+| Trimmed and lowercased: never logged in | 3, 42.00 a month (one blank) |
+| Exactly: seats with a login | 8; 2 logins with no seat (Jon.Mock@Example.com, old.contractor) |
+| Exactly: no login in 60 days | 7, 108.00 a month |
+| Exactly: never logged in | 4, 54.00 a month |
+
+### workshop_registrations.csv matched to workshop_checkins.csv
+
+Join: `email` to `email`. No dates.
+
+| Check | Answer |
+| --- | --- |
+| Trimmed and lowercased: matched / registered only / checked in only | 8 / 5 / 2 |
+| Booked, no check-in (no-shows) | 5 rows, 4 people (one person registered twice) |
+| Booked and checked in | 7 rows, 7 people, of 11 people booked |
+| Check-ins with no registration (walk-ins) | 2 |
+| Cancelled but checked in | 1 |
+| Exactly (" Cat.Example@example.com" misses): no-shows | 6 rows, 5 people |
+| Exactly: walk-ins | 3 |
+
+### payroll_staff.csv matched to timesheets_november.csv
+
+Join: `employee_id` to `employee_id`, exactly. "Today" is 2026-11-30, so within 6 days is 2026-11-24 to 2026-11-30 (only the week ending 2026-11-29).
+
+| Check | Answer |
+| --- | --- |
+| Payroll IDs in the timesheets / payroll only / timesheets only | 8 / 4 / 1 (E15) |
+| Active, no timesheet at all | 3 (E03, E06, E10), 4,650.00 monthly pay (E10 blank, left out) |
+| Active, no timesheet for the last week (including none) | 5 (adds E02, E08), 8,550.00 (one blank) |
+| Timesheet rows for an ID not on payroll | 1 |
+
+Leavers E04 and E11 are left out by status.
+
+### donations_export.csv matched to itself
+
+Join: `donor_id` to `donor_id`, exactly, the same file on both sides. "Today" is 2026-12-31, so within 364 days is exactly 2026, and more than 364 but no more than 729 days is exactly 2025.
+
+| Check | Answer |
+| --- | --- |
+| Gifts dated 2025 | 12 gifts, 9 donors, 1,085.00 (one amount blank) |
+| Gifts dated 2025 whose donor gave nothing in 2026 (LYBUNT) | 9 gifts, 6 donors (D02, D03, D06, D08, D10, D11), 725.00 (one blank) |
+
+Boundaries: 2025-01-01 (D06) and 2025-12-31 (D03) count as last year; 2024-12-31 (D05) does not; D04's gift on 2026-01-01 counts as this year.
+
+### retail_accounts.csv matched to retail_orders.csv
+
+Join: `account_id` to `account_id`, exactly. "Today" is 2026-11-30, so 60 days back is 2026-10-01 (still recent).
+
+| Check | Answer |
+| --- | --- |
+| Accounts with orders / accounts only / orders only | 11 / 1 (W05) / 1 (W20) |
+| Trade, ordered before, no order in 60 days | 5 (W02, W03, W06, W09, W11), total_spent 11,815.75 (W09 blank, left out) |
+| Trade, never ordered | 1 (W05) |
+
+W04's last order is exactly 60 days back and is not counted; W03's is 61 days back and is. W07 is retail and left out.
+
+### Layouts and lettings
+
+### bank_statement_nov.csv reshaped into xero_statement_template.csv
+
+Mapping agreed: Date to Date, Amount to Amount, Counterparty to Payee, Details to Description, Ref to Reference. Rules: `rules.bank-statement.json` (no record ID, share-of-rows limit 0.9). Tested in `src/agent/guides-layout-jobs.test.ts`.
+
+| Check | Answer |
+| --- | --- |
+| Lines in, lines out | 16, 16 |
+| Proposed from the names | Date and Amount (high); Payee, Description, Reference unpaired |
+| Source columns left out | Type, Balance |
+| Blank Date (required, a blocker) | 1 (pending card payment) |
+| Blank Amount (required, a blocker) | 1 (opening balance line) |
+| Amounts not a plain number | 2 (-£24.00, £640.00) |
+| Dates that could be either way round | 1 (05/11/2026) |
+| date_format to DD/MM/YYYY, day first: change / already right / blank / flagged | 14 / 1 / 1 / 0 (87.5% of rows) |
+| strip_currency on Amount: change / flagged / already plain / blank | 5 / 1 / 9 / 1 |
+| Flag reason | has a currency symbol but is not a plain amount (-£24.00: a minus before the £) |
+
+### supplier_products.csv reshaped into shopify_product_template.csv
+
+Template: 12 of Shopify's product CSV columns (names checked against help.shopify.com) and 10 made-up products. Mapping agreed: Title from Product name, Description, Vendor from Brand, Type from Category, SKU from Item code, Price from RRP, Inventory quantity from Stock, Status fixed "draft", Published on online store fixed "false", URL handle, Tags and Compare-at price blank. Rules: `rules.shopify-products.json` (record ID SKU, limit 0.9).
+
+| Check | Answer |
+| --- | --- |
+| Products in, out | 12, 12 |
+| Proposed from the names | Description (high), Price to Trade price (low, wrong: RRP is the shop price) |
+| Source column left out | Trade price |
+| Blank Title (required, the one blocker) | 1 |
+| Price values not a plain number | 11 (10 with £, 1 POA) |
+| Inventory quantity not a number | 2 (10+, n/a) |
+| strip_currency on Price: change / already plain / flagged | 10 / 1 / 1 (FP-JG-03, POA, "not an amount") |
+| Left after the price fix | blank title 1, Price not a number 1, stock not a number 2 |
+
+### card_spend_october.csv, map_values with accounts_categories
+
+Rules: `rules.card-spend.json` (record ID txn_id; txn_id and amount hands-off; limit 0.6; lookup table of 8 entries to Travel, Meals, Software, Office supplies).
+
+| Check | Answer |
+| --- | --- |
+| Rows | 20 |
+| Would change | 11 (55%) |
+| Already one of the targets | 5 |
+| Flagged, not in the table | 3 (CS-13 travel, CS-14 Postage, CS-15 Misc) |
+| Blank | 1 (CS-16) |
+
+### shop_transactions_nov.csv, review marked where refund >= 100 or order >= 1,000
+
+Condition: any of (type = refund and amount >= 100), (type = order and amount >= 1000). Rules: `rules.shop-review.json` (record ID txn_id; txn_id, type, amount hands-off; limit 0.4).
+
+| Check | Answer |
+| --- | --- |
+| Rows meeting it (sift_count) | 7 of 18 (T-04, T-05, T-07, T-10, T-11, T-14, T-18) |
+| Sum of amount over them | 5,465.00 (average 780.71) |
+| set_if review = check: change / already check / blank left / flagged | 6 / 1 / 11 / 0 (33.3%) |
+| Edge cases | 100.00 counts (gte), 99.99 does not, blank amount not met |
+
+### lettings_tenants.csv matched to lettings_rent_payments_nov.csv
+
+Join: `tenancy_ref` to `reference`. No as-of date needed.
+
+| Check | Exact | Trimmed and lowercased |
+| --- | --- | --- |
+| Tenancies with a payment | 7 | 8 |
+| Tenancies with no payment | 5 | 4 |
+| Payment references with no tenancy (distinct) | 2 | 1 |
+| Payment rows with a blank reference | 1 | 1 |
+| References on several payment rows | 1 (TEN-105) | 1 |
+| Active tenants with no payment | 5, rent 6,195.00 | 4, rent 5,145.00 |
+| Payment rows with no tenancy | 3, worth 4,075.00 | 2, worth 3,025.00 |
+| Ended tenancy with a payment | 1 (TEN-106) | 1 |
+
+### lettings_tenancies_ending.csv, ending in the next 60 days with no renewal
+
+"Today" is **2026-11-30**. `due_within_days` 60 = end_date from 2026-11-30 to 2027-01-29 inclusive.
+
+| Check | Answer |
+| --- | --- |
+| Rows | 14 |
+| End date due within 60 days | 9 |
+| ...and renewed_on blank | 6 (TEN-201, 203, 204, 207, 209, 214), 42.9% |
+| Monthly rent on those 6 | 6,900.00 (average 1,150.00) |
+| End dates not readable (TBC) | 1, counted as not met, with a warning |
+| Edges | 2026-11-30 counts (0 days), 2027-01-29 counts (60), 2027-01-30 does not, 2026-11-29 does not, blank end date not met |
+
+### Fixes for any column
+
+### expense_claims.csv (12 expense claims, one currency)
+
+Tested in src/agent/guides-column-fixes.test.ts, with the existing
+bookings_export.csv and price_list.csv checks the column-fix guides quote.
+
+| Fix | Changes | Flagged | Already fine | Blank |
+| --- | --- | --- | --- | --- |
+| strip_currency on amount | 6 | 3 | 2 | 1 |
+
+The six changes: £45.00 to 45.00, £12.50 to 12.50, £1,250.00 to 1250.00,
+1,200.00 to 1200.00 (no symbol, comma only), £ 9.99 to 9.99 and £310 to 310.
+The three flagged: TBC (not an amount), £2,50.00 (a comma in the wrong place)
+and -£15.00 (a minus sign before the £). 6 of 12 is 50%: a 0.6 limit lets it
+through, the usual 0.2 stops it.
+
+### Column-fix guides on the existing fixtures
+
+| Check | Answer |
+| --- | --- |
+| bookings_export date_format to YYYY-MM-DD, day_first: share changed | 50%, stopped at a 0.2 limit, applied with maxShareChanged 0.5 |
+| bookings_export date_format to YYYY-MM-DD, no order | 4 change, 4 flagged, 1 already fine, 1 blank |
+| bookings_export blank_to unknown on channel: share changed | 30%, stopped at 0.2, applied with maxShareChanged 0.3 |
+| bookings_export set_if review where pending and nights 4 or more: share changed | 20%, within a 0.2 limit (stops only when over) |
+| bookings_export set_if phone where channel blank and status pending | 2 (BK-1006, BK-1008) |
+| price_list map_values with Decorating and Electrical mapped to themselves | 4 change, 0 flagged, 8 already fine |
+| price_list map_values (3-entry table): share changed | 33.3%, within a 0.4 limit |
+
+### Other formats
+
+### Two Excel stock sheets
+
+`stock_on_record.csv` (20 SKUs, the system's stock list) and
+`stock_count_warehouse.csv` (18 rows from a stock count), each also saved as
+Excel in `formats/` with quantities and costs in number cells (made by
+`scripts/make-guide-format-fixtures.mjs`). SKU-1008 was counted in two bays.
+One counted row says `sku-1014 ` (lower case, a space after it). SKU-1099 was
+counted but is not on record. Matched on `sku`, record left, count right.
+
+| Check | Answer |
+|---|---|
+| SKUs in both, compared exactly | 15 |
+| On record only | 5 (SKU-1005, 1014, 1018, 1019, 1020) |
+| qty_on_record of those 5 | 95 (5 values, none skipped) |
+| Counted only | 2 (sku-1014 , SKU-1099) |
+| Count sheet: rows, distinct SKUs, SKUs on several rows | 18, 17, 1 |
+| Trimmed and lowercased: in both, record only, count only | 16, 4, 1 |
+| qty_on_record not counted, trimmed and lowercased | 65 |
+
+The Excel files and the CSVs give the same answer. Both engines.
+
+### A CSV against an Excel sheet
+
+`formats/purchase_orders.xlsx` (12 purchase orders; PO numbers and amounts are
+number cells; the same rows in `purchase_orders.csv`) against
+`goods_received.csv` (10 deliveries). PO 40203 arrived in two deliveries; one
+delivery is for PO 40299, which is not on the sheet. Matched on `po_number`.
+
+| Check | Answer |
+|---|---|
+| POs with a delivery | 8 of 12 |
+| POs with no delivery | 4 (40204, 40207, 40210, 40212) |
+| Their amount | 4,485.75, average 1,121.44 |
+| Deliveries for a PO not on the sheet | 1 (distinct keys 9, rows 10, 1 key on two rows) |
+
+Both engines.
+
+### COUNTIFS and SUMIFS on one file
+
+`regional_sales_lines.csv`, 24 sales lines. One region is written `north`.
+Amounts include one blank, one `n/a`, and one `1,085.50` with a thousands comma
+(read as a number).
+
+| Check | Answer |
+|---|---|
+| region eq North and status eq paid | 8 of 24 (33.3%) |
+| Their amount | 1,910.98 from 6 values, 2 skipped, average 318.50 |
+| region in North, north and status eq paid | 9 rows, 1,974.98, 7 values, 2 skipped, average 282.14 |
+| status eq refunded | 5 rows, 713.48 |
+
+Both engines.
+
+### A Parquet and a JSON file profiled
+
+`support_tickets.csv`, 20 tickets, also as `formats/support_tickets.parquet`
+(ticket_id INTEGER, opened DATE, the rest VARCHAR) and
+`formats/support_tickets.json` (ticket_id a JSON number). Profile with
+topValues 5.
+
+| Check | Answer |
+|---|---|
+| Rows, columns | 20, 7 |
+| Blanks | 1, in priority |
+| status | closed 12, open 6, pending 2 |
+| channel | chat 8, email 8, phone 3; 4 distinct, 1 on one row only |
+| category | billing 8, delivery 4, login 4, refund 3; 5 distinct, 1 on one row only |
+| priority | low 7, medium 7, high 5 |
+| ticket_id | 20 distinct, all on one row, none shown |
+| opened | first value 2026-11-02 on 2 rows |
+| customer_email | 18 distinct, 16 on one row; values withheld |
+
+Parquet, JSON and CSV give the same profile; the DuckDB engine gives the same
+values for the Parquet file.
+
+### A database table
+
+`saas_subscriptions.csv`, 20 accounts, loaded in the test into a DuckDB file
+table `subscriptions` with typed columns (mrr DECIMAL(10,2), started DATE).
+
+| Check | Answer |
+|---|---|
+| status eq active and plan eq Pro | 7 of 20 (35.0%) |
+| Their mrr | 594.00 from 6 values, 1 blank, average 99.00 |
+| status eq active | 13, mrr 1,378.00 from 12 values, average 114.83 |
+| The same count on the CSV | identical to the table |
+| A query that is not one SELECT, a connection string in the call, a Postgres source without SIFT_ALLOW_DATABASES=1 | all refused |
+
+### Other tools
+
+### Guides: control, measures, sample (no new files)
+
+The control and difference, summary figures and sample guides reuse the answers
+above ("Control and difference", "Summary figures", "Sample and trace customers").
+`src/agent/guides-tools.test.ts` checks every number those pages quote again,
+including the 95% range before the start (-4.2 to 3.7) and the extra
+customers who ordered: 298, range 158 to 429 (the difference times 3,405, rounded).
+
+### landed_crm_contacts.csv and landed_crm_reexport.csv (did the import land)
+
+25 fake CRM records (`record_id`, `company_name`, `phone`, `owner`), fixed with
+the phone fix and `rules.companies.json`, then checked against a hand-made
+re-export from the CRM: rows in reverse order, columns moved, a
+`last_modified` column added, CRM-011 gone.
+
+| Check | Answer |
+| --- | --- |
+| Rows | 25 |
+| Phones already standard | 19 |
+| Would change | 5 (CRM-003, 007, 011, 016, 022) |
+| Flagged | 1 (CRM-019, only 8 digits) |
+| Share changed | 20.0%, exactly on the 20% guardrail, so it applies |
+| Changes file | header `record_id,field,old,new,row`, 5 rows |
+| Landed check: checked | 5 |
+| Landed | 2 (CRM-003, CRM-022) |
+| Still the old value | 1 (CRM-007) |
+| Changed by someone since | 1 (CRM-016) |
+| Not in the export | 1 (CRM-011) |
+| Against the fixed file itself | all 5 landed |
+
+### nightly_signups_night1.csv and nightly_signups_night2.csv (command-line check)
+
+20 fake sign-ups each, checked with `rules.contacts.json` from the command
+line, the second night saved over the same path as the first so the history
+file compares them. Shares worked out exactly with Python's fractions.
+
+| Limit | Max | Night 1 | Night 2 |
+| --- | --- | --- | --- |
+| duplicates | 1% | 1, 5.0% fail | 0, 0.0% pass |
+| missing.email | 2% | 1, 5.0% fail | 0, 0.0% pass |
+| missing.first_name | 5% | 1, 5.0% pass (exactly on it) | 0, 0.0% pass |
+| not_standard.email | 5% | 2, 10.0% fail | 1, 5.0% pass (exactly on it) |
+| Result, exit code | | fail, 1 | pass, 0 |
+
+Night 2's history line: duplicates 1 to 0, missing.email 1 to 0,
+missing.first_name 1 to 0, not_standard.email 2 to 1. A file that isn't
+there exits with 2.
+
+### gym_members.csv matched to gym_visits.csv (no visit in 30 days)
+
+16 fake members, 20 visits. Join: `member_id` to `member_id`, exactly.
+"Today" is 2026-11-01, so "in the last 30 days" is 2026-10-02 to 2026-11-01.
+
+| Check | Answer |
+| --- | --- |
+| Members, visits | 16, 20 |
+| Members with a visit / no visit / visits for no member | 13 / 3 / 1 (M-099) |
+| Match rate | 81.3% |
+| Active members | 13 |
+| Active, no visit in the last 30 days | 7: M-002, 003, 005, 009, 011, 013, 015 |
+| Their monthly_fee | 254.98, average 36.43 |
+| Of those, never visited | 2 (M-003, M-015) |
+| Members on several visit rows | 5 |
+| Unreadable visit dates | 1 (31/09/2026, no such day; not a visit) |
+| Written with sift_prepare_import: ready / held | 7 / 9 (7 visited in 30 days, 3 not Active, M-014 both) |
+
+Edge days: M-004's only visit is 2026-10-02, exactly 30 days, so recent;
+M-005's is 2026-10-01, 31 days, so not.
+
+### Safety, setup and memberships
+
+### Lapsed memberships (club_memberships.csv)
+
+New files: `club_memberships.csv`, 24 invented club members (member_id,
+first_name, plan, annual_fee, end_date, renewed_on, follow_up), and
+`rules.memberships.json` (row_id_field member_id, as_of 2026-11-01, hands-off
+member_id, end_date, renewed_on, share-of-rows limit 0.5, first run report
+only). Written by hand; answers worked out by hand and checked with Python's
+csv, datetime and decimal modules, not with Sift's code. As of 2026-11-01.
+Tested in `src/agent/guides-general.test.ts`, both engines for the counts.
+
+| Check | Answer |
+| --- | --- |
+| Rows | 24 |
+| end_date within the last 30 days (2026-10-02 to 2026-11-01) | 13 |
+| ... and renewed_on blank (lapsed) | 8 of 24, 33.3% |
+| Lapsed annual_fee total | 860.00 over 7 values, 1 blank skipped, average 122.86 |
+| end_date more than 30 days before, renewed_on blank | 3 |
+| end_date due within the next 30 days (to 2026-12-01) | 4 |
+| ... and renewed_on blank | 3, fees 450.00 |
+| end_date not a readable date ("TBC") | 1, counted in no date condition, warned |
+| Blank end_date | 1 |
+| set_if follow_up = Lapsed on the lapsed condition | 8 would change, 0 flagged, 33.3%, conditionMet 8, unreadableDates 1 |
+| After apply | 24 rows in, 24 out, 8 changed; changes file IDs M-1001, M-1003, M-1005, M-1007, M-1011, M-1012, M-1015, M-1019 |
+| Undo | Original back, byte for byte |
+
+Edges: M-1003 ends 2026-10-02 (30 days before, counts); M-1004 ends
+2026-10-01 (31 days, older than 30). M-1023 ends 2026-12-01 (30 days after,
+due); M-1024 ends 2026-12-02 (31 days, not due). M-1020 ends 2026-11-15 but
+renewed early, so it is due but not counted as not yet renewed.
+
+### The safety model on the phone fix (crm_companies.csv)
+
+Rules: `rules.companies.json`. Numbers from "After the phone fix" above,
+re-run in `src/agent/guides-general.test.ts`.
+
+| Check | Answer |
+| --- | --- |
+| Dry run | 260 would change, 15 flagged, 925 fine, 21.7%, limit 20% would stop, nothing written |
+| Apply with no dryRunId | Stopped: first run is report only |
+| Apply with the dryRunId | Stopped: over the 20% limit |
+| Apply with maxShareChanged 0.25 | Applied: 1,200 in, 1,200 out, 260 changed, 15 flagged, limit raised for this job |
+| Changes file | Header record_id, field, old, new, row; 260 rows |
+| Landed check against the fixed copy | 260 of 260 landed |
+| Landed check against the original | 0 landed, 260 still old |
+| Undo | 260 restored, matches the original byte for byte |
+| Masked receipt (maskReceipt) | No values, salted hashes; landed check 260 landed; undo refuses |
+| trim on customer_id (hands-off) | Refused at the dry run |

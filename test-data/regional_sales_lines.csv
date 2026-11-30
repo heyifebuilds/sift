@@ -1,0 +1,25 @@
+line_id,order_date,region,rep,product,status,amount
+L-0001,2026-10-01,North,Test Rep A,Kettle,paid,120.00
+L-0002,2026-10-01,South,Test Rep B,Toaster,paid,85.50
+L-0003,2026-10-02,North,Test Rep A,Blender,refunded,64.00
+L-0004,2026-10-03,East,Test Rep C,Kettle,paid,120.00
+L-0005,2026-10-03,North,Test Rep D,Toaster,paid,85.50
+L-0006,2026-10-04,West,Test Rep E,Kettle,pending,120.00
+L-0007,2026-10-05,North,Test Rep A,Mixer,paid,249.99
+L-0008,2026-10-06,South,Test Rep B,Kettle,paid,120.00
+L-0009,2026-10-07,north,Test Rep D,Blender,paid,64.00
+L-0010,2026-10-08,East,Test Rep C,Mixer,refunded,249.99
+L-0011,2026-10-09,North,Test Rep A,Kettle,paid,
+L-0012,2026-10-10,West,Test Rep E,Toaster,paid,85.50
+L-0013,2026-10-11,North,Test Rep D,Kettle,pending,120.00
+L-0014,2026-10-12,South,Test Rep B,Mixer,paid,249.99
+L-0015,2026-10-13,North,Test Rep A,Toaster,paid,"1,085.50"
+L-0016,2026-10-14,East,Test Rep C,Blender,paid,64.00
+L-0017,2026-10-15,North,Test Rep D,Mixer,refunded,249.99
+L-0018,2026-10-16,West,Test Rep E,Kettle,paid,120.00
+L-0019,2026-10-17,North,Test Rep A,Blender,paid,n/a
+L-0020,2026-10-18,South,Test Rep B,Toaster,refunded,85.50
+L-0021,2026-10-19,North,Test Rep D,Kettle,paid,120.00
+L-0022,2026-10-20,East,Test Rep C,Toaster,paid,85.50
+L-0023,2026-10-21,North,Test Rep A,Mixer,paid,249.99
+L-0024,2026-10-22,West,Test Rep E,Blender,refunded,64.00

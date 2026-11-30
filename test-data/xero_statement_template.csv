@@ -1,0 +1,11 @@
+Date,Amount,Payee,Description,Reference
+14/10/2026,-35.00,Sample Courier,Postage,SC-1
+15/10/2026,1200.00,Example Client A,Invoice 900,INV-900
+16/10/2026,-89.50,Demo Hardware,Tools,
+19/10/2026,-15.99,,Card fee,
+20/10/2026,450.00,Example Client B,Invoice 901,INV-901
+21/10/2026,-640.00,Test Utilities,Electricity,EL-OCT
+22/10/2026,-22.40,Sample Cafe,Team lunch,
+26/10/2026,2300.00,Example Client C,Invoice 902,INV-902
+27/10/2026,-130.00,Demo Insurer,Van insurance,VAN-10
+28/10/2026,-9.99,Sample Software,Subscription,

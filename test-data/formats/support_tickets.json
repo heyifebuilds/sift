@@ -1,0 +1,182 @@
+[
+ {
+  "ticket_id": 5001,
+  "opened": "2026-11-02",
+  "channel": "email",
+  "category": "billing",
+  "priority": "low",
+  "status": "closed",
+  "customer_email": "test.person01@example.com"
+ },
+ {
+  "ticket_id": 5002,
+  "opened": "2026-11-02",
+  "channel": "chat",
+  "category": "login",
+  "priority": "high",
+  "status": "closed",
+  "customer_email": "test.person02@example.com"
+ },
+ {
+  "ticket_id": 5003,
+  "opened": "2026-11-03",
+  "channel": "email",
+  "category": "billing",
+  "priority": "medium",
+  "status": "open",
+  "customer_email": "test.person03@example.com"
+ },
+ {
+  "ticket_id": 5004,
+  "opened": "2026-11-03",
+  "channel": "phone",
+  "category": "delivery",
+  "priority": "high",
+  "status": "open",
+  "customer_email": "test.person04@example.com"
+ },
+ {
+  "ticket_id": 5005,
+  "opened": "2026-11-04",
+  "channel": "chat",
+  "category": "login",
+  "priority": "medium",
+  "status": "closed",
+  "customer_email": "test.person05@example.com"
+ },
+ {
+  "ticket_id": 5006,
+  "opened": "2026-11-04",
+  "channel": "email",
+  "category": "refund",
+  "priority": "low",
+  "status": "closed",
+  "customer_email": "test.person01@example.com"
+ },
+ {
+  "ticket_id": 5007,
+  "opened": "2026-11-05",
+  "channel": "chat",
+  "category": "billing",
+  "priority": "low",
+  "status": "closed",
+  "customer_email": "test.person06@example.com"
+ },
+ {
+  "ticket_id": 5008,
+  "opened": "2026-11-05",
+  "channel": "email",
+  "category": "delivery",
+  "priority": "medium",
+  "status": "open",
+  "customer_email": "test.person07@example.com"
+ },
+ {
+  "ticket_id": 5009,
+  "opened": "2026-11-06",
+  "channel": "phone",
+  "category": "login",
+  "priority": "high",
+  "status": "closed",
+  "customer_email": "test.person08@example.com"
+ },
+ {
+  "ticket_id": 5010,
+  "opened": "2026-11-06",
+  "channel": "chat",
+  "category": "billing",
+  "priority": "medium",
+  "status": "pending",
+  "customer_email": "test.person09@example.com"
+ },
+ {
+  "ticket_id": 5011,
+  "opened": "2026-11-07",
+  "channel": "email",
+  "category": "refund",
+  "priority": "high",
+  "status": "open",
+  "customer_email": "test.person10@example.com"
+ },
+ {
+  "ticket_id": 5012,
+  "opened": "2026-11-07",
+  "channel": "chat",
+  "category": "delivery",
+  "priority": "low",
+  "status": "closed",
+  "customer_email": "test.person11@example.com"
+ },
+ {
+  "ticket_id": 5013,
+  "opened": "2026-11-08",
+  "channel": "email",
+  "category": "billing",
+  "priority": "low",
+  "status": "closed",
+  "customer_email": "test.person12@example.com"
+ },
+ {
+  "ticket_id": 5014,
+  "opened": "2026-11-09",
+  "channel": "chat",
+  "category": "login",
+  "priority": "medium",
+  "status": "open",
+  "customer_email": "test.person02@example.com"
+ },
+ {
+  "ticket_id": 5015,
+  "opened": "2026-11-09",
+  "channel": "phone",
+  "category": "billing",
+  "priority": "high",
+  "status": "closed",
+  "customer_email": "test.person13@example.com"
+ },
+ {
+  "ticket_id": 5016,
+  "opened": "2026-11-10",
+  "channel": "email",
+  "category": "delivery",
+  "priority": "",
+  "status": "closed",
+  "customer_email": "test.person14@example.com"
+ },
+ {
+  "ticket_id": 5017,
+  "opened": "2026-11-10",
+  "channel": "chat",
+  "category": "refund",
+  "priority": "medium",
+  "status": "pending",
+  "customer_email": "test.person15@example.com"
+ },
+ {
+  "ticket_id": 5018,
+  "opened": "2026-11-11",
+  "channel": "email",
+  "category": "billing",
+  "priority": "low",
+  "status": "open",
+  "customer_email": "test.person16@example.com"
+ },
+ {
+  "ticket_id": 5019,
+  "opened": "2026-11-12",
+  "channel": "web form",
+  "category": "account closure",
+  "priority": "low",
+  "status": "closed",
+  "customer_email": "test.person17@example.com"
+ },
+ {
+  "ticket_id": 5020,
+  "opened": "2026-11-12",
+  "channel": "chat",
+  "category": "billing",
+  "priority": "medium",
+  "status": "closed",
+  "customer_email": "test.person18@example.com"
+ }
+]
