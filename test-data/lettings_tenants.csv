@@ -1,0 +1,13 @@
+tenancy_ref,tenant,property,monthly_rent,status
+TEN-101,Test Ada,Flat 1 Sample Court,950.00,active
+TEN-102,Test Ben,Flat 2 Sample Court,975.00,active
+TEN-103,Test Cara,Flat 3 Sample Court,1100.00,active
+TEN-104,Test Dev,4 Example Road,1350.00,active
+TEN-105,Test Eli,6 Example Road,1295.00,active
+TEN-106,Test Fay,Flat 4 Sample Court,925.00,ended
+TEN-107,Test Gus,Flat 5 Sample Court,1050.00,active
+TEN-108,Test Hal,9 Demo Lane,1600.00,active
+TEN-109,Test Ivy,11 Demo Lane,1575.00,active
+TEN-110,Test Jo,Flat 6 Sample Court,990.00,active
+TEN-111,Test Kit,Flat 7 Sample Court,1020.00,active
+TEN-112,Test Lou,2 Fake Mews,1450.00,active

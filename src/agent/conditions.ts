@@ -11,7 +11,10 @@ export type Op =
   | "eq" | "neq" | "in" | "not_in"
   | "blank" | "not_blank"
   | "gt" | "gte" | "lt" | "lte"
-  | "within_days" | "older_than_days";
+  | "within_days" | "older_than_days" | "due_within_days";
+
+/** The ops that read a cell as a date and compare it with as_of. */
+export const DATE_OPS: Op[] = ["within_days", "older_than_days", "due_within_days"];
 
 export type Condition =
   | { field: string; op: Op; value?: string | number | Array<string | number> }
@@ -36,7 +39,7 @@ export type RowView = {
 
 export const OPS: Op[] = [
   "eq", "neq", "in", "not_in", "blank", "not_blank",
-  "gt", "gte", "lt", "lte", "within_days", "older_than_days",
+  "gt", "gte", "lt", "lte", "within_days", "older_than_days", "due_within_days",
 ];
 
 /** How a field name is read: which side it is on and which column. Throws
@@ -137,7 +140,7 @@ function validateTree(c: unknown, reader: FieldReader, path: string): void {
     return;
   }
   if (o.value === undefined) throw new Error(`${path}.value is required for ${op}.`);
-  if (["gt", "gte", "lt", "lte", "within_days", "older_than_days"].includes(op) && typeof o.value !== "number") {
+  if (["gt", "gte", "lt", "lte", ...DATE_OPS].includes(op) && typeof o.value !== "number") {
     throw new Error(`${path}.value must be a number for ${op}.`);
   }
 }
@@ -191,7 +194,7 @@ export function dateFields(c: Condition): string[] {
     else if ("not" in x) walk(x.not);
     else if ("matched" in x) return;
     else if ("days_between" in x) x.days_between.forEach((f) => out.add(f));
-    else if (x.op === "within_days" || x.op === "older_than_days") out.add(x.field);
+    else if (DATE_OPS.includes(x.op)) out.add(x.field);
   };
   walk(c);
   return [...out];
@@ -210,7 +213,7 @@ export function usesDates(c: Condition): boolean {
   if ("not" in c) return usesDates(c.not);
   if ("matched" in c) return false;
   if ("days_between" in c) return false; // compares two dates in the row, never as_of
-  return c.op === "within_days" || c.op === "older_than_days";
+  return DATE_OPS.includes(c.op);
 }
 
 const DAY_MS = 86_400_000;
@@ -254,7 +257,8 @@ function testValue(v: string, op: Op, value: unknown, field: string, ctx: EvalCo
       return op === "gt" ? n > t : op === "gte" ? n >= t : op === "lt" ? n < t : n <= t;
     }
     case "within_days":
-    case "older_than_days": {
+    case "older_than_days":
+    case "due_within_days": {
       if (isBlank(v)) return false;
       const p = parseDate(v, true);
       if (!p) {
@@ -264,6 +268,9 @@ function testValue(v: string, op: Op, value: unknown, field: string, ctx: EvalCo
       const age = (ctx.asOfDay as number) - isoToDay(p.iso);
       // "Within 30 days" means 0 to 30 days before as_of. "Older than 90 days"
       // means more than 90 days before as_of, so exactly 90 is still recent.
+      // "Due within 30 days" looks forward: 0 to 30 days after as_of, so a
+      // date on as_of itself is due, and one already past is not.
+      if (op === "due_within_days") return age <= 0 && -age <= (value as number);
       return op === "within_days" ? age >= 0 && age <= (value as number) : age > (value as number);
     }
   }

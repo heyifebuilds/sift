@@ -129,11 +129,26 @@ function readJsonLines(path: string): Dataset {
 }
 
 function readExcel(path: string): Dataset {
-  const book = XLSX.read(readBytes(path), { type: "buffer" });
+  const book = XLSX.read(readBytes(path), { type: "buffer", cellNF: true });
   const sheet = book.Sheets[book.SheetNames[0]];
   if (!sheet) throw new Error(`${path} has no sheets.`);
+  isoDates(sheet);
   const matrix = XLSX.utils.sheet_to_json<unknown[]>(sheet, { header: 1, raw: false, defval: "" });
   return normalizeMatrix(matrix);
+}
+
+/** Real Excel date cells are numbers with a date format. Their display text
+ * follows the workbook's locale (often US m/d/yy), which a day-first reader
+ * would turn round. Write them as ISO instead, so 11 March is never 3 November.
+ * A time of day is kept, so a date fix still flags it. */
+function isoDates(sheet: XLSX.WorkSheet): void {
+  for (const [ref, cell] of Object.entries(sheet)) {
+    if (ref.startsWith("!") || !cell || cell.t !== "n" || typeof cell.v !== "number") continue;
+    const fmt = typeof cell.z === "string" ? cell.z : XLSX.SSF.get_table()[(cell as { z?: number }).z as number];
+    if (!fmt || !XLSX.SSF.is_date(fmt)) continue;
+    const hasTime = Math.abs(cell.v - Math.floor(cell.v)) > 1e-9;
+    cell.w = XLSX.SSF.format(hasTime ? "yyyy-mm-dd hh:mm:ss" : "yyyy-mm-dd", cell.v);
+  }
 }
 
 /** Read any supported file except Parquet, which needs DuckDB (see readTable). */
