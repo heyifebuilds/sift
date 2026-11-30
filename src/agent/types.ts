@@ -28,6 +28,9 @@ export type Rules = {
   hands_off?: string[];
   /** Named lookup tables for the map_values fix: {name: {from: to}}. */
   value_maps?: Record<string, Record<string, string>>;
+  /** How this file writes numeric dates like 03/04/2025, for the date_format
+   * fix. Without it, a date that could be either way round is flagged. */
+  date_order?: "day_first" | "month_first";
   recency?: { active_needs_order_within_days?: number };
   /** Limits for sift_check, each the largest share of rows allowed (0 to 1).
    * Over a limit fails; exactly on it passes. */
