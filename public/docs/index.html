@@ -192,6 +192,10 @@ npx @heyife/siftdata@0.7.2 clean /Users/you/sift-output --yes</pre>
 <div class="row"><span class="k code">postcode</span><span class="v quiet">UK postcode in capitals, one space before the last three characters. Anything not a postcode shape is flagged</span></div>
 <div class="row"><span class="k code">company_name</span><span class="v quiet">Re-cases a name written all in capitals. Keeps acronyms, codes, &amp; and your keep_capitals list</span></div>
 <div class="row"><span class="k code">mark_duplicates</span><span class="v quiet">Never merges or deletes: adds a sift_duplicate_of column naming each duplicate's first copy. Undo takes it off</span></div>
+<div class="row"><span class="k code">trim</span><span class="v quiet">Any column: spaces off both ends, double spaces collapsed</span></div>
+<div class="row"><span class="k code">case</span><span class="v quiet">Any column: upper, lower, title or sentence case</span></div>
+<div class="row"><span class="k code">map_values</span><span class="v quiet">Any column: swaps values by an exact lookup table. Anything not in the table is flagged, not guessed</span></div>
+<div class="row"><span class="k code">number</span><span class="v quiet">Any column: add, multiply or round with exact decimals. Text and currency symbols are flagged</span></div>
 </div>
 
 <h2 id="fixmode">Fix mode</h2>

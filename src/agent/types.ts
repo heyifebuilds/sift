@@ -26,6 +26,8 @@ export type Rules = {
   formats?: Record<string, string>;
   /** Fields Sift must never edit. */
   hands_off?: string[];
+  /** Named lookup tables for the map_values fix: {name: {from: to}}. */
+  value_maps?: Record<string, Record<string, string>>;
   recency?: { active_needs_order_within_days?: number };
   /** Limits for sift_check, each the largest share of rows allowed (0 to 1).
    * Over a limit fails; exactly on it passes. */

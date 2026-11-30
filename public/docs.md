@@ -69,7 +69,7 @@ rest are in [test-data/ANSWERS.md](https://github.com/heyifebuilds/sift/blob/mai
 | `sift_prepare_import` | Rows to hold back before an import, with a reason each, and optional ready and held files | Only when asked |
 | `sift_check` | Pass or fail against the rules file's limits, and what moved since the last run | Only a history file, when asked |
 | `sift_sample` | A repeatable sample of customers, traced through every file: found, missing, and the fields you name | Only when asked |
-| `sift_fix_dry_run` | What a fix would change, how many rows each reason flagged, and a dry run ID. Fixes: phone, email, postcode, company_name, mark_duplicates, status, fill_id | Only the flagged-rows file, when asked |
+| `sift_fix_dry_run` | What a fix would change, how many rows each reason flagged, and a dry run ID. Fixes: phone, email, postcode, company_name, trim, case, map_values, number, mark_duplicates, status, fill_id | Only the flagged-rows file, when asked |
 | `sift_fix_apply` | The new file's path, a receipt ID and a changes-only file, or why it stopped | A new copy, a receipt and a changes-only file |
 | `sift_fix_undo` | The restored file's path and whether it matches the original | A restored copy |
 | `sift_check_landed` | After an import, which changes reached the CRM, by record ID | No |
@@ -250,6 +250,28 @@ Three fixes that need no second rules file:
   `sift_duplicate_of`, with the record ID of the first copy on every
   duplicate, matched the way the rules file's `duplicates` says. Undo takes
   the column off again.
+
+## General fixes for any column
+
+These name the column to change with `column`, and take their settings in
+`params`. phone, email, postcode and company_name take `column` too, when the
+field has another name.
+
+- **trim** takes spaces off both ends and collapses double spaces.
+- **case** sets `style` to upper, lower, title or sentence. Title keeps
+  acronyms such as LED.
+- **map_values** swaps values by an exact lookup table, given as `map`
+  (`{"HW": "Hardware"}`) or as `mapName`, a table in the rules file's
+  `value_maps`. A value not in the table is flagged and left as it is. No
+  near matches, no case folding.
+- **number** adds, multiplies or rounds: `{"op": "add", "value": "+5%"}`,
+  `{"op": "multiply", "value": 1.2}` or `{"op": "round", "decimals": 2}`.
+  The sums are exact decimals, rounded half up, by default to the value's
+  own decimal places. Text, currency symbols and two decimal points are
+  flagged, not guessed.
+
+The dry run describes changes without quoting values, apart from a lookup
+table's own entries.
 
 ## Fix mode: one status and one ID per customer
 
