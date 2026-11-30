@@ -1,0 +1,163 @@
+/* Home page only, on top of site.css. Sift as a child of heyife: the same
+   tokens, type, top bar, square markers and motion, with Sift's own pixel
+   mark in the hero and its own band (each square is a row Sift reads).
+   Docs, guides and the cleaner app don't load this file. */
+
+.home {
+  --panel: #111113;
+  --panel2: #161618;
+  --line: #232327;
+  --line2: #34343a;
+  --dim: #7c7b75;
+  --ease-out: cubic-bezier(.16, 1, .3, 1);
+  --wrap: 1240px;
+  --gut: clamp(20px, 4vw, 48px);
+}
+.home :focus-visible { outline: 2px solid var(--text); outline-offset: 3px; }
+.home ::selection { background: var(--accent); color: var(--on-accent); }
+.home .wrap { max-width: var(--wrap); padding: 0 var(--gut); }
+.home h1, .home h2, .home h3 { text-wrap: balance; }
+.home p { text-wrap: pretty; }
+.home .accent { color: var(--accent); }
+
+/* Top bar: clear over the hero, solid with blur once you scroll */
+.home .hdr { display: block; position: fixed; top: 0; left: 0; right: 0; z-index: 40; padding: 0; border-bottom: 1px solid transparent; transition: background-color .3s ease-out, border-color .3s ease-out; }
+.home .hdr.solid { background: rgba(10, 10, 11, .9); -webkit-backdrop-filter: blur(12px); backdrop-filter: blur(12px); border-bottom-color: var(--line); }
+.home .hdr-in { display: flex; align-items: center; gap: 0 28px; height: 64px; }
+.home .hdr-nav { gap: 0 28px; }
+.home .logo svg { height: 24px; }
+.home .hdr-cta-agent { min-height: 34px; padding: 0 13px; border: 0; border-radius: 4px; background: var(--accent); color: var(--on-accent); font-weight: 500; transition: background-color .15s ease-out, scale .15s ease-out; }
+.home .hdr-cta-agent:hover { background: #ff8a5c; color: var(--on-accent); }
+.home .hdr-cta-agent:active { scale: .96; }
+.home .hdr-cta-agent:focus-visible { outline-color: var(--text); }
+@media (max-width: 640px) {
+  .home .hdr-in { flex-wrap: wrap; height: auto; padding-top: 6px; }
+  .home .hdr-nav { display: flex; order: 3; flex: 1 1 100%; gap: 0 20px; border-top: 1px solid var(--line); }
+  .home .hdr-cta-agent { margin-left: auto; }
+}
+
+/* Buttons */
+.home .actions { gap: 14px; }
+.home .btn, .home .ghost { gap: 10px; min-height: 46px; padding: 0 18px 0 20px; border-radius: 4px; transition: background-color .15s ease-out, box-shadow .15s ease-out, color .15s ease-out, scale .15s ease-out; }
+.home .btn:hover { background: #ff8a5c; }
+.home .btn .arr { transition: transform .2s var(--ease-out); }
+.home .btn:hover .arr { transform: translateX(3px); }
+.home .ghost { border: 0; box-shadow: inset 0 0 0 1px var(--line2); color: var(--text); }
+.home .ghost:hover { box-shadow: inset 0 0 0 1px var(--muted); color: var(--text); }
+.home .btn:active, .home .ghost:active { transform: none; scale: .96; }
+.home .ghost.small { min-height: 36px; padding: 0 13px; color: var(--muted); }
+.home .ghost.small:hover { color: var(--text); }
+
+/* Stage: the Sift mark, big, on a faint dot grid */
+.home .stage { position: relative; overflow: hidden; min-height: 100vh; min-height: 100svh; display: flex; flex-direction: column; justify-content: center; padding: 120px 0 72px; }
+.home .dotbg { position: absolute; inset: 0; pointer-events: none; background-image: radial-gradient(var(--line2) 1px, transparent 1.2px); background-size: 20px 20px; opacity: .5; -webkit-mask-image: radial-gradient(ellipse 70% 60% at 50% 45%, #000 20%, transparent 75%); mask-image: radial-gradient(ellipse 70% 60% at 50% 45%, #000 20%, transparent 75%); }
+.home .stage > .wrap { position: relative; width: 100%; }
+.home .meta .byline { gap: 8px 28px; padding: 0; margin: 0 0 clamp(24px, 4vh, 44px); border: 0; }
+.home .bigmark { width: min(100%, 760px, max(320px, calc((100vh - 470px) * 2.14))); }
+.home .bigmark svg { display: block; width: 100%; height: auto; overflow: visible; }
+.home .hero-t { display: grid; grid-template-columns: repeat(12, minmax(0, 1fr)); gap: 24px; align-items: end; margin-top: clamp(28px, 5vh, 48px); }
+.home h1 { grid-column: 1 / span 7; font-size: clamp(38px, 5vw, 72px); line-height: 1.02; letter-spacing: -.045em; font-weight: 700; margin: 0; max-width: 14ch; }
+.home h1 .dot { display: inline-block; width: .3em; height: .3em; margin-left: .05em; background: var(--accent); color: transparent; overflow: hidden; line-height: 0; vertical-align: .02em; }
+.home .hero-r { grid-column: 8 / span 5; }
+.home .lead { font-size: clamp(17px, 1.4vw, 19px); line-height: 1.5; color: var(--muted); margin: 0 0 26px; max-width: 42ch; }
+@media (max-width: 960px) {
+  .home h1, .home .hero-r { grid-column: 1 / -1; }
+  .home .hero-r { margin-top: 6px; }
+}
+@media (max-width: 640px) {
+  .home .stage { min-height: 0; padding: 140px 0 56px; justify-content: flex-start; }
+}
+
+/* The band: one square per row read, filled in order. The answer in orange,
+   the other matches in grey, rows that didn't match left dark */
+.home .demo { margin: 0; }
+.home .bandhead { display: flex; justify-content: space-between; align-items: flex-end; gap: 16px 24px; flex-wrap: wrap; padding-top: clamp(40px, 6vw, 72px); padding-bottom: 28px; }
+.home .bandhead .q { font-size: clamp(24px, 2.8vw, 38px); line-height: 1.08; letter-spacing: -.04em; font-weight: 700; margin: 10px 0 0; max-width: 24ch; }
+.home .nums { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 0; padding-top: 0; padding-bottom: 20px; transition: opacity .25s ease; }
+.home .nums .big { min-width: 0; padding: 0; font-size: clamp(30px, 3.4vw, 48px); font-weight: 500; letter-spacing: -.04em; line-height: 1; font-variant-numeric: tabular-nums; }
+.home .nums .big + .big { padding-left: 20px; box-shadow: inset 1px 0 0 var(--line); }
+.home .big small { display: flex; align-items: center; gap: 7px; font-size: 11px; letter-spacing: .1em; text-transform: uppercase; color: var(--muted); margin-top: 10px; }
+.home .big small .k, .home .bandfoot .key i { width: 9px; height: 9px; display: inline-block; }
+.home .big small .k.t { background: var(--dim); }
+.home .big small .k.a { background: var(--accent); }
+.home .band { position: relative; padding: 14px 0; border-top: 1px solid var(--line); border-bottom: 1px solid var(--line); }
+.home .band canvas { display: block; width: 100%; height: clamp(110px, 12vw, 170px); }
+.home .band .bar { position: absolute; left: 0; right: 0; bottom: -1px; height: 1px; }
+.home .band .bar i { display: block; height: 1px; width: 100%; background: var(--text); }
+.home .bandfoot { display: flex; align-items: center; gap: 8px 24px; flex-wrap: wrap; padding-top: 14px; }
+.home .bandfoot .key { display: inline-flex; align-items: center; gap: 7px; }
+.home .bandfoot .key i { width: 6px; height: 6px; background: var(--line2); }
+.home .bandfoot .status { padding: 0; gap: 10px; font-size: 11px; letter-spacing: .1em; }
+.home .bandfoot figcaption { display: flex; flex-wrap: wrap; gap: 4px 18px; margin: 0 0 0 auto; font-size: 11px; }
+.home .bandfoot figcaption .accent { color: var(--text); }
+@media (max-width: 640px) {
+  .home .nums .big { font-size: 26px; }
+  .home .nums .big + .big { padding-left: 12px; }
+  .home .band canvas { height: 150px; }
+  .home .bandfoot figcaption { margin-left: 0; }
+}
+
+/* Sections: square marker, number, big heading, aside on the right */
+.home .sec { padding-top: clamp(96px, 11vw, 150px); }
+.home .sh { display: grid; grid-template-columns: repeat(12, minmax(0, 1fr)); gap: 24px; margin-bottom: clamp(32px, 3.5vw, 46px); align-items: last baseline; }
+.home .sh .idx { grid-column: 1 / -1; display: flex; align-items: center; gap: 10px; margin-bottom: -6px; }
+.home .sh .idx i { width: 10px; height: 10px; background: var(--accent); display: inline-block; }
+.home .sh h2 { grid-column: 1 / span 8; font-size: clamp(32px, 4.2vw, 56px); line-height: 1; letter-spacing: -.045em; font-weight: 700; margin: 0; scroll-margin-top: 96px; }
+.home .sh p { grid-column: 9 / span 4; margin: 0; color: var(--muted); font-size: 15px; }
+@media (max-width: 1100px) { .home .sh h2, .home .sh p { grid-column: 1 / -1; } .home .sh p { margin-top: -6px; max-width: 52ch; } }
+
+/* Compare: a switch like keycaps, rows with a square each */
+.home .seg { gap: 4px; border: 0; overflow: visible; margin-bottom: 16px; }
+.home .seg button { min-height: 40px; padding: 0 14px; border-radius: 3px; background: #141417; color: var(--muted); box-shadow: inset 0 0 0 1px var(--line2), inset 0 -3px 0 #0a0a0b; transition: background-color .12s, color .12s, scale .12s; }
+.home .seg button + button { border-left: 0; }
+.home .seg button:hover { color: var(--text); }
+.home .seg button:active { scale: .96; }
+.home .seg button[aria-pressed="true"] { background: var(--text); color: var(--bg); box-shadow: inset 0 -3px 0 #b8b7b1; }
+.home [data-compare] .panel { border: 0; border-radius: 6px; background: #0d0d0f; box-shadow: inset 0 0 0 1px var(--line); }
+.home [data-compare] .row { display: grid; grid-template-columns: 14px 160px minmax(0, 1fr); gap: 14px; align-items: start; padding: 16px; font-size: 16px; }
+.home [data-compare] .row::before { content: ""; width: 12px; height: 12px; margin-top: 5px; background: var(--text); }
+.home [data-panel="alone"] .row::before { background: var(--accent); }
+.home [data-compare] .row .k { padding-top: 4px; }
+@media (max-width: 560px) { .home [data-compare] .row { grid-template-columns: 12px minmax(0, 1fr); } .home [data-compare] .row .v { grid-column: 2; } }
+
+/* Cards */
+.home .cards { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 12px; }
+.home .card { display: flex; flex-direction: column; gap: 10px; min-height: 200px; padding: 20px; border: 0; border-radius: 6px; background: #0d0d0f; box-shadow: inset 0 0 0 1px var(--line); transition: box-shadow .2s ease-out, background-color .2s ease-out, scale .15s ease-out; }
+.home .card:hover { box-shadow: inset 0 0 0 1px var(--line2); background: #111114; color: var(--text); }
+.home .card:active { scale: .99; }
+.home .card.lead-edge { border-left: 0; }
+.home .card .ct { display: flex; justify-content: space-between; margin: 0; }
+.home .card .arr { color: var(--dim); transition: transform .2s var(--ease-out), color .15s; }
+.home .card:hover .arr { color: var(--accent); transform: translateX(4px); }
+.home .card .h { display: block; margin-top: auto; font-size: 22px; letter-spacing: -.03em; font-weight: 600; line-height: 1.1; }
+.home .card span.v { color: var(--muted); font-size: 15px; line-height: 1.45; max-width: 40ch; }
+.home .cards + .quiet { margin: 18px 0 0; font-size: 15px; }
+.home .quiet a { color: var(--text); text-decoration: underline; text-decoration-color: var(--line2); text-underline-offset: 3px; }
+.home .quiet a:hover { text-decoration-color: var(--text); }
+@media (max-width: 640px) { .home .cards { grid-template-columns: 1fr; } .home .card { min-height: 0; } .home .card .h { margin-top: 18px; } }
+
+/* For agents: plain mono, kept as text */
+.home .ai { margin: 0; padding: 22px; max-width: 880px; border: 0; border-radius: 6px; box-shadow: inset 0 0 0 1px var(--line); background: #0d0d0f; }
+.home .ai a { color: var(--text); }
+
+/* Footer */
+.home .foot { margin-top: clamp(110px, 12vw, 170px); padding-top: 26px; padding-bottom: 72px; border-top: 0; position: relative; }
+.home .foot::before { content: ""; position: absolute; top: 0; left: var(--gut); right: var(--gut); height: 1px; background: var(--line); }
+.home .foot .social a { width: 40px; height: 40px; transition: color .15s, background-color .15s; }
+.home .foot .social a:hover { background: #151518; }
+.home .foot .social a:focus-visible { outline-color: var(--text); }
+
+/* Motion: masked word rise, fade-up reveals, transform and opacity only.
+   site.css switches all of it off for prefers-reduced-motion, and site.js
+   never adds these classes then. */
+.home .w { display: inline-block; overflow: hidden; vertical-align: top; padding-bottom: .12em; margin-bottom: -.12em; }
+.home .w > span { display: inline-block; transform: translateY(110%); animation: wordup 1s var(--ease-out) forwards; animation-delay: calc(450ms + var(--i) * 55ms); }
+@keyframes wordup { to { transform: none; } }
+.home .rise { animation: rise .9s var(--ease-out) both; animation-delay: var(--d, 0ms); }
+@keyframes rise { from { opacity: 0; transform: translateY(14px); } to { opacity: 1; transform: none; } }
+.home .rv { opacity: 0; transform: translateY(18px); transition: opacity .9s var(--ease-out), transform .9s var(--ease-out); }
+.home .rv.in { opacity: 1; transform: none; }
+@media (prefers-reduced-motion: reduce) {
+  .home .w > span, .home .rise { transform: none; opacity: 1; }
+  .home .rv { opacity: 1; transform: none; }
+}
