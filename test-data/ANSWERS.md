@@ -342,3 +342,66 @@ was checked against Newcombe's 1998 worked examples (56/70 vs 48/80 gives
 - The 92 days before: 29.1% against 29.2%, range -4.2 to 3.7. Alike.
 - 7 held-out customers got a message anyway. 79 orders are for customers not
   in the July file, 1 has an unreadable date, 1 an unreadable value.
+
+## General jobs: any column, any layout
+
+Small files, so every number can be checked by eye. Each fix keeps the dry
+run, the share-of-rows limit, the receipt and a byte-for-byte undo.
+
+### price_list.csv (12 products)
+
+| Fix | Changes | Flagged | Already fine | Blank |
+| --- | --- | --- | --- | --- |
+| trim on product | 4 | 0 | 7 | 1 |
+| case upper on supplier_status | 11 | 0 | 1 | 0 |
+| map_values on category, HW and hardware dept to Hardware, Gardening Stuff to Garden | 4 | 4 (not in the table) | 4 | 0 |
+| number on price, add +10% | 8 | 3 | 0 | 1 |
+| number on price, round to 1 decimal place | 7 | 3 | 1 | 1 |
+
+The three prices flagged by number: £4.99 (a currency symbol), abc (not a
+number) and 7.1.2 (two decimal points). +10% gives 11.00, 4.95, 1375.55, 3.9,
+13.580, -2.20, 65.99 and 1.09: exact decimals, rounded half up to each
+price's own decimal places.
+
+### bookings_export.csv (10 bookings)
+
+| Fix | Changes | Flagged | Already fine | Blank |
+| --- | --- | --- | --- | --- |
+| date_format on arrival to DD/MM/YYYY, no order given | 3 | 4 | 2 | 1 |
+| date_format on arrival to YYYY-MM-DD, order day_first | 5 | 3 | 1 | 1 |
+| strip_currency on rate (the column mixes £ and $) | 1 | 8 | 1 | 0 |
+| blank_to unknown on channel | 3 | 0 | 7 | 0 |
+| set_if status to review where pending and 4 nights or more | 2 | 0 | 8 | 0 |
+
+The four dates flagged with no order: 03/04/2026 (either way round),
+2026-04-05T15:00 (a time of day), 05/05/26 (a two-digit year) and 2026-02-30
+(no such day).
+
+### supplier_rooms.csv into booking_form_template.csv (sift_reshape)
+
+| Check | Answer |
+| --- | --- |
+| Rows in, rows out | 8, 8 |
+| Pairs proposed from the names | 3 (Guest, No. of nights, Room), none high confidence |
+| Blank guest name, a required field | 1, the one blocker |
+| Nights that aren't a number | 1 |
+| Room types outside Double, Single, Twin, Suite | 1 |
+| Rates that aren't a plain number | 1 |
+| Arrival dates that could be either way round | 1 |
+
+### invoices.csv matched to payments.csv
+
+Join: `invoice_no` to `invoice_no`, exactly. "Today" is 2026-11-01.
+
+| Check | Answer |
+| --- | --- |
+| Invoices with a payment | 6 |
+| Invoices with no payment | 6, worth 4,623.75 (one amount is blank and left out) |
+| Of those, overdue | 3, worth 1,435.75 |
+| Payments for no invoice | 2 (INV-1999, and inv-2005 written in lower case) |
+| Still open though a payment exists | 1 (INV-2006, part paid) |
+| Trimmed and lowercased: invoices with a payment | 7 |
+| Trimmed and lowercased: overdue with no payment | 2, worth 795.75 |
+| Open invoices (sift_count where) | 7, worth 6,123.75, average 1,020.63 |
+
+The average is 6,123.75 over the 6 amounts given, 1,020.625, rounded half up.

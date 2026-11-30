@@ -6,6 +6,7 @@ import { isBlank } from "../lib/normalize";
 import { normalizeMatrix, parseCsvText } from "../lib/parse";
 import type { Dataset } from "../lib/types";
 import { encodeCell, scanCsv, spliceText, type CellSpan } from "./csvspans";
+import { GENERAL_FIXES, type FixParams } from "./cellfixes";
 import { companyNameCase, email, ukPhone, ukPostcode, type FormatChecker } from "./formats";
 import { maskReceipts, maskValue, newSalt, outputDir } from "./output";
 import { columnIndex, tableKind } from "./read";
@@ -13,9 +14,25 @@ import type { Rules } from "./types";
 
 // Slices 4 and 5: one fix, run as a dry run, then applied to a new file with a
 // receipt, and undone from that receipt. Fixes in this build: UK phone,
-// email, UK postcode and company name casing. The input file is never written to.
+// email, UK postcode and company name casing, plus the general fixes in
+// cellfixes.ts (trim, case, map_values, number) for any column. The input
+// file is never written to.
 
-type FixDef = { column: string; checker: FormatChecker; label: string; make?: (rules: Rules) => FormatChecker };
+type FixDef = {
+  column: string;
+  checker: FormatChecker;
+  label: string;
+  make?: (rules: Rules) => FormatChecker;
+  /** General fixes build their checker once the file is read, so they can
+   * see its columns (set_if) or the whole column (strip_currency). */
+  build?: (ds: Dataset, col: number) => FormatChecker;
+  /** Only ever fills blank cells (blank_to). Checked again before writing. */
+  fillBlanksOnly?: boolean;
+};
+
+/** Which column a fix edits and its settings. Contact fixes default to their
+ * own column; general fixes need one named. */
+export type FixSpec = { column?: string; params?: FixParams };
 
 const FIXES: Record<string, FixDef> = {
   phone: { column: "phone", checker: ukPhone, label: "UK phone format" },
@@ -27,7 +44,24 @@ const FIXES: Record<string, FixDef> = {
   },
 };
 
-export const SUPPORTED_FIXES = Object.keys(FIXES);
+export const SUPPORTED_FIXES = [...Object.keys(FIXES), ...Object.keys(GENERAL_FIXES)];
+
+/** The part of a dry run or receipt ID that says which fix: the fix name
+ * alone for a contact fix on its own column with no settings (so IDs from
+ * earlier builds still match), and the column and settings otherwise. */
+function fixKey(fix: string, spec: FixSpec): string {
+  if (spec.column === undefined && spec.params === undefined) return fix;
+  return `${fix}\n${canonical({ column: spec.column ?? null, params: spec.params ?? null })}`;
+}
+
+/** JSON with object keys sorted, so the same settings always give the same ID. */
+function canonical(v: unknown): string {
+  if (Array.isArray(v)) return `[${v.map(canonical).join(",")}]`;
+  if (v && typeof v === "object") {
+    return `{${Object.keys(v).sort().map((k) => `${JSON.stringify(k)}:${canonical((v as Record<string, unknown>)[k])}`).join(",")}}`;
+  }
+  return JSON.stringify(v) ?? "null";
+}
 
 export const sha256 = (b: Buffer | string) => createHash("sha256").update(b).digest("hex");
 export const pct = (x: number) => `${(Math.round(x * 1000) / 10).toFixed(1)}%`;
@@ -94,6 +128,7 @@ export type PlannedFlag = { row: number; recordId: string | null; reason: string
 
 type Plan = {
   fix: string;
+  key: string;
   def: FixDef;
   col: number;
   rows: number;
@@ -105,22 +140,54 @@ type Plan = {
   limit: number | null;
 };
 
-function resolveFix(fix: string, rules: Rules): FixDef {
-  const def = FIXES[fix];
-  if (!def) throw new Error(`Sift has no fix called ${fix}. Fixes in this build: ${SUPPORTED_FIXES.join(", ")}.`);
+function resolveFix(fix: string, rules: Rules, spec: FixSpec): FixDef {
+  if (spec.column !== undefined && (typeof spec.column !== "string" || spec.column === "")) {
+    throw new Error("column must be the name of a column in the file.");
+  }
+  if (spec.params !== undefined && (typeof spec.params !== "object" || spec.params === null || Array.isArray(spec.params))) {
+    throw new Error("params must be an object of settings for the fix.");
+  }
+  let def: FixDef;
+  const general = Object.hasOwn(GENERAL_FIXES, fix) ? GENERAL_FIXES[fix] : undefined;
+  if (general) {
+    if (spec.column === undefined) throw new Error(`The ${fix} fix needs column: the name of the column to change.`);
+    const params = spec.params ?? {};
+    // Settings are checked now, before the file is read, so a typo fails first.
+    general.validate(params, rules);
+    def = {
+      column: spec.column, label: general.label, checker: { name: general.label, check: () => ({ status: "standard" }) },
+      build: (ds, col) => general.build(params, rules, ds, col),
+      fillBlanksOnly: general.fillBlanksOnly === true,
+    };
+  } else {
+    const known = Object.hasOwn(FIXES, fix) ? FIXES[fix] : undefined;
+    if (!known) throw new Error(`Sift has no fix called ${fix}. Fixes in this build: ${SUPPORTED_FIXES.join(", ")}.`);
+    if (spec.params !== undefined && Object.keys(spec.params).length > 0) {
+      throw new Error(`The ${fix} fix takes no params.`);
+    }
+    def = { ...known, column: spec.column ?? known.column };
+    if (def.make) def.checker = def.make(rules);
+  }
   const handsOff = (rules.hands_off ?? []).map((f) => f.toLowerCase());
   if (handsOff.includes(def.column.toLowerCase())) {
     throw new Error(`The rules file lists ${def.column} as hands-off, so Sift will not edit it.`);
   }
-  return def.make ? { ...def, checker: def.make(rules) } : def;
+  return def;
 }
 
-function plan(file: Loaded, fix: string, rules: Rules): Plan {
-  const def = resolveFix(fix, rules);
+function plan(file: Loaded, fix: string, rules: Rules, spec: FixSpec = {}): Plan {
+  const def = resolveFix(fix, rules, spec);
   const col = columnIndex(file.ds, def.column);
   if (col === -1) {
     throw new Error(`The file has no column called ${def.column}. Columns are: ${file.ds.columns.join(", ")}.`);
   }
+  // Hands-off is checked by the column the file really has, so a fix named
+  // by a different spelling of the same column is still refused.
+  const handsOffCols = (rules.hands_off ?? []).map((h) => columnIndex(file.ds, h));
+  if (handsOffCols.includes(col)) {
+    throw new Error(`The rules file lists ${file.ds.columns[col]} as hands-off, so Sift will not edit it.`);
+  }
+  if (def.build) def.checker = def.build(file.ds, col);
   const idCol = rules.row_id_field ? columnIndex(file.ds, rules.row_id_field) : -1;
   if (file.spans.length < file.ds.rows.length + 1) {
     throw new Error("Sift could not line the file's cells up with its rows (is it comma-separated?). Nothing was changed.");
@@ -134,9 +201,14 @@ function plan(file: Loaded, fix: string, rules: Rules): Plan {
     const value = r[col] ?? "";
     const span = file.spans[i + 1]?.[col];
     const recordId = idCol === -1 ? null : r[idCol] ?? null;
-    if (isBlank(value)) { blank++; return; }
-    const verdict = def.checker.check(value);
-    if (verdict.status === "standard") { unchanged++; return; }
+    const blankCell = isBlank(value);
+    if (blankCell && !def.checker.blanks) { blank++; return; }
+    const verdict = def.checker.checkRow ? def.checker.checkRow(value, r) : def.checker.check(value);
+    if (verdict.status === "standard") {
+      if (blankCell) blank++;
+      else unchanged++;
+      return;
+    }
     if (verdict.status === "flag") { flags.push({ row: i + 1, recordId, reason: verdict.reason }); return; }
     // Safety: the cell we will splice must hold exactly the value we checked.
     if (!span || span.value !== value) {
@@ -155,7 +227,8 @@ function plan(file: Loaded, fix: string, rules: Rules): Plan {
   });
   const rows = file.ds.rows.length;
   const limit = rules.guardrails?.stop_if_share_of_rows_changed_over ?? null;
-  return { fix, def, col, rows, changes, flags, unchanged, blank, share: rows === 0 ? 0 : changes.length / rows, limit };
+  const key = fixKey(fix, spec);
+  return { fix, key, def, col, rows, changes, flags, unchanged, blank, share: rows === 0 ? 0 : changes.length / rows, limit };
 }
 
 function dryRunIdFor(file: Loaded, fix: string): string {
@@ -191,13 +264,17 @@ export type DryRunResult = {
   changePatterns: Array<{ from: string; to: string; rows: number }>;
   /** How many rows each reason flagged. */
   flagReasons: Record<string, number>;
+  /** Extra counts some fixes give, such as set_if's conditionMet. */
+  details?: Record<string, number>;
+  /** The fix's settings, echoed back when it had any. */
+  params?: FixParams;
 } & FlaggedOut;
 
 // --- Flagged rows: the first 50 inline, every one in a file on request ------
 
 export const MAX_FLAGGED_ROWS = 50;
 
-export type DryRunOptions = {
+export type DryRunOptions = FixSpec & {
   /** Also write every flagged row (row, record_id, reason) to a CSV. */
   flaggedFile?: boolean;
   /** Folder for that file. Default: SIFT_OUTPUT_DIR, else next to the input. */
@@ -236,7 +313,7 @@ export function flaggedOut(inputPath: string, fix: string, dryRunId: string, fla
 
 export function dryRunFix(path: string, fix: string, rules: Rules = {}, options: DryRunOptions = {}): DryRunResult {
   const file = loadCsvExact(path);
-  const p = plan(file, fix, rules);
+  const p = plan(file, fix, rules, options);
   const patterns = new Map<string, { from: string; to: string; rows: number }>();
   for (const c of p.changes) {
     const described = p.def.checker.describeChange?.(c.oldValue, c.newValue);
@@ -248,13 +325,14 @@ export function dryRunFix(path: string, fix: string, rules: Rules = {}, options:
     else patterns.set(key, { from, to, rows: 1 });
   }
   const wouldStop = p.limit !== null && p.share > p.limit;
-  const dryRunId = dryRunIdFor(file, fix);
+  const dryRunId = dryRunIdFor(file, p.key);
   return {
     status: "dry_run",
     dryRunId,
     file: file.path,
     fix,
     column: p.def.column,
+    ...(options.params !== undefined ? { params: options.params } : {}),
     standardForm: p.def.checker.name,
     rowsIn: p.rows,
     wouldChange: p.changes.length,
@@ -270,13 +348,14 @@ export function dryRunFix(path: string, fix: string, rules: Rules = {}, options:
     },
     changePatterns: [...patterns.values()].sort((a, b) => b.rows - a.rows || a.from.localeCompare(b.from)),
     flagReasons: flagReasons(p.flags),
+    ...(p.def.checker.report ? { details: p.def.checker.report() } : {}),
     ...flaggedOut(file.path, fix, dryRunId, p.flags, options),
   };
 }
 
 // --- Slice 5: apply with a receipt -----------------------------------------
 
-export type ApplyOptions = {
+export type ApplyOptions = FixSpec & {
   /** The dryRunId from a dry run of this same file and fix. Required when the
    * rules say the first run is report only. */
   dryRunId?: string;
@@ -312,6 +391,8 @@ export type Receipt = {
    * and newHash hold maskValue(salt, value) instead. */
   masked?: { salt: string };
   flagged: PlannedFlag[];
+  /** For a fix with settings (map_values, number, case): the settings used. */
+  params?: FixParams;
   /** For the status fix: the rules file it applied, so the receipt names them exactly. */
   statusRules?: { path: string; sha256: string };
   /** For fill_id: the fill rules file it applied. */
@@ -339,6 +420,7 @@ export type ApplyPlan = {
   receiptId: string;
   statusRules?: { path: string; sha256: string };
   fillRules?: { path: string; sha256: string };
+  params?: FixParams;
   /** The fix may only fill blank cells. Then a hands-off column may be filled,
    * and any change to a cell that wasn't blank stops the job. */
   fillBlanksOnly?: boolean;
@@ -403,11 +485,13 @@ export function writeNew(path: string, data: Buffer | string, forbidden: string[
 
 export function applyFix(path: string, fix: string, rules: Rules = {}, options: ApplyOptions = {}): ApplyResult {
   const file = loadCsvExact(path);
-  const p = plan(file, fix, rules);
+  const p = plan(file, fix, rules, options);
   return applyPlanned(file, {
     fix, column: p.def.column, standardForm: p.def.checker.name, col: p.col, rows: p.rows,
     changes: p.changes, flags: p.flags, share: p.share, limit: p.limit,
-    dryRunId: dryRunIdFor(file, fix), receiptId: receiptIdFor(file, fix),
+    dryRunId: dryRunIdFor(file, p.key), receiptId: receiptIdFor(file, p.key),
+    ...(options.params !== undefined ? { params: options.params } : {}),
+    ...(p.def.fillBlanksOnly ? { fillBlanksOnly: true } : {}),
   }, rules, options);
 }
 
@@ -520,6 +604,7 @@ export function applyPlanned(file: Loaded, p: ApplyPlan, rules: Rules, options: 
         }),
     ...(mask ? { masked: { salt } } : {}),
     flagged: p.flags,
+    ...(p.params !== undefined ? { params: p.params } : {}),
     ...(p.statusRules ? { statusRules: p.statusRules } : {}),
     ...(p.fillRules ? { fillRules: p.fillRules } : {}),
     recordIdColumn: rules.row_id_field ?? null,

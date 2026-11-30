@@ -34,6 +34,52 @@
     });
   });
 
+  // Home only: the headline rises
+  // word by word, and sections fade up as they arrive. Nothing is hidden
+  // without JS or with reduced motion.
+  // Every page: the top bar turns solid once you scroll.
+  var hdr = document.querySelector(".hdr");
+  if (hdr) {
+    var solid = function () { hdr.classList.toggle("solid", window.scrollY > 8); };
+    solid();
+    window.addEventListener("scroll", solid, { passive: true });
+  }
+  if (document.body.classList.contains("home")) {
+    if (!reduce) {
+      document.querySelectorAll("[data-words]").forEach(function (h) {
+        h.setAttribute("aria-label", h.textContent);
+        var tail = h.querySelector(".dot");
+        if (tail) h.removeChild(tail);
+        var words = h.textContent.split(" ");
+        h.textContent = "";
+        words.forEach(function (word, i) {
+          var w = document.createElement("span");
+          w.className = "w";
+          w.setAttribute("aria-hidden", "true");
+          var inner = document.createElement("span");
+          inner.style.setProperty("--i", i);
+          inner.textContent = word;
+          w.appendChild(inner);
+          h.appendChild(w);
+          if (i < words.length - 1) h.appendChild(document.createTextNode(" "));
+          else if (tail) inner.appendChild(tail);
+        });
+      });
+      if ("IntersectionObserver" in window) {
+        var rv = new IntersectionObserver(function (entries) {
+          entries.forEach(function (e) {
+            if (e.isIntersecting) { e.target.classList.add("in"); rv.unobserve(e.target); }
+          });
+        }, { rootMargin: "0px 0px -8% 0px" });
+        document.querySelectorAll("[data-rv]").forEach(function (el) {
+          if (el.getBoundingClientRect().top < window.innerHeight) return;
+          el.classList.add("rv");
+          rv.observe(el);
+        });
+      }
+    }
+  }
+
   // The demo: a short run, then the numbers count up to the same answer.
   var demo = document.querySelector("[data-demo]");
   if (demo) {
@@ -48,6 +94,46 @@
     var runs = 0;
     var running = false;
     var steps = ["Reading crm_companies.csv and product_accounts.csv", "Matching on customer_id", "Checking last orders against 90 days"];
+
+    // The band under the numbers: one square per row read, filled in order,
+    // so it reads as a count: the answer in orange, the other matches in
+    // grey, the rows that didn't match left dark.
+    var cv = demo.querySelector("canvas[data-rows]");
+    var ROWS = 2350, MATCHED = 1010, ANSWER = 64;
+    var readP = 1, countT = 1;
+    function paint() {
+      if (!cv) return;
+      var w = cv.clientWidth, h = cv.clientHeight, dpr = window.devicePixelRatio || 1;
+      if (!w || !h) return;
+      if (cv.width !== Math.round(w * dpr) || cv.height !== Math.round(h * dpr)) { cv.width = Math.round(w * dpr); cv.height = Math.round(h * dpr); }
+      var ctx = cv.getContext("2d");
+      ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
+      ctx.clearRect(0, 0, w, h);
+      var css = getComputedStyle(document.body);
+      var cLine = css.getPropertyValue("--line").trim() || "#232327";
+      var cRead = css.getPropertyValue("--line2").trim() || "#34343a";
+      var cText = css.getPropertyValue("--dim").trim() || "#7c7b75";
+      var cAcc = css.getPropertyValue("--accent").trim() || "#ff7a45";
+      var rows = Math.max(1, Math.floor(h / Math.sqrt((w * h) / ROWS)));
+      var cols = Math.ceil(ROWS / rows);
+      while (cols * (h / rows) > w) { rows += 1; cols = Math.ceil(ROWS / rows); }
+      var sx = w / cols, sy = h / rows;
+      var size = Math.max(1, Math.floor(Math.min(sx, sy) * 0.5));
+      var readN = Math.round(readP * ROWS);
+      for (var i = 0; i < ROWS; i++) {
+        var c = cLine;
+        if (i < readN) c = cRead;
+        if (countT > 0 && i < MATCHED * countT) c = cText;
+        if (countT > 0 && i < ANSWER * countT) c = cAcc;
+        ctx.fillStyle = c;
+        ctx.fillRect(Math.round(Math.floor(i / rows) * sx), Math.round((i % rows) * sy), size, size);
+      }
+    }
+    if (cv) {
+      paint();
+      var rz;
+      window.addEventListener("resize", function () { clearTimeout(rz); rz = setTimeout(paint, 100); });
+    }
 
     function show(t) {
       var e = 1 - Math.pow(1 - t, 3);
@@ -76,12 +162,14 @@
           pct.textContent = Math.round(p * 100) + "%";
           bar.style.width = Math.round(p * 100) + "%";
           box.style.opacity = "0.35";
+          readP = p; countT = 0; paint();
         } else if (el < read + count) {
           status.textContent = "Counting";
           pct.textContent = "";
           bar.style.width = "100%";
           box.style.opacity = "1";
           show((el - read) / count);
+          readP = 1; countT = (el - read) / count; paint();
         } else {
           finish();
           return;
@@ -93,6 +181,7 @@
 
     function finish() {
       show(1);
+      readP = 1; countT = 1; paint();
       status.textContent = doneText;
       pct.textContent = "";
       bar.style.width = "100%";
