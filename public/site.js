@@ -34,16 +34,17 @@
     });
   });
 
-  // Home only: the top bar turns solid once you scroll, the headline rises
+  // Home only: the headline rises
   // word by word, and sections fade up as they arrive. Nothing is hidden
   // without JS or with reduced motion.
+  // Every page: the top bar turns solid once you scroll.
+  var hdr = document.querySelector(".hdr");
+  if (hdr) {
+    var solid = function () { hdr.classList.toggle("solid", window.scrollY > 8); };
+    solid();
+    window.addEventListener("scroll", solid, { passive: true });
+  }
   if (document.body.classList.contains("home")) {
-    var hdr = document.querySelector("[data-hdr]");
-    if (hdr) {
-      var solid = function () { hdr.classList.toggle("solid", window.scrollY > 8); };
-      solid();
-      window.addEventListener("scroll", solid, { passive: true });
-    }
     if (!reduce) {
       document.querySelectorAll("[data-words]").forEach(function (h) {
         h.setAttribute("aria-label", h.textContent);

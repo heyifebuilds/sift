@@ -21,7 +21,7 @@
 .home .accent { color: var(--accent); }
 
 /* Top bar: clear over the hero, solid with blur once you scroll */
-.home .hdr { display: block; position: fixed; top: 0; left: 0; right: 0; z-index: 40; padding: 0; border-bottom: 1px solid transparent; transition: background-color .3s ease-out, border-color .3s ease-out; }
+.home .hdr { display: block; position: fixed; top: 0; left: 0; right: 0; z-index: 40; background: transparent; width: auto; min-height: 0; margin: 0; padding: 0; border-bottom: 1px solid transparent; transition: background-color .3s ease-out, border-color .3s ease-out; }
 .home .hdr.solid { background: rgba(10, 10, 11, .9); -webkit-backdrop-filter: blur(12px); backdrop-filter: blur(12px); border-bottom-color: var(--line); }
 .home .hdr-in { display: flex; align-items: center; gap: 0 28px; height: 64px; }
 .home .hdr-nav { gap: 0 28px; }
