@@ -1,0 +1,13 @@
+seat_email,user_name,plan,monthly_cost
+alex.sample@example.com,Alex Sample,Pro,30.00
+bea.demo@example.com,Bea Demo,Pro,30.00
+cal.test@example.com,Cal Test,Basic,12.00
+dee.fake@example.com,Dee Fake,Pro,30.00
+eli.mock@example.com,Eli Mock,Basic,12.00
+fay.sample@example.com,Fay Sample,Admin,45.00
+gus.demo@example.com,Gus Demo,Pro,30.00
+hal.test@example.com,Hal Test,Basic,12.00
+ivy.fake@example.com,Ivy Fake,Pro,30.00
+jon.mock@example.com,Jon Mock,Basic,12.00
+kay.sample@example.com,Kay Sample,Pro,
+lou.demo@example.com,Lou Demo,Admin,45.00

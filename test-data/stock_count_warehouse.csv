@@ -1,0 +1,19 @@
+sku,description,location,qty_counted
+SKU-1001,Test Widget Small,A1,38
+SKU-1002,Test Widget Large,A1,25
+SKU-1003,Sample Bracket,A2,60
+SKU-1004,Sample Hinge,A2,17
+SKU-1006,Demo Spacer,A3,100
+SKU-1007,Fake Bolt M6,B1,240
+SKU-1008,Fake Bolt M8,B1,120
+SKU-1008,Fake Bolt M8,B4,60
+SKU-1009,Example Nut M6,B2,300
+SKU-1010,Example Nut M8,B2,215
+SKU-1011,Placeholder Washer,B3,480
+SKU-1012,Mock Hook,C1,35
+SKU-1013,Mock Rail 1m,C2,14
+sku-1014 ,Mock Rail 2m,C2,30
+SKU-1015,Dummy Panel,C3,9
+SKU-1016,Dummy Cover,C3,21
+SKU-1017,Test Gasket,D1,75
+SKU-1099,Unlabelled Box,D2,6

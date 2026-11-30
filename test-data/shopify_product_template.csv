@@ -1,0 +1,11 @@
+Title,URL handle,Description,Vendor,Type,Tags,Published on online store,Status,SKU,Price,Compare-at price,Inventory quantity
+Sample Canvas Tote,sample-canvas-tote,Heavy canvas bag,Example Bags,Bags,canvas,true,active,EB-001,18.00,,25
+Sample Leather Wallet,sample-leather-wallet,Two card slots,Demo Leather,Accessories,,true,active,DL-002,35.00,45.00,10
+Sample Wool Scarf,sample-wool-scarf,,Test Knitwear,Scarves,winter,false,draft,TK-003,29.00,,
+Sample Steel Bottle,sample-steel-bottle,Keeps drinks cold,Fake Outdoors,Drinkware,,true,active,FO-004,21.50,,40
+Sample Notebook,sample-notebook,Dot grid A5,Example Paper,Stationery,paper,true,archived,,7.99,9.99,100
+Sample Desk Lamp,sample-desk-lamp,LED lamp,Demo Lighting,Lighting,,false,draft,DL-006,,,0
+Sample Plant Pot,sample-plant-pot,Terracotta,,Garden,garden,true,active,SP-007,12.00,,15
+Sample Yoga Mat,,Non-slip,Test Fitness,,,,active,TF-008,32.00,,8
+Sample Tea Caddy,sample-tea-caddy,Tin with lid,Sample Kitchenware,Kitchen,tea,true,draft,SK-009,14.00,,30
+Sample Wall Clock,sample-wall-clock,Silent movement,Fake Clocks,Home,,true,active,FC-010,26.00,30.00,12
