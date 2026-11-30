@@ -1,0 +1,265 @@
+import { describe, expect, it } from "vitest";
+import { readFileSync } from "node:fs";
+import { fileURLToPath } from "node:url";
+import { extractFromItems, toTextItem, type PdfTextItem } from "./pdf";
+import { extractPatterns, parseLabelLine, type PdfLine } from "./pdfRecords";
+
+// Build a synthetic text run. y grows upward (PDF space), matching pdf.js.
+const item = (str: string, x: number, y: number, width = str.length * 6, height = 10): PdfTextItem => ({
+  str,
+  x,
+  y,
+  width,
+  height,
+});
+const line = (items: PdfTextItem[]): PdfLine => ({
+  text: items.map((i) => i.str.trim()).join(" "),
+  items,
+  page: 0,
+  y: items[0].y,
+  x: items[0].x,
+});
+
+/** Stack lines top-down from y=740 with a line step, plus extra space where
+ *  a line is null (a blank gap between records). */
+function stack(lines: (string | [string, string] | null)[], step = 14, labelX = 50, valueX = 150): PdfTextItem[] {
+  const out: PdfTextItem[] = [];
+  let y = 740;
+  for (const l of lines) {
+    if (l === null) {
+      y -= step * 1.5;
+      continue;
+    }
+    if (typeof l === "string") out.push(item(l, labelX, y));
+    else out.push(item(l[0], labelX, y), item(l[1], valueX, y));
+    y -= step;
+  }
+  return out;
+}
+
+describe("extractPatterns", () => {
+  it("pulls out email, phone, website and postcode and keeps the rest", () => {
+    expect(extractPatterns("ada@northwind.example.com").hits.map((h) => [h.column, h.value])).toEqual([
+      ["Email", "ada@northwind.example.com"],
+    ]);
+    const addr = extractPatterns("12 Albion Street, Leeds LS1 6HX");
+    expect(addr.hits.map((h) => h.value)).toEqual(["LS1 6HX"]);
+    expect(addr.rest).toBe("12 Albion Street, Leeds");
+    const tel = extractPatterns("Tel +44 117 496 0202");
+    expect(tel.hits.map((h) => [h.column, h.value])).toEqual([["Phone", "+44 117 496 0202"]]);
+    expect(tel.rest).toBe(""); // the "Tel" hint is dropped
+    expect(extractPatterns("www.hooli.example.com").hits.map((h) => h.column)).toEqual(["Website"]);
+    expect(extractPatterns("Austin, TX 78701").hits.map((h) => [h.column, h.value])).toEqual([["Postcode", "78701"]]);
+  });
+
+  it("does not read an email's domain as a website", () => {
+    const r = extractPatterns("Email: ada@globex.com");
+    expect(r.hits.map((h) => h.column)).toEqual(["Email"]);
+  });
+
+  it("does not take dates, years or amounts as phone numbers", () => {
+    expect(extractPatterns("Invoice date 2026-11-30").hits).toEqual([]);
+    expect(extractPatterns("Total 1,250.00").hits).toEqual([]);
+    expect(extractPatterns("Founded 1998").hits).toEqual([]);
+  });
+});
+
+describe("parseLabelLine", () => {
+  it("reads the colon form, whether the value is its own run or not", () => {
+    expect(parseLabelLine(line([item("Company: Globex", 50, 700)]), 6)?.label).toBe("Company");
+    const split = parseLabelLine(line([item("Job Title:", 50, 700), item("Events Lead", 150, 700)]), 6);
+    expect(split).toMatchObject({ label: "Job Title", value: "Events Lead", valueX: 150 });
+  });
+
+  it("reads a label, a wide gap, then a value", () => {
+    expect(parseLabelLine(line([item("Phone", 50, 700, 30), item("020 7946 0101", 150, 700)]), 6)).toMatchObject({
+      label: "Phone",
+      value: "020 7946 0101",
+    });
+  });
+
+  it("rejects table rows, URLs and times", () => {
+    const row = line([item("Ada", 50, 700, 20), item("ada@x.com", 150, 700, 50), item("Globex", 300, 700, 36)]);
+    expect(parseLabelLine(row, 6)).toBeNull(); // two wide gaps: a table row
+    expect(parseLabelLine(line([item("https://example.com", 50, 700)]), 6)).toBeNull();
+    expect(parseLabelLine(line([item("Doors open 9:30", 50, 700)]), 6)).toBeNull();
+  });
+});
+
+describe("extractFromItems: labelled records", () => {
+  it("pivots repeated Label: value blocks into one row per block", () => {
+    const items = stack([
+      "Attendee list",
+      null,
+      "Name: Ada Lovelace",
+      "Email: ada@x.com",
+      "Company: Northwind",
+      null,
+      "Name: Grace Hopper",
+      "Email: grace@x.com",
+      "Company: Globex",
+      null,
+      "Name: Alan Turing",
+      "Company: Initech", // missing email: left blank, not shifted
+    ]);
+    const { dataset, meta, rawLines } = extractFromItems([items]);
+    expect(meta.mode).toBe("records");
+    expect(meta.labels).toEqual(["Name", "Email", "Company"]);
+    expect(dataset.columns).toEqual(["Name", "Email", "Company"]);
+    expect(dataset.rows).toEqual([
+      ["Ada Lovelace", "ada@x.com", "Northwind"],
+      ["Grace Hopper", "grace@x.com", "Globex"],
+      ["Alan Turing", "", "Initech"],
+    ]);
+    // The raw lines are kept so the preview can switch back to them.
+    expect(rawLines?.rows[0]).toEqual(["Attendee list"]);
+  });
+
+  it("splits on a repeated label when records have no gap between them", () => {
+    const items = stack(["Name: Ada", "Phone: 020 7946 0101", "Name: Grace", "Phone: 0117 496 0202"]);
+    const { dataset } = extractFromItems([items]);
+    expect(dataset.rows).toEqual([
+      ["Ada", "020 7946 0101"],
+      ["Grace", "0117 496 0202"],
+    ]);
+  });
+
+  it("beats the table path when label/value pairs look like a two-column table", () => {
+    const items = stack([
+      ["Name", "Ada Lovelace"],
+      ["Email", "ada@x.com"],
+      null,
+      ["Name", "Grace Hopper"],
+      ["Email", "grace@x.com"],
+      null,
+      ["Name", "Alan Turing"],
+      ["Email", "alan@x.com"],
+    ]);
+    const { dataset, meta } = extractFromItems([items]);
+    expect(meta.mode).toBe("records");
+    expect(dataset.columns).toEqual(["Name", "Email"]);
+    expect(dataset.rows).toHaveLength(3);
+  });
+
+  it("keeps a heading above each record and joins a wrapped value", () => {
+    const items = [
+      item("Ada Lovelace", 50, 740),
+      item("Company:", 50, 726), item("Northwind", 150, 726),
+      item("Address:", 50, 712), item("12 Albion Street", 150, 712),
+      item("Leeds LS1 6HX", 150, 698), // wrapped, indented to the value column
+      item("Grace Hopper", 50, 684),
+      item("Company:", 50, 670), item("Globex", 150, 670),
+      item("Address:", 50, 656), item("4 Quay Road", 150, 656),
+    ];
+    const { dataset } = extractFromItems([items]);
+    expect(dataset.columns).toEqual(["Text", "Company", "Address"]);
+    expect(dataset.rows).toEqual([
+      ["Ada Lovelace", "Northwind", "12 Albion Street, Leeds LS1 6HX"],
+      ["Grace Hopper", "Globex", "4 Quay Road"],
+    ]);
+  });
+
+  it("reads a value stacked on the line under its label", () => {
+    const items = stack(["Email:", "ada@x.com", "Phone:", "020 7946 0101", null, "Email:", "grace@x.com", "Phone:", "0117 496 0202"]);
+    const { dataset } = extractFromItems([items]);
+    expect(dataset.columns).toEqual(["Email", "Phone"]);
+    expect(dataset.rows[1]).toEqual(["grace@x.com", "0117 496 0202"]);
+  });
+});
+
+describe("extractFromItems: pattern records", () => {
+  it("groups lines by spacing and pulls contact details into columns", () => {
+    const items = stack([
+      "Supplier contacts",
+      null,
+      "Ada Lovelace",
+      "Northwind Events",
+      "ada@northwind.com",
+      "Tel 020 7946 0101",
+      null,
+      "Grace Hopper",
+      "Globex",
+      "grace@globex.com",
+      "www.globex.com",
+    ]);
+    const { dataset, meta } = extractFromItems([items]);
+    expect(meta.mode).toBe("patterns");
+    expect(dataset.columns).toEqual(["Text 1", "Text 2", "Email", "Phone", "Website"]);
+    expect(dataset.rows).toEqual([
+      ["Ada Lovelace", "Northwind Events", "ada@northwind.com", "020 7946 0101", ""],
+      ["Grace Hopper", "Globex", "grace@globex.com", "", "www.globex.com"],
+    ]);
+  });
+
+  it("treats each line as a record when nothing separates them", () => {
+    const items = stack(["Ada Lovelace ada@x.com", "Grace Hopper grace@x.com", "Alan Turing alan@x.com"]);
+    const { dataset, meta } = extractFromItems([items]);
+    expect(meta.mode).toBe("patterns");
+    expect(dataset.rows).toEqual([
+      ["Ada Lovelace", "ada@x.com"],
+      ["Grace Hopper", "grace@x.com"],
+      ["Alan Turing", "alan@x.com"],
+    ]);
+  });
+
+  it("falls back to raw lines when there is nothing to pull out", () => {
+    const items = stack(["Welcome to the summit.", "Doors open at nine.", null, "Lunch is served at one."]);
+    const { meta, dataset } = extractFromItems([items]);
+    expect(meta.mode).toBe("lines");
+    expect(meta.fallbackSingleColumn).toBe(true);
+    expect(dataset.columns).toEqual(["Text"]);
+  });
+});
+
+// Real generated PDFs (src/lib/__fixtures__/pdf/generate-records.mjs) through pdf.js.
+async function extractFixture(name: string): Promise<PdfTextItem[][]> {
+  const pdfjs = await import("pdfjs-dist/legacy/build/pdf.mjs");
+  const data = new Uint8Array(readFileSync(fileURLToPath(new URL(`./__fixtures__/pdf/${name}.pdf`, import.meta.url))));
+  const doc = await pdfjs.getDocument({ data, isEvalSupported: false }).promise;
+  const pages: PdfTextItem[][] = [];
+  for (let p = 1; p <= doc.numPages; p++) {
+    const content = await (await doc.getPage(p)).getTextContent();
+    pages.push(content.items.map(toTextItem).filter((i): i is PdfTextItem => i != null && i.str.trim() !== ""));
+  }
+  await doc.destroy();
+  return pages;
+}
+
+describe("fixture: attendee-directory.pdf", () => {
+  it("builds one row per attendee from labelled blocks across pages", async () => {
+    const { dataset, meta } = extractFromItems(await extractFixture("attendee-directory"));
+    expect(meta.mode).toBe("records");
+    expect(dataset.columns).toEqual(["Text", "Company", "Job Title", "Email", "Phone", "Address"]);
+    expect(dataset.rows).toHaveLength(12);
+    expect(dataset.rows[0]).toEqual([
+      "Ada Lovelace",
+      "Northwind Events",
+      "Head of Partnerships",
+      "ada.lovelace@northwindevents.example.com",
+      "020 7946 0101",
+      "12 Albion Street, Leeds LS1 6HX",
+    ]);
+    // Title, intro and page footers are not records.
+    const flat = dataset.rows.flat();
+    expect(flat.some((c) => /Attendee Directory|opted in|Page \d/.test(c))).toBe(false);
+  });
+});
+
+describe("fixture: contact-list-freeform.pdf", () => {
+  it("groups stacked lines into contacts and extracts their details", async () => {
+    const { dataset, meta } = extractFromItems(await extractFixture("contact-list-freeform"));
+    expect(meta.mode).toBe("patterns");
+    expect(dataset.columns).toEqual(["Text 1", "Text 2", "Text 3", "Email", "Phone", "Website", "Postcode"]);
+    expect(dataset.rows).toHaveLength(10);
+    expect(dataset.rows[1]).toEqual([
+      "Grace Hopper",
+      "Globex",
+      "4 Quay Road, Bristol",
+      "grace.hopper@globex.example.com",
+      "+44 117 496 0202",
+      "",
+      "BS1 4DJ",
+    ]);
+    expect(dataset.rows.flat()).not.toContain("Supplier contacts");
+  });
+});

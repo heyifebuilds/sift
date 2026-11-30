@@ -317,7 +317,7 @@ export default function App() {
   // before it enters the pipeline), so it needs its own transient state.
   const [pdfParsing, setPdfParsing] = useState<{ page: number; total: number } | null>(null);
   const [pdfPreview, setPdfPreview] = useState<
-    { dataset: Dataset; meta: PdfMeta; fileName: string } | null
+    { dataset: Dataset; meta: PdfMeta; fileName: string; rawLines?: Dataset } | null
   >(null);
   const inputRef = useRef<HTMLInputElement>(null);
 
@@ -428,7 +428,7 @@ export default function App() {
       setError("Couldn't find any rows in that PDF.");
       return;
     }
-    setPdfPreview({ dataset: res.dataset, meta: res.meta, fileName: file.name });
+    setPdfPreview({ dataset: res.dataset, meta: res.meta, fileName: file.name, rawLines: res.rawLines });
     track("pdf_previewed", {
       pages: res.meta.pages,
       rows: res.meta.rows,
@@ -436,14 +436,17 @@ export default function App() {
       wrappedMerges: res.meta.wrappedMerges,
       headerDetected: res.meta.headerDetected,
       fallback: res.meta.fallbackSingleColumn,
+      mode: res.meta.mode,
     });
   }
 
   // User confirmed the PDF preview: run the reconstructed table through the
   // normal profile+score pass and drop it into the workspace like a CSV.
-  async function confirmPdf() {
+  // The preview may hand back the raw-lines version if the user switched to it.
+  async function confirmPdf(chosen?: Dataset) {
     if (!pdfPreview) return;
-    const { dataset, fileName } = pdfPreview;
+    const { fileName } = pdfPreview;
+    const dataset = chosen ?? pdfPreview.dataset;
     setPdfPreview(null);
     setLoading(true);
     const next = await recomputeViaWorker(dataset, fileName);
@@ -923,6 +926,7 @@ export default function App() {
           dataset={pdfPreview.dataset}
           meta={pdfPreview.meta}
           fileName={pdfPreview.fileName}
+          rawLines={pdfPreview.rawLines}
           onConfirm={confirmPdf}
           onDiscard={discardPdf}
         />
@@ -1252,22 +1256,38 @@ function PdfParsingState({ page, total }: { page: number; total: number }) {
   );
 }
 
+const PATTERN_NOUNS: Record<string, string> = {
+  Email: "emails",
+  Phone: "phone numbers",
+  Website: "websites",
+  Postcode: "postcodes",
+};
+const patternNoun = (p: string) => PATTERN_NOUNS[p] ?? p.toLowerCase();
+const listJoin = (xs: string[]) =>
+  xs.length <= 1 ? xs.join("") : `${xs.slice(0, -1).join(", ")} and ${xs[xs.length - 1]}`;
+
 // Preview step for PDF import. PDF table inference is sometimes wrong, so the
 // user sanity-checks the reconstructed table (and any wrapped-cell merges)
 // before it enters the cleaning pipeline. This builds trust in the feature.
 function PdfPreview({
-  dataset,
+  dataset: built,
   meta,
   fileName,
+  rawLines,
   onConfirm,
   onDiscard,
 }: {
   dataset: Dataset;
   meta: PdfMeta;
   fileName: string;
-  onConfirm: () => void;
+  /** One line per row; offered when the rows were built from records. */
+  rawLines?: Dataset;
+  onConfirm: (chosen: Dataset) => void;
   onDiscard: () => void;
 }) {
+  const [showRaw, setShowRaw] = useState(false);
+  const dataset = showRaw && rawLines ? rawLines : built;
+  const builtFromRecords = meta.mode === "records" || meta.mode === "patterns";
   const MAX_ROWS = 12;
   const shown = dataset.rows.slice(0, MAX_ROWS);
   const more = dataset.rows.length - shown.length;
@@ -1286,6 +1306,32 @@ function PdfPreview({
         {meta.droppedHeaderRows > 0 ? ` · dropped ${meta.droppedHeaderRows} repeated header ${meta.droppedHeaderRows === 1 ? "row" : "rows"}` : ""}
       </div>
 
+      {builtFromRecords && !showRaw && (
+        <div className="error">
+          {meta.mode === "records"
+            ? `This PDF isn't a table, so we made one row per record from its repeated fields (${meta.labels.join(", ")}).`
+            : `This PDF isn't a table, so we grouped its lines into records by their spacing${
+                meta.patterns.length ? ` and pulled out ${listJoin(meta.patterns.map((p) => p.replace(/ \d+$/, "")).filter((p, i, a) => a.indexOf(p) === i).map(patternNoun))}` : ""
+              }.`}{" "}
+          Check a few rows below.
+          {rawLines && (
+            <>
+              {" "}
+              <button className="btn" onClick={() => setShowRaw(true)}>
+                Use the raw lines instead
+              </button>
+            </>
+          )}
+        </div>
+      )}
+      {builtFromRecords && showRaw && (
+        <div className="error">
+          Showing the raw text, one line per row.{" "}
+          <button className="btn" onClick={() => setShowRaw(false)}>
+            Use the extracted table
+          </button>
+        </div>
+      )}
       {meta.fallbackSingleColumn && (
         <div className="error">
           We couldn't find a table in this PDF, so we imported it as a single column of lines. Clean
@@ -1332,7 +1378,7 @@ function PdfPreview({
       )}
 
       <div className="pdf-preview-actions">
-        <button className="btn primary" onClick={onConfirm}>
+        <button className="btn primary" onClick={() => onConfirm(dataset)}>
           Looks right — clean it
         </button>
         <button className="btn" onClick={onDiscard}>
