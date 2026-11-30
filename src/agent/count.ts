@@ -1,5 +1,10 @@
 import { isBlank } from "../lib/normalize";
 import type { Dataset } from "../lib/types";
+import {
+  cellToDay, dateFields, evaluate, makeContext, prefixFields, usesDates, validateSingleCondition,
+  type Condition, type RowView,
+} from "./conditions";
+import { pct, roundHalfUp, toPence, type SumResult } from "./match";
 import { columnIndex, columnValues, readTable, readTableSync, requireColumn } from "./read";
 import type { Rules } from "./types";
 
@@ -16,6 +21,29 @@ export type CountRequest = {
   missing?: string[];
   /** Fields with an allowed list. Defaults to stage against rules.allowed_stages. */
   invalid?: Array<{ field: string; allowed: string[] }>;
+  /** Count the rows that meet a condition. Fields are plain column names. */
+  where?: Condition;
+  /** Add up this column over the rows where holds (all rows without where). */
+  sum?: string;
+  /** "Today" for date conditions. Defaults to rules.as_of. Never the clock. */
+  asOf?: string;
+};
+
+export type WhereResult = {
+  /** The condition, as asked. null when only a sum over every row was asked for. */
+  condition: Condition | null;
+  /** Rows that meet it. */
+  count: number;
+  /** Rows in the file. */
+  of: number;
+  /** count / of, 0 to 1, four decimals. */
+  share: number;
+  /** The same as a percentage with one decimal, e.g. "12.5%". */
+  sharePct: string;
+  asOf: string | null;
+  /** Present only when a sum was asked for. */
+  sum?: SumResult;
+  warnings: string[];
 };
 
 export type DuplicateCount = {
@@ -51,6 +79,8 @@ export type CountResult = {
   } | null;
   missing: Record<string, number>;
   invalid: Record<string, InvalidCount>;
+  /** Present only when where or sum was asked for. */
+  where?: WhereResult;
 };
 
 export const MAX_INVALID_VALUES = 10;
@@ -146,5 +176,103 @@ export function countDataset(ds: Dataset, path: string, rules: Rules = {}, reque
     };
   }
 
-  return { file: path, rows: ds.rows.length, duplicates, missing, invalid };
+  const result: CountResult = { file: path, rows: ds.rows.length, duplicates, missing, invalid };
+  if (request.where !== undefined || request.sum !== undefined) result.where = countWhere(ds, request, rules);
+  return result;
+}
+
+/** Check where, sum and asOf against the file's columns. Shared by both
+ * engines, so a typo fails the same way wherever the data lives. Returns asOf. */
+export function validateWhere(
+  request: CountRequest,
+  hasColumn: (column: string) => boolean,
+  rules: Rules,
+): string | null {
+  if (request.where !== undefined) validateSingleCondition(request.where, hasColumn, "where");
+  if (request.sum !== undefined) {
+    if (typeof request.sum !== "string") throw new Error("sum must be a column name.");
+    if (!hasColumn(request.sum)) throw new Error(`sum: the file has no column called ${request.sum}.`);
+  }
+  const asOf = request.asOf ?? rules.as_of ?? null;
+  if (asOf !== null && !/^\d{4}-\d{2}-\d{2}$/.test(asOf)) {
+    throw new Error(`asOf must be an ISO date like 2026-11-01, got ${asOf}.`);
+  }
+  if (asOf === null && request.where !== undefined && usesDates(request.where)) {
+    throw new Error("A date condition needs asOf, or as_of in the rules file. Sift never uses the clock, so counts stay repeatable.");
+  }
+  return asOf;
+}
+
+/** The parts of a where result every engine builds the same way. */
+export function whereResult(
+  request: CountRequest,
+  asOf: string | null,
+  count: number,
+  of: number,
+  sum: { pence: number; values: number; skipped: number } | null,
+  badDates: Array<[string, number]>,
+): WhereResult {
+  const share = of === 0 ? 0 : count / of;
+  const warnings = badDates
+    .filter(([, n]) => n > 0)
+    .map(([field, n]) => `${field}: ${n} value(s) are not readable dates, so a date condition on them counts as not met.`);
+  const out: WhereResult = {
+    condition: request.where ?? null,
+    count,
+    of,
+    share: Math.round(share * 10000) / 10000,
+    sharePct: pct(share),
+    asOf,
+    warnings,
+  };
+  if (sum) {
+    out.sum = {
+      field: request.sum!,
+      total: sum.pence / 100,
+      average: sum.values === 0 ? null : roundHalfUp(sum.pence / sum.values) / 100,
+      values: sum.values,
+      skipped: sum.skipped,
+    };
+    if (sum.skipped > 0) {
+      warnings.push(`${sum.skipped} value(s) in ${request.sum} were blank or not numbers, so they were left out of the sum and average.`);
+    }
+  }
+  return out;
+}
+
+function countWhere(ds: Dataset, request: CountRequest, rules: Rules): WhereResult {
+  const asOf = validateWhere(request, (c) => columnIndex(ds, c) !== -1, rules);
+  const cond = request.where ? prefixFields(request.where, "left") : null;
+  const ctx = makeContext(asOf ?? undefined);
+  const sumCol = request.sum !== undefined ? columnIndex(ds, request.sum) : -1;
+  let count = 0;
+  let pence = 0;
+  let values = 0;
+  let skipped = 0;
+  for (let r = 0; r < ds.rows.length; r++) {
+    const row = ds.rows[r];
+    const view: RowView = {
+      self: "left",
+      matched: true,
+      get: (_side, column) => [row[columnIndex(ds, column)] ?? ""],
+    };
+    if (cond && !evaluate(cond, view, ctx)) continue;
+    count++;
+    if (sumCol !== -1) {
+      const p = toPence(row[sumCol] ?? "");
+      if (p === null) skipped++;
+      else {
+        pence += p;
+        values++;
+      }
+    }
+  }
+  // Unreadable dates are counted over the whole column, not only the rows the
+  // condition reached, so the warning doesn't depend on how the condition is
+  // written.
+  const badDates = (request.where ? dateFields(request.where) : []).map((f): [string, number] => [
+    f,
+    columnValues(ds, columnIndex(ds, f)).filter((v) => cellToDay(v) === undefined).length,
+  ]);
+  return whereResult(request, asOf, count, ds.rows.length, sumCol === -1 ? null : { pence, values, skipped }, badDates);
 }

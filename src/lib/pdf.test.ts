@@ -102,6 +102,11 @@ describe("isFooterRow", () => {
     expect(isFooterRow(["7", "", ""])).toBe(true); // lone bare page number
   });
 
+  it("only drops a lone number at the top or bottom of a page", () => {
+    const page = [["Ada", "07123"], ["", "456"], ["Grace", "07999"], ["3", ""]];
+    expect(dropPageFurniture(page).rows).toEqual([["Ada", "07123"], ["", "456"], ["Grace", "07999"]]);
+  });
+
   it("does not flag a data row that merely contains a number", () => {
     expect(isFooterRow(["Ada", "ada@x.com", "07123 456"])).toBe(false);
     expect(isFooterRow(["Ada", "42"])).toBe(false); // two filled cells, no "Page"
@@ -293,6 +298,15 @@ describe("fixture: real-delegate-list.pdf", () => {
     expect(flat.some((c) => /Page \d/.test(c))).toBe(false);
   });
 
+  it("keeps the wrapped end of a phone number instead of dropping it as a page number", async () => {
+    // "+44 7169 132" wraps, leaving a lone "980" mid-page. It used to be read
+    // as a bare page number and lost.
+    const { pages } = await extractFixture("real-delegate-list");
+    const rows = normalizeMatrix(reconstruct(pages).matrix).rows;
+    const lucy = rows.find((r) => r[4] === "lucy.roberts@northbridgecou.co.uk");
+    expect(lucy?.[5]).toBe("+44 7169 132 980");
+  });
+
   it("joins wrapped emails without inserting a space", async () => {
     const { pages } = await extractFixture("real-delegate-list");
     const emails = normalizeMatrix(reconstruct(pages).matrix).rows.map((r) => r[4]);
@@ -341,5 +355,41 @@ describe("fixture: scan-export-fixedwidth.pdf (graceful degradation)", () => {
     // Each scan's badge id is preserved (data itself is intact, even if the
     // column segmentation of names/companies is imperfect).
     expect(flat.filter((c) => /^NX\d+$/.test(c)).length).toBeGreaterThan(75);
+  });
+});
+
+// Every line the table reader leaves out or joins into another row is reported
+// with its page and a reason, so nothing disappears silently.
+describe("table reader flags", () => {
+  it("reports repeated headers and page footers on the multi-page list", async () => {
+    const { pages } = await extractFixture("delegates-multipage");
+    const { flags, droppedHeaderRows } = reconstruct(pages);
+    expect(flags.filter((f) => f.reason.startsWith("Repeats the header")).length).toBe(droppedHeaderRows);
+    expect(flags.filter((f) => f.reason.startsWith("Page number")).map((f) => [f.page, f.text])).toEqual([
+      [1, "Page 1 of 2"],
+      [2, "Page 2 of 2"],
+    ]);
+  });
+
+  it("reports each wrapped line it joined onto the row above", async () => {
+    const { pages } = await extractFixture("wrapped-cells");
+    const { flags, wrappedMerges } = reconstruct(pages);
+    const joined = flags.filter((f) => f.reason.startsWith("Joined onto the row above"));
+    expect(joined).toHaveLength(wrappedMerges);
+    expect(joined.map((f) => f.text)).toContain("Machines Corporation");
+  });
+
+  it("reports the cover, section banners and footers it skipped", async () => {
+    const { pages } = await extractFixture("gala-seating-grouped");
+    const texts = reconstruct(pages).flags.map((f) => f.text);
+    expect(texts.some((t) => /kindly sponsored/.test(t))).toBe(true);
+    expect(texts.some((t) => /~\s*\d+\s*~/.test(t))).toBe(true);
+  });
+
+  it("reports the preamble and totals of the fixed-width export", async () => {
+    const { pages } = await extractFixture("scan-export-fixedwidth");
+    const texts = reconstruct(pages).flags.map((f) => f.text);
+    expect(texts.some((t) => /^Event:/.test(t))).toBe(true);
+    expect(texts.some((t) => /TOTAL SCANS/.test(t))).toBe(true);
   });
 });

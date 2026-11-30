@@ -2,10 +2,10 @@
 
 The data tool your agent can't fudge.
 
-Sift audits and cleans customer data: CSV, Excel, JSON and Parquet files, and
-read-only database tables. It works two ways:
+Sift audits, cleans and reshapes customer data and the other files a business
+runs on: CSV, Excel, JSON and Parquet files, and read-only database tables. It works two ways:
 
-- **With your agent.** A local MCP server with thirteen tools. Your agent sends file
+- **With your agent.** A local MCP server with fourteen tools. Your agent sends file
   paths; Sift counts, fixes and proves it, and sends back counts, flagged row
   IDs and a receipt ID. The rows never pass through the model.
 - **By hand.** A browser app at [siftdata.app/app](https://siftdata.app/app/).
@@ -49,12 +49,13 @@ agent's name; never anything from your files). See
 | Tool | Gives back | Writes files |
 | --- | --- | --- |
 | `sift_profile` | Rows, columns, blanks, values not in standard form, and on request the most common values in each column | No |
-| `sift_count` | Duplicates (exact and trimmed/lowercased), blank key fields, values not on an allowed list | No |
+| `sift_count` | Duplicates (exact and trimmed/lowercased), blank key fields, values not on an allowed list, and rows meeting a condition with a sum and average | No |
 | `sift_match` | Matched, left only, right only, match rate, and rows, customers, sums, averages and days between two dates for checks across the join | No |
 | `sift_prepare_import` | Rows to hold back before an import, with a reason each, and optional ready and held files | Only when asked |
+| `sift_reshape` | Proposes a column mapping to another system's layout, then with the agreed mapping writes a new CSV in that layout, with readiness counts and a receipt | Only with an agreed mapping |
 | `sift_check` | Pass or fail against the rules file's limits, and what moved since the last run | Only a history file, when asked |
 | `sift_sample` | A repeatable sample of customers, traced through every file: found, missing, and the fields you name | Only when asked |
-| `sift_fix_dry_run` | What a fix would change, how many rows each reason flagged, and a dry run ID. Fixes: phone, email, postcode, company_name, mark_duplicates, status, fill_id | Only the flagged-rows file, when asked |
+| `sift_fix_dry_run` | What a fix would change, how many rows each reason flagged, and a dry run ID. Fixes: phone, email, postcode, company_name, trim, case, map_values, number, date_format, strip_currency, set_if, blank_to, mark_duplicates, status, fill_id | Only the flagged-rows file, when asked |
 | `sift_fix_apply` | The new file's path, a receipt ID and a changes-only file, or why it stopped | A new copy, a receipt and a changes-only file |
 | `sift_fix_undo` | The restored file's path and whether it matches the original | A restored copy |
 | `sift_check_landed` | After an import, which changes reached the CRM, by record ID | No |

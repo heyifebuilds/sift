@@ -7,6 +7,28 @@ separately in plain Python, so each version lists its test count.
 
 Sift is MIT licensed. See [LICENSE](LICENSE).
 
+## Unreleased
+
+General jobs, so Sift works on any business file, not only customer lists.
+Every new fix keeps the dry run, the share-of-rows limit, the receipt and a
+byte-for-byte undo, and nothing is guessed.
+
+- `sift_count` takes `where` conditions on one file, with a sum and average.
+- Fixes for any column, named with `column`: trim, case, map_values, number,
+  date_format, strip_currency, set_if and blank_to. Ambiguous dates, text in
+  a number column and mixed currencies are flagged, not guessed.
+- New tool `sift_reshape`: proposes a column mapping to another system's
+  layout, writes only the mapping you agree, counts what won't import, and
+  can save the mapping in the rules file. Fourteen tools.
+- New answer keys: a price list, a bookings export, a supplier file into a
+  booking form, and invoices matched to payments.
+
+The browser cleaner reads PDFs that aren't tables: a quote or job sheet
+becomes one row, a directory one row per record, and a list with no labels
+has its emails, phones, websites and postcodes pulled into columns. A field
+is filled only from a clear label or a strict pattern, and every line not
+placed is listed with a reason.
+
 ## 0.7.2, 29 Nov 2026
 
 An opt-in usage ping, so we can see which tools get used. It is off unless

@@ -18,14 +18,14 @@ const call = (name: string, args: Record<string, unknown>) => {
 };
 
 describe("MCP handshake", () => {
-  it("initialises and lists the thirteen tools", () => {
+  it("initialises and lists the fourteen tools", () => {
     const init = handleMessage({ jsonrpc: "2.0", id: 0, method: "initialize", params: { protocolVersion: "2025-06-18", capabilities: {}, clientInfo: { name: "test", version: "1" } } }) as any;
     expect(init.result.protocolVersion).toBe("2025-06-18");
     expect(init.result.capabilities.tools).toBeDefined();
     expect(handleMessage({ jsonrpc: "2.0", method: "notifications/initialized" })).toBeNull();
     const list = handleMessage({ jsonrpc: "2.0", id: 1, method: "tools/list" }) as any;
     expect(list.result.tools.map((t: any) => t.name)).toEqual([
-      "sift_profile", "sift_count", "sift_match", "sift_prepare_import", "sift_check", "sift_sample",
+      "sift_profile", "sift_count", "sift_match", "sift_prepare_import", "sift_reshape", "sift_check", "sift_sample",
       "sift_fix_dry_run", "sift_fix_apply", "sift_fix_undo", "sift_check_landed", "sift_summary",
       "sift_control", "sift_compare",
     ]);
@@ -360,5 +360,38 @@ describe("control and difference through MCP", () => {
       orders: { file: difference("lift_orders.csv"), key: "customer_id", date: "order_date", value: "value" },
       start: "2026-07-01", end: "2026-10-01", outcome: "clicks" } } }) as any;
     expect(r.result.isError).toBe(true);
+  });
+});
+
+describe("new general tools through MCP", () => {
+  const dir = mkdtempSync(join(tmpdir(), "sift-mcp-general-"));
+  afterAll(() => rmSync(dir, { recursive: true, force: true }));
+  const tool = async (id: number, name: string, args: Record<string, unknown>) =>
+    ((await handleMessage({ jsonrpc: "2.0", id, method: "tools/call", params: { name, arguments: args } })) as any).result;
+
+  it("sift_count takes where and sum", async () => {
+    const r = await tool(90, "sift_count", { file: at("product_accounts.csv"), where: { field: "order_count", op: "gt", value: 0 }, sum: "total_value" });
+    expect(r.structuredContent.where).toMatchObject({ count: 860, of: 1150, sum: { total: 5702327.58 } });
+  });
+
+  it("sift_reshape proposes, then writes only the agreed mapping", async () => {
+    const file = join(dir, "supplier_rooms.csv");
+    copyFileSync(at("supplier_rooms.csv"), file);
+    const proposed = await tool(91, "sift_reshape", { file, template: at("booking_form_template.csv") });
+    expect(proposed.structuredContent.status).toBe("proposed");
+    expect(proposed.structuredContent.filesWritten).toEqual([]);
+    const mapping = { ...proposed.structuredContent.mappingToConfirm, "Booking Reference": "Ref", "Arrival Date": "Check-in", "Nightly Rate": "Price per night", "Booking Channel": { value: "Agent" } };
+    const written = await tool(92, "sift_reshape", { file, template: at("booking_form_template.csv"), mapping });
+    expect(written.structuredContent).toMatchObject({ status: "written", rowsOut: 8, readiness: { ready: false, blockers: 1 } });
+  });
+
+  it("the general fixes take column and params; status refuses them", async () => {
+    const rules = join(dir, "rules.json");
+    writeFileSync(rules, JSON.stringify({ guardrails: { stop_if_share_of_rows_changed_over: 0.5 } }));
+    const d = await tool(93, "sift_fix_dry_run", { file: at("price_list.csv"), rules, fix: "case", column: "supplier_status", params: { style: "upper" } });
+    expect(d.structuredContent.wouldChange).toBe(11);
+    const bad = await tool(94, "sift_fix_dry_run", { file: at("price_list.csv"), rules, fix: "mark_duplicates", column: "sku" });
+    expect(bad.isError).toBe(true);
+    expect(bad.content[0].text).toMatch(/not column or params/);
   });
 });

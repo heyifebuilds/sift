@@ -8,13 +8,14 @@
 /* The heyife house style: same tokens as the static pages (public/site.css). */
 :root {
   --bg: #0b0b0c;
-  --panel: #131315;
-  --panel-2: #17171a;
-  --rule: #26262a;
+  --panel: #111113;
+  --panel-2: #161618;
+  --rule: #232327;
+  --rule-2: #34343a;
   --rule-soft: #1b1b1e;
   --text: #ecebe6;
   --muted: #96958f;
-  --faint: #55544f;
+  --faint: #7c7b75;
   --on: #ffffff;
   --accent: #ff7a45;
   --radius: 4px;
@@ -1967,4 +1968,45 @@ td.peek-hit {
   display: flex;
   gap: 12px;
   margin-top: 24px;
+}
+
+/* ===== heyife family layer: header and start screen =====
+   Same look as the site (public/site.css and home.css). The workspace keeps
+   its own styles. */
+.masthead { align-items: center; padding: 18px 0 20px; margin-bottom: 40px; }
+.brand > div { display: flex; flex-direction: column; gap: 10px; }
+.brand p { margin: 0; font-family: "IBM Plex Mono", ui-monospace, Menlo, monospace; font-size: 11px; letter-spacing: 0.1em; text-transform: uppercase; color: var(--muted); }
+.masthead-right { gap: 12px; }
+.masthead-nav { align-items: center; gap: 4px 26px; }
+.masthead-nav a { color: var(--muted); border-bottom: 0; padding: 0; transition: color 0.15s ease-out; }
+.masthead-nav a:hover { color: var(--text); }
+.masthead-nav a.masthead-cta { display: inline-flex; align-items: center; min-height: 34px; padding: 0 13px; border-radius: 4px; color: var(--text); box-shadow: inset 0 0 0 1px var(--rule-2); transition: box-shadow 0.15s ease-out, scale 0.15s ease-out; }
+.masthead-nav a.masthead-cta:hover { box-shadow: inset 0 0 0 1px var(--muted); }
+.masthead-nav a.masthead-cta:active { scale: 0.96; }
+.privacy-pill { display: inline-flex; align-items: center; gap: 8px; font-family: "IBM Plex Mono", ui-monospace, Menlo, monospace; font-size: 11px; letter-spacing: 0.1em; line-height: 1.4; }
+.pp-dot { width: 6px; height: 6px; border-radius: 50%; background: var(--accent); flex: none; animation: pp-pulse 2.2s infinite; }
+@keyframes pp-pulse { 50% { opacity: 0.25; } }
+
+.hero:not(.pdf-preview) { position: relative; padding: 56px 0 8px; }
+.hero:not(.pdf-preview)::before { content: ""; position: absolute; top: -40px; left: 0; right: 0; height: 420px; z-index: -1; pointer-events: none; background-image: radial-gradient(var(--rule-2) 1px, transparent 1.2px); background-size: 20px 20px; opacity: 0.45; -webkit-mask-image: radial-gradient(ellipse 60% 70% at 30% 20%, #000 15%, transparent 70%); mask-image: radial-gradient(ellipse 60% 70% at 30% 20%, #000 15%, transparent 70%); }
+.hero:not(.pdf-preview) h2 { font-size: clamp(40px, 5.4vw, 72px); line-height: 1.02; letter-spacing: -0.045em; font-weight: 700; margin: 0 0 24px; animation: app-rise 0.9s cubic-bezier(.16, 1, .3, 1) both; }
+.hero h2 .dot { display: inline-block; width: 0.3em; height: 0.3em; margin-left: 0.05em; background: var(--accent); color: transparent; overflow: hidden; line-height: 0; vertical-align: 0.02em; }
+.hero:not(.pdf-preview) > p { font-size: 17px; max-width: 58ch; animation: app-rise 0.9s cubic-bezier(.16, 1, .3, 1) 140ms both; }
+@keyframes app-rise { from { opacity: 0; transform: translateY(14px); } to { opacity: 1; transform: none; } }
+.hero:not(.pdf-preview) .dropzone { border: 0; border-radius: 6px; background: var(--panel); box-shadow: inset 0 0 0 1px var(--rule-2); transition: box-shadow 0.18s, background-color 0.18s; background-image: radial-gradient(var(--rule) 1px, transparent 1.2px); background-size: 16px 16px; }
+.hero:not(.pdf-preview) .dropzone:hover, .hero:not(.pdf-preview) .dropzone.drag { border-color: transparent; background-color: var(--panel-2); box-shadow: inset 0 0 0 1px var(--text); }
+.hero:not(.pdf-preview) .dropzone strong { font-size: 20px; font-weight: 600; letter-spacing: -0.02em; }
+.hero:not(.pdf-preview) .dropzone span { font-family: "IBM Plex Mono", ui-monospace, Menlo, monospace; font-size: 11px; letter-spacing: 0.1em; color: var(--muted); }
+.hero:not(.pdf-preview) .sample-line { font-size: 14px; color: var(--muted); }
+
+@media (max-width: 640px) {
+  .masthead { flex-direction: column; align-items: flex-start; gap: 14px; margin-bottom: 14px; }
+  .privacy-pill { font-size: 10px; }
+  .hero:not(.pdf-preview) { padding-top: 16px; }
+  .hero:not(.pdf-preview) h2 { font-size: 34px; }
+  .masthead-right { align-items: flex-start; }
+  .masthead-nav { justify-content: flex-start; }
+}
+@media (prefers-reduced-motion: reduce) {
+  .hero:not(.pdf-preview) h2, .hero:not(.pdf-preview) > p, .pp-dot { animation: none; }
 }
