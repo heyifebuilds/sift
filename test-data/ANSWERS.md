@@ -184,7 +184,7 @@ The DuckDB engine must also read every date to the same day as the in-memory
 engine, and blank or unreadable dates the same way.
 
 Applying the phone fix to `crm_companies.csv` also writes a changes file: a
-header of `record_id,phone`, then 260 rows, one per changed row, each with the
+header of `record_id,field,old,new,row`, then 260 rows, one per changed row, each with the
 same record ID and new phone as the receipt.
 
 ## An outreach list before it goes into a sending tool
