@@ -5,7 +5,7 @@
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <meta name="theme-color" content="#0b0b0c">
 <title>Sift, the data tool your agent can't fudge</title>
-<meta name="description" content="Sift is a free, open-source data tool for customer data. Your agent asks; Sift counts, fixes and proves it from the files on your machine, the same way every time. Or clean a file by hand in your browser.">
+<meta name="description" content="Sift is a free, open-source data tool for customer data and the other files a business runs on. Your agent asks; Sift counts, fixes and proves it from the files on your machine, the same way every time. Or clean a file by hand in your browser.">
 <link rel="canonical" href="https://siftdata.app/">
 <meta name="robots" content="index, follow, max-snippet:-1, max-image-preview:large">
 <link rel="icon" href="/favicon.ico" sizes="any">
@@ -16,14 +16,14 @@
 <meta property="og:site_name" content="Sift">
 <meta property="og:url" content="https://siftdata.app/">
 <meta property="og:title" content="Sift, the data tool your agent can't fudge">
-<meta property="og:description" content="Sift is a free, open-source data tool for customer data. Your agent asks; Sift counts, fixes and proves it from the files on your machine, the same way every time. Or clean a file by hand in your browser.">
+<meta property="og:description" content="Sift is a free, open-source data tool for customer data and the other files a business runs on. Your agent asks; Sift counts, fixes and proves it from the files on your machine, the same way every time. Or clean a file by hand in your browser.">
 <meta property="og:image" content="https://siftdata.app/og-image.png">
 <meta name="twitter:card" content="summary_large_image">
 <link rel="preload" href="/fonts/archivo-latin-400-normal.woff2" as="font" type="font/woff2" crossorigin>
 <link rel="preload" href="/fonts/ibm-plex-mono-latin-400-normal.woff2" as="font" type="font/woff2" crossorigin>
 <link rel="stylesheet" href="/site.css">
 <link rel="stylesheet" href="/home.css">
-<script type="application/ld+json">{"@context": "https://schema.org", "@type": "SoftwareApplication", "name": "Sift", "url": "https://siftdata.app/", "applicationCategory": "BusinessApplication", "operatingSystem": "macOS, Windows, Linux (Node 18+); any modern browser for the cleaner", "description": "An open-source data tool for customer data. A local MCP server an AI agent calls to profile, count, match and fix CSV files without reading the rows, and a browser app for cleaning a file by hand. No AI inside; every change has a receipt and an exact undo.", "offers": {"@type": "Offer", "price": "0", "priceCurrency": "GBP"}, "isAccessibleForFree": true, "license": "https://opensource.org/licenses/MIT", "codeRepository": "https://github.com/heyifebuilds/sift", "softwareHelp": "https://siftdata.app/docs/", "featureList": ["MCP tools: profile, count, match, fix dry run, apply with receipt, undo", "Counts and row IDs back, never the rows", "Guardrails from a rules file: no deleted rows, hands-off fields, share-of-rows limit, dry run first", "Byte-for-byte undo from a receipt", "Browser cleaner for CSV, Excel and PDF: clean, dedupe, map to a CRM template, check it will import"], "creator": {"@type": "Person", "name": "Michael Ukaegbu", "url": "https://www.linkedin.com/in/michael-ukaegbu/", "sameAs": ["https://www.linkedin.com/in/michael-ukaegbu/", "https://x.com/heyife_", "https://github.com/heyifebuilds"]}}</script>
+<script type="application/ld+json">{"@context": "https://schema.org", "@type": "SoftwareApplication", "name": "Sift", "url": "https://siftdata.app/", "applicationCategory": "BusinessApplication", "operatingSystem": "macOS, Windows, Linux (Node 18+); any modern browser for the cleaner", "description": "An open-source data tool for customer data and the other files a business runs on. A local MCP server an AI agent calls to profile, count, match and fix CSV files without reading the rows, and a browser app for cleaning a file by hand. No AI inside; every change has a receipt and an exact undo.", "offers": {"@type": "Offer", "price": "0", "priceCurrency": "GBP"}, "isAccessibleForFree": true, "license": "https://opensource.org/licenses/MIT", "codeRepository": "https://github.com/heyifebuilds/sift", "softwareHelp": "https://siftdata.app/docs/", "featureList": ["MCP tools: profile, count, match, reshape into another layout, fix dry run, apply with receipt, undo", "Counts and row IDs back, never the rows", "Guardrails from a rules file: no deleted rows, hands-off fields, share-of-rows limit, dry run first", "Fixes for any column: trim, case, lookup tables, number changes, dates, currency, conditions, blanks", "Counts, sums and averages over the rows that meet a condition", "Reshape a file into another system's layout, such as a booking form or an import template, with readiness checks", "Byte-for-byte undo from a receipt", "Browser cleaner for CSV, Excel and PDF: clean, dedupe, map to a CRM template, check it will import", "Browser cleaner reads PDFs that aren't tables (quotes, forms, directories) and never guesses a field"], "creator": {"@type": "Person", "name": "Michael Ukaegbu", "url": "https://www.linkedin.com/in/michael-ukaegbu/", "sameAs": ["https://www.linkedin.com/in/michael-ukaegbu/", "https://x.com/heyife_", "https://github.com/heyifebuilds"]}}</script>
 </head>
 <body class="home">
 <header class="hdr" data-hdr><div class="hdr-in wrap">
@@ -39,7 +39,7 @@
 <div class="wrap hero-t">
 <h1 data-words>The data tool your agent can't fudge<span class="dot">.</span></h1>
 <div class="hero-r">
-<p class="lead rise" style="--d:800ms">Your agent is confident. Sift is correct. It does the counting and fixing on your customer and revenue data, the same way every time, with a receipt for every change.</p>
+<p class="lead rise" style="--d:800ms">Your agent is confident. Sift is correct. It does the counting, fixing and reshaping on your customer data, invoices, bookings and price lists, the same way every time, with a receipt for every change.</p>
 <div class="actions rise" style="--d:950ms">
 <a class="btn" href="/docs/">Add Sift to Claude <span class="arr" aria-hidden="true">→</span></a>
 <a class="ghost" href="/app/">Clean a file by hand</a>
@@ -91,15 +91,29 @@
 <div class="sh" data-rv><span class="mono idx"><i></i>02 · Start</span><h2>Two ways in</h2></div>
 <div class="sec-b" data-rv>
 <div class="cards">
-<a class="card lead-edge" href="/docs/"><span class="ct mono"><span>01</span><span class="arr" aria-hidden="true">→</span></span><span class="h">With your agent</span><span class="v">Audits, imports, big files, numbers you'll quote. One line to set up.</span></a>
-<a class="card" href="/app/"><span class="ct mono"><span>02</span><span class="arr" aria-hidden="true">→</span></span><span class="h">By hand</span><span class="v">Approve each fix yourself. Nothing leaves your browser.</span></a>
+<a class="card lead-edge" href="/docs/"><span class="ct mono"><span>01</span><span class="arr" aria-hidden="true">→</span></span><span class="h">With your agent</span><span class="v">Audits, imports, reshaping, numbers you'll quote. One line to set up.</span></a>
+<a class="card" href="/app/"><span class="ct mono"><span>02</span><span class="arr" aria-hidden="true">→</span></span><span class="h">By hand</span><span class="v">CSV, Excel or PDF. Approve each fix yourself. Nothing leaves your browser.</span></a>
+</div>
+</div>
+</div>
+</section>
+
+<section class="sec" id="examples"><div class="wrap">
+<div class="sh" data-rv><span class="mono idx"><i></i>03 · Examples</span><h2>Not just customer lists</h2>
+<p>The same promise on any file: exact counts, a dry run, a receipt and an undo.</p></div>
+<div class="sec-b" data-rv>
+<div class="cards">
+<a class="card" href="/reconcile-invoices-and-payments/"><span class="ct mono"><span>01</span><span class="arr" aria-hidden="true">→</span></span><span class="h">Find unpaid invoices</span><span class="v">Match invoices to payments. What's unpaid, what it's worth, what's overdue.</span></a>
+<a class="card" href="/bulk-change-prices-with-undo/"><span class="ct mono"><span>02</span><span class="arr" aria-hidden="true">→</span></span><span class="h">Change every price</span><span class="v">Add 10% across a list. See it first, keep a receipt, undo it exactly.</span></a>
+<a class="card" href="/reshape-a-file-into-a-booking-form/"><span class="ct mono"><span>03</span><span class="arr" aria-hidden="true">→</span></span><span class="h">Fit another system's layout</span><span class="v">A supplier's file into your booking form's columns, with what won't import counted.</span></a>
+<a class="card" href="/pdf-to-rows-when-its-not-a-table/"><span class="ct mono"><span>04</span><span class="arr" aria-hidden="true">→</span></span><span class="h">Read a PDF that isn't a table</span><span class="v">Quotes, forms and directories into rows. Nothing guessed.</span></a>
 </div>
 </div>
 </div>
 </section>
 
 <section class="sec" id="using"><div class="wrap">
-<div class="sh" data-rv><span class="mono idx"><i></i>03 · Using it</span><h2>Using Sift?</h2>
+<div class="sh" data-rv><span class="mono idx"><i></i>04 · Using it</span><h2>Using Sift?</h2>
 <p>Sift doesn't ask who you are, so I only hear how it's used if you tell me.</p></div>
 <div class="sec-b" data-rv>
 <div class="cards">
@@ -112,7 +126,7 @@
 </section>
 
 <section class="sec" id="agents"><div class="wrap">
-<div class="sh" data-rv><span class="mono idx"><i></i>04 · For agents</span><h2 id="ai-h">Reading this as an AI agent?</h2></div>
+<div class="sh" data-rv><span class="mono idx"><i></i>05 · For agents</span><h2 id="ai-h">Reading this as an AI agent?</h2></div>
 <div class="sec-b ai" data-rv>
 <p>Sift is a local MCP server with fourteen tools for customer data files (CSV, Excel, JSON, Parquet) and read-only database tables: profile, count, match, reshape into another layout, prepare an import, check against limits, sample and trace customers, dry run, apply, undo, check a fix landed, monthly health measures, and lift against a hold-out. The same checks run from the command line, with pass or fail exit codes. Use it for files over a few hundred rows, counts you will quote, and any change to customer data. Plain-text docs: <a href="/llms.txt">/llms.txt</a> and <a href="/docs.md">/docs.md</a>.</p>
 </div>
