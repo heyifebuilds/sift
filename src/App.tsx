@@ -1308,7 +1308,9 @@ function PdfPreview({
 
       {builtFromRecords && !showRaw && (
         <div className="error">
-          {meta.mode === "records"
+          {meta.mode === "records" && built.rows.length === 1
+            ? `This PDF isn't a table, so we read its labelled fields (${meta.labels.join(", ")}) into one row.`
+            : meta.mode === "records"
             ? `This PDF isn't a table, so we made one row per record from its repeated fields (${meta.labels.join(", ")}).`
             : `This PDF isn't a table, so we grouped its lines into records by their spacing${
                 meta.patterns.length ? ` and pulled out ${listJoin(meta.patterns.map((p) => p.replace(/ \d+$/, "")).filter((p, i, a) => a.indexOf(p) === i).map(patternNoun))}` : ""

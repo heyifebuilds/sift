@@ -167,6 +167,54 @@ describe("extractFromItems: labelled records", () => {
   });
 });
 
+describe("extractFromItems: a single record", () => {
+  // A trader's quote or job sheet: one record of labelled fields, no repeats.
+  const pairs: [string, string][] = [
+    ["Quote No:", "Q-1042"],
+    ["Date:", "12/11/2026"],
+    ["Customer:", "Jane Doe"],
+    ["Address:", "4 Quay Road"],
+    ["", "Bristol BS1 4DJ"], // wrapped, indented to the value column
+    ["Phone:", "0117 496 0202"],
+    ["Phone:", "07700 900123"],
+    ["Email:", "jane.doe@example.com"],
+    ["Job:", "Replace combi boiler"],
+    ["Total:", "£2,450.00"],
+  ];
+  const quote: PdfTextItem[] = [item("Hartley Plumbing & Heating", 50, 760)];
+  pairs.forEach(([label, value], i) => {
+    const y = 730 - i * 14;
+    if (label) quote.push(item(label, 50, y));
+    quote.push(item(value, 150, y));
+  });
+
+  it("reads every labelled field into one row", () => {
+    const { dataset, meta } = extractFromItems([quote]);
+    expect(meta.mode).toBe("records");
+    // The trader's name heading has no label, so it is kept as Text.
+    expect(dataset.columns).toEqual(["Text", "Quote No", "Date", "Customer", "Address", "Phone", "Phone 2", "Email", "Job", "Total"]);
+    expect(dataset.rows).toEqual([
+      [
+        "Hartley Plumbing & Heating",
+        "Q-1042",
+        "12/11/2026",
+        "Jane Doe",
+        "4 Quay Road, Bristol BS1 4DJ",
+        "0117 496 0202",
+        "07700 900123",
+        "jane.doe@example.com",
+        "Replace combi boiler",
+        "£2,450.00",
+      ],
+    ]);
+  });
+
+  it("needs at least three distinct labels", () => {
+    const { meta } = extractFromItems([stack(["Ref: 12", "Thanks for your business.", "Total: £40"])]);
+    expect(meta.mode).not.toBe("records");
+  });
+});
+
 describe("extractFromItems: pattern records", () => {
   it("groups lines by spacing and pulls contact details into columns", () => {
     const items = stack([
