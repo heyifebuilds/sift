@@ -7,7 +7,7 @@ separately in plain Python, so each version lists its test count.
 
 Sift is MIT licensed. See [LICENSE](LICENSE).
 
-## Unreleased
+## 0.8.0, 30 Nov 2026
 
 General jobs, so Sift works on any business file, not only customer lists.
 Every new fix keeps the dry run, the share-of-rows limit, the receipt and a
@@ -22,6 +22,7 @@ byte-for-byte undo, and nothing is guessed.
   can save the mapping in the rules file. Fourteen tools.
 - New answer keys: a price list, a bookings export, a supplier file into a
   booking form, and invoices matched to payments.
+- 633 tests.
 
 The browser cleaner reads PDFs that aren't tables: a quote or job sheet
 becomes one row, a directory one row per record, and a list with no labels
