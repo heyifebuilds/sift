@@ -38,13 +38,14 @@ function stack(lines: (string | [string, string] | null)[], step = 14, labelX = 
 }
 
 describe("extractPatterns", () => {
-  it("pulls out email, phone, website and postcode and keeps the rest", () => {
+  it("pulls out email, phone, website and postcode, exactly as written", () => {
     expect(extractPatterns("ada@northwind.example.com").hits.map((h) => [h.column, h.value])).toEqual([
       ["Email", "ada@northwind.example.com"],
     ]);
     const addr = extractPatterns("12 Albion Street, Leeds LS1 6HX");
     expect(addr.hits.map((h) => h.value)).toEqual(["LS1 6HX"]);
-    expect(addr.rest).toBe("12 Albion Street, Leeds");
+    expect(addr.rest).toBe("12 Albion Street Leeds"); // decides; never written to a cell
+    expect(extractPatterns("London SW1A  1AA").hits[0].value).toBe("SW1A  1AA"); // spacing kept
     const tel = extractPatterns("Tel +44 117 496 0202");
     expect(tel.hits.map((h) => [h.column, h.value])).toEqual([["Phone", "+44 117 496 0202"]]);
     expect(tel.rest).toBe(""); // the "Tel" hint is dropped
@@ -57,10 +58,17 @@ describe("extractPatterns", () => {
     expect(r.hits.map((h) => h.column)).toEqual(["Email"]);
   });
 
-  it("does not take dates, years or amounts as phone numbers", () => {
+  it("does not take dates, years, amounts or bare numbers as phone numbers", () => {
     expect(extractPatterns("Invoice date 2026-11-30").hits).toEqual([]);
     expect(extractPatterns("Total 1,250.00").hits).toEqual([]);
     expect(extractPatterns("Founded 1998").hits).toEqual([]);
+    expect(extractPatterns("Order 48213377").hits).toEqual([]); // no +, ( or leading 0
+  });
+
+  it("does not take a bare domain as a website", () => {
+    expect(extractPatterns("Booking.com Ltd").hits).toEqual([]);
+    expect(extractPatterns("acme.co").hits).toEqual([]);
+    expect(extractPatterns("https://acme.co/quote").hits.map((h) => h.value)).toEqual(["https://acme.co/quote"]);
   });
 });
 
@@ -141,21 +149,19 @@ describe("extractFromItems: labelled records", () => {
     expect(dataset.rows).toHaveLength(3);
   });
 
-  it("keeps a heading above each record and joins a wrapped value", () => {
+  it("keeps each wrapped line of a value exactly, in its own column", () => {
     const items = [
-      item("Ada Lovelace", 50, 740),
-      item("Company:", 50, 726), item("Northwind", 150, 726),
-      item("Address:", 50, 712), item("12 Albion Street", 150, 712),
-      item("Leeds LS1 6HX", 150, 698), // wrapped, indented to the value column
-      item("Grace Hopper", 50, 684),
-      item("Company:", 50, 670), item("Globex", 150, 670),
-      item("Address:", 50, 656), item("4 Quay Road", 150, 656),
+      item("Company:", 50, 740), item("Northwind", 150, 740),
+      item("Address:", 50, 726), item("12 Albion Street", 150, 726),
+      item("Leeds LS1 6HX", 150, 712), // wrapped, indented to the value column
+      item("Company:", 50, 690), item("Globex", 150, 690),
+      item("Address:", 50, 676), item("4 Quay Road", 150, 676),
     ];
     const { dataset } = extractFromItems([items]);
-    expect(dataset.columns).toEqual(["Text", "Company", "Address"]);
+    expect(dataset.columns).toEqual(["Company", "Address", "Address (line 2)"]);
     expect(dataset.rows).toEqual([
-      ["Ada Lovelace", "Northwind", "12 Albion Street, Leeds LS1 6HX"],
-      ["Grace Hopper", "Globex", "4 Quay Road"],
+      ["Northwind", "12 Albion Street", "Leeds LS1 6HX"],
+      ["Globex", "4 Quay Road", ""],
     ]);
   });
 
@@ -192,14 +198,17 @@ describe("extractFromItems: a single record", () => {
     const { dataset, meta } = extractFromItems([quote]);
     expect(meta.mode).toBe("records");
     // The trader's name heading has no label, so it is kept as Text.
-    expect(dataset.columns).toEqual(["Text", "Quote No", "Date", "Customer", "Address", "Phone", "Phone 2", "Email", "Job", "Total"]);
+    expect(dataset.columns).toEqual([
+      "Text", "Quote No", "Date", "Customer", "Address", "Address (line 2)", "Phone", "Phone 2", "Email", "Job", "Total",
+    ]);
     expect(dataset.rows).toEqual([
       [
         "Hartley Plumbing & Heating",
         "Q-1042",
         "12/11/2026",
         "Jane Doe",
-        "4 Quay Road, Bristol BS1 4DJ",
+        "4 Quay Road",
+        "Bristol BS1 4DJ",
         "0117 496 0202",
         "07700 900123",
         "jane.doe@example.com",
@@ -243,10 +252,11 @@ describe("extractFromItems: pattern records", () => {
     const items = stack(["Ada Lovelace ada@x.com", "Grace Hopper grace@x.com", "Alan Turing alan@x.com"]);
     const { dataset, meta } = extractFromItems([items]);
     expect(meta.mode).toBe("patterns");
+    // The line has other words, so it is also kept whole and exact as Text.
     expect(dataset.rows).toEqual([
-      ["Ada Lovelace", "ada@x.com"],
-      ["Grace Hopper", "grace@x.com"],
-      ["Alan Turing", "alan@x.com"],
+      ["Ada Lovelace ada@x.com", "ada@x.com"],
+      ["Grace Hopper grace@x.com", "grace@x.com"],
+      ["Alan Turing alan@x.com", "alan@x.com"],
     ]);
   });
 
@@ -256,6 +266,64 @@ describe("extractFromItems: pattern records", () => {
     expect(meta.mode).toBe("lines");
     expect(meta.fallbackSingleColumn).toBe(true);
     expect(dataset.columns).toEqual(["Text"]);
+  });
+});
+
+describe("never guess a field", () => {
+  it("leaves Phone blank and flags a number next to Fax, Ref or other words", () => {
+    const items = stack([
+      "Ada Lovelace",
+      "Fax 020 7946 0999",
+      "ada@x.com",
+      null,
+      "Grace Hopper",
+      "Ref 07700 900123",
+      "grace@x.com",
+    ]);
+    const { dataset, meta } = extractFromItems([items]);
+    expect(meta.mode).toBe("patterns");
+    expect(dataset.columns).not.toContain("Phone");
+    // The line is still there, exactly, as text...
+    expect(dataset.rows[0]).toContain("Fax 020 7946 0999");
+    // ...and flagged with the reason.
+    expect(meta.flags.map((f) => f.text)).toEqual(["Fax 020 7946 0999", "Ref 07700 900123"]);
+    expect(meta.flags[0].reason).toMatch(/could be a phone.*Fax/);
+  });
+
+  it("takes a phone when its only other word is a phone hint", () => {
+    const { dataset } = extractFromItems([stack(["Ada", "Mobile: 07700 900123", null, "Grace", "Tel 0117 496 0202"])]);
+    expect(dataset.columns).toEqual(["Text", "Phone"]);
+    expect(dataset.rows.map((r) => r[1])).toEqual(["07700 900123", "0117 496 0202"]);
+  });
+
+  it("flags a heading between two records with no space, instead of picking one", () => {
+    const items = stack([
+      "Name: Ada",
+      "Email: ada@x.com",
+      "Speaker", // Ada's role, or a heading for the next record? Unclear.
+      "Name: Grace",
+      "Email: grace@x.com",
+    ]);
+    const { dataset, meta } = extractFromItems([items]);
+    expect(dataset.columns).toEqual(["Name", "Email"]);
+    expect(dataset.rows.flat()).not.toContain("Speaker");
+    expect(meta.flags).toEqual([
+      { page: 1, text: "Speaker", reason: "Sits between two records with no space between them, so it could belong to either." },
+    ]);
+  });
+
+  it("does not read a single record from label-like text without colons", () => {
+    // Short text, a gap, a value: could be labels, could be a two-column note.
+    // Nothing repeats to confirm it, so it is not read as labelled fields.
+    const items = stack([["Customer", "Jane Doe"], ["Job", "Boiler"], ["Total", "£2,450.00"]]);
+    expect(extractFromItems([items]).meta.mode).not.toBe("records");
+  });
+
+  it("copies labelled values exactly, without rewording", () => {
+    const { dataset } = extractFromItems([
+      stack(["Customer: jane DOE", "Postcode: sw1a 1aa", "Phone: 0117-496-0202", "Notes: call after 5pm; side gate"]),
+    ]);
+    expect(dataset.rows[0]).toEqual(["jane DOE", "sw1a 1aa", "0117-496-0202", "call after 5pm; side gate"]);
   });
 });
 
@@ -277,7 +345,7 @@ describe("fixture: attendee-directory.pdf", () => {
   it("builds one row per attendee from labelled blocks across pages", async () => {
     const { dataset, meta } = extractFromItems(await extractFixture("attendee-directory"));
     expect(meta.mode).toBe("records");
-    expect(dataset.columns).toEqual(["Text", "Company", "Job Title", "Email", "Phone", "Address"]);
+    expect(dataset.columns).toEqual(["Text", "Company", "Job Title", "Email", "Phone", "Address", "Address (line 2)"]);
     expect(dataset.rows).toHaveLength(12);
     expect(dataset.rows[0]).toEqual([
       "Ada Lovelace",
@@ -285,11 +353,20 @@ describe("fixture: attendee-directory.pdf", () => {
       "Head of Partnerships",
       "ada.lovelace@northwindevents.example.com",
       "020 7946 0101",
-      "12 Albion Street, Leeds LS1 6HX",
+      "12 Albion Street",
+      "Leeds LS1 6HX",
     ]);
     // Title, intro and page footers are not records.
     const flat = dataset.rows.flat();
     expect(flat.some((c) => /Attendee Directory|opted in|Page \d/.test(c))).toBe(false);
+    // ...but they are reported, with a reason, not silently dropped.
+    expect(meta.flags.map((f) => f.text)).toEqual([
+      "Northern Events Summit 2026: Attendee Directory",
+      "Shared with attendees who opted in to the directory.",
+      "Page 1 of 3",
+      "Page 2 of 3",
+      "Page 3 of 3",
+    ]);
   });
 });
 
@@ -297,17 +374,25 @@ describe("fixture: contact-list-freeform.pdf", () => {
   it("groups stacked lines into contacts and extracts their details", async () => {
     const { dataset, meta } = extractFromItems(await extractFixture("contact-list-freeform"));
     expect(meta.mode).toBe("patterns");
-    expect(dataset.columns).toEqual(["Text 1", "Text 2", "Text 3", "Email", "Phone", "Website", "Postcode"]);
+    // Bare domains like "northwind.example.com" are not taken as websites (they
+    // stay as text); only the www. one is.
+    expect(dataset.columns).toEqual(["Text 1", "Text 2", "Text 3", "Text 4", "Email", "Phone", "Website", "Postcode"]);
     expect(dataset.rows).toHaveLength(10);
+    expect(dataset.rows[0][3]).toBe("northwind.example.com");
+    expect(dataset.rows[4][6]).toBe("www.hooli.example.com");
     expect(dataset.rows[1]).toEqual([
       "Grace Hopper",
       "Globex",
-      "4 Quay Road, Bristol",
+      "4 Quay Road, Bristol BS1 4DJ",
+      "",
       "grace.hopper@globex.example.com",
       "+44 117 496 0202",
       "",
       "BS1 4DJ",
     ]);
     expect(dataset.rows.flat()).not.toContain("Supplier contacts");
+    expect(meta.flags).toEqual([
+      { page: 1, text: "Supplier contacts", reason: "Comes before the first record (looks like a title or intro)." },
+    ]);
   });
 });
