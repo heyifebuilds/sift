@@ -472,7 +472,7 @@ export const TOOLS: ToolDef[] = [
     description:
       "Check a file or table against the limits in the rules file (largest share of rows allowed for duplicates, blank fields, values off the allowed list, values not in standard form) and say pass or fail, with the count and share for each limit. " +
       "With a history file, appends this run and reports what moved since the last run of the same source, so data quality can be watched over time. " +
-      "Use it before an import (check the ready file) and on a schedule against the source. The same check runs without an agent: npx @heyife/siftdata@0.7.2 check <file> --rules <rules.json>, exit code 1 on a fail. " +
+      "Use it before an import (check the ready file) and on a schedule against the source. The same check runs without an agent: npx @heyife/siftdata@0.8.0 check <file> --rules <rules.json>, exit code 1 on a fail. " +
       WHY_SIFT,
     inputSchema: {
       type: "object",
