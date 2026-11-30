@@ -2,8 +2,8 @@
 
 The data tool your agent can't fudge.
 
-Sift audits and cleans customer data: CSV, Excel, JSON and Parquet files, and
-read-only database tables. It works two ways:
+Sift audits, cleans and reshapes customer data and the other files a business
+runs on: CSV, Excel, JSON and Parquet files, and read-only database tables. It works two ways:
 
 - **With your agent.** A local MCP server with fourteen tools. Your agent sends file
   paths; Sift counts, fixes and proves it, and sends back counts, flagged row
