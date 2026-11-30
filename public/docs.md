@@ -67,6 +67,7 @@ rest are in [test-data/ANSWERS.md](https://github.com/heyifebuilds/sift/blob/mai
 | `sift_count` | Duplicates (exact and trimmed/lowercased), blank key fields, values not on an allowed list | No |
 | `sift_match` | Matched, left only, right only, match rate, and rows, customers, sums, averages and days between two dates for checks across the join | No |
 | `sift_prepare_import` | Rows to hold back before an import, with a reason each, and optional ready and held files | Only when asked |
+| `sift_reshape` | Proposes a column mapping to another system's layout, then with the agreed mapping writes a new CSV in that layout, with readiness counts and a receipt | Only with an agreed mapping |
 | `sift_check` | Pass or fail against the rules file's limits, and what moved since the last run | Only a history file, when asked |
 | `sift_sample` | A repeatable sample of customers, traced through every file: found, missing, and the fields you name | Only when asked |
 | `sift_fix_dry_run` | What a fix would change, how many rows each reason flagged, and a dry run ID. Fixes: phone, email, postcode, company_name, trim, case, map_values, number, date_format, strip_currency, set_if, blank_to, mark_duplicates, status, fill_id | Only the flagged-rows file, when asked |
@@ -283,6 +284,27 @@ field has another name.
 
 The dry run describes changes without quoting values, apart from a lookup
 table's own entries.
+
+## Reshape into another system's layout
+
+`sift_reshape` rearranges a file into the columns another system expects: a
+booking form, a CRM import template, a supplier portal. It writes a new CSV
+and never changes the source.
+
+1. **Propose.** Give the file and the target layout, as a template file or a
+   list of columns. Sift proposes a mapping from the column names, with how
+   sure it is of each pair, and writes nothing. Show it to the person.
+2. **Write.** Send back the mapping they agreed, naming every target column:
+   a source column, `null` to leave it blank, or `{"value": "Agent"}` for the
+   same value on every row. Sift writes the new file and a receipt with the
+   source, template and output hashes.
+3. **Readiness.** Against the template, Sift counts blank required fields,
+   values of the wrong type, values outside the template's allowed list and
+   dates that could be either way round. Each comes with the source column
+   and the fix that would help. Values are never changed here.
+
+Pass `saveAs` with a rules file to keep the mapping in its `mappings`, then
+next time pass `mappingName` instead.
 
 ## Fix mode: one status and one ID per customer
 
