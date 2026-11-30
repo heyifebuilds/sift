@@ -11,6 +11,7 @@ import { measureLift, pickHoldout, type Outcome } from "./holdout";
 import { loadDefinitions, measure } from "./measures";
 import { prepareImport, type PrepareRequest } from "./prepare";
 import { profileFile, profileTable } from "./profile";
+import { reshape, type ReshapeRequest } from "./reshape";
 import { sampleAndTrace, type SampleRequest } from "./sample";
 import { tableKind } from "./read";
 import { applyStatus, dryRunStatus } from "./status";
@@ -145,7 +146,36 @@ const FIX_HELP =
   "company_name (re-cases a name written all in capitals to title case, keeping acronyms, codes, & and the rules file's keep_capitals; legal endings become Ltd, Limited, PLC, LLP); " +
   "mark_duplicates (never merges or deletes: adds a last column, sift_duplicate_of, holding the first copy's record ID on each duplicate, by the rules file's duplicates.match_on and normalise; needs row_id_field); " +
   "status (sets each record's status from a status rules file: ordered rules in the match condition language, first fit wins; records no rule fits, or with no key or source record, are flagged and left as they are); " +
-  "fill_id (fills a blank ID by matching another field to a file that has the ID; only ever fills blanks, and flags a match that points to two IDs or to an ID another record already has). ";
+  "fill_id (fills a blank ID by matching another field to a file that has the ID; only ever fills blanks, and flags a match that points to two IDs or to an ID another record already has). " +
+  "General fixes for any column, named with column and set with params: " +
+  "trim (takes spaces off both ends and collapses double spaces; no params); " +
+  "case (params {\"style\": \"upper\"|\"lower\"|\"title\"|\"sentence\"}; title keeps acronyms and known brand spellings); " +
+  "map_values (exact lookup, params {\"map\": {\"from\": \"to\"}} or {\"mapName\": \"<name>\"} from the rules file's value_maps; a value not in the table is flagged and left as it is, never matched loosely); " +
+  "number (params {\"op\": \"add\"|\"multiply\"|\"round\", \"value\": 5 or \"+5%\", \"decimals\": 2}; exact decimal arithmetic, rounded half up, by default to the value's own decimal places; text, currency symbols and two decimal points are flagged, not guessed); " +
+  "date_format (params {\"to\": \"YYYY-MM-DD\"} using YYYY, MM, M, MMM, MMMM, DD, D, and optional \"order\": \"day_first\"|\"month_first\" or the rules file's date_order; without an order a date like 03/04/2026 is flagged, as are two-digit years, times of day and unreadable dates); " +
+  "strip_currency (takes off currency symbols and thousands separators; a column mixing currencies is flagged); " +
+  "set_if (params {\"value\": \"review\", \"where\": <condition on this file's columns, as in sift_count>, \"asOf\"}; sets the column where the condition holds, and the dry run's details.conditionMet says how many rows it hit); " +
+  "blank_to (params {\"value\": \"Unknown\"}; fills blank cells only). " +
+  "phone, email, postcode and company_name also take column when the field has another name. ";
+const fixColumnProp = {
+  type: "string",
+  description: "The column to change. Needed for trim, case, map_values, number, date_format, strip_currency, set_if and blank_to; optional for phone, email, postcode and company_name when the field has another name.",
+};
+const fixParamsProp = {
+  type: "object",
+  description: "Settings for case (style), map_values (map or mapName), number (op, value, decimals), date_format (to, order), set_if (value, where, asOf) and blank_to (value). See the tool description.",
+};
+
+/** column and params, only for the fixes that take them. */
+function fixSpec(args: Record<string, unknown>, fix: string): { column?: string; params?: Record<string, unknown> } {
+  const column = str(args, "column", false);
+  const params = args.params as Record<string, unknown> | undefined;
+  if ((fix === "status" || fix === "fill_id" || fix === "mark_duplicates") && (column !== undefined || params !== undefined)) {
+    throw new Error(`The ${fix} fix takes its settings from its rules, not column or params.`);
+  }
+  return { ...(column !== undefined ? { column } : {}), ...(params !== undefined ? { params } : {}) };
+}
+
 const fixRulesProp = {
   type: "string",
   description: "For status and fill_id: path to the status rules or fill rules JSON file. Use an absolute path.",
@@ -194,7 +224,11 @@ export const TOOLS: ToolDef[] = [
     name: "sift_count",
     title: "Sift: count duplicates, missing and invalid values",
     description:
-      "Count duplicate rows on chosen fields (both exactly and after trim/lowercase), blank values in key fields, and values outside an allowed list. A duplicate is a row whose value already appeared on an earlier row; nothing is removed. Defaults come from the rules file. Read-only. " +
+      "Count duplicate rows on chosen fields (both exactly and after trim/lowercase), blank values in key fields, and values outside an allowed list. A duplicate is a row whose value already appeared on an earlier row; nothing is removed. Defaults come from the rules file. " +
+      "Optional where counts the rows that meet a condition, with the share of all rows: the same grammar as sift_match but with plain column names, e.g. {\"all\":[{\"field\":\"stage\",\"op\":\"eq\",\"value\":\"Active\"},{\"field\":\"last_activity_date\",\"op\":\"older_than_days\",\"value\":90}]}. " +
+      "Ops: eq, neq, in, not_in, blank, not_blank, gt, gte, lt, lte, within_days, older_than_days; days_between compares two date columns in the row; combine with all, any, not. " +
+      "Optional sum adds up one column over those rows (every row without where) and returns the total, the average, and how many values were added or skipped as blank or not numbers (never counted as 0). " +
+      "Date checks use asOf or the rules file's as_of, never today's clock. Read-only. " +
       WHY_SIFT,
     inputSchema: {
       type: "object",
@@ -222,6 +256,9 @@ export const TOOLS: ToolDef[] = [
             required: ["field", "allowed"],
           },
         },
+        where: { type: "object", description: "Optional. Count the rows that meet this condition. Fields are plain column names; see the tool description for the grammar." },
+        sum: { type: "string", description: "Optional. A column to add up over the rows where selects (every row without where)." },
+        asOf: { type: "string", description: "\"Today\" for date conditions, YYYY-MM-DD. Defaults to the rules file's as_of." },
       },
       additionalProperties: false,
     },
@@ -233,6 +270,9 @@ export const TOOLS: ToolDef[] = [
       if (args.duplicates) request.duplicates = args.duplicates as CountRequest["duplicates"];
       if (args.missing) request.missing = args.missing as string[];
       if (args.invalid) request.invalid = args.invalid as CountRequest["invalid"];
+      if (args.where !== undefined) request.where = args.where as CountRequest["where"];
+      if (args.sum !== undefined) request.sum = args.sum as string;
+      if (args.asOf !== undefined) request.asOf = args.asOf as string;
       if (pickEngine(args, [i]) === "duckdb") return duck().then((d) => d.duckCount(toSource(i), rules, request));
       return tableKind(i.file!) === "parquet" ? countTable(i.file!, rules, request).then(tagged) : tagged(countFile(i.file!, rules, request));
     },
@@ -381,6 +421,52 @@ export const TOOLS: ToolDef[] = [
     },
   },
   {
+    name: "sift_reshape",
+    title: "Sift: reshape a file into another system's layout",
+    description:
+      "Rearrange a file (CSV, Excel, JSON, Parquet, or a database table) into the columns another system expects, such as a booking form, a CRM import template or a supplier portal, and write it as a new CSV. The source is never changed. " +
+      "Give the target layout as template (a file whose header row is the layout; any data rows in it teach the readiness check what the target expects) or templateColumns (a list). " +
+      "Without mapping, Sift only proposes one from the column names, with a confidence for each pair (exact, synonym or similar), and writes nothing. Show the proposal to the person: similar pairs are often wrong. " +
+      "Then call again with the mapping they agreed: {\"Target Column\": \"source column\"}, null to leave a target blank, or {\"value\": \"...\"} for the same value on every row. Every target column must be named. " +
+      "Sift writes the new CSV and a receipt with the source, template and output hashes and the mapping, and reports readiness against the template: required fields blank, values of the wrong type, values outside the template's allowed list, each with a count, the source column behind it, and a fix that would help (date_format, map_values and so on). It never changes values here. " +
+      "checkOnly true reports readiness without writing. saveAs (with rules) saves the agreed mapping in the rules file's mappings, keeping a copy of the file as it was, so next time pass mappingName instead of mapping. Returns counts and column names, never rows. " +
+      WHY_SIFT,
+    inputSchema: {
+      type: "object",
+      properties: {
+        file: fileProp("the file to reshape"),
+        source: sourceProp,
+        template: fileProp("a file whose header row is the target layout"),
+        templateColumns: { type: "array", items: { type: "string" }, minItems: 1, description: "The target columns in order, instead of template." },
+        mapping: { type: "object", description: "The agreed mapping: every target column to a source column, null, or {\"value\": \"...\"}." },
+        mappingName: { type: "string", description: "A mapping saved in the rules file's mappings, instead of mapping." },
+        rules: rulesProp,
+        saveAs: { type: "string", description: "Save the agreed mapping in the rules file under this name (letters, digits, _ or -)." },
+        checkOnly: { type: "boolean", description: "Report readiness and counts, write nothing. Default false." },
+        outputDir: outputDirProp,
+      },
+      additionalProperties: false,
+    },
+    annotations: { readOnlyHint: false, destructiveHint: false, idempotentHint: true, openWorldHint: false },
+    run: (args) => {
+      const i = input(args, "sift_reshape");
+      const rulesPath = str(args, "rules", false);
+      if (args.checkOnly !== undefined && typeof args.checkOnly !== "boolean") throw new Error("checkOnly must be true or false.");
+      const template = str(args, "template", false);
+      const request: ReshapeRequest = {
+        ...i,
+        ...(template !== undefined ? { template: abs(template) } : {}),
+        ...(args.templateColumns !== undefined ? { templateColumns: args.templateColumns as string[] } : {}),
+        ...(args.mapping !== undefined ? { mapping: args.mapping as ReshapeRequest["mapping"] } : {}),
+        ...(args.mappingName !== undefined ? { mappingName: str(args, "mappingName") } : {}),
+        ...(args.saveAs !== undefined ? { saveAs: str(args, "saveAs") } : {}),
+        checkOnly: args.checkOnly === true,
+        outputDir: optAbs(args, "outputDir"),
+      };
+      return reshape(request, rulesFrom(args), rulesPath ? abs(rulesPath) : undefined);
+    },
+  },
+  {
     name: "sift_check",
     title: "Sift: pass or fail against the rules file's limits",
     description:
@@ -495,6 +581,8 @@ export const TOOLS: ToolDef[] = [
       properties: {
         file: csvProp,
         fix: { type: "string", enum: ALL_FIXES },
+        column: fixColumnProp,
+        params: fixParamsProp,
         rules: rulesProp,
         fixRules: fixRulesProp,
         flaggedFile: { type: "boolean", description: "Also write every flagged row (row, record_id, reason) to a CSV, for the person to review. Default false." },
@@ -510,7 +598,7 @@ export const TOOLS: ToolDef[] = [
       const rules = fixRulesFile(args);
       const fr = fixRulesFor(args, fix);
       if (args.flaggedFile !== undefined && typeof args.flaggedFile !== "boolean") throw new Error("flaggedFile must be true or false.");
-      const options = { flaggedFile: args.flaggedFile === true, outputDir: optAbs(args, "outputDir") };
+      const options = { flaggedFile: args.flaggedFile === true, outputDir: optAbs(args, "outputDir"), ...fixSpec(args, fix) };
       if (fix === "status") return dryRunStatus(file, fr!, rules, options);
       if (fix === "mark_duplicates") return dryRunDuplicates(file, rules);
       if (fix === "fill_id") return dryRunFill(file, fr!, rules, options);
@@ -530,6 +618,8 @@ export const TOOLS: ToolDef[] = [
       properties: {
         file: csvProp,
         fix: { type: "string", enum: ALL_FIXES },
+        column: fixColumnProp,
+        params: fixParamsProp,
         rules: rulesProp,
         fixRules: fixRulesProp,
         dryRunId: { type: "string", description: "The dryRunId from sift_fix_dry_run on this same file and fix." },
@@ -551,6 +641,7 @@ export const TOOLS: ToolDef[] = [
       const options = {
         dryRunId: str(args, "dryRunId", false), maxShareChanged: max as number | undefined,
         outputDir: optAbs(args, "outputDir"), maskReceipt: args.maskReceipt as boolean | undefined,
+        ...fixSpec(args, fix),
       };
       const rules = fixRulesFile(args);
       if (fix === "status") return applyStatus(file, fr!, rules, options);

@@ -1,0 +1,13 @@
+sku,product,category,unit,price,supplier_status
+SKU-001,Claw Hammer,Hardware,each,10.00,active
+SKU-002,  Tape Measure 5m,HW,each,4.50,active
+SKU-003,"Wood Screws,  pack of 100",hardware dept,pack,"1,250.50",ACTIVE
+SKU-004,garden hose 15m ,Garden,each,£4.99,active
+SKU-005,PAINT ROLLER SET,Decorating,set,abc,on hold
+SKU-006,Sandpaper  Assorted,Decorating,pack,,active
+SKU-007,Spirit level 600mm,HW,each,3.5,discontinued
+SKU-008,LED Work Light,Electrical,each,12.345,active
+SKU-009,extension lead 4-way,Electrical,each,-2.00,Active
+SKU-010,Garden Kneeler,Gardening Stuff,each,7.1.2,active
+SKU-011,Wheelbarrow,Garden,each,59.99,active
+SKU-012,  ,Hardware,each,0.99,active

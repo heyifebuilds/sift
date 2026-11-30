@@ -39,12 +39,64 @@ export const OPS: Op[] = [
   "gt", "gte", "lt", "lte", "within_days", "older_than_days",
 ];
 
+/** How a field name is read: which side it is on and which column. Throws
+ * with a plain message when the field is not written right or not there. */
+type FieldReader = {
+  /** Example field for messages, e.g. "left.stage" or "stage". */
+  example: string;
+  /** Example pair for days_between messages. */
+  examplePair: string;
+  /** Whether { matched } makes sense (only across a join). */
+  allowMatched: boolean;
+  read(field: string, path: string): Side;
+};
+
+function joinReader(hasColumn: (side: Side, column: string) => boolean): FieldReader {
+  return {
+    example: '"left.stage"',
+    examplePair: '["right.signup_date", "right.first_order_date"]',
+    allowMatched: true,
+    read(field, path) {
+      const m = field.match(/^(left|right)\.(.+)$/);
+      if (!m) throw new Error(`${path} must start with left. or right., got ${field}.`);
+      if (!hasColumn(m[1] as Side, m[2])) throw new Error(`${path}: the ${m[1]} file has no column called ${m[2]}.`);
+      return m[1] as Side;
+    },
+  };
+}
+
+function singleReader(hasColumn: (column: string) => boolean): FieldReader {
+  return {
+    example: '"stage"',
+    examplePair: '["signup_date", "first_order_date"]',
+    allowMatched: false,
+    read(field, path) {
+      if (!hasColumn(field)) throw new Error(`${path}: the file has no column called ${field}.`);
+      return "left";
+    },
+  };
+}
+
 /** Validate a condition tree up front, so a typo fails loudly, not as a zero. */
 export function validateCondition(
   c: unknown,
   hasColumn: (side: Side, column: string) => boolean,
   path = "where",
 ): void {
+  validateTree(c, joinReader(hasColumn), path);
+}
+
+/** The same, for one file: fields are plain column names, and there is no
+ * { matched } because there is nothing to match against. */
+export function validateSingleCondition(
+  c: unknown,
+  hasColumn: (column: string) => boolean,
+  path = "where",
+): void {
+  validateTree(c, singleReader(hasColumn), path);
+}
+
+function validateTree(c: unknown, reader: FieldReader, path: string): void {
   if (typeof c !== "object" || c === null || Array.isArray(c)) {
     throw new Error(`${path} must be an object.`);
   }
@@ -53,16 +105,17 @@ export function validateCondition(
     const key = "all" in o ? "all" : "any";
     const list = o[key];
     if (!Array.isArray(list) || list.length === 0) throw new Error(`${path}.${key} must be a non-empty list.`);
-    list.forEach((x, i) => validateCondition(x, hasColumn, `${path}.${key}[${i}]`));
+    list.forEach((x, i) => validateTree(x, reader, `${path}.${key}[${i}]`));
     return;
   }
-  if ("not" in o) return validateCondition(o.not, hasColumn, `${path}.not`);
+  if ("not" in o) return validateTree(o.not, reader, `${path}.not`);
   if ("matched" in o) {
+    if (!reader.allowMatched) throw new Error(`${path}: matched only works across two files, in sift_match.`);
     if (typeof o.matched !== "boolean") throw new Error(`${path}.matched must be true or false.`);
     return;
   }
   if ("days_between" in o) {
-    validateDatePair(o.days_between, hasColumn, `${path}.days_between`);
+    readDatePair(o.days_between, reader, `${path}.days_between`);
     if (!GAP_OPS.includes(o.op as GapOp)) {
       throw new Error(`${path}.op for days_between must be eq, gt, gte, lt or lte, got ${String(o.op)}.`);
     }
@@ -70,13 +123,10 @@ export function validateCondition(
     return;
   }
   if (typeof o.field !== "string") {
-    throw new Error(`${path} needs a field like "left.stage", or all / any / not / matched.`);
+    const others = reader.allowMatched ? "all / any / not / matched" : "all / any / not / days_between";
+    throw new Error(`${path} needs a field like ${reader.example}, or ${others}.`);
   }
-  const m = o.field.match(/^(left|right)\.(.+)$/);
-  if (!m) throw new Error(`${path}.field must start with left. or right., got ${o.field}.`);
-  if (!hasColumn(m[1] as Side, m[2])) {
-    throw new Error(`${path}.field: the ${m[1]} file has no column called ${m[2]}.`);
-  }
+  reader.read(o.field, `${path}.field`);
   if (!OPS.includes(o.op as Op)) {
     throw new Error(`${path}.op must be one of ${OPS.join(", ")}, got ${String(o.op)}.`);
   }
@@ -98,20 +148,53 @@ export function validateDatePair(
   hasColumn: (side: Side, column: string) => boolean,
   path: string,
 ): Side {
+  return readDatePair(pair, joinReader(hasColumn), path);
+}
+
+function readDatePair(pair: unknown, reader: FieldReader, path: string): Side {
   if (!Array.isArray(pair) || pair.length !== 2 || !pair.every((x) => typeof x === "string")) {
-    throw new Error(`${path} needs two fields, like ["right.signup_date", "right.first_order_date"].`);
+    throw new Error(`${path} needs two fields, like ${reader.examplePair}.`);
   }
-  const parts = pair.map((f: string) => f.match(/^(left|right)\.(.+)$/));
-  parts.forEach((m, i) => {
-    if (!m) throw new Error(`${path}[${i}] must start with left. or right., got ${pair[i]}.`);
-  });
-  if (parts[0]![1] !== parts[1]![1]) {
-    throw new Error(`${path}: both dates must come from the same file, got ${pair[0]} and ${pair[1]}.`);
+  if (reader.allowMatched) {
+    // Across a join: check the prefixes first, so a mixed pair says so plainly.
+    const parts = pair.map((f: string) => f.match(/^(left|right)\.(.+)$/));
+    parts.forEach((m, i) => {
+      if (!m) throw new Error(`${path}[${i}] must start with left. or right., got ${pair[i]}.`);
+    });
+    if (parts[0]![1] !== parts[1]![1]) {
+      throw new Error(`${path}: both dates must come from the same file, got ${pair[0]} and ${pair[1]}.`);
+    }
   }
-  for (const m of parts) {
-    if (!hasColumn(m![1] as Side, m![2])) throw new Error(`${path}: the ${m![1]} file has no column called ${m![2]}.`);
+  const sides = pair.map((f: string) => reader.read(f, path));
+  return sides[0];
+}
+
+/** A single-file condition written in the join form, every field on one side,
+ * so the join evaluator can run it unchanged. */
+export function prefixFields(c: Condition, side: Side): Condition {
+  if ("all" in c) return { all: c.all.map((x) => prefixFields(x, side)) };
+  if ("any" in c) return { any: c.any.map((x) => prefixFields(x, side)) };
+  if ("not" in c) return { not: prefixFields(c.not, side) };
+  if ("matched" in c) return c;
+  if ("days_between" in c) {
+    return { ...c, days_between: [`${side}.${c.days_between[0]}`, `${side}.${c.days_between[1]}`] };
   }
-  return parts[0]![1] as Side;
+  return { ...c, field: `${side}.${c.field}` };
+}
+
+/** The columns a condition reads as dates (date ops and days_between). */
+export function dateFields(c: Condition): string[] {
+  const out = new Set<string>();
+  const walk = (x: Condition) => {
+    if ("all" in x) x.all.forEach(walk);
+    else if ("any" in x) x.any.forEach(walk);
+    else if ("not" in x) walk(x.not);
+    else if ("matched" in x) return;
+    else if ("days_between" in x) x.days_between.forEach((f) => out.add(f));
+    else if (x.op === "within_days" || x.op === "older_than_days") out.add(x.field);
+  };
+  walk(c);
+  return [...out];
 }
 
 /** A cell as a day number. null when blank, undefined when not a readable date. */

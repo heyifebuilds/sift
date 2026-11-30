@@ -1,9 +1,9 @@
 import { existsSync } from "node:fs";
 import { isBlank, isBlankToken, needsTrim } from "../lib/normalize";
 import type { Dataset } from "../lib/types";
-import { cellToDay, isoToDay, type Condition, type Side } from "./conditions";
+import { cellToDay, dateFields as conditionDates, isoToDay, type Condition, type GapOp, type Op, type Side } from "./conditions";
 import {
-  applyNormalise, MAX_INVALID_VALUES,
+  applyNormalise, MAX_INVALID_VALUES, validateWhere, whereResult,
   type CountRequest, type CountResult, type DuplicateCount, type InvalidCount, type Normalise,
 } from "./count";
 import { checkerFor } from "./formats";
@@ -469,7 +469,35 @@ export async function duckCount(src: Source, rules: Rules = {}, request: CountRe
       };
     }
 
-    return { engine: "duckdb", file: t.label, rows: t.rows, duplicates, missing, invalid };
+    const result: DuckCountResult = { engine: "duckdb", file: t.label, rows: t.rows, duplicates, missing, invalid };
+    if (request.where !== undefined || request.sum !== undefined) {
+      const asOf = validateWhere(request, (c) => colIndex(t, c) !== -1, rules);
+      const asOfDay = asOf ? isoToDay(asOf) : null;
+      const col = (f: string) => `c${colIndex(t, f)}`;
+      const compile = (c: Condition): string => {
+        if ("all" in c) return `(${c.all.map(compile).join(" AND ")})`;
+        if ("any" in c) return `(${c.any.map(compile).join(" OR ")})`;
+        if ("not" in c) return `(NOT ${compile(c.not)})`;
+        if ("matched" in c) throw new Error("where: matched only works across two files, in sift_match.");
+        if ("days_between" in c) return gapTestSql(col(c.days_between[0]), col(c.days_between[1]), c.op, c.value);
+        return valueTestSql(col(c.field), c.op, c.value, asOfDay);
+      };
+      const tree = request.where ? compile(request.where) : "true";
+      const p = request.sum !== undefined ? `sift_pence(${col(request.sum)})` : "NULL::BIGINT";
+      const [[count, pence, values]] = await s.run(
+        `SELECT count(*), sum(p), count(p) FROM (SELECT ${p} AS p FROM ${t.name} WHERE ${tree})`,
+      );
+      const badDates: Array<[string, number]> = [];
+      for (const f of request.where ? conditionDates(request.where) : []) {
+        const [[bad]] = await s.run(`SELECT count_if(sift_bad_date(${col(f)})) FROM ${t.name}`);
+        badDates.push([f, n(bad)]);
+      }
+      const sum = request.sum !== undefined
+        ? { pence: n(pence), values: n(values), skipped: n(count) - n(values) }
+        : null;
+      result.where = whereResult(request, asOf, n(count), t.rows, sum, badDates);
+    }
+    return result;
   });
 }
 
@@ -486,6 +514,38 @@ export type DuckMatchRequest = {
 export type DuckMatchResult = MatchResult & { engine: "duckdb" };
 
 const SQL_OP: Record<string, string> = { eq: "=", gt: ">", gte: ">=", lt: "<", lte: "<=" };
+
+const sameSql = (v: string, x: string | number) =>
+  typeof x === "number" ? `sift_num_eq(${v}, ${num(x)})` : `(${v} = ${lit(String(x))})`;
+
+/** One field test as SQL, the same judgement as testValue in conditions.ts.
+ * Shared by match and count so the two can't drift. */
+function valueTestSql(v: string, op: Op, value: unknown, asOfDay: number | null): string {
+  switch (op) {
+    case "blank": return `sift_blank(${v})`;
+    case "not_blank": return `NOT sift_blank(${v})`;
+    case "eq": return sameSql(v, value as string | number);
+    case "neq": return `NOT ${sameSql(v, value as string | number)}`;
+    case "in":
+    case "not_in": {
+      const items = value as Array<string | number>;
+      const hit = items.length ? `(${items.map((x) => sameSql(v, x)).join(" OR ")})` : "false";
+      return op === "in" ? hit : `NOT ${hit}`;
+    }
+    case "gt": case "gte": case "lt": case "lte":
+      return `COALESCE(sift_num(${v}) ${SQL_OP[op]} ${num(value as number)}, false)`;
+    case "within_days":
+    case "older_than_days": {
+      const age = `(${asOfDay} - sift_day(${v}))`;
+      const test = op === "within_days" ? `${age} BETWEEN 0 AND ${num(value as number)}` : `${age} > ${num(value as number)}`;
+      return `COALESCE(${test}, false)`;
+    }
+  }
+}
+
+/** Days from a to b compared with a number; false when either is unreadable. */
+const gapTestSql = (a: string, b: string, op: GapOp, value: number) =>
+  `COALESCE((sift_day(${b}) - sift_day(${a})) ${SQL_OP[op]} ${num(value)}, false)`;
 
 export async function duckMatch(request: DuckMatchRequest, rules: Rules = {}): Promise<DuckMatchResult> {
   return withSession(async (s) => {
@@ -536,8 +596,6 @@ export async function duckMatch(request: DuckMatchRequest, rules: Rules = {}): P
         leaves.push(side === self ? `bool_or(${expr})` : `bool_or(CASE WHEN o.__rid IS NULL THEN false ELSE ${expr} END)`);
         return `l${leaves.length - 1}`;
       };
-      const same = (v: string, x: string | number) =>
-        typeof x === "number" ? `sift_num_eq(${v}, ${num(x)})` : `(${v} = ${lit(String(x))})`;
       const compile = (c: Condition): string => {
         if ("all" in c) return `(${c.all.map(compile).join(" AND ")})`;
         if ("any" in c) return `(${c.any.map(compile).join(" OR ")})`;
@@ -550,32 +608,11 @@ export async function duckMatch(request: DuckMatchRequest, rules: Rules = {}): P
           const [a, b] = c.days_between.map(field);
           dateFields.set(c.days_between[0], { side: a.side, col: a.col });
           dateFields.set(c.days_between[1], { side: b.side, col: b.col });
-          return leaf(a.side, `COALESCE((sift_day(${b.ref}) - sift_day(${a.ref})) ${SQL_OP[c.op]} ${num(c.value)}, false)`);
+          return leaf(a.side, gapTestSql(a.ref, b.ref, c.op, c.value));
         }
         const f = field(c.field);
-        const v = f.ref;
-        const value = c.value;
-        switch (c.op) {
-          case "blank": return leaf(f.side, `sift_blank(${v})`);
-          case "not_blank": return leaf(f.side, `NOT sift_blank(${v})`);
-          case "eq": return leaf(f.side, same(v, value as string | number));
-          case "neq": return leaf(f.side, `NOT ${same(v, value as string | number)}`);
-          case "in":
-          case "not_in": {
-            const items = value as Array<string | number>;
-            const hit = items.length ? `(${items.map((x) => same(v, x)).join(" OR ")})` : "false";
-            return leaf(f.side, c.op === "in" ? hit : `NOT ${hit}`);
-          }
-          case "gt": case "gte": case "lt": case "lte":
-            return leaf(f.side, `COALESCE(sift_num(${v}) ${SQL_OP[c.op]} ${num(value as number)}, false)`);
-          case "within_days":
-          case "older_than_days": {
-            dateFields.set(c.field, { side: f.side, col: f.col });
-            const age = `(${asOfDay} - sift_day(${v}))`;
-            const test = c.op === "within_days" ? `${age} BETWEEN 0 AND ${num(value as number)}` : `${age} > ${num(value as number)}`;
-            return leaf(f.side, `COALESCE(${test}, false)`);
-          }
-        }
+        if (c.op === "within_days" || c.op === "older_than_days") dateFields.set(c.field, { side: f.side, col: f.col });
+        return leaf(f.side, valueTestSql(f.ref, c.op, c.value, asOfDay));
       };
       const tree = compile(check.where);
       const sumCol = check.sum ? `s.${field(check.sum).col}` : null;

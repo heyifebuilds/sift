@@ -317,7 +317,7 @@ export default function App() {
   // before it enters the pipeline), so it needs its own transient state.
   const [pdfParsing, setPdfParsing] = useState<{ page: number; total: number } | null>(null);
   const [pdfPreview, setPdfPreview] = useState<
-    { dataset: Dataset; meta: PdfMeta; fileName: string } | null
+    { dataset: Dataset; meta: PdfMeta; fileName: string; rawLines?: Dataset } | null
   >(null);
   const inputRef = useRef<HTMLInputElement>(null);
 
@@ -428,7 +428,7 @@ export default function App() {
       setError("Couldn't find any rows in that PDF.");
       return;
     }
-    setPdfPreview({ dataset: res.dataset, meta: res.meta, fileName: file.name });
+    setPdfPreview({ dataset: res.dataset, meta: res.meta, fileName: file.name, rawLines: res.rawLines });
     track("pdf_previewed", {
       pages: res.meta.pages,
       rows: res.meta.rows,
@@ -436,14 +436,17 @@ export default function App() {
       wrappedMerges: res.meta.wrappedMerges,
       headerDetected: res.meta.headerDetected,
       fallback: res.meta.fallbackSingleColumn,
+      mode: res.meta.mode,
     });
   }
 
   // User confirmed the PDF preview: run the reconstructed table through the
   // normal profile+score pass and drop it into the workspace like a CSV.
-  async function confirmPdf() {
+  // The preview may hand back the raw-lines version if the user switched to it.
+  async function confirmPdf(chosen?: Dataset) {
     if (!pdfPreview) return;
-    const { dataset, fileName } = pdfPreview;
+    const { fileName } = pdfPreview;
+    const dataset = chosen ?? pdfPreview.dataset;
     setPdfPreview(null);
     setLoading(true);
     const next = await recomputeViaWorker(dataset, fileName);
@@ -898,12 +901,13 @@ export default function App() {
           </div>
         </div>
         <div className="masthead-right">
-          <nav className="masthead-nav">
+          <nav className="masthead-nav" aria-label="Main">
             <a href="/">Home</a>
             <a href="/docs/">Docs</a>
             <a href="/guides/">Guides</a>
+            <a className="masthead-cta" href="/docs/#install">Add to Claude</a>
           </nav>
-          <span className="privacy-pill">Private · in-browser<br />nothing uploaded</span>
+          <span className="privacy-pill"><span className="pp-dot" aria-hidden="true" />Private · in-browser · nothing uploaded</span>
         </div>
       </header>
 
@@ -922,6 +926,7 @@ export default function App() {
           dataset={pdfPreview.dataset}
           meta={pdfPreview.meta}
           fileName={pdfPreview.fileName}
+          rawLines={pdfPreview.rawLines}
           onConfirm={confirmPdf}
           onDiscard={discardPdf}
         />
@@ -1251,22 +1256,44 @@ function PdfParsingState({ page, total }: { page: number; total: number }) {
   );
 }
 
+const PATTERN_NOUNS: Record<string, string> = {
+  Email: "emails",
+  Phone: "phone numbers",
+  Website: "websites",
+  Postcode: "postcodes",
+};
+/** Flags grouped by reason, in the order each reason first appears. */
+function groupFlags(flags: PdfMeta["flags"]): [string, PdfMeta["flags"]][] {
+  const groups = new Map<string, PdfMeta["flags"]>();
+  for (const f of flags) groups.set(f.reason, [...(groups.get(f.reason) ?? []), f]);
+  return [...groups];
+}
+const patternNoun = (p: string) => PATTERN_NOUNS[p] ?? p.toLowerCase();
+const listJoin = (xs: string[]) =>
+  xs.length <= 1 ? xs.join("") : `${xs.slice(0, -1).join(", ")} and ${xs[xs.length - 1]}`;
+
 // Preview step for PDF import. PDF table inference is sometimes wrong, so the
 // user sanity-checks the reconstructed table (and any wrapped-cell merges)
 // before it enters the cleaning pipeline. This builds trust in the feature.
 function PdfPreview({
-  dataset,
+  dataset: built,
   meta,
   fileName,
+  rawLines,
   onConfirm,
   onDiscard,
 }: {
   dataset: Dataset;
   meta: PdfMeta;
   fileName: string;
-  onConfirm: () => void;
+  /** One line per row; offered when the rows were built from records. */
+  rawLines?: Dataset;
+  onConfirm: (chosen: Dataset) => void;
   onDiscard: () => void;
 }) {
+  const [showRaw, setShowRaw] = useState(false);
+  const dataset = showRaw && rawLines ? rawLines : built;
+  const builtFromRecords = meta.mode === "records" || meta.mode === "patterns";
   const MAX_ROWS = 12;
   const shown = dataset.rows.slice(0, MAX_ROWS);
   const more = dataset.rows.length - shown.length;
@@ -1285,6 +1312,58 @@ function PdfPreview({
         {meta.droppedHeaderRows > 0 ? ` · dropped ${meta.droppedHeaderRows} repeated header ${meta.droppedHeaderRows === 1 ? "row" : "rows"}` : ""}
       </div>
 
+      {builtFromRecords && !showRaw && (
+        <div className="error">
+          {meta.mode === "records" && built.rows.length === 1
+            ? `This PDF isn't a table, so we read its labelled fields (${meta.labels.join(", ")}) into one row.`
+            : meta.mode === "records"
+            ? `This PDF isn't a table, so we made one row per record from its repeated fields (${meta.labels.join(", ")}).`
+            : `This PDF isn't a table, so we grouped its lines into records by their spacing${
+                meta.patterns.length ? ` and pulled out ${listJoin(meta.patterns.map((p) => p.replace(/ \d+$/, "")).filter((p, i, a) => a.indexOf(p) === i).map(patternNoun))}` : ""
+              }.`}{" "}
+          Only labelled text and exact emails, phones, websites and postcodes are
+          put in fields, copied as written. Check a few rows below.
+          {rawLines && (
+            <>
+              {" "}
+              <button className="btn" onClick={() => setShowRaw(true)}>
+                Use the raw lines instead
+              </button>
+            </>
+          )}
+        </div>
+      )}
+      {!showRaw && meta.flags.length > 0 && (
+        <details className="pdf-preview-more">
+          <summary>
+            {meta.flags.length} {meta.flags.length === 1 ? "line was" : "lines were"}{" "}
+            {meta.mode === "table" ? "left out of the table or joined to another row" : "not put in a field"}.
+            See which, and why.
+          </summary>
+          {groupFlags(meta.flags).map(([reason, flags]) => (
+            <div key={reason}>
+              <p>
+                {reason} ({flags.length})
+              </p>
+              <ul>
+                {flags.map((f, i) => (
+                  <li key={i}>
+                    Page {f.page}: "{f.text}"
+                  </li>
+                ))}
+              </ul>
+            </div>
+          ))}
+        </details>
+      )}
+      {builtFromRecords && showRaw && (
+        <div className="error">
+          Showing the raw text, one line per row.{" "}
+          <button className="btn" onClick={() => setShowRaw(false)}>
+            Use the extracted table
+          </button>
+        </div>
+      )}
       {meta.fallbackSingleColumn && (
         <div className="error">
           We couldn't find a table in this PDF, so we imported it as a single column of lines. Clean
@@ -1331,7 +1410,7 @@ function PdfPreview({
       )}
 
       <div className="pdf-preview-actions">
-        <button className="btn primary" onClick={onConfirm}>
+        <button className="btn primary" onClick={() => onConfirm(dataset)}>
           Looks right — clean it
         </button>
         <button className="btn" onClick={onDiscard}>
@@ -1361,7 +1440,7 @@ function EmptyState({
 }) {
   return (
     <div className="hero">
-      <h2>Messy contact list?<br />Diagnose it and fix it <span className="nowrap">in seconds.</span></h2>
+      <h2>Messy contact list?<br />Diagnose it and fix it <span className="nowrap">in seconds<span className="dot">.</span></span></h2>
       <p>
         Drop a CSV, Excel, or PDF. Sift audits it free, shows every problem, and fixes only what
         you approve. Nothing ever leaves your browser.{" "}
