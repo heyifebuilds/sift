@@ -20,6 +20,13 @@ export type FormatChecker = {
   /** What kind of change a fix makes, in words, never quoting the value.
    * Without it, a dry run shows the value with its digits masked. */
   describeChange?: (from: string, to: string) => { from: string; to: string };
+  /** For fixes that also act on blank cells (blank_to, set_if). Without it,
+   * blanks are counted and skipped. */
+  blanks?: boolean;
+  /** For fixes that read the rest of the row (set_if). Used instead of check. */
+  checkRow?: (value: string, row: string[]) => FormatVerdict;
+  /** Extra counts for the dry run, such as how many rows a condition met. */
+  report?: () => Record<string, number>;
 };
 
 // --- UK phone: +44 then 10 digits, no spaces --------------------------------

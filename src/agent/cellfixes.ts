@@ -1,10 +1,13 @@
 import { applyOps } from "../lib/fixes";
-import { isNumberLike, needsTrim, normalizeNumber } from "../lib/normalize";
-import type { FixType } from "../lib/types";
+import { isBlank, isCurrencyText, isNumberLike, needsTrim, normalizeNumber, parseDate } from "../lib/normalize";
+import type { Dataset, FixType } from "../lib/types";
+import { evaluate, makeContext, prefixFields, usesDates, validateSingleCondition, type Condition, type RowView } from "./conditions";
 import type { FormatChecker } from "./formats";
+import { columnIndex } from "./read";
 import type { Rules } from "./types";
 
-// General per-cell fixes for any column: trim, case, map_values, number.
+// General per-cell fixes for any column: trim, case, map_values, number,
+// date_format, strip_currency, set_if and blank_to.
 // Each is a FormatChecker, so it runs through the same dry run, guardrails,
 // receipt and byte-exact undo as the contact fixes.
 //
@@ -267,16 +270,207 @@ export function numberFix(params: FixParams): FormatChecker {
   };
 }
 
+// --- date_format ------------------------------------------------------------
+
+const MONTH_SHORT = ["Jan", "Feb", "Mar", "Apr", "May", "Jun", "Jul", "Aug", "Sep", "Oct", "Nov", "Dec"];
+const MONTH_LONG = ["January", "February", "March", "April", "May", "June", "July", "August", "September", "October", "November", "December"];
+const DATE_TOKEN = /YYYY|MMMM|MMM|MM|M|DD|D/g;
+
+export const DATE_ORDERS = ["day_first", "month_first"] as const;
+type DateOrder = (typeof DATE_ORDERS)[number];
+
+/** Check a target pattern: YYYY, one month token, one day token, and only
+ * spaces, commas, dots, dashes or slashes between them. */
+function checkPattern(to: unknown): string {
+  if (typeof to !== "string" || to === "") {
+    throw new Error('The date_format fix needs to: the format to write, e.g. "YYYY-MM-DD" or "DD/MM/YYYY".');
+  }
+  const tokens = to.match(DATE_TOKEN) ?? [];
+  const rest = to.replace(DATE_TOKEN, "");
+  const count = (re: RegExp) => tokens.filter((t) => re.test(t)).length;
+  if (!/^[ ,./-]*$/.test(rest) || count(/^YYYY$/) !== 1 || count(/^M/) !== 1 || count(/^D/) !== 1) {
+    throw new Error(`to must use YYYY, a month (MM, M, MMM or MMMM) and a day (DD or D) once each, with spaces, commas, dots, dashes or slashes between, got ${JSON.stringify(to)}.`);
+  }
+  return to;
+}
+
+function formatIso(iso: string, pattern: string): string {
+  const [y, m, d] = iso.split("-");
+  const mi = Number(m) - 1;
+  return pattern.replace(DATE_TOKEN, (t) => ({
+    YYYY: y, MMMM: MONTH_LONG[mi], MMM: MONTH_SHORT[mi], MM: m, M: String(Number(m)), DD: d, D: String(Number(d)),
+  })[t]!);
+}
+
+const NUMERIC_DATE = /^(\d{1,2})[/\-.](\d{1,2})[/\-.](\d{2,4})$/;
+
+function dateFormatChecker(params: FixParams, rules: Rules): FormatChecker {
+  only(params, "date_format", ["to", "order"]);
+  const to = checkPattern(params.to);
+  const order = (params.order ?? rules.date_order) as DateOrder | undefined;
+  if (order !== undefined && !DATE_ORDERS.includes(order)) {
+    throw new Error(`order must be day_first or month_first, got ${JSON.stringify(order)}.`);
+  }
+  return {
+    name: `dates written as ${to}`,
+    check(value) {
+      const v = value.trim();
+      if (/^\d{4}-\d{1,2}-\d{1,2}[T ]/.test(v)) return { status: "flag", reason: "has a time of day, which this format would drop" };
+      const numeric = v.match(NUMERIC_DATE);
+      if (numeric) {
+        const a = Number(numeric[1]);
+        const b = Number(numeric[2]);
+        if (a <= 12 && b <= 12 && a !== b && order === undefined) {
+          return { status: "flag", reason: "day and month could be either way round; set order to day_first or month_first" };
+        }
+      }
+      if (!/\d{4}/.test(v)) {
+        if (parseDate(v, true)) return { status: "flag", reason: "two-digit year, so the century is not certain" };
+        return { status: "flag", reason: "not a readable date" };
+      }
+      if (!parseDate(v, order !== "month_first")) return { status: "flag", reason: "not a readable date" };
+      // The browser cleaner's own date fix turns the value into YYYY-MM-DD.
+      const iso = libCell("normalize_dates", v, { dayFirst: order !== "month_first" });
+      const fixed = formatIso(iso, to);
+      return fixed === value ? { status: "standard" } : { status: "fixable", fixed };
+    },
+    describeChange: (from, fixed) => ({ from: dateShape(from), to: dateShape(fixed) }),
+  };
+}
+
+/** A date's shape with every digit masked and month names kept: 9 Mar 9999. */
+function dateShape(v: string): string {
+  return v.replace(/\d/g, "9");
+}
+
+// --- strip_currency -------------------------------------------------------
+
+const SYMBOLS = /[$£€¥]/g;
+
+function stripCurrencyChecker(params: FixParams, ds?: Dataset, col?: number): FormatChecker {
+  only(params, "strip_currency", []);
+  // Mixed currencies in one column can't be made into one number column by
+  // taking the symbols off, so every value with a symbol is flagged instead.
+  const seen = new Set<string>();
+  if (ds && col !== undefined) {
+    for (const r of ds.rows) for (const m of (r[col] ?? "").match(SYMBOLS) ?? []) seen.add(m);
+  }
+  const mixed = seen.size > 1 ? [...seen].sort().join(" and ") : null;
+  return {
+    name: "plain numbers: no currency symbols or thousands separators",
+    check(value) {
+      const t = value.trim();
+      const hasSymbol = /[$£€¥]/.test(t);
+      if (hasSymbol && mixed) return { status: "flag", reason: `the column mixes currencies (${mixed})` };
+      if (hasSymbol) {
+        // The browser cleaner's own check and strip, then a check that the
+        // thousands separators were in the right places.
+        if (!isCurrencyText(t) || !isNumberLike(t.replace(/^[$£€¥]\s?/, ""))) {
+          return { status: "flag", reason: "has a currency symbol but is not a plain amount" };
+        }
+        const fixed = libCell("strip_currency", t);
+        return fixed === value ? { status: "standard" } : { status: "fixable", fixed };
+      }
+      if (isNumberLike(t)) {
+        const fixed = normalizeNumber(libCell("standardize_numbers", t));
+        return fixed === value ? { status: "standard" } : { status: "fixable", fixed };
+      }
+      return { status: "flag", reason: "not an amount" };
+    },
+  };
+}
+
+// --- blank_to -------------------------------------------------------------
+
+function fillValue(params: FixParams, fix: string): string {
+  const v = params.value;
+  if (typeof v !== "string" || isBlank(v)) throw new Error(`The ${fix} fix needs value: the text to write, not blank.`);
+  return v;
+}
+
+function blankToChecker(params: FixParams): FormatChecker {
+  only(params, "blank_to", ["value"]);
+  const value = fillValue(params, "blank_to");
+  return {
+    name: `blank cells set to the given value`,
+    blanks: true,
+    check(v) {
+      return isBlank(v) ? { status: "fixable", fixed: value } : { status: "standard" };
+    },
+    // The agent chose the new value, so naming it gives nothing away.
+    describeChange: () => ({ from: "blank", to: value }),
+  };
+}
+
+// --- set_if ---------------------------------------------------------------
+
+function setIfChecker(params: FixParams, rules: Rules, ds?: Dataset): FormatChecker {
+  only(params, "set_if", ["value", "where", "asOf"]);
+  const value = params.value;
+  if (typeof value !== "string") throw new Error("The set_if fix needs value: the text to write (it may be blank to clear the cell).");
+  if (params.where === undefined) throw new Error("The set_if fix needs where: a condition on this file's columns, as in sift_count.");
+  const asOf = (params.asOf ?? rules.as_of) as string | undefined;
+  if (asOf !== undefined && (typeof asOf !== "string" || !/^\d{4}-\d{2}-\d{2}$/.test(asOf))) {
+    throw new Error(`asOf must be an ISO date like 2026-11-01, got ${JSON.stringify(asOf)}.`);
+  }
+  const where = params.where as Condition;
+  if (ds) validateSingleCondition(where, (c) => columnIndex(ds, c) !== -1, "params.where");
+  else if (typeof where !== "object" || where === null || Array.isArray(where)) throw new Error("params.where must be an object.");
+  if (asOf === undefined && ds && usesDates(where)) {
+    throw new Error("A date condition needs asOf, or as_of in the rules file. Sift never uses the clock, so fixes stay repeatable.");
+  }
+  const cond = prefixFields(where, "left");
+  const ctx = makeContext(asOf);
+  let met = 0;
+  return {
+    name: `set where the condition holds`,
+    blanks: true,
+    check: () => ({ status: "standard" }),
+    checkRow(v, row) {
+      const view: RowView = { self: "left", matched: true, get: (_s, column) => [row[columnIndex(ds!, column)] ?? ""] };
+      if (!evaluate(cond, view, ctx)) return { status: "standard" };
+      met++;
+      return v === value ? { status: "standard" } : { status: "fixable", fixed: value };
+    },
+    describeChange: (from) => ({ from: isBlank(from) ? "blank" : "another value", to: value }),
+    // Rows with a date the condition couldn't read count as not met, and are
+    // left as they are.
+    report: () => ({ conditionMet: met, unreadableDates: [...ctx.badDates.values()].reduce((a, b) => a + b, 0) }),
+  };
+}
+
 // --- The table ------------------------------------------------------------
 
 export type GeneralFix = {
   label: string;
-  build: (params: FixParams, rules: Rules) => FormatChecker;
+  /** Check the settings before the file is read. Throws on a mistake. */
+  validate: (params: FixParams, rules: Rules) => void;
+  build: (params: FixParams, rules: Rules, ds: Dataset, col: number) => FormatChecker;
+  fillBlanksOnly?: boolean;
 };
 
+/** A fix whose checker doesn't need the file: validating is building. */
+const simple = (label: string, make: (p: FixParams, r: Rules) => FormatChecker): GeneralFix => ({
+  label, validate: (p, r) => void make(p, r), build: (p, r) => make(p, r),
+});
+
 export const GENERAL_FIXES: Record<string, GeneralFix> = {
-  trim: { label: "trim spaces", build: (p) => trimFix(p) },
-  case: { label: "change case", build: (p) => caseFix(p) },
-  map_values: { label: "map values with a lookup table", build: (p, r) => mapValuesFix(p, r) },
-  number: { label: "number arithmetic", build: (p) => numberFix(p) },
+  trim: simple("trim spaces", (p) => trimFix(p)),
+  case: simple("change case", (p) => caseFix(p)),
+  map_values: simple("map values with a lookup table", (p, r) => mapValuesFix(p, r)),
+  number: simple("number arithmetic", (p) => numberFix(p)),
+  date_format: simple("reformat dates", (p, r) => dateFormatChecker(p, r)),
+  strip_currency: {
+    label: "strip currency symbols",
+    validate: (p) => void stripCurrencyChecker(p),
+    build: (p, _r, ds, col) => stripCurrencyChecker(p, ds, col),
+  },
+  set_if: {
+    label: "set a value where a condition holds",
+    validate: (p, r) => void setIfChecker(p, r),
+    build: (p, r, ds) => setIfChecker(p, r, ds),
+  },
+  blank_to: { ...simple("fill blank cells", (p) => blankToChecker(p)), fillBlanksOnly: true },
 };
+
+export { dateFormatChecker as dateFormatFix, stripCurrencyChecker as stripCurrencyFix, blankToChecker as blankToFix, setIfChecker as setIfFix };

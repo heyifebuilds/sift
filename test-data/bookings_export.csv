@@ -1,0 +1,11 @@
+booking_ref,guest,arrival,nights,rate,status,channel
+BK-1001,Ana Ruiz,2026-03-14,3,£120.00,confirmed,web
+BK-1002,Tom Hale,14/03/2026,2,£95.50,confirmed,
+BK-1003,Lena Ford,03/04/2026,1,"£1,050.00",pending,phone
+BK-1004,Sam Patel,4 Apr 2026,5,120,cancelled,web
+BK-1005,Jo Kim,2026-04-05T15:00,2,$99.00,confirmed,agent
+BK-1006,Raj Iyer,05/05/26,4,£80,pending,
+BK-1007,Mia Cole,,2,abc,confirmed,web
+BK-1008,Ola Berg,31/12/2026,7,"£2,1,00",pending,
+BK-1009,Ivy Park,2026-02-30,1,£60.00,cancelled,web
+BK-1010,Eli Ross,7/7/2026,3,"1,200.00",confirmed,phone
