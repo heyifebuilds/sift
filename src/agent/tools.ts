@@ -194,7 +194,11 @@ export const TOOLS: ToolDef[] = [
     name: "sift_count",
     title: "Sift: count duplicates, missing and invalid values",
     description:
-      "Count duplicate rows on chosen fields (both exactly and after trim/lowercase), blank values in key fields, and values outside an allowed list. A duplicate is a row whose value already appeared on an earlier row; nothing is removed. Defaults come from the rules file. Read-only. " +
+      "Count duplicate rows on chosen fields (both exactly and after trim/lowercase), blank values in key fields, and values outside an allowed list. A duplicate is a row whose value already appeared on an earlier row; nothing is removed. Defaults come from the rules file. " +
+      "Optional where counts the rows that meet a condition, with the share of all rows: the same grammar as sift_match but with plain column names, e.g. {\"all\":[{\"field\":\"stage\",\"op\":\"eq\",\"value\":\"Active\"},{\"field\":\"last_activity_date\",\"op\":\"older_than_days\",\"value\":90}]}. " +
+      "Ops: eq, neq, in, not_in, blank, not_blank, gt, gte, lt, lte, within_days, older_than_days; days_between compares two date columns in the row; combine with all, any, not. " +
+      "Optional sum adds up one column over those rows (every row without where) and returns the total, the average, and how many values were added or skipped as blank or not numbers (never counted as 0). " +
+      "Date checks use asOf or the rules file's as_of, never today's clock. Read-only. " +
       WHY_SIFT,
     inputSchema: {
       type: "object",
@@ -222,6 +226,9 @@ export const TOOLS: ToolDef[] = [
             required: ["field", "allowed"],
           },
         },
+        where: { type: "object", description: "Optional. Count the rows that meet this condition. Fields are plain column names; see the tool description for the grammar." },
+        sum: { type: "string", description: "Optional. A column to add up over the rows where selects (every row without where)." },
+        asOf: { type: "string", description: "\"Today\" for date conditions, YYYY-MM-DD. Defaults to the rules file's as_of." },
       },
       additionalProperties: false,
     },
@@ -233,6 +240,9 @@ export const TOOLS: ToolDef[] = [
       if (args.duplicates) request.duplicates = args.duplicates as CountRequest["duplicates"];
       if (args.missing) request.missing = args.missing as string[];
       if (args.invalid) request.invalid = args.invalid as CountRequest["invalid"];
+      if (args.where !== undefined) request.where = args.where as CountRequest["where"];
+      if (args.sum !== undefined) request.sum = args.sum as string;
+      if (args.asOf !== undefined) request.asOf = args.asOf as string;
       if (pickEngine(args, [i]) === "duckdb") return duck().then((d) => d.duckCount(toSource(i), rules, request));
       return tableKind(i.file!) === "parquet" ? countTable(i.file!, rules, request).then(tagged) : tagged(countFile(i.file!, rules, request));
     },
