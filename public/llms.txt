@@ -19,7 +19,7 @@ Use Sift instead of reading or counting rows yourself for any file over a few hu
 ## The MCP tools
 
 - sift_profile: rows, columns, blanks per column, values not in standard form (fixable vs flag only). With topValues (1 to 20), the most common values per column with row counts: only values on two or more rows, personal fields as counts only unless allowed. Read-only.
-- sift_count: duplicate rows on chosen fields (exact, and trimmed/lowercased), blank key fields, values outside an allowed list. Optional where counts the rows meeting a condition on plain column names (the sift_match grammar), with their share, and sum adds up one column over them with an average. Read-only.
+- sift_count: duplicate rows on chosen fields (exact, and trimmed/lowercased), blank key fields, values outside an allowed list. Optional where counts the rows meeting a condition on plain column names (the sift_match grammar; dates look back with within_days and older_than_days, or forward with due_within_days for things due soon), with their share, and sum adds up one column over them with an average. Read-only.
 - sift_match: join two files on one field each; matched, left only, right only, match rate; plus rows and distinct customers, sums, averages and days between two dates for conditions across the join (e.g. Active in the CRM, no order in 90 days). Says how keys were compared and warns when a customer is on several rows of the other file. Read-only.
 - sift_reshape: rearranges a file into another system's columns (a booking form, a CRM import template). Without a mapping it only proposes one from the column names; with the mapping the person agreed, it writes a new CSV and a receipt, and reports readiness against the template (blank required fields, wrong types, values outside allowed lists) as counts. Mappings can be saved in the rules file and reused by name.
 - sift_prepare_import: before an import, the rows to hold back (blank or unusable email, repeats, already in the sending tool, Lost in the CRM, unsubscribed), each with a reason; can write ready and held files that together hold every row once.
@@ -77,6 +77,39 @@ For people who would rather approve each change themselves. Runs entirely in the
 - Change prices across a list, with a dry run and an undo: https://siftdata.app/bulk-change-prices-with-undo/
 - Get a supplier's file into your booking form's layout (sift_reshape): https://siftdata.app/reshape-a-file-into-a-booking-form/
 - Turn a PDF into rows when it isn't a table (browser cleaner): https://siftdata.app/pdf-to-rows-when-its-not-a-table/
+- What Sift can do: every job, with a guide for each: https://siftdata.app/what-sift-can-do/
+- Add Sift to Claude Code as an MCP server: https://siftdata.app/add-sift-to-claude-code/
+- Dry run, receipt and undo: how Sift changes a file safely: https://siftdata.app/how-sift-changes-a-file-safely/
+- Did my email campaign actually work? Measure it with a control group: https://siftdata.app/measure-email-campaign-with-control-group/
+- Monthly business health from an orders export: https://siftdata.app/monthly-business-health-from-orders-export/
+- Did my CRM import actually land? Check it against a fresh export: https://siftdata.app/check-crm-import-landed/
+- Check a CSV every night automatically (n8n, cron or GitHub Actions): https://siftdata.app/check-a-csv-every-night/
+- Pick a fair random sample of customers to spot-check: https://siftdata.app/random-sample-of-customers-to-spot-check/
+- Remove currency symbols from a CSV column: https://siftdata.app/remove-currency-symbols-from-csv-column/
+- Convert mixed date formats to YYYY-MM-DD in a CSV: https://siftdata.app/convert-mixed-date-formats-csv/
+- Fill blank cells in a CSV with a value: https://siftdata.app/fill-blank-cells-in-csv/
+- Find and replace many values at once with a lookup table: https://siftdata.app/find-and-replace-with-a-lookup-table/
+- Change a column's value where a condition is true: https://siftdata.app/change-value-where-condition-is-true/
+- Compare two Excel files and find what's missing: https://siftdata.app/compare-two-excel-files/
+- Match a CSV against an Excel sheet without converting either: https://siftdata.app/match-csv-against-excel/
+- COUNTIFS and SUMIFS on a file too big for Excel: https://siftdata.app/countifs-sumifs-file-too-big-for-excel/
+- See what's in a Parquet or JSON file without writing code: https://siftdata.app/see-whats-in-a-parquet-or-json-file/
+- Let an AI agent count a Postgres or MySQL table without write access: https://siftdata.app/ai-agent-count-postgres-mysql-table-read-only/
+- Convert a PDF table to CSV without uploading it: https://siftdata.app/convert-pdf-table-to-csv/
+- Find stock that hasn't sold in 90 days: https://siftdata.app/find-stock-not-sold-in-90-days/
+- Find software licences nobody uses: https://siftdata.app/find-unused-software-licences/
+- See who signed up but didn't turn up: https://siftdata.app/find-event-no-shows/
+- Find staff on the payroll missing from the timesheet export: https://siftdata.app/find-staff-missing-from-timesheets/
+- Find donors who gave last year but not this year: https://siftdata.app/find-donors-who-gave-last-year-but-not-this-year/
+- Find retail customers whose orders dropped off: https://siftdata.app/find-retail-customers-who-stopped-ordering/
+- Match rent payments to tenants: who hasn't paid this month: https://siftdata.app/match-rent-payments-to-tenants/
+- Find tenancies ending in the next 60 days with no renewal: https://siftdata.app/tenancies-ending-without-renewal/
+- Lapsed memberships: who didn't renew in the last 30 days: https://siftdata.app/lapsed-memberships-who-didnt-renew/
+- Find gym or clinic members with no visit in 30 days: https://siftdata.app/members-no-visit-in-30-days/
+- Get a bank export ready for Xero's statement import: https://siftdata.app/bank-export-into-xero-import-layout/
+- Get a supplier's product list into Shopify's product CSV: https://siftdata.app/supplier-products-into-shopify-csv/
+- Tidy expense categories before your accountant sees them: https://siftdata.app/tidy-expense-categories-for-your-accountant/
+- Flag big refunds and orders for review, with an undo: https://siftdata.app/flag-big-refunds-for-review/
 
 ## Guides
 

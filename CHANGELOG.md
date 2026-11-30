@@ -7,6 +7,16 @@ separately in plain Python, so each version lists its test count.
 
 Sift is MIT licensed. See [LICENSE](LICENSE).
 
+## Unreleased
+
+- New date condition `due_within_days`: 0 to N days after `asOf`, for
+  renewals, contracts and invoices due soon. A date on `asOf` is due; one
+  already past is not. Works in `sift_count`, `sift_match` and `set_if`, in
+  both engines.
+- Fixed: a real date cell in an Excel file was read from its US display text
+  (11 March 2026 as "3/11/26") and then day first, as 3 November, with no
+  warning. Excel date cells are now read as ISO dates, with any time kept.
+
 ## 0.8.0, 30 Nov 2026
 
 General jobs, so Sift works on any business file, not only customer lists.
