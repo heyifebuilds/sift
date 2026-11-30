@@ -1315,7 +1315,8 @@ function PdfPreview({
             : `This PDF isn't a table, so we grouped its lines into records by their spacing${
                 meta.patterns.length ? ` and pulled out ${listJoin(meta.patterns.map((p) => p.replace(/ \d+$/, "")).filter((p, i, a) => a.indexOf(p) === i).map(patternNoun))}` : ""
               }.`}{" "}
-          Check a few rows below.
+          Only labelled text and exact emails, phones, websites and postcodes are
+          put in fields, copied as written. Check a few rows below.
           {rawLines && (
             <>
               {" "}
@@ -1325,6 +1326,21 @@ function PdfPreview({
             </>
           )}
         </div>
+      )}
+      {builtFromRecords && !showRaw && meta.flags.length > 0 && (
+        <details className="pdf-preview-more">
+          <summary>
+            {meta.flags.length} {meta.flags.length === 1 ? "line was" : "lines were"} not put in a field.
+            See which, and why.
+          </summary>
+          <ul>
+            {meta.flags.map((f, i) => (
+              <li key={i}>
+                Page {f.page}: "{f.text}" · {f.reason}
+              </li>
+            ))}
+          </ul>
+        </details>
       )}
       {builtFromRecords && showRaw && (
         <div className="error">
