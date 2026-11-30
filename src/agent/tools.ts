@@ -145,7 +145,32 @@ const FIX_HELP =
   "company_name (re-cases a name written all in capitals to title case, keeping acronyms, codes, & and the rules file's keep_capitals; legal endings become Ltd, Limited, PLC, LLP); " +
   "mark_duplicates (never merges or deletes: adds a last column, sift_duplicate_of, holding the first copy's record ID on each duplicate, by the rules file's duplicates.match_on and normalise; needs row_id_field); " +
   "status (sets each record's status from a status rules file: ordered rules in the match condition language, first fit wins; records no rule fits, or with no key or source record, are flagged and left as they are); " +
-  "fill_id (fills a blank ID by matching another field to a file that has the ID; only ever fills blanks, and flags a match that points to two IDs or to an ID another record already has). ";
+  "fill_id (fills a blank ID by matching another field to a file that has the ID; only ever fills blanks, and flags a match that points to two IDs or to an ID another record already has). " +
+  "General fixes for any column, named with column and set with params: " +
+  "trim (takes spaces off both ends and collapses double spaces; no params); " +
+  "case (params {\"style\": \"upper\"|\"lower\"|\"title\"|\"sentence\"}; title keeps acronyms and known brand spellings); " +
+  "map_values (exact lookup, params {\"map\": {\"from\": \"to\"}} or {\"mapName\": \"<name>\"} from the rules file's value_maps; a value not in the table is flagged and left as it is, never matched loosely); " +
+  "number (params {\"op\": \"add\"|\"multiply\"|\"round\", \"value\": 5 or \"+5%\", \"decimals\": 2}; exact decimal arithmetic, rounded half up, by default to the value's own decimal places; text, currency symbols and two decimal points are flagged, not guessed). " +
+  "phone, email, postcode and company_name also take column when the field has another name. ";
+const fixColumnProp = {
+  type: "string",
+  description: "The column to change. Needed for trim, case, map_values and number; optional for phone, email, postcode and company_name when the field has another name.",
+};
+const fixParamsProp = {
+  type: "object",
+  description: "Settings for case (style), map_values (map or mapName) and number (op, value, decimals). See the tool description.",
+};
+
+/** column and params, only for the fixes that take them. */
+function fixSpec(args: Record<string, unknown>, fix: string): { column?: string; params?: Record<string, unknown> } {
+  const column = str(args, "column", false);
+  const params = args.params as Record<string, unknown> | undefined;
+  if ((fix === "status" || fix === "fill_id" || fix === "mark_duplicates") && (column !== undefined || params !== undefined)) {
+    throw new Error(`The ${fix} fix takes its settings from its rules, not column or params.`);
+  }
+  return { ...(column !== undefined ? { column } : {}), ...(params !== undefined ? { params } : {}) };
+}
+
 const fixRulesProp = {
   type: "string",
   description: "For status and fill_id: path to the status rules or fill rules JSON file. Use an absolute path.",
@@ -505,6 +530,8 @@ export const TOOLS: ToolDef[] = [
       properties: {
         file: csvProp,
         fix: { type: "string", enum: ALL_FIXES },
+        column: fixColumnProp,
+        params: fixParamsProp,
         rules: rulesProp,
         fixRules: fixRulesProp,
         flaggedFile: { type: "boolean", description: "Also write every flagged row (row, record_id, reason) to a CSV, for the person to review. Default false." },
@@ -520,7 +547,7 @@ export const TOOLS: ToolDef[] = [
       const rules = fixRulesFile(args);
       const fr = fixRulesFor(args, fix);
       if (args.flaggedFile !== undefined && typeof args.flaggedFile !== "boolean") throw new Error("flaggedFile must be true or false.");
-      const options = { flaggedFile: args.flaggedFile === true, outputDir: optAbs(args, "outputDir") };
+      const options = { flaggedFile: args.flaggedFile === true, outputDir: optAbs(args, "outputDir"), ...fixSpec(args, fix) };
       if (fix === "status") return dryRunStatus(file, fr!, rules, options);
       if (fix === "mark_duplicates") return dryRunDuplicates(file, rules);
       if (fix === "fill_id") return dryRunFill(file, fr!, rules, options);
@@ -540,6 +567,8 @@ export const TOOLS: ToolDef[] = [
       properties: {
         file: csvProp,
         fix: { type: "string", enum: ALL_FIXES },
+        column: fixColumnProp,
+        params: fixParamsProp,
         rules: rulesProp,
         fixRules: fixRulesProp,
         dryRunId: { type: "string", description: "The dryRunId from sift_fix_dry_run on this same file and fix." },
@@ -561,6 +590,7 @@ export const TOOLS: ToolDef[] = [
       const options = {
         dryRunId: str(args, "dryRunId", false), maxShareChanged: max as number | undefined,
         outputDir: optAbs(args, "outputDir"), maskReceipt: args.maskReceipt as boolean | undefined,
+        ...fixSpec(args, fix),
       };
       const rules = fixRulesFile(args);
       if (fix === "status") return applyStatus(file, fr!, rules, options);
