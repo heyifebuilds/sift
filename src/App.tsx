@@ -1262,6 +1262,12 @@ const PATTERN_NOUNS: Record<string, string> = {
   Website: "websites",
   Postcode: "postcodes",
 };
+/** Flags grouped by reason, in the order each reason first appears. */
+function groupFlags(flags: PdfMeta["flags"]): [string, PdfMeta["flags"]][] {
+  const groups = new Map<string, PdfMeta["flags"]>();
+  for (const f of flags) groups.set(f.reason, [...(groups.get(f.reason) ?? []), f]);
+  return [...groups];
+}
 const patternNoun = (p: string) => PATTERN_NOUNS[p] ?? p.toLowerCase();
 const listJoin = (xs: string[]) =>
   xs.length <= 1 ? xs.join("") : `${xs.slice(0, -1).join(", ")} and ${xs[xs.length - 1]}`;
@@ -1327,19 +1333,27 @@ function PdfPreview({
           )}
         </div>
       )}
-      {builtFromRecords && !showRaw && meta.flags.length > 0 && (
+      {!showRaw && meta.flags.length > 0 && (
         <details className="pdf-preview-more">
           <summary>
-            {meta.flags.length} {meta.flags.length === 1 ? "line was" : "lines were"} not put in a field.
+            {meta.flags.length} {meta.flags.length === 1 ? "line was" : "lines were"}{" "}
+            {meta.mode === "table" ? "left out of the table or joined to another row" : "not put in a field"}.
             See which, and why.
           </summary>
-          <ul>
-            {meta.flags.map((f, i) => (
-              <li key={i}>
-                Page {f.page}: "{f.text}" · {f.reason}
-              </li>
-            ))}
-          </ul>
+          {groupFlags(meta.flags).map(([reason, flags]) => (
+            <div key={reason}>
+              <p>
+                {reason} ({flags.length})
+              </p>
+              <ul>
+                {flags.map((f, i) => (
+                  <li key={i}>
+                    Page {f.page}: "{f.text}"
+                  </li>
+                ))}
+              </ul>
+            </div>
+          ))}
         </details>
       )}
       {builtFromRecords && showRaw && (
