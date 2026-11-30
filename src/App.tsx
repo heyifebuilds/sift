@@ -897,7 +897,7 @@ export default function App() {
         >
           <div>
             <h1><SiftMark height={26} /></h1>
-            <p>Clean, dedupe, and qualify a contact list for your CRM.</p>
+            <p>Clean a messy file and get it ready to import.</p>
           </div>
         </div>
         <div className="masthead-right">
@@ -1440,7 +1440,7 @@ function EmptyState({
 }) {
   return (
     <div className="hero">
-      <h2>Messy contact list?<br />Diagnose it and fix it <span className="nowrap">in seconds<span className="dot">.</span></span></h2>
+      <h2>Messy file?<br />Diagnose it and fix it <span className="nowrap">in seconds<span className="dot">.</span></span></h2>
       <p>
         Drop a CSV, Excel, or PDF. Sift audits it free, shows every problem, and fixes only what
         you approve. Nothing ever leaves your browser.{" "}
