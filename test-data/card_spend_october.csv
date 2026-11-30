@@ -1,0 +1,21 @@
+txn_id,date,merchant,category,amount
+CS-01,2026-10-01,Sample Rail,Travel,42.10
+CS-02,2026-10-02,Sample Rail,Trains,38.60
+CS-03,2026-10-03,Demo Cabs,Taxi,16.40
+CS-04,2026-10-05,Test Bistro,Meals,27.80
+CS-05,2026-10-06,Example Deli,Food & drink,9.25
+CS-06,2026-10-07,Test Bistro,Subsistence,31.00
+CS-07,2026-10-08,Sample Cloud,Software,49.00
+CS-08,2026-10-09,Demo Design App,SaaS,12.00
+CS-09,2026-10-10,Fake Music,Subscriptions,10.99
+CS-10,2026-10-12,Example Paper,Stationery,14.35
+CS-11,2026-10-13,Example Paper,Office,22.50
+CS-12,2026-10-14,Demo Furniture,Office supplies,85.00
+CS-13,2026-10-15,Sample Rail,travel,40.20
+CS-14,2026-10-16,Test Post,Postage,6.85
+CS-15,2026-10-19,Unknown Store,Misc,18.00
+CS-16,2026-10-20,Example Deli,,7.40
+CS-17,2026-10-21,Sample Rail,Trains,38.60
+CS-18,2026-10-22,Test Bistro,Meals,24.10
+CS-19,2026-10-23,Demo Cabs,Taxi,21.70
+CS-20,2026-10-26,Example Deli,Food & drink,8.95

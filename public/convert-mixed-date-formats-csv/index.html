@@ -1,0 +1,89 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="theme-color" content="#0b0b0c">
+<title>Convert mixed date formats to YYYY-MM-DD in a CSV | Sift</title>
+<meta name="description" content="Turn a date column that mixes 14/03/2026, 4 Apr 2026 and 7/7/2026 into YYYY-MM-DD with Sift. Unclear dates are flagged, not guessed, and undo is exact.">
+<link rel="canonical" href="https://siftdata.app/convert-mixed-date-formats-csv/">
+<meta name="robots" content="index, follow, max-snippet:-1, max-image-preview:large">
+<link rel="icon" href="/favicon.ico" sizes="any">
+<link rel="icon" type="image/svg+xml" href="/favicon.svg">
+<link rel="apple-touch-icon" sizes="180x180" href="/apple-touch-icon.png">
+<link rel="alternate" type="text/markdown" href="/docs.md" title="Sift docs for agents">
+<meta property="og:type" content="article">
+<meta property="og:site_name" content="Sift">
+<meta property="og:url" content="https://siftdata.app/convert-mixed-date-formats-csv/">
+<meta property="og:title" content="Convert mixed date formats to YYYY-MM-DD in a CSV | Sift">
+<meta property="og:description" content="Turn a date column that mixes 14/03/2026, 4 Apr 2026 and 7/7/2026 into YYYY-MM-DD with Sift. Unclear dates are flagged, not guessed, and undo is exact.">
+<meta property="og:image" content="https://siftdata.app/og-image.png">
+<meta name="twitter:card" content="summary_large_image">
+<link rel="preload" href="/fonts/archivo-latin-400-normal.woff2" as="font" type="font/woff2" crossorigin>
+<link rel="stylesheet" href="/site.css">
+<script type="application/ld+json">{"@context": "https://schema.org", "@graph": [{"@type": "Article", "headline": "Convert mixed date formats to YYYY-MM-DD in a CSV", "description": "Turn a date column that mixes 14/03/2026, 4 Apr 2026 and 7/7/2026 into YYYY-MM-DD with Sift. Unclear dates are flagged, not guessed, and undo is exact.", "url": "https://siftdata.app/convert-mixed-date-formats-csv/", "author": {"@type": "Person", "name": "Michael Ukaegbu", "url": "https://www.linkedin.com/in/michael-ukaegbu/", "sameAs": ["https://www.linkedin.com/in/michael-ukaegbu/", "https://x.com/heyife_", "https://github.com/heyifebuilds"]}, "about": {"@type": "SoftwareApplication", "name": "Sift", "url": "https://siftdata.app/", "codeRepository": "https://github.com/heyifebuilds/sift"}}, {"@type": "FAQPage", "mainEntity": [{"@type": "Question", "name": "Can it write a format other than YYYY-MM-DD?", "acceptedAnswer": {"@type": "Answer", "text": "Yes. Name it with to, such as DD/MM/YYYY, D MMM YYYY or MMMM D, YYYY."}}, {"@type": "Question", "name": "Why is a date with a time flagged?", "acceptedAnswer": {"@type": "Answer", "text": "Because YYYY-MM-DD has no time in it, so rewriting would drop the time. Sift leaves it as written for you to decide."}}, {"@type": "Question", "name": "Does it work on an Excel file?", "acceptedAnswer": {"@type": "Answer", "text": "Fixes work on CSV, which is what makes the undo exact. Save the sheet as CSV first, then point your agent at the CSV."}}]}]}</script>
+</head>
+<body>
+<header class="hdr wrap">
+<a class="logo" href="/" aria-label="Sift home"><svg class="sm" viewBox="80 80 300 140" role="img" aria-label="Sift" shape-rendering="crispEdges"><g class="sw" fill="#ecebe6"><rect x="100" y="120" width="60" height="20"/><rect x="80" y="140" width="20" height="20"/><rect x="100" y="160" width="40" height="20"/><rect x="140" y="180" width="20" height="20"/><rect x="80" y="200" width="60" height="20"/><rect x="180" y="120" width="20" height="100"/><rect x="260" y="80" width="40" height="20"/><rect x="240" y="100" width="20" height="20"/><rect x="220" y="120" width="80" height="20"/><rect x="240" y="140" width="20" height="80"/><rect x="340" y="100" width="20" height="20"/><rect x="320" y="120" width="60" height="20"/><rect x="340" y="140" width="20" height="60"/><rect x="340" y="200" width="40" height="20"/><g class="sd" fill="#ff7a45"><rect x="180" y="80" width="20" height="20"/></g></g></svg></a>
+<nav class="hdr-nav" aria-label="Main"><a class="navl" href="/docs/">Docs</a><a class="navl" href="/proof/">Proof</a><a class="navl" href="/guides/" aria-current="page">Guides</a><a class="navl" href="https://github.com/heyifebuilds/sift">GitHub ↗</a></nav>
+<a class="hdr-cta hdr-cta-agent" href="/docs/#install">Add to Claude</a>
+</header>
+<main class="wrap">
+<p class="mono" style="margin: 32px 0 0"><a href="/guides/#agents" style="color: inherit; text-decoration: none">Guides</a> · For agents</p>
+<h1 style="margin-top: 12px">Convert mixed date formats to YYYY-MM-DD in a CSV</h1>
+<div class="byline mono"><span>Tools: sift_fix_dry_run, sift_fix_apply, sift_fix_undo</span><span>Works with Claude Code</span></div>
+<p class="lead">Ask your agent to run Sift's date_format fix with <code>to</code> set to YYYY-MM-DD and the day and month order your file uses. Every date it can read for certain is rewritten, and the rest are flagged, never guessed. In the test bookings file, 5 of 10 dates change and 3 are flagged.</p>
+
+<h2>Ask your agent</h2>
+<p class="quiet">With Sift connected (<a href="/docs/">setup takes three steps</a>), paste this and swap in your own paths.</p>
+<div class="code-head"><button type="button" class="ghost small" data-copy="prompt">Copy prompt</button></div>
+<p class="quote" id="prompt">Use Sift with /path/to/rules.bookings.json on /path/to/bookings_export.csv. Dry run date_format on the arrival column, to YYYY-MM-DD, with order day_first. Tell me what would change and what was flagged, then apply it if I say yes, raising the limit to 50% for this job only.</p>
+<p class="quiet">Half the dates change, and this rules file keeps the usual limit: <code style="overflow-wrap: anywhere">{"guardrails": {"stop_if_share_of_rows_changed_over": 0.2}}</code>. So the dry run warns that Sift would stop, and an apply without a raise does stop. Asking for 50% for this job only (maxShareChanged) lets it through and leaves the rules file as it is.</p>
+
+<h2>What Sift sends back</h2>
+<div class="panel">
+<div class="row"><span class="k wide">Dates that would change</span><span class="v">5 of 10 (50%): 14/03/2026, 03/04/2026, 4 Apr 2026, 31/12/2026 and 7/7/2026</span></div>
+<div class="row"><span class="k wide">Flagged, left as they were</span><span class="v">3: 2026-04-05T15:00 (a time of day), 05/05/26 (a two-digit year) and 2026-02-30 (no such day)</span></div>
+<div class="row"><span class="k wide">Already YYYY-MM-DD</span><span class="v">1</span></div>
+<div class="row"><span class="k wide">Blank</span><span class="v">1</span></div>
+<div class="row"><span class="k wide">After apply</span><span class="v">A new file, a receipt and a changes-only file. The original is not touched.</span></div>
+<div class="row"><span class="k wide">After undo</span><span class="v">The original rebuilt, matching byte for byte</span></div>
+</div>
+<p class="quiet" style="margin-top: 12px">With day_first, 03/04/2026 becomes 2026-04-03, the 3rd of April, and 7/7/2026 becomes 2026-07-07.</p>
+
+<h2>Why you give the order</h2>
+<p>A date like 03/04/2026 could be 3 April or 4 March. Without an order, Sift flags it with the reason <em>day and month could be either way round</em>: on the same file, 4 dates change and 4 are flagged. A date like 14/03/2026 can only be one way, so it changes either way.</p>
+<p>Set <code>order</code> to day_first or month_first in the prompt, or once as <code>date_order</code> in the rules file. If your trouble is a CRM reading dd/mm as mm/dd on import, see <a href="/csv-date-format-crm-import/">CSV date format for a CRM import</a>.</p>
+
+<h2>What to do next</h2>
+<ul class="plain">
+<li>Look at the three flagged dates at the source. YYYY-MM-DD would drop the 15:00, 05/05/26 doesn't say which century, and the 30th of February doesn't exist.</li>
+<li>Need another format? Give <code>to</code> as DD/MM/YYYY or D MMM YYYY instead. The same dry run, receipt and undo apply.</li>
+<li>Keep the receipt with the new file. It records every old and new date.</li>
+</ul>
+
+<h2>Questions</h2>
+<div class="panel">
+<div class="row"><span class="v"><strong>Can it write a format other than YYYY-MM-DD?</strong><br>Yes. Name it with to, such as DD/MM/YYYY, D MMM YYYY or MMMM D, YYYY.</span></div>
+<div class="row"><span class="v"><strong>Why is a date with a time flagged?</strong><br>Because YYYY-MM-DD has no time in it, so rewriting would drop the time. Sift leaves it as written for you to decide.</span></div>
+<div class="row"><span class="v"><strong>Does it work on an Excel file?</strong><br>Fixes work on CSV, which is what makes the undo exact. Save the sheet as CSV first, then point your agent at the CSV.</span></div>
+</div>
+
+<p class="quiet" style="margin-top: 28px">One file, no agent? <a href="/app/">Clean a file by hand</a> in your browser, with nothing uploaded.</p>
+
+<h2>More guides</h2>
+<div class="cards">
+<a class="card" href="/csv-date-format-crm-import/"><span class="mono">Guide <span class="arr" aria-hidden="true">→</span></span><span class="v">CSV date format for a CRM import</span></a>
+<a class="card" href="/remove-currency-symbols-from-csv-column/"><span class="mono">Guide <span class="arr" aria-hidden="true">→</span></span><span class="v">Remove currency symbols from a CSV column</span></a>
+<a class="card" href="/fill-blank-cells-in-csv/"><span class="mono">Guide <span class="arr" aria-hidden="true">→</span></span><span class="v">Fill blank cells in a CSV with a value</span></a>
+</div>
+
+<footer class="foot">
+<a class="by" href="https://github.com/heyifebuilds" aria-label="By heyife on GitHub">by <svg class="hm" viewBox="80 80 520 180" role="img" aria-label="heyife" shape-rendering="crispEdges"><g class="lh" fill="#ecebe6"><rect x="80" y="80" width="20" height="20"/><rect x="80" y="100" width="20" height="20"/><rect x="80" y="120" width="60" height="20"/><rect x="80" y="140" width="20" height="20"/><rect x="140" y="140" width="20" height="20"/><rect x="80" y="160" width="20" height="20"/><rect x="140" y="160" width="20" height="20"/><rect x="80" y="180" width="20" height="20"/><rect x="140" y="180" width="20" height="20"/><rect x="80" y="200" width="20" height="20"/><rect x="140" y="200" width="20" height="20"/></g><g class="lo" fill="#ecebe6"><rect x="460" y="80" width="40" height="20"/><rect x="440" y="100" width="20" height="20"/><rect x="200" y="120" width="40" height="20"/><rect x="280" y="120" width="20" height="20"/><rect x="340" y="120" width="20" height="20"/><rect x="420" y="120" width="80" height="20"/><rect x="540" y="120" width="40" height="20"/><rect x="180" y="140" width="20" height="20"/><rect x="240" y="140" width="20" height="20"/><rect x="280" y="140" width="20" height="20"/><rect x="340" y="140" width="20" height="20"/><rect x="440" y="140" width="20" height="20"/><rect x="520" y="140" width="20" height="20"/><rect x="580" y="140" width="20" height="20"/><rect x="180" y="160" width="80" height="20"/><rect x="280" y="160" width="20" height="20"/><rect x="340" y="160" width="20" height="20"/><rect x="440" y="160" width="20" height="20"/><rect x="520" y="160" width="80" height="20"/><rect x="180" y="180" width="20" height="20"/><rect x="280" y="180" width="20" height="20"/><rect x="340" y="180" width="20" height="20"/><rect x="440" y="180" width="20" height="20"/><rect x="520" y="180" width="20" height="20"/><rect x="200" y="200" width="60" height="20"/><rect x="300" y="200" width="60" height="20"/><rect x="440" y="200" width="20" height="20"/><rect x="540" y="200" width="60" height="20"/><rect x="340" y="220" width="20" height="20"/><rect x="300" y="240" width="40" height="20"/></g><g class="li" fill="#ecebe6"><rect x="380" y="120" width="20" height="20"/><rect x="380" y="140" width="20" height="20"/><rect x="380" y="160" width="20" height="20"/><rect x="380" y="180" width="20" height="20"/><rect x="380" y="200" width="20" height="20"/><g class="ld" fill="#ff7a45"><rect x="380" y="80" width="20" height="20"/></g></g></svg></a>
+<span class="end"><span class="links"><a href="/llms.txt">llms.txt</a><a href="/privacy/">Privacy</a><a href="/terms/">Terms</a></span><span class="social"><a href="https://www.linkedin.com/in/michael-ukaegbu/" aria-label="LinkedIn" rel="me"><svg viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path d="M20.45 20.45h-3.55v-5.57c0-1.33-.03-3.04-1.85-3.04-1.85 0-2.14 1.45-2.14 2.94v5.67H9.35V9h3.41v1.56h.05c.48-.9 1.64-1.83 3.37-1.83 3.6 0 4.27 2.37 4.27 4.46v6.26ZM5.34 7.43a2.06 2.06 0 1 1 0-4.13 2.06 2.06 0 0 1 0 4.13ZM7.12 20.45H3.56V9h3.56v11.45ZM22.22 0H1.77C.79 0 0 .77 0 1.73v20.54C0 23.23.79 24 1.77 24h20.45c.98 0 1.78-.77 1.78-1.73V1.73C24 .77 23.2 0 22.22 0Z"/></svg></a><a href="https://x.com/heyife_" aria-label="X" rel="me"><svg viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path d="M18.9 1.15h3.68l-8.04 9.19L24 22.85h-7.41l-5.8-7.59-6.64 7.59H.47l8.6-9.83L0 1.15h7.59l5.24 6.93ZM17.61 20.64h2.04L6.49 3.24H4.3Z"/></svg></a><a href="https://github.com/heyifebuilds/sift" aria-label="GitHub"><svg viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path d="M12 .3a12 12 0 0 0-3.8 23.38c.6.12.82-.26.82-.57v-2.04c-3.34.72-4.04-1.61-4.04-1.61-.55-1.39-1.33-1.76-1.33-1.76-1.09-.74.08-.73.08-.73 1.2.08 1.84 1.24 1.84 1.24 1.07 1.83 2.81 1.3 3.5 1 .1-.78.42-1.31.76-1.61-2.67-.3-5.47-1.33-5.47-5.93 0-1.31.47-2.38 1.24-3.22-.14-.3-.54-1.52.1-3.18 0 0 1.01-.32 3.3 1.23a11.5 11.5 0 0 1 6 0c2.28-1.55 3.29-1.23 3.29-1.23.64 1.66.24 2.88.12 3.18a4.65 4.65 0 0 1 1.23 3.22c0 4.61-2.8 5.63-5.48 5.92.43.37.81 1.1.81 2.22v3.29c0 .32.21.69.82.57A12 12 0 0 0 12 .3Z"/></svg></a></span></span>
+</footer>
+</main>
+<script src="/site.js" defer></script>
+</body>
+</html>
