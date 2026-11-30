@@ -247,7 +247,15 @@ function toMatrix(records: Field[][], labelOrder: string[], textCols: number): s
     if (pa !== pb) return (pa < 0 ? 99 : pa) - (pb < 0 ? 99 : pb);
     return a.localeCompare(b, undefined, { numeric: true });
   });
-  const columns = [...order, ...extra].filter((c) => rows.some((r) => (r.get(c) ?? "") !== ""));
+  // A numbered repeat of a labelled or text column ("Phone 2") sits right after
+  // its family; pattern columns and their repeats follow at the end.
+  const all = [...order];
+  for (const c of extra) {
+    const at = all.map(base).lastIndexOf(base(c));
+    if (at >= 0 && order.includes(base(c))) all.splice(at + 1, 0, c);
+    else all.push(c);
+  }
+  const columns = all.filter((c) => rows.some((r) => (r.get(c) ?? "") !== ""));
   return [columns, ...rows.map((r) => columns.map((c) => r.get(c) ?? ""))];
 }
 
@@ -266,8 +274,14 @@ export function extractLabelledRecords(lines: PdfLine[], charWidth: number): Rec
   const parsed = lines.map((l) => parseLabelLine(l, charWidth));
   const counts = new Map<string, number>();
   for (const p of parsed) if (p) counts.set(p.key, (counts.get(p.key) ?? 0) + 1);
-  const accepted = new Set([...counts].filter(([, n]) => n >= 2).map(([k]) => k));
-  if (accepted.size < 2) return null;
+  let accepted = new Set([...counts].filter(([, n]) => n >= 2).map(([k]) => k));
+  // One record (a trader's quote, a job sheet, a single form): no label
+  // repeats across blocks, but several distinct labels are present. Read the
+  // whole document as one record. A label used twice ("Phone" for office and
+  // mobile) becomes "Phone 2" rather than starting a new record.
+  const single = accepted.size < 2 && counts.size >= 3;
+  if (single) accepted = new Set(counts.keys());
+  else if (accepted.size < 2) return null;
   const labelOf = (i: number) => (parsed[i] && accepted.has(parsed[i]!.key) ? parsed[i]! : null);
   const labelLines = lines.filter((_, i) => labelOf(i)).length;
 
@@ -276,12 +290,12 @@ export function extractLabelledRecords(lines: PdfLine[], charWidth: number): Rec
   const blocks: PdfLine[][] = [];
   const firstLabelAt = parsed.findIndex((_, i) => labelOf(i));
   const headingFirst = firstLabelAt > 0 && !labelOf(firstLabelAt - 1) && lines[firstLabelAt - 1].page === lines[firstLabelAt].page;
-  for (const gapBlock of splitByGaps(lines)) {
+  for (const gapBlock of single ? [lines] : splitByGaps(lines)) {
     let cur: PdfLine[] = [];
     let seen = new Set<string>();
     for (const line of gapBlock) {
       const lab = labelOf(index.get(line)!);
-      if (lab && seen.has(lab.key)) {
+      if (lab && seen.has(lab.key) && !single) {
         // Carry heading lines (free lines after the last label) into the new
         // record when the document puts a heading above each record.
         let carry: PdfLine[] = [];
@@ -348,7 +362,7 @@ export function extractLabelledRecords(lines: PdfLine[], charWidth: number): Rec
   }
 
   const multi = records.filter((r) => r.filter((f) => !f.column.startsWith("__text")).length >= 2).length;
-  if (records.length < 2 || multi < 2) return null;
+  if (single ? records.length !== 1 || multi < 1 : records.length < 2 || multi < 2) return null;
 
   const named = records.map((r) =>
     r.map((f) =>
