@@ -11,6 +11,7 @@ import { measureCompare, pickControl, type Outcome } from "./control";
 import { loadDefinitions, measure } from "./measures";
 import { prepareImport, type PrepareRequest } from "./prepare";
 import { profileFile, profileTable } from "./profile";
+import { reshape, type ReshapeRequest } from "./reshape";
 import { sampleAndTrace, type SampleRequest } from "./sample";
 import { tableKind } from "./read";
 import { applyStatus, dryRunStatus } from "./status";
@@ -417,6 +418,52 @@ export const TOOLS: ToolDef[] = [
         outputDir: optAbs(args, "outputDir"),
       };
       return prepareImport(request, rulesFrom(args));
+    },
+  },
+  {
+    name: "sift_reshape",
+    title: "Sift: reshape a file into another system's layout",
+    description:
+      "Rearrange a file (CSV, Excel, JSON, Parquet, or a database table) into the columns another system expects, such as a booking form, a CRM import template or a supplier portal, and write it as a new CSV. The source is never changed. " +
+      "Give the target layout as template (a file whose header row is the layout; any data rows in it teach the readiness check what the target expects) or templateColumns (a list). " +
+      "Without mapping, Sift only proposes one from the column names, with a confidence for each pair (exact, synonym or similar), and writes nothing. Show the proposal to the person: similar pairs are often wrong. " +
+      "Then call again with the mapping they agreed: {\"Target Column\": \"source column\"}, null to leave a target blank, or {\"value\": \"...\"} for the same value on every row. Every target column must be named. " +
+      "Sift writes the new CSV and a receipt with the source, template and output hashes and the mapping, and reports readiness against the template: required fields blank, values of the wrong type, values outside the template's allowed list, each with a count, the source column behind it, and a fix that would help (date_format, map_values and so on). It never changes values here. " +
+      "checkOnly true reports readiness without writing. saveAs (with rules) saves the agreed mapping in the rules file's mappings, keeping a copy of the file as it was, so next time pass mappingName instead of mapping. Returns counts and column names, never rows. " +
+      WHY_SIFT,
+    inputSchema: {
+      type: "object",
+      properties: {
+        file: fileProp("the file to reshape"),
+        source: sourceProp,
+        template: fileProp("a file whose header row is the target layout"),
+        templateColumns: { type: "array", items: { type: "string" }, minItems: 1, description: "The target columns in order, instead of template." },
+        mapping: { type: "object", description: "The agreed mapping: every target column to a source column, null, or {\"value\": \"...\"}." },
+        mappingName: { type: "string", description: "A mapping saved in the rules file's mappings, instead of mapping." },
+        rules: rulesProp,
+        saveAs: { type: "string", description: "Save the agreed mapping in the rules file under this name (letters, digits, _ or -)." },
+        checkOnly: { type: "boolean", description: "Report readiness and counts, write nothing. Default false." },
+        outputDir: outputDirProp,
+      },
+      additionalProperties: false,
+    },
+    annotations: { readOnlyHint: false, destructiveHint: false, idempotentHint: true, openWorldHint: false },
+    run: (args) => {
+      const i = input(args, "sift_reshape");
+      const rulesPath = str(args, "rules", false);
+      if (args.checkOnly !== undefined && typeof args.checkOnly !== "boolean") throw new Error("checkOnly must be true or false.");
+      const template = str(args, "template", false);
+      const request: ReshapeRequest = {
+        ...i,
+        ...(template !== undefined ? { template: abs(template) } : {}),
+        ...(args.templateColumns !== undefined ? { templateColumns: args.templateColumns as string[] } : {}),
+        ...(args.mapping !== undefined ? { mapping: args.mapping as ReshapeRequest["mapping"] } : {}),
+        ...(args.mappingName !== undefined ? { mappingName: str(args, "mappingName") } : {}),
+        ...(args.saveAs !== undefined ? { saveAs: str(args, "saveAs") } : {}),
+        checkOnly: args.checkOnly === true,
+        outputDir: optAbs(args, "outputDir"),
+      };
+      return reshape(request, rulesFrom(args), rulesPath ? abs(rulesPath) : undefined);
     },
   },
   {
