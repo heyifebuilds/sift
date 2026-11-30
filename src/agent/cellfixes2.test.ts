@@ -179,6 +179,9 @@ describe("set_if", () => {
       column: "status", params: { value: "arrived", where: { field: "arrival", op: "within_days", value: 30 }, asOf: "2026-03-31" },
     });
     expect(d).toMatchObject({ wouldChange: 2, details: { conditionMet: 2, unreadableDates: 1 } });
+    // 03/04/2026 could be 3 April or 4 March: flagged, never set.
+    expect(d.flagged).toBe(1);
+    expect(d.flaggedRows[0]).toMatchObject({ recordId: "BK-1003", reason: "a date the condition reads could be either way round, so the row is left as it is" });
   });
 
   it("a date condition with no asOf fails rather than using the clock", () => {

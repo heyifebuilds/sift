@@ -1,7 +1,7 @@
 import { applyOps } from "../lib/fixes";
 import { isBlank, isCurrencyText, isNumberLike, needsTrim, normalizeNumber, parseDate } from "../lib/normalize";
 import type { Dataset, FixType } from "../lib/types";
-import { evaluate, makeContext, prefixFields, usesDates, validateSingleCondition, type Condition, type RowView } from "./conditions";
+import { dateFields, evaluate, makeContext, prefixFields, usesDates, validateSingleCondition, type Condition, type RowView } from "./conditions";
 import type { FormatChecker } from "./formats";
 import { columnIndex } from "./read";
 import type { Rules } from "./types";
@@ -304,6 +304,12 @@ function formatIso(iso: string, pattern: string): string {
 
 const NUMERIC_DATE = /^(\d{1,2})[/\-.](\d{1,2})[/\-.](\d{2,4})$/;
 
+/** 03/04/2026: both parts could be a month, and they differ. */
+function isAmbiguousDate(v: string): boolean {
+  const m = v.trim().match(NUMERIC_DATE);
+  return m !== null && Number(m[1]) <= 12 && Number(m[2]) <= 12 && Number(m[1]) !== Number(m[2]);
+}
+
 function dateFormatChecker(params: FixParams, rules: Rules): FormatChecker {
   only(params, "date_format", ["to", "order"]);
   const to = checkPattern(params.to);
@@ -421,12 +427,18 @@ function setIfChecker(params: FixParams, rules: Rules, ds?: Dataset): FormatChec
   }
   const cond = prefixFields(where, "left");
   const ctx = makeContext(asOf);
+  // Conditions read 03/04/2026 day first. Counting can live with that, but a
+  // fix can't: a row whose date could be either way round is flagged.
+  const dateCols = ds ? dateFields(where).map((f) => columnIndex(ds, f)) : [];
   let met = 0;
   return {
     name: `set where the condition holds`,
     blanks: true,
     check: () => ({ status: "standard" }),
     checkRow(v, row) {
+      if (dateCols.some((c) => isAmbiguousDate(row[c] ?? ""))) {
+        return { status: "flag", reason: "a date the condition reads could be either way round, so the row is left as it is" };
+      }
       const view: RowView = { self: "left", matched: true, get: (_s, column) => [row[columnIndex(ds!, column)] ?? ""] };
       if (!evaluate(cond, view, ctx)) return { status: "standard" };
       met++;
