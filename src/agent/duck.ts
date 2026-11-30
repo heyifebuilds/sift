@@ -1,7 +1,7 @@
 import { existsSync } from "node:fs";
 import { isBlank, isBlankToken, needsTrim } from "../lib/normalize";
 import type { Dataset } from "../lib/types";
-import { cellToDay, dateFields as conditionDates, isoToDay, type Condition, type GapOp, type Op, type Side } from "./conditions";
+import { cellToDay, DATE_OPS, dateFields as conditionDates, isoToDay, type Condition, type GapOp, type Op, type Side } from "./conditions";
 import {
   applyNormalise, MAX_INVALID_VALUES, validateWhere, whereResult,
   type CountRequest, type CountResult, type DuplicateCount, type InvalidCount, type Normalise,
@@ -535,9 +535,13 @@ function valueTestSql(v: string, op: Op, value: unknown, asOfDay: number | null)
     case "gt": case "gte": case "lt": case "lte":
       return `COALESCE(sift_num(${v}) ${SQL_OP[op]} ${num(value as number)}, false)`;
     case "within_days":
-    case "older_than_days": {
+    case "older_than_days":
+    case "due_within_days": {
       const age = `(${asOfDay} - sift_day(${v}))`;
-      const test = op === "within_days" ? `${age} BETWEEN 0 AND ${num(value as number)}` : `${age} > ${num(value as number)}`;
+      const n = num(value as number);
+      const test = op === "within_days" ? `${age} BETWEEN 0 AND ${n}`
+        : op === "due_within_days" ? `${age} BETWEEN -${n} AND 0`
+        : `${age} > ${n}`;
       return `COALESCE(${test}, false)`;
     }
   }
@@ -611,7 +615,7 @@ export async function duckMatch(request: DuckMatchRequest, rules: Rules = {}): P
           return leaf(a.side, gapTestSql(a.ref, b.ref, c.op, c.value));
         }
         const f = field(c.field);
-        if (c.op === "within_days" || c.op === "older_than_days") dateFields.set(c.field, { side: f.side, col: f.col });
+        if (DATE_OPS.includes(c.op)) dateFields.set(c.field, { side: f.side, col: f.col });
         return leaf(f.side, valueTestSql(f.ref, c.op, c.value, asOfDay));
       };
       const tree = compile(check.where);
