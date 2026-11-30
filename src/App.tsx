@@ -898,12 +898,13 @@ export default function App() {
           </div>
         </div>
         <div className="masthead-right">
-          <nav className="masthead-nav">
+          <nav className="masthead-nav" aria-label="Main">
             <a href="/">Home</a>
             <a href="/docs/">Docs</a>
             <a href="/guides/">Guides</a>
+            <a className="masthead-cta" href="/docs/#install">Add to Claude</a>
           </nav>
-          <span className="privacy-pill">Private · in-browser<br />nothing uploaded</span>
+          <span className="privacy-pill"><span className="pp-dot" aria-hidden="true" />Private · in-browser · nothing uploaded</span>
         </div>
       </header>
 
@@ -1361,7 +1362,7 @@ function EmptyState({
 }) {
   return (
     <div className="hero">
-      <h2>Messy contact list?<br />Diagnose it and fix it <span className="nowrap">in seconds.</span></h2>
+      <h2>Messy contact list?<br />Diagnose it and fix it <span className="nowrap">in seconds<span className="dot">.</span></span></h2>
       <p>
         Drop a CSV, Excel, or PDF. Sift audits it free, shows every problem, and fixes only what
         you approve. Nothing ever leaves your browser.{" "}
