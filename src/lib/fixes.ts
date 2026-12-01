@@ -317,7 +317,14 @@ export function suggestFixes(ds: Dataset, profiles: ColumnProfile[]): FixSuggest
         // not just cells in multi-casing groups. caseVariantCount under-counted the
         // singletons it also fixes (e.g. a lone "mARIA" -> "Maria").
         const caseAffected = colCells.filter((v) => v.trim() !== "" && toTitleCase(v) !== v).length;
-        if (caseAffected > 0) {
+        // Title Case is right for people's and companies' names. Anywhere else
+        // it breaks acronyms and codes (NYC to Nyc, VIP to Vip, TBD to Tbd,
+        // websites, notes), so there it's the person's call, never "safe". A
+        // web address or code column is never title-cased at all.
+        const nameHeader = /name|first|last|surname|forename|given|contact|company|organi[sz]ation|employer|account/i.test(p.name);
+        const webOrCode = /url|website|web\b|domain|link|code|sku|\bid\b/i.test(p.name) ||
+          nonEmpty.filter((v) => /^[^\s]+\.[a-z]{2,}(\/\S*)?$/i.test(v.trim())).length / Math.max(1, nonEmpty.length) >= 0.5;
+        if (caseAffected > 0 && !webOrCode) {
           out.push({
             op: { id: nextId(), type: "standardize_case", columnIndex: p.index, params: { style: "title" } },
             title: `Standardise casing in “${p.name}”`,
@@ -326,6 +333,7 @@ export function suggestFixes(ds: Dataset, profiles: ColumnProfile[]): FixSuggest
               : "The same value appears under different casing. Set them all to Title Case.",
             affected: caseAffected,
             scope: "cell",
+            ...(nameHeader ? {} : { optIn: true }),
           });
         }
       }
@@ -417,6 +425,7 @@ export function suggestFixes(ds: Dataset, profiles: ColumnProfile[]): FixSuggest
       const evidence = dateOrderEvidence(cells);
       const affectedFor = (df: boolean) =>
         cells.filter((v) => {
+          if (HAS_TIME.test(v)) return false; // a time of day is never dropped
           const parsed = parseDate(v, df);
           return parsed !== null && parsed.iso !== v.trim();
         }).length;
@@ -465,11 +474,16 @@ export function suggestFixes(ds: Dataset, profiles: ColumnProfile[]): FixSuggest
 
     // Country canonicalisation: only when the column clearly holds countries —
     // either the header says so, or most values are recognised aliases.
-    const headerLooksCountry = /\b(country|nation|region)\b/i.test(p.name);
+    const headerLooksCountry = /\b(country|nation)\b/i.test(p.name);
+    // "CA" in a State column is California, not Canada; "WA" is Washington,
+    // not Western Australia. A state, province or county column is never
+    // read as countries.
+    const headerLooksSubnational = /state|province|prov\b|county|region|territory|\bst\b/i.test(p.name) && !headerLooksCountry;
     const cells = ds.rows.map((r) => r[p.index] ?? "");
     const nonBlank = cells.filter((c) => c.trim() !== "");
     const recognised = nonBlank.filter((c) => canonicalCountry(c) !== null).length;
     const isCountryCol =
+      !headerLooksSubnational &&
       nonBlank.length > 0 &&
       (headerLooksCountry ? recognised / nonBlank.length >= 0.4 : recognised / nonBlank.length >= 0.7);
     if (isCountryCol) {
@@ -484,6 +498,9 @@ export function suggestFixes(ds: Dataset, profiles: ColumnProfile[]): FixSuggest
           description: "Map aliases like US / USA / U.S. to one canonical name (United States), and likewise for other countries.",
           affected,
           scope: "cell",
+          // Without "Country" in the header, short codes are a guess (CA,
+          // AU, IN can be states or words): the person ticks it on purpose.
+          ...(headerLooksCountry ? {} : { optIn: true }),
         });
       }
     }
@@ -672,7 +689,11 @@ export function suggestFixes(ds: Dataset, profiles: ColumnProfile[]): FixSuggest
         (p.inferredType === "text" && isEmailish(ds.rows.map((r) => r[p.index] ?? ""))),
     ) ?? null;
   if (idCol) {
-    const keyOf = (r: string[]) => (r[idCol.index] ?? "").trim().toLowerCase();
+    // Same rule as applying it: a cut-off value or a non-address never merges.
+    const keyOf = (r: string[]) => {
+      const v = (r[idCol.index] ?? "").trim();
+      return /\.\.\.|…/.test(v) || !isEmail(v) ? "" : v.toLowerCase();
+    };
     const keyCounts = new Map<string, number>();
     for (const r of ds.rows) {
       const k = keyOf(r);
@@ -806,6 +827,9 @@ function applyCellOp(
         break;
       }
       case "normalize_dates": {
+        // A value with a time of day is left as it is: writing only the date
+        // would silently drop the time.
+        if (HAS_TIME.test(before)) break;
         const dayFirst = (op.params?.dayFirst as boolean) ?? true;
         const parsed = parseDate(before, dayFirst);
         if (parsed) after = parsed.iso;
@@ -855,7 +879,16 @@ function applyRowOp(
     const col = op.columnIndex;
     if (col == null) return rows;
     const label = (op.params?.column as string) ?? "key";
-    const normKey = (r: string[]) => (r[col] ?? "").trim().toLowerCase();
+    // A key that can't identify anyone is treated as blank, so it never
+    // merges two people: a cut-off value ("james...", "conno…") or, in an
+    // email column, anything that isn't a real address.
+    const emailCol = isEmailish(rows.map((r) => r[col] ?? ""));
+    const normKey = (r: string[]) => {
+      const v = (r[col] ?? "").trim();
+      if (/\.\.\.|…/.test(v)) return "";
+      if (emailCol && !isEmail(v)) return "";
+      return v.toLowerCase();
+    };
     const completeness = (r: string[]) => r.reduce((n, c) => n + (isBlank(c) ? 0 : 1), 0);
 
     // For each non-blank key group, keep the most complete row (ties → first).
@@ -883,6 +916,8 @@ function applyRowOp(
   }
   return rows;
 }
+
+const HAS_TIME = /\d{1,2}:\d{2}/;
 
 const ROW_OPS = new Set(["remove_empty_rows", "dedupe_rows", "dedupe_by_key"]);
 

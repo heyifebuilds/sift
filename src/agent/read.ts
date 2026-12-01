@@ -27,6 +27,7 @@ export function readCsvFile(path: string): Dataset {
   const ds = normalizeMatrix(result.data as unknown[][]);
   if (encoding === "windows-1252") ds.notes = ["This file isn't UTF-8, so Sift read it as Windows-1252 (Excel's usual CSV on Windows). Fixes need UTF-8 and will refuse it."];
   if (encoding === "utf-16") ds.notes = ["This file is UTF-16 (Excel's \"Unicode text\"), and Sift read it as that. Fixes need UTF-8 and will refuse it."];
+  if (encoding === "gb18030") ds.notes = ["This file is Chinese text in GBK/GB18030, not UTF-8, and Sift read it as that. Fixes need UTF-8 and will refuse it."];
   return ds;
 }
 
