@@ -339,3 +339,34 @@ describe("round 4 (agent): line endings, UTF-16, tabs, accents, limits, numbers"
     expect(duck.checks[0].warnings).toEqual(mem.checks[0].warnings);
   });
 });
+
+describe("round 4 (agent): personal columns are recognised loosely", () => {
+  it.each(["Customer Name", "surname", "E mail", "Mob", "Tel No", "Contact name", "email_address", "Full Name"])("%s is personal", async (c) => {
+    const { PERSONAL } = await import("./profile");
+    expect(PERSONAL.test(c)).toBe(true);
+  });
+  it.each(["Company Name", "Product name", "plan", "amount", "status", "file name", "Account Name"])("%s is not", async (c) => {
+    const { PERSONAL } = await import("./profile");
+    expect(PERSONAL.test(c)).toBe(false);
+  });
+});
+
+describe("round 4 (agent): totals rows are said, not silently doubled", () => {
+  it("a TOTAL row in a CSV: both engines warn on a sum", async () => {
+    const p = tmp("inv.csv", "id,amount\n1,10\n2,20\nTOTAL,30\n");
+    const w = await bothCount(p, { sum: "amount" });
+    expect(w.sum).toMatchObject({ total: 60 }); // the file as it is: said, not hidden
+    expect(w.warnings).toEqual([expect.stringMatching(/^Row 3 looks like a totals row/)]);
+  });
+  it("an Excel =SUM row: warned", async () => {
+    const ws = XLSX.utils.aoa_to_sheet([["sku", "qty"], ["A", 5], ["B", 13]]);
+    ws.A4 = { t: "s", v: "" };
+    ws.B4 = { t: "n", v: 18, f: "SUM(B2:B3)" };
+    ws["!ref"] = "A1:B4";
+    const wb = XLSX.utils.book_new();
+    XLSX.utils.book_append_sheet(wb, ws, "S");
+    const p = tmp("stock.xlsx", XLSX.write(wb, { type: "buffer", bookType: "xlsx" }));
+    const w = await bothCount(p, { sum: "qty" });
+    expect(w.warnings.join(" ")).toMatch(/adds up other rows/);
+  });
+});

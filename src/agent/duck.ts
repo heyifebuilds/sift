@@ -12,7 +12,7 @@ import {
   type MatchCheck, type MatchCheckResult, type MatchResult,
 } from "./match";
 import { csvBytesKind, readTableSync, tableKind } from "./read";
-import { EMPTY_FILE, duplicateHeaderNote } from "../lib/parse";
+import { EMPTY_FILE, duplicateHeaderNote, TOTAL_LABEL_SQL, totalsNote } from "../lib/parse";
 import { cellNumber } from "../lib/numbers";
 import { planValues, showValue, WITHHELD } from "./profile";
 import type { ColumnValues, FormatCount, ProfileResult, Rules, ValuesRequest } from "./types";
@@ -350,9 +350,19 @@ export async function duckDays(values: string[]): Promise<Array<number | null | 
 
 export type DuckProfileResult = ProfileResult & { engine: "duckdb" };
 
+/** Data rows (by row ID) with a cell that labels a total, like the in-memory
+ * totalsRows. */
+async function totalRowIds(s: Session, t: Table): Promise<number[]> {
+  if (t.columns.length === 0) return [];
+  const test = t.columns.map((_, i) => `regexp_full_match(trim(coalesce(c${i}, '')), ${lit(TOTAL_LABEL_SQL)})`).join(" OR ");
+  const rows = await s.run(`SELECT __rid FROM ${t.name} WHERE ${test} ORDER BY __rid LIMIT 1000`);
+  return rows.map((r) => n(r[0]));
+}
+
 export async function duckProfile(src: Source, rules: Rules = {}, valuesReq?: ValuesRequest): Promise<DuckProfileResult> {
   return withSession(async (s) => {
     const t = await s.load(src);
+    const totalRows = await totalRowIds(s, t);
     const planned = valuesReq ? planValues(t.columns, valuesReq) : null;
     const aggs = t.columns.flatMap((_, i) => [
       `count_if(sift_blank(c${i}))`, `count_if(sift_blank_token(c${i}))`, `count_if(sift_untrimmed(c${i}))`,
@@ -424,7 +434,7 @@ export async function duckProfile(src: Source, rules: Rules = {}, valuesReq?: Va
       formats,
       missingColumns,
       ...((): { notes?: string[] } => {
-        const notes = [...(t.notes ?? []), duplicateHeaderNote(t.columns)].filter(Boolean);
+        const notes = [...(t.notes ?? []), duplicateHeaderNote(t.columns), totalsNote(totalRows)].filter(Boolean);
         return notes.length ? { notes } : {};
       })(),
     };
@@ -529,6 +539,10 @@ export async function duckCount(src: Source, rules: Rules = {}, request: CountRe
         badNumbers.push([f, n(bad)]);
       }
       result.where = whereResult(request, asOf, n(count), t.rows, sum, badDates, badNumbers);
+      if (request.sum !== undefined) {
+        const totals = [totalsNote(await totalRowIds(s, t)), ...(t.notes ?? []).filter((x) => x.includes("adds up other rows"))].filter(Boolean);
+        result.where.warnings.push(...totals);
+      }
     }
     return result;
   });

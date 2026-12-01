@@ -1,7 +1,7 @@
 import { readFileSync, openSync, readSync, closeSync } from "node:fs";
 import { extname } from "node:path";
 import * as XLSX from "xlsx";
-import { EMPTY_FILE, decodeBytes, oneLineEnding, pickSheet, sheetNote, NOT_XLSX, excelCellsAsStored, isZip, normalizeMatrix, parseCsvText } from "../lib/parse";
+import { EMPTY_FILE, decodeBytes, excelTotalFormulaNote, excelTotalFormulaRows, oneLineEnding, pickSheet, sheetNote, NOT_XLSX, excelCellsAsStored, isZip, normalizeMatrix, parseCsvText } from "../lib/parse";
 import type { Dataset } from "../lib/types";
 
 // Read a CSV from disk into the same Dataset shape the site uses, through the
@@ -228,8 +228,8 @@ function readExcel(path: string): Dataset {
   excelCellsAsStored(XLSX, sheet, Boolean(book.Workbook?.WBProps?.date1904));
   const matrix = XLSX.utils.sheet_to_json<unknown[]>(sheet, { header: 1, raw: false, defval: "" });
   const ds = normalizeMatrix(matrix);
-  const note = sheetNote(pick);
-  if (note) ds.notes = [note];
+  const notes = [sheetNote(pick), excelTotalFormulaNote(excelTotalFormulaRows(XLSX, sheet))].filter(Boolean);
+  if (notes.length) ds.notes = notes;
   return ds;
 }
 
