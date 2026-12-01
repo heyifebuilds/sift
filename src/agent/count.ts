@@ -4,6 +4,7 @@ import {
   cellToDay, dateFields, evaluate, makeContext, prefixFields, usesDates, validateSingleCondition,
   type Condition, type RowView, dateOrderCounts, dateWarnings, numberFields, numberWarnings, testsBlank, type DateOrderCounts } from "./conditions";
 import { cellNumber } from "../lib/numbers";
+import { totalsNote, totalsRows } from "../lib/parse";
 import { ExactSum, mixedCurrencyWarning, pct, sumFigures, sumWarnings, type SumResult } from "./match";
 import { columnIndex, columnValues, readTable, readTableSync, requireColumn } from "./read";
 import type { Rules } from "./types";
@@ -178,7 +179,14 @@ export function countDataset(ds: Dataset, path: string, rules: Rules = {}, reque
   }
 
   const result: CountResult = { file: path, rows: ds.rows.length, duplicates, missing, invalid };
-  if (request.where !== undefined || request.sum !== undefined) result.where = countWhere(ds, request, rules);
+  if (request.where !== undefined || request.sum !== undefined) {
+    result.where = countWhere(ds, request, rules);
+    // A sum over a file with a totals row adds every total twice: say so.
+    if (request.sum !== undefined) {
+      const totals = [totalsNote(totalsRows(ds.rows)), ...(ds.notes ?? []).filter((n) => n.includes("adds up other rows"))].filter(Boolean);
+      result.where.warnings.push(...totals);
+    }
+  }
   return result;
 }
 

@@ -134,6 +134,43 @@ export function duplicateHeaderNote(columns: string[]): string {
   return `More than one column is called ${dups.map((d) => `“${d}”`).join(", ")}. Fixes, mapping and counts can mix them up, so rename one in the source file before you rely on the result.`;
 }
 
+/** A cell that labels a totals row: "TOTAL", "Total:", "Grand total",
+ * "Subtotal", "Totals". */
+export const TOTAL_LABEL = /^(grand\s+|sub\s*-?\s*)?totals?\s*:?$/i;
+export const TOTAL_LABEL_SQL = "^(?i)(grand\\s+|sub\\s*-?\\s*)?totals?\\s*:?$";
+
+/** Data rows (1 = first after the header) with a cell that labels a total. */
+export function totalsRows(rows: string[][]): number[] {
+  const out: number[] = [];
+  rows.forEach((r, i) => {
+    if (r.some((c) => TOTAL_LABEL.test((c ?? "").trim()))) out.push(i + 1);
+  });
+  return out;
+}
+
+export function totalsNote(rows: number[]): string {
+  if (rows.length === 0) return "";
+  const shown = rows.slice(0, 5).join(", ") + (rows.length > 5 ? ", ..." : "");
+  return `${rows.length === 1 ? "Row" : "Rows"} ${shown} ${rows.length === 1 ? "looks like a totals row" : "look like totals rows"} (a cell says Total). A sum or count over the whole file includes ${rows.length === 1 ? "it" : "them"}, so totals would be counted twice. Leave ${rows.length === 1 ? "it" : "them"} out with a where condition, or remove ${rows.length === 1 ? "it" : "them"} from a copy.`;
+}
+
+/** Excel rows holding a formula that adds up other rows (=SUM, =SUBTOTAL). */
+export function excelTotalFormulaRows(XLSX: typeof XLSXModule, sheet: XLSXModule.WorkSheet): number[] {
+  const rows = new Set<number>();
+  for (const [ref, cell] of Object.entries(sheet)) {
+    if (ref.startsWith("!") || !cell || typeof cell.f !== "string") continue;
+    if (/\b(SUM|SUBTOTAL|AGGREGATE)\s*\(/i.test(cell.f)) rows.add(XLSX.utils.decode_cell(ref).r);
+  }
+  return [...rows].sort((a, b) => a - b);
+}
+
+export function excelTotalFormulaNote(sheetRows: number[]): string {
+  if (sheetRows.length === 0) return "";
+  // Sheet row r (0-based, header on row 0) is data row r.
+  const shown = sheetRows.slice(0, 5).map((r) => r).join(", ") + (sheetRows.length > 5 ? ", ..." : "");
+  return `Data ${sheetRows.length === 1 ? "row" : "rows"} ${shown} ${sheetRows.length === 1 ? "holds" : "hold"} an Excel formula that adds up other rows (=SUM or =SUBTOTAL). A sum over the file would count those rows twice.`;
+}
+
 export const NOT_XLSX = "is not a readable Excel file (an .xlsx file is a zip, and this one isn't). Save it again from Excel, or as a CSV.";
 export const EMPTY_FILE = "That file is empty: it has no header and no rows.";
 
