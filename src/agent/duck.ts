@@ -8,10 +8,11 @@ import {
 } from "./count";
 import { checkerFor } from "./formats";
 import {
-  checkWarnings, decimalsOf, matchNotes, normaliseKey, pct, roundHalfUp, sidesRead, sumFigures, toMicros, validateChecks,
+  checkWarnings, currencyOf, decimalsOf, matchNotes, mixedCurrencyWarning, normaliseKey, pct, roundHalfUp, sidesRead, sumFigures, toMicros, validateChecks,
   type MatchCheck, type MatchCheckResult, type MatchResult,
 } from "./match";
-import { readTableSync, tableKind } from "./read";
+import { csvBytesKind, readTableSync, tableKind } from "./read";
+import { EMPTY_FILE } from "../lib/parse";
 import { planValues, showValue, WITHHELD } from "./profile";
 import type { ColumnValues, FormatCount, ProfileResult, Rules, ValuesRequest } from "./types";
 
@@ -102,6 +103,7 @@ function registerChecks(duck: Duck, conn: Conn): void {
   fn("sift_day", [VARCHAR], INTEGER, (v: string) => cellToDay(v) ?? null);
   fn("sift_bad_date", [VARCHAR], BOOLEAN, (v: string) => cellToDay(v) === undefined);
   fn("sift_micros", [VARCHAR], BIGINT, (v: string) => toMicros(v));
+  fn("sift_currency", [VARCHAR], VARCHAR, (v: string) => (toMicros(v) === null ? null : currencyOf(v)));
   fn("sift_decimals", [VARCHAR], INTEGER, (v: string) => (toMicros(v) === null ? null : decimalsOf(v)));
   fn("sift_num", [VARCHAR], DOUBLE, (v: string) => {
     if (v.trim() === "") return null;
@@ -204,6 +206,11 @@ class Session {
       const kind = tableKind(src.path);
       if (kind === "parquet") return this.materialise(`SELECT * FROM read_parquet(${lit(src.path)})`, label, true);
       if (kind === "csv") {
+        const bytes = csvBytesKind(src.path);
+        if (bytes === "empty") throw new Error(`${src.path}: ${EMPTY_FILE}`);
+        // DuckDB reads CSV as UTF-8. A Windows-1252 file is read the way the
+        // in-memory engine reads it, so accents come through, not as \uFFFD.
+        if (bytes === "other") return this.fromDataset(readTableSync(src.path), label);
         return this.materialise(
           `SELECT * FROM read_csv(${lit(src.path)}, header = true, all_varchar = true, null_padding = true, strict_mode = false, skip = 0)`,
           label, true,
@@ -483,16 +490,17 @@ export async function duckCount(src: Source, rules: Rules = {}, request: CountRe
       const tree = request.where ? compile(request.where) : "true";
       const p = request.sum !== undefined ? `sift_micros(${col(request.sum)})` : "NULL::BIGINT";
       const d = request.sum !== undefined ? `sift_decimals(${col(request.sum)})` : "NULL::INTEGER";
-      const [[count, micros, values, decimals]] = await s.run(
-        `SELECT count(*), CAST(coalesce(sum(p), 0) AS VARCHAR), count(p), max(d) FROM (SELECT ${p} AS p, ${d} AS d FROM ${t.name} WHERE ${tree})`,
+      const cur = request.sum !== undefined ? `sift_currency(${col(request.sum)})` : "NULL::VARCHAR";
+      const [[count, micros, values, decimals, curs]] = await s.run(
+        `SELECT count(*), CAST(coalesce(sum(p), 0) AS VARCHAR), count(p), max(d), string_agg(DISTINCT c, '') FROM (SELECT ${p} AS p, ${d} AS d, ${cur} AS c FROM ${t.name} WHERE ${tree})`,
       );
-      const badDates: Array<[string, number]> = [];
+      const badDates: Array<[string, number, number]> = [];
       for (const f of request.where ? conditionDates(request.where) : []) {
-        const [[bad]] = await s.run(`SELECT count_if(sift_bad_date(${col(f)})) FROM ${t.name}`);
-        badDates.push([f, n(bad)]);
+        const [[bad, blank]] = await s.run(`SELECT count_if(sift_bad_date(${col(f)})), count_if(sift_day(${col(f)}) IS NULL AND NOT sift_bad_date(${col(f)})) FROM ${t.name}`);
+        badDates.push([f, n(bad), n(blank)]);
       }
       const sum = request.sum !== undefined
-        ? { micros: BigInt(String(micros)), values: n(values), skipped: n(count) - n(values), decimals: n(decimals) }
+        ? { micros: BigInt(String(micros)), values: n(values), skipped: n(count) - n(values), decimals: n(decimals), currencies: new Set(String(curs ?? "").split("").filter(Boolean)) }
         : null;
       result.where = whereResult(request, asOf, n(count), t.rows, sum, badDates);
     }
@@ -620,16 +628,17 @@ export async function duckMatch(request: DuckMatchRequest, rules: Rules = {}): P
       const tree = compile(check.where);
       const sumCol = check.sum ? `s.${field(check.sum).col}` : null;
       const dayCols = check.days ? check.days.map((d) => `s.${field(d).col}`) : null;
-      const [[count, micros, values, decimals, gaps, gapSum, gapMin, gapMax, gapMedian, negative, customers]] = await s.run(`
+      const [[count, micros, values, decimals, curs, gaps, gapSum, gapMin, gapMax, gapMedian, negative, customers]] = await s.run(`
         WITH g AS (
           SELECT s.__rid, ${leaves.map((l, i) => `${l} AS l${i}`).join(", ")}
           FROM ${S} s LEFT JOIN ${O} o ON s.__k = o.__k
           GROUP BY s.__rid
         ), hit AS (SELECT __rid FROM g WHERE ${tree})
-        SELECT count(*), CAST(coalesce(sum(p), 0) AS VARCHAR), count(p), max(d), count(gap), sum(gap), min(gap), max(gap), quantile_cont(gap, 0.5), count_if(gap < 0), count(DISTINCT k)
+        SELECT count(*), CAST(coalesce(sum(p), 0) AS VARCHAR), count(p), max(d), string_agg(DISTINCT c, ''), count(gap), sum(gap), min(gap), max(gap), quantile_cont(gap, 0.5), count_if(gap < 0), count(DISTINCT k)
         FROM (
           SELECT s.__k AS k, ${sumCol ? `sift_micros(${sumCol})` : "NULL::BIGINT"} AS p,
                  ${sumCol ? `sift_decimals(${sumCol})` : "NULL::INTEGER"} AS d,
+                 ${sumCol ? `sift_currency(${sumCol})` : "NULL::VARCHAR"} AS c,
                  ${dayCols ? `sift_day(${dayCols[1]}) - sift_day(${dayCols[0]})` : "NULL::INTEGER"} AS gap
           FROM hit JOIN ${S} s USING (__rid)
         )`);
@@ -658,6 +667,8 @@ export async function duckMatch(request: DuckMatchRequest, rules: Rules = {}): P
         const k = n(values);
         const skipped = n(count) - k;
         result.sum = { field: check.sum, ...sumFigures(BigInt(String(micros)), k, n(decimals)), values: k, skipped };
+        const currencies = String(curs ?? "").split("").filter(Boolean);
+        if (currencies.length > 1) warnings.push(mixedCurrencyWarning(check.sum, currencies));
         if (skipped > 0) {
           warnings.push(`${skipped} value(s) in ${check.sum} were blank or not numbers, so they were left out of the sum and average.`);
         }

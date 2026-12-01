@@ -1,7 +1,7 @@
-import { readFileSync } from "node:fs";
+import { readFileSync, openSync, readSync, closeSync } from "node:fs";
 import { extname } from "node:path";
 import * as XLSX from "xlsx";
-import { EMPTY_FILE, NOT_XLSX, excelDatesAsIso, isZip, normalizeMatrix, parseCsvText } from "../lib/parse";
+import { EMPTY_FILE, decodeBytes, NOT_XLSX, excelCellsAsStored, isZip, normalizeMatrix, parseCsvText } from "../lib/parse";
 import type { Dataset } from "../lib/types";
 
 // Read a CSV from disk into the same Dataset shape the site uses, through the
@@ -11,7 +11,7 @@ import type { Dataset } from "../lib/types";
 export function readCsvFile(path: string): Dataset {
   let text: string;
   try {
-    text = readFileSync(path, "utf8");
+    text = decodeBytes(readFileSync(path)).text;
   } catch {
     throw new Error(`Could not read the file at ${path}.`);
   }
@@ -129,13 +129,43 @@ function readJsonLines(path: string): Dataset {
   return datasetFromRecords(records, path);
 }
 
+/** What a CSV's bytes hold, read in 1 MB chunks so a large file isn't loaded
+ * whole: empty (nothing but spaces), valid UTF-8, or not UTF-8. */
+export function csvBytesKind(path: string): "empty" | "utf-8" | "other" {
+  const fd = openSync(path, "r");
+  try {
+    const decoder = new TextDecoder("utf-8", { fatal: true });
+    const buf = Buffer.alloc(1 << 20);
+    let blank = true;
+    for (;;) {
+      const n = readSync(fd, buf, 0, buf.length, null);
+      if (n === 0) break;
+      let text: string;
+      try {
+        text = decoder.decode(buf.subarray(0, n), { stream: true });
+      } catch {
+        return "other";
+      }
+      if (blank && text.replace(/^\uFEFF/, "").trim() !== "") blank = false;
+    }
+    try {
+      decoder.decode();
+    } catch {
+      return "other";
+    }
+    return blank ? "empty" : "utf-8";
+  } finally {
+    closeSync(fd);
+  }
+}
+
 function readExcel(path: string): Dataset {
   const bytes = readBytes(path);
   if (path.toLowerCase().endsWith(".xlsx") && !isZip(bytes)) throw new Error(`${path} ${NOT_XLSX}`);
   const book = XLSX.read(bytes, { type: "buffer", cellNF: true });
   const sheet = book.Sheets[book.SheetNames[0]];
   if (!sheet) throw new Error(`${path} has no sheets.`);
-  excelDatesAsIso(XLSX, sheet);
+  excelCellsAsStored(XLSX, sheet);
   const matrix = XLSX.utils.sheet_to_json<unknown[]>(sheet, { header: 1, raw: false, defval: "" });
   return normalizeMatrix(matrix);
 }

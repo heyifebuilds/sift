@@ -130,7 +130,10 @@ describe("where on awkward values", () => {
   it("an unreadable date is not met, and is reported", async () => {
     const w = await both(SMALL, { where: { field: "when", op: "within_days", value: 7 }, asOf: "2026-11-01" }, {});
     expect(w.count).toBe(1);
-    expect(w.warnings).toEqual(["when: 1 value(s) are not readable dates, so a date condition on them counts as not met."]);
+    expect(w.warnings).toEqual([
+      "when: 1 value(s) are not readable dates, so a date condition on them counts as not met.",
+      'when: 1 value(s) are blank. A blank date never meets a date condition, so those rows are not in this count. To count them too, add { "field": "when", "op": "blank" } inside an "any".',
+    ]);
   });
 
   it("all and not_blank combine", async () => {

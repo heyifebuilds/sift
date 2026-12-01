@@ -4,7 +4,7 @@ import {
   cellToDay, dateFields, evaluate, makeContext, prefixFields, usesDates, validateSingleCondition,
   type Condition, type RowView,
 } from "./conditions";
-import { ExactSum, pct, sumFigures, type SumResult } from "./match";
+import { ExactSum, mixedCurrencyWarning, pct, sumFigures, type SumResult } from "./match";
 import { columnIndex, columnValues, readTable, readTableSync, requireColumn } from "./read";
 import type { Rules } from "./types";
 
@@ -209,13 +209,18 @@ export function whereResult(
   asOf: string | null,
   count: number,
   of: number,
-  sum: { micros: bigint; values: number; skipped: number; decimals: number } | null,
-  badDates: Array<[string, number]>,
+  sum: { micros: bigint; values: number; skipped: number; decimals: number; currencies: Set<string> } | null,
+  badDates: Array<[string, number, number?]>,
 ): WhereResult {
   const share = of === 0 ? 0 : count / of;
   const warnings = badDates
     .filter(([, n]) => n > 0)
     .map(([field, n]) => `${field}: ${n} value(s) are not readable dates, so a date condition on them counts as not met.`);
+  for (const [field, , blank] of badDates) {
+    if (blank) {
+      warnings.push(`${field}: ${blank} value(s) are blank. A blank date never meets a date condition, so those rows are not in this count. To count them too, add { "field": "${field}", "op": "blank" } inside an "any".`);
+    }
+  }
   const out: WhereResult = {
     condition: request.where ?? null,
     count,
@@ -235,6 +240,7 @@ export function whereResult(
     if (sum.skipped > 0) {
       warnings.push(`${sum.skipped} value(s) in ${request.sum} were blank or not numbers, so they were left out of the sum and average.`);
     }
+    if (sum.currencies.size > 1) warnings.push(mixedCurrencyWarning(request.sum!, sum.currencies));
   }
   return out;
 }
@@ -260,9 +266,9 @@ function countWhere(ds: Dataset, request: CountRequest, rules: Rules): WhereResu
   // Unreadable dates are counted over the whole column, not only the rows the
   // condition reached, so the warning doesn't depend on how the condition is
   // written.
-  const badDates = (request.where ? dateFields(request.where) : []).map((f): [string, number] => [
-    f,
-    columnValues(ds, columnIndex(ds, f)).filter((v) => cellToDay(v) === undefined).length,
-  ]);
+  const badDates = (request.where ? dateFields(request.where) : []).map((f): [string, number, number] => {
+    const days = columnValues(ds, columnIndex(ds, f)).map(cellToDay);
+    return [f, days.filter((d) => d === undefined).length, days.filter((d) => d === null).length];
+  });
   return whereResult(request, asOf, count, ds.rows.length, sumCol === -1 ? null : acc, badDates);
 }
