@@ -111,10 +111,10 @@ describe("with the agreed mapping", () => {
     expect(r.readiness.fromTemplateData).toBe(true);
     expect(r.readiness.issues.map((i) => [i.target, i.kind, i.rows, i.blocker, i.sourceColumn])).toEqual([
       ["Lead Guest Name", "required", 1, true, "Guest"],
+      ["Arrival Date", "ambiguous_date", 1, false, "Check-in"],
       ["Nights", "type", 1, false, "No. of nights"],
       ["Room Type", "enum", 1, false, "Room"],
       ["Nightly Rate", "type", 1, false, "Price per night"],
-      ["Arrival Date", "ambiguous_date", 1, false, "Check-in"],
     ]);
     expect(r.readiness.issues.find((i) => i.kind === "enum")!.suggestion).toMatch(/map_values/);
     expect(r.readiness.issues.find((i) => i.kind === "ambiguous_date")!.suggestion).toMatch(/date_format/);

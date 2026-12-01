@@ -95,7 +95,7 @@ function matchesType(v: string, t: InferredType | "any"): boolean {
 
 export type ReadinessIssue = {
   targetName: string;
-  kind: "required" | "type" | "enum" | "duplicate" | "spacing";
+  kind: "required" | "type" | "enum" | "duplicate" | "spacing" | "ambiguous_date";
   count: number;
   detail: string;
   blocker: boolean;
@@ -114,45 +114,47 @@ export type ReadinessResult = {
   fromData: boolean; // were the rules learned from real target data?
 };
 
-// Match each out-of-set value to the closest allowed value (Dice bigram
-// similarity), but only when the match is confident, so "cust" -> "Customer"
-// happens automatically while a genuinely new value is left for manual review.
-function diceSim(a: string, b: string): number {
-  const bigrams = (s: string) => {
-    const t = s.toLowerCase().trim();
-    const g: string[] = [];
-    for (let i = 0; i < t.length - 1; i++) g.push(t.slice(i, i + 2));
-    return g;
-  };
-  const A = bigrams(a);
-  const B = bigrams(b);
-  if (A.length === 0 || B.length === 0) return a.toLowerCase().trim() === b.toLowerCase().trim() ? 1 : 0;
-  const counts = new Map<string, number>();
-  for (const g of B) counts.set(g, (counts.get(g) ?? 0) + 1);
-  let inter = 0;
-  for (const g of A) {
-    const c = counts.get(g) ?? 0;
-    if (c > 0) {
-      inter++;
-      counts.set(g, c - 1);
+// Map an out-of-set value to an allowed value only when there is no real doubt:
+// the same text apart from case, spaces and punctuation ("customer " ->
+// "Customer"), a clear abbreviation ("cust" -> "Customer", one allowed value
+// starts with it), or a one-letter typo in a word of 5+ letters ("Actve" ->
+// "Active"). Anything looser can flip a meaning ("Unsubscribed" is not
+// "Subscriber", "Former customer" is not "Customer"), so it is left for the
+// person to map by hand.
+const squash = (v: string) => v.toLowerCase().replace(/[^\p{L}\p{N}]+/gu, "");
+
+function oneEditApart(a: string, b: string): boolean {
+  if (a === b || Math.abs(a.length - b.length) > 1) return false;
+  let i = 0;
+  let j = 0;
+  let edits = 0;
+  while (i < a.length && j < b.length) {
+    if (a[i] === b[j]) {
+      i++;
+      j++;
+      continue;
+    }
+    if (++edits > 1) return false;
+    if (a.length > b.length) i++;
+    else if (b.length > a.length) j++;
+    else {
+      i++;
+      j++;
     }
   }
-  return (2 * inter) / (A.length + B.length);
+  return edits + (a.length - i) + (b.length - j) <= 1;
 }
 
 export function buildEnumFixMapping(offending: string[], allowed: string[]): Record<string, string> {
   const map: Record<string, string> = {};
   for (const v of offending) {
-    let best = "";
-    let bestScore = 0;
-    for (const a of allowed) {
-      const s = diceSim(v, a);
-      if (s > bestScore) {
-        bestScore = s;
-        best = a;
-      }
-    }
-    if (best && best !== v && bestScore >= 0.34) map[v] = best;
+    const k = squash(v);
+    if (k === "") continue;
+    const same = allowed.filter((a) => squash(a) === k);
+    const prefix = k.length >= 3 ? allowed.filter((a) => squash(a).startsWith(k)) : [];
+    const typo = k.length >= 5 ? allowed.filter((a) => oneEditApart(squash(a), k)) : [];
+    const pick = same.length === 1 ? same : prefix.length === 1 ? prefix : typo.length === 1 ? typo : [];
+    if (pick.length === 1 && pick[0] !== v) map[v] = pick[0];
   }
   return map;
 }
@@ -225,6 +227,24 @@ export function checkReadiness(
           count: blanks,
           detail: `has ${blanks.toLocaleString()} blank ${blanks === 1 ? "row" : "rows"} in a required field`,
           blocker: true,
+        });
+      }
+    }
+
+    // 03/04/2026 reads as a date either way, so the type check passes it. It
+    // could be 3 April or 4 March, and the import will pick one: say so.
+    if (tc.expectedType === "date") {
+      const amb = values.filter((v) => {
+        const m = v.trim().match(/^(\d{1,2})[/\-.](\d{1,2})[/\-.](\d{2,4})$/);
+        return m !== null && Number(m[1]) <= 12 && Number(m[2]) <= 12 && Number(m[1]) !== Number(m[2]);
+      }).length;
+      if (amb > 0) {
+        issues.push({
+          targetName: tc.name,
+          kind: "ambiguous_date",
+          count: amb,
+          detail: `has ${amb} ${amb === 1 ? "date" : "dates"} that could be day first or month first`,
+          blocker: false,
         });
       }
     }

@@ -60,3 +60,24 @@ describe("Excel date cells in the browser cleaner", () => {
     expect(() => readTableSync(j)).toThrow(/not a readable Excel file/);
   });
 });
+
+describe("notes the cleaner shows when it loads a file", () => {
+  it("a workbook with a cover sheet says the data sheet was not read", async () => {
+    const { parseFile } = await import("../lib/parse");
+    const wb = XLSX.utils.book_new();
+    XLSX.utils.book_append_sheet(wb, XLSX.utils.aoa_to_sheet([["Report", "Q3"]]), "Cover");
+    XLSX.utils.book_append_sheet(wb, XLSX.utils.aoa_to_sheet([["id", "amount"], ["A", 1]]), "Ledger");
+    const out = await parseFile(new File([XLSX.write(wb, { type: "buffer", bookType: "xlsx" })], "book.xlsx"));
+    expect(out.ok && out.note).toMatch(/2 sheets\. Sift read only the first, “Cover”\. The others \(“Ledger”\)/);
+  });
+  it("two columns called Email are named", async () => {
+    const { parseFile } = await import("../lib/parse");
+    const out = await parseFile(new File(["Email,email,Phone\na@x.com,b@x.com,1\n"], "dup.csv"));
+    expect(out.ok && out.note).toMatch(/More than one column is called “Email”/);
+  });
+  it("a normal file has no note", async () => {
+    const { parseFile } = await import("../lib/parse");
+    const out = await parseFile(new File(["Email,Phone\na@x.com,1\n"], "ok.csv"));
+    expect(out.ok && out.note).toBeFalsy();
+  });
+});

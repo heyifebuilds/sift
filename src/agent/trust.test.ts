@@ -62,8 +62,8 @@ describe("Excel number cells are the stored value, not the display", () => {
   XLSX.utils.book_append_sheet(wb, ws, "Sheet1");
   const path = tmp("costs.xlsx", XLSX.write(wb, { type: "buffer", bookType: "xlsx" }));
 
-  it("reads 12.345, 1234.5, -3.005", () => {
-    expect(readTableSync(path).rows.map((r) => r[1])).toEqual(["12.345", "1234.5", "-3.005"]);
+  it("reads 12.345, £1,234.50 (shown in full, nothing lost), -3.005", () => {
+    expect(readTableSync(path).rows.map((r) => r[1])).toEqual(["12.345", "£1,234.50", "-3.005"]);
   });
   it("sums to 1243.84 on both engines", async () => {
     expect((await bothCount(path, { sum: "cost" })).sum).toMatchObject({ total: 1243.84, values: 3 });
@@ -200,5 +200,41 @@ describe("round 3: dates that could be day first or month first", () => {
   it("ISO dates: no warning", async () => {
     const q = tmp("iso.csv", "id,d\n1,2026-10-03\n2,2026-10-25\n");
     expect((await bothCount(q, { where: { field: "d", op: "within_days", value: 30 }, asOf: "2026-11-01" })).warnings).toEqual([]);
+  });
+});
+
+describe("round 4: Excel IDs with leading zeros and error cells", () => {
+  // A2 = 417 shown as 000417; A3 = 1234.5 shown as £1,234.50; A4 = 12.345
+  // shown as 12.35 (rounds, so the stored value is used); A5 = #DIV/0!.
+  const ws = XLSX.utils.aoa_to_sheet([["v"], [417], [1234.5], [12.345], [0]]);
+  ws.A2.z = "000000";
+  ws.A3.z = '"£"#,##0.00';
+  ws.A4.z = "0.00";
+  ws.A5 = { t: "e", v: 0x07, w: "#DIV/0!" };
+  const wb = XLSX.utils.book_new();
+  XLSX.utils.book_append_sheet(wb, ws, "Sheet1");
+  const path = tmp("ids.xlsx", XLSX.write(wb, { type: "buffer", bookType: "xlsx" }));
+  it("keeps 000417 and £1,234.50, reads 12.345 in full, keeps #DIV/0!", () => {
+    expect(readTableSync(path).rows.map((r) => r[0])).toEqual(["000417", "£1,234.50", "12.345", "#DIV/0!"]);
+  });
+});
+
+describe("round 4: the agent profile says how a file was read", () => {
+  it("other sheets, Windows-1252 and duplicate headers, on both engines", async () => {
+    const { profileFile } = await import("./profile");
+    const { duckProfile } = await import("./duck");
+    const wb = XLSX.utils.book_new();
+    XLSX.utils.book_append_sheet(wb, XLSX.utils.aoa_to_sheet([["id", "id"], ["A", "B"]]), "Data");
+    XLSX.utils.book_append_sheet(wb, XLSX.utils.aoa_to_sheet([["x"]]), "Notes");
+    const xl = tmp("two.xlsx", XLSX.write(wb, { type: "buffer", bookType: "xlsx" }));
+    const mem = profileFile(xl);
+    expect(mem.notes).toEqual([
+      'This workbook has 2 sheets. Sift read only the first, "Data". Not read: "Notes".',
+      "More than one column is called “id”. Fixes, mapping and counts can mix them up, so rename one in the source file before you rely on the result.",
+    ]);
+    expect((await duckProfile({ type: "file", path: xl })).notes).toEqual(mem.notes);
+    const latin = tmp("l.csv", Buffer.from("Nom\nZoë\n", "latin1"));
+    expect(profileFile(latin).notes?.[0]).toMatch(/Windows-1252/);
+    expect((await duckProfile({ type: "file", path: latin })).notes?.[0]).toMatch(/Windows-1252/);
   });
 });

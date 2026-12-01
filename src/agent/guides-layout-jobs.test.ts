@@ -64,9 +64,9 @@ describe("guide: get a bank export into Xero's statement import layout", () => {
     expect(r.readiness).toMatchObject({ ready: false, fromTemplateData: true, blockers: 2, warnings: 2 });
     expect(r.readiness.issues.map((i) => [i.target, i.kind, i.rows, i.blocker, i.sourceColumn])).toEqual([
       ["Date", "required", 1, true, "Date"],
+      ["Date", "ambiguous_date", 1, false, "Date"],
       ["Amount", "required", 1, true, "Amount"],
       ["Amount", "type", 2, false, "Amount"],
-      ["Date", "ambiguous_date", 1, false, "Date"],
     ]);
     expect(readFileSync(r.outputPath!, "utf8").split("\n")[0]).toBe("Date,Amount,Payee,Description,Reference");
   });

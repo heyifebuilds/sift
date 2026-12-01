@@ -60,3 +60,20 @@ describe("email columns: repeats and stray spaces are warnings", () => {
     expect(r.issues).toContainEqual(expect.objectContaining({ kind: "spacing", count: 1 }));
   });
 });
+
+describe("auto-map only maps what can't be doubted", () => {
+  const allowed = ["Lead", "Customer", "Subscriber", "Active"];
+  it("never flips a meaning", async () => {
+    const { buildEnumFixMapping } = await import("./readiness");
+    expect(buildEnumFixMapping(["Unsubscribed", "Former customer", "Not a lead", "Prospect"], allowed)).toEqual({});
+  });
+  it("case and spacing, an abbreviation, a one-letter typo", async () => {
+    const { buildEnumFixMapping } = await import("./readiness");
+    expect(buildEnumFixMapping(["customer ", "cust", "Actve", "SUBSCRIBER"], allowed)).toEqual({
+      "customer ": "Customer",
+      cust: "Customer",
+      Actve: "Active",
+      SUBSCRIBER: "Subscriber",
+    });
+  });
+});
