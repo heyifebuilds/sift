@@ -78,7 +78,19 @@ export function isZip(bytes: Uint8Array): boolean {
  * Windows-1252, which is what Excel on Windows writes for "CSV" and which
  * covers Latin-1. Decoding non-UTF-8 bytes as UTF-8 would silently turn every
  * accent into a replacement character. */
-export function decodeBytes(bytes: Uint8Array): { text: string; encoding: "utf-8" | "windows-1252" } {
+export function decodeBytes(bytes: Uint8Array): { text: string; encoding: "utf-8" | "windows-1252" | "utf-16" } {
+  // "Unicode text" from Excel is UTF-16 with a byte-order mark.
+  if (bytes.length >= 2 && bytes[0] === 0xff && bytes[1] === 0xfe) {
+    return { text: new TextDecoder("utf-16le").decode(bytes), encoding: "utf-16" };
+  }
+  if (bytes.length >= 2 && bytes[0] === 0xfe && bytes[1] === 0xff) {
+    const swapped = new Uint8Array(bytes.length - (bytes.length % 2));
+    for (let i = 0; i + 1 < bytes.length; i += 2) {
+      swapped[i] = bytes[i + 1];
+      swapped[i + 1] = bytes[i];
+    }
+    return { text: new TextDecoder("utf-16le").decode(swapped), encoding: "utf-16" };
+  }
   try {
     return { text: new TextDecoder("utf-8", { fatal: true }).decode(bytes), encoding: "utf-8" };
   } catch {
@@ -193,14 +205,31 @@ export type CsvParse = { data: string[][]; delimiter: string; errors: Papa.Parse
 
 /** Parse CSV text with separator detection, shared by the site and the agent
  * tool so both read a file into the same columns. */
-export function parseCsvText(text: string): CsvParse {
+export function parseCsvText(text: string, delimiter?: string): CsvParse {
+  if (delimiter) {
+    const forced = Papa.parse<string[]>(text, { skipEmptyLines: false, delimiter });
+    return { data: forced.data as string[][], delimiter, errors: forced.errors };
+  }
   let result = Papa.parse<string[]>(text, { skipEmptyLines: false, delimitersToGuess: GUESS });
-  const width = (result.data as string[][]).reduce((w, r) => Math.max(w, r.length), 0);
-  if (width <= 1) {
+  const rows = (result.data as string[][]).filter((r) => !(r.length === 1 && r[0] === ""));
+  const width = rows.reduce((w, r) => Math.max(w, r.length), 0);
+  // Papa's guess can pick a separator that only appears inside quoted cells
+  // (commas in "Smith, Jo" in a semicolon file), giving ragged rows. When rows
+  // disagree with the header, a separator that splits every line the same
+  // way, ignoring quoted text, wins.
+  const ragged = rows.length > 1 && rows.filter((r) => r.length !== rows[0].length).length / rows.length > 0.1;
+  if (width <= 1 || ragged) {
     const d = consistentDelimiter(text);
-    if (d) result = Papa.parse<string[]>(text, { skipEmptyLines: false, delimiter: d });
+    if (d && d !== result.meta.delimiter) result = Papa.parse<string[]>(text, { skipEmptyLines: false, delimiter: d });
   }
   return { data: result.data as string[][], delimiter: result.meta.delimiter, errors: result.errors };
+}
+
+/** Line endings as plain \n. A file mixing \r\n and \n (pasted together
+ * from two exports) otherwise reads as half its rows. Only for reading; fixes
+ * edit the original bytes. */
+export function oneLineEnding(text: string): string {
+  return text.replace(/\r\n?/g, "\n");
 }
 
 export async function parseFile(file: File): Promise<ParseOutcome> {
@@ -234,9 +263,11 @@ export async function parseFile(file: File): Promise<ParseOutcome> {
     }
 
     // CSV / TSV
-    const { text, encoding } = decodeBytes(new Uint8Array(await file.arrayBuffer()));
+    const decoded = decodeBytes(new Uint8Array(await file.arrayBuffer()));
+    const text = oneLineEnding(decoded.text.replace(/^\uFEFF/, ""));
+    const encoding = decoded.encoding;
     if (text.replace(/^\uFEFF/, "").trim() === "") return { ok: false, error: EMPTY_FILE };
-    const result = parseCsvText(text);
+    const result = parseCsvText(text, name.endsWith(".tsv") ? "\t" : undefined);
     if (result.errors.length > 0) {
       // PapaParse recovers from most issues; surface only if nothing parsed.
       if (!result.data || result.data.length === 0) {
@@ -244,7 +275,10 @@ export async function parseFile(file: File): Promise<ParseOutcome> {
       }
     }
     const dataset = normalizeMatrix(result.data as unknown[][]);
-    const notes = [encoding === "utf-8" ? "" : WINDOWS_1252_NOTE, duplicateHeaderNote(dataset.columns)].filter(Boolean);
+    const notes = [
+      encoding === "windows-1252" ? WINDOWS_1252_NOTE : encoding === "utf-16" ? "This file is UTF-16 (Excel's \"Unicode text\"). Sift read it as that. Exports are UTF-8." : "",
+      duplicateHeaderNote(dataset.columns),
+    ].filter(Boolean);
     return notes.length ? { ok: true, dataset, note: notes.join(" ") } : { ok: true, dataset };
   } catch (e) {
     return { ok: false, error: e instanceof Error ? e.message : "Could not read that file." };

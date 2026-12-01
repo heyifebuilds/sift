@@ -2,7 +2,8 @@ import { isBlank } from "../lib/normalize";
 import type { Dataset } from "../lib/types";
 import {
   cellToDay, dateFields, evaluate, makeContext, prefixFields, usesDates, validateSingleCondition,
-  type Condition, type RowView, dateOrderCounts, dateWarnings, testsBlank, type DateOrderCounts } from "./conditions";
+  type Condition, type RowView, dateOrderCounts, dateWarnings, numberFields, numberWarnings, testsBlank, type DateOrderCounts } from "./conditions";
+import { cellNumber } from "../lib/numbers";
 import { ExactSum, mixedCurrencyWarning, pct, sumFigures, sumWarnings, type SumResult } from "./match";
 import { columnIndex, columnValues, readTable, readTableSync, requireColumn } from "./read";
 import type { Rules } from "./types";
@@ -85,7 +86,8 @@ export type CountResult = {
 export const MAX_INVALID_VALUES = 10;
 
 export function applyNormalise(v: string, steps: Normalise[]): string {
-  let out = v;
+  // é typed as one character or as e plus an accent is the same letter.
+  let out = steps.length ? v.normalize("NFC") : v;
   for (const s of steps) {
     if (s === "trim") out = out.replace(/\s+/g, " ").trim();
     else if (s === "lowercase") out = out.toLowerCase();
@@ -210,10 +212,12 @@ export function whereResult(
   of: number,
   sum: { units: bigint; values: number; skipped: number; decimals: number; currencies: Set<string> } | null,
   badDates: Array<[string, number, number?, DateOrderCounts?]>,
+  badNumbers: Array<[string, number]> = [],
 ): WhereResult {
   const share = of === 0 ? 0 : count / of;
   const warnings = badDates.flatMap(([field, bad, blank, order]) =>
     dateWarnings(field, bad, request.where && testsBlank(request.where, field) ? 0 : blank ?? 0, order));
+  for (const [field, bad] of badNumbers) warnings.push(...numberWarnings(field, bad));
   const out: WhereResult = {
     condition: request.where ?? null,
     count,
@@ -261,5 +265,9 @@ function countWhere(ds: Dataset, request: CountRequest, rules: Rules): WhereResu
     const days = values.map(cellToDay);
     return [f, days.filter((d) => d === undefined).length, days.filter((d) => d === null).length, dateOrderCounts(values)];
   });
-  return whereResult(request, asOf, count, ds.rows.length, sumCol === -1 ? null : acc, badDates);
+  const badNumbers = (request.where ? numberFields(request.where) : []).map((f): [string, number] => [
+    f,
+    columnValues(ds, columnIndex(ds, f)).filter((v) => !isBlank(v) && cellNumber(v) === null).length,
+  ]);
+  return whereResult(request, asOf, count, ds.rows.length, sumCol === -1 ? null : acc, badDates, badNumbers);
 }

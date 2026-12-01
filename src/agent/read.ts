@@ -1,7 +1,7 @@
 import { readFileSync, openSync, readSync, closeSync } from "node:fs";
 import { extname } from "node:path";
 import * as XLSX from "xlsx";
-import { EMPTY_FILE, decodeBytes, pickSheet, sheetNote, NOT_XLSX, excelCellsAsStored, isZip, normalizeMatrix, parseCsvText } from "../lib/parse";
+import { EMPTY_FILE, decodeBytes, oneLineEnding, pickSheet, sheetNote, NOT_XLSX, excelCellsAsStored, isZip, normalizeMatrix, parseCsvText } from "../lib/parse";
 import type { Dataset } from "../lib/types";
 
 // Read a CSV from disk into the same Dataset shape the site uses, through the
@@ -20,12 +20,13 @@ export function readCsvFile(path: string): Dataset {
   }
   if (text.charCodeAt(0) === 0xfeff) text = text.slice(1); // strip a UTF-8 BOM
   if (text.trim() === "") throw new Error(`${path}: ${EMPTY_FILE}`);
-  const result = parseCsvText(text);
+  const result = parseCsvText(oneLineEnding(text), path.toLowerCase().endsWith(".tsv") ? "\t" : undefined);
   if ((!result.data || result.data.length === 0) && result.errors.length > 0) {
     throw new Error(`Could not parse ${path} as CSV: ${result.errors[0].message}`);
   }
   const ds = normalizeMatrix(result.data as unknown[][]);
-  if (encoding !== "utf-8") ds.notes = ["This file isn't UTF-8, so Sift read it as Windows-1252 (Excel's usual CSV on Windows). Fixes need UTF-8 and will refuse it."];
+  if (encoding === "windows-1252") ds.notes = ["This file isn't UTF-8, so Sift read it as Windows-1252 (Excel's usual CSV on Windows). Fixes need UTF-8 and will refuse it."];
+  if (encoding === "utf-16") ds.notes = ["This file is UTF-16 (Excel's \"Unicode text\"), and Sift read it as that. Fixes need UTF-8 and will refuse it."];
   return ds;
 }
 

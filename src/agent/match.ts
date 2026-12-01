@@ -1,7 +1,8 @@
 import { isBlank } from "../lib/normalize";
 import type { Dataset } from "../lib/types";
+import { cellNumber, numberParts } from "../lib/numbers";
 import {
-  cellToDay, dateFields, dateOrderCounts, dateWarnings, evaluate, testsBlank, makeContext, usesDates, validateCondition, validateDatePair,
+  cellToDay, dateFields, dateOrderCounts, dateWarnings, evaluate, numberFields, numberWarnings, testsBlank, makeContext, usesDates, validateCondition, validateDatePair,
   type Condition, type RowView, type Side,
 } from "./conditions";
 import { columnIndex, columnValues, readTable, readTableSync, requireColumn } from "./read";
@@ -145,7 +146,8 @@ export function checkWarnings(r: MatchCheckResult, otherFile: string): string[] 
 }
 
 export function normaliseKey(v: string, steps: Array<"trim" | "lowercase">): string {
-  let out = v;
+  // é typed as one character or as e plus an accent is the same letter.
+  let out = steps.length ? v.normalize("NFC") : v;
   for (const s of steps) out = s === "trim" ? out.trim() : out.toLowerCase();
   return out;
 }
@@ -192,21 +194,6 @@ export function toPence(raw: string): number | null {
  * no total loses digits. A value with more than 18 decimals is the only thing
  * ever rounded, and the result says so. */
 export const SUM_SCALE = 18;
-
-const NUMBER_CELL = /^(-)?[£$€]?(-)?(\d{1,3}(?:,\d{3})+|\d+)?(?:\.(\d+))?(?:[eE]([+-]?\d{1,4}))?$/;
-
-/** A number cell as its digits and a power of ten: "£1,200.50" is 120050
- * x 10^-2, "1e21" is 1 x 10^21. null when it isn't a number. */
-function numberParts(raw: string): { digits: bigint; exp: number } | null {
-  const m = raw.trim().match(NUMBER_CELL);
-  if (!m || (m[3] === undefined && m[4] === undefined) || (m[1] && m[2])) return null;
-  // An exponent is only read on a plain number, never on a currency amount.
-  if (m[5] !== undefined && /[£$€,]/.test(raw)) return null;
-  const frac = m[4] ?? "";
-  let digits = BigInt(((m[3] ?? "0").replace(/,/g, "")) + frac);
-  if (m[1] || m[2]) digits = -digits;
-  return { digits, exp: Number(m[5] ?? 0) - frac.length };
-}
 
 /** A value in units of 10^-18, or null when it isn't a number. Accepts
  * 1,200.50, £1,200.50, -12.5, 1e21, 2.5E-7. Past 18 decimals it is rounded
@@ -435,6 +422,12 @@ export function matchDatasets(leftDs: Dataset, rightDs: Dataset, request: MatchR
       const blank = testsBlank(check.where, f) ? 0 : days.filter((d) => d === null).length;
       return dateWarnings(f, days.filter((d) => d === undefined).length, blank, dateOrderCounts(values));
     });
+    for (const f of numberFields(check.where)) {
+      const [side, ...rest] = f.split(".");
+      const ds = side === "left" ? L.ds : R.ds;
+      const bad = columnValues(ds, columnIndex(ds, rest.join("."))).filter((v) => !isBlank(v) && cellNumber(v) === null).length;
+      warnings.push(...numberWarnings(f, bad));
+    }
     const otherSide: Side = check.rows === "left" ? "right" : "left";
     const otherSideRepeats = sidesRead(check.where).has(otherSide)
       ? [...self.byKey.keys()].filter((k) => (other.byKey.get(k)?.length ?? 0) > 1).length
