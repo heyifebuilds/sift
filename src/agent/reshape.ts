@@ -72,7 +72,7 @@ export type ReadinessSummary = {
   warnings: number;
   issues: Array<{
     target: string;
-    kind: "required" | "type" | "enum" | "duplicate" | "spacing" | "ambiguous_date";
+    kind: "required" | "type" | "enum" | "duplicate" | "spacing" | "ambiguous_date" | "unmapped_name";
     rows: number;
     detail: string;
     blocker: boolean;
@@ -236,7 +236,8 @@ function resolveMapping(mapping: unknown, targets: string[], ds: Dataset): Array
 
 // --- Readiness ----------------------------------------------------------------
 
-function suggestionFor(kind: "required" | "type" | "enum" | "duplicate" | "spacing" | "ambiguous_date", expected: string, hasSource: boolean): string | null {
+function suggestionFor(kind: "required" | "type" | "enum" | "duplicate" | "spacing" | "ambiguous_date" | "unmapped_name", expected: string, hasSource: boolean): string | null {
+  if (kind === "unmapped_name") return "split the full-name column into first and last name in a copy, then reshape with those mapped";
   if (kind === "ambiguous_date") return "date_format on the source column, with the order the person confirms (day_first or month_first)";
   if (kind === "spacing") return "trim on the source column";
   if (kind === "duplicate") return "mark_duplicates to see which rows repeat, or sift_prepare_import to hold repeats back; never delete without the person's say";

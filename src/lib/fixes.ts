@@ -321,7 +321,9 @@ export function suggestFixes(ds: Dataset, profiles: ColumnProfile[]): FixSuggest
         // it breaks acronyms and codes (NYC to Nyc, VIP to Vip, TBD to Tbd,
         // websites, notes), so there it's the person's call, never "safe". A
         // web address or code column is never title-cased at all.
-        const nameHeader = /name|first|last|surname|forename|given|contact|company|organi[sz]ation|employer|account/i.test(p.name);
+        // People's names only: a company's casing is its own (IBM, easyJet).
+        const nameHeader = /(^|[\s_-])(first|last|full|given|family|contact|customer|person|member|guest)?[\s_-]?name$|^name$|surname|forename/i.test(p.name) &&
+          !/company|organi[sz]ation|employer|account|product|business|brand|file/i.test(p.name);
         const webOrCode = /url|website|web\b|domain|link|code|sku|\bid\b/i.test(p.name) ||
           nonEmpty.filter((v) => /^[^\s]+\.[a-z]{2,}(\/\S*)?$/i.test(v.trim())).length / Math.max(1, nonEmpty.length) >= 0.5;
         if (caseAffected > 0 && !webOrCode) {
@@ -602,9 +604,12 @@ export function suggestFixes(ds: Dataset, profiles: ColumnProfile[]): FixSuggest
             op: { id: nextId(), type: "cluster_values", columnIndex: p.index },
             title: `Merge near-duplicate values in “${p.name}”`,
             description:
-              "Different spellings of the same thing (punctuation, spacing, casing, and company forms like Inc / Corp). Set each group to its most common form. Word order is preserved.",
+              "Different spellings of the same thing (punctuation, spacing, casing, and company forms like Inc / Corp). Set each group to its most common form. Word order is preserved. Check the groups first: the most common form isn't always the one you want.",
             affected,
             scope: "cell",
+            // Which spelling wins is a judgement (PROSPECT or Prospect, Cust.
+            // or Customer), so it is never part of "Approve safe fixes".
+            optIn: true,
           });
         }
       }
