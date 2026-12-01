@@ -2,7 +2,7 @@ import { isBlank } from "../lib/normalize";
 import type { Dataset } from "../lib/types";
 import {
   cellToDay, dateFields, evaluate, makeContext, prefixFields, usesDates, validateSingleCondition,
-  type Condition, type RowView, dateWarnings, testsBlank } from "./conditions";
+  type Condition, type RowView, dateOrderCounts, dateWarnings, testsBlank, type DateOrderCounts } from "./conditions";
 import { ExactSum, mixedCurrencyWarning, pct, sumFigures, sumWarnings, type SumResult } from "./match";
 import { columnIndex, columnValues, readTable, readTableSync, requireColumn } from "./read";
 import type { Rules } from "./types";
@@ -209,11 +209,11 @@ export function whereResult(
   count: number,
   of: number,
   sum: { units: bigint; values: number; skipped: number; decimals: number; currencies: Set<string> } | null,
-  badDates: Array<[string, number, number?]>,
+  badDates: Array<[string, number, number?, DateOrderCounts?]>,
 ): WhereResult {
   const share = of === 0 ? 0 : count / of;
-  const warnings = badDates.flatMap(([field, bad, blank]) =>
-    dateWarnings(field, bad, request.where && testsBlank(request.where, field) ? 0 : blank ?? 0));
+  const warnings = badDates.flatMap(([field, bad, blank, order]) =>
+    dateWarnings(field, bad, request.where && testsBlank(request.where, field) ? 0 : blank ?? 0, order));
   const out: WhereResult = {
     condition: request.where ?? null,
     count,
@@ -256,9 +256,10 @@ function countWhere(ds: Dataset, request: CountRequest, rules: Rules): WhereResu
   // Unreadable dates are counted over the whole column, not only the rows the
   // condition reached, so the warning doesn't depend on how the condition is
   // written.
-  const badDates = (request.where ? dateFields(request.where) : []).map((f): [string, number, number] => {
-    const days = columnValues(ds, columnIndex(ds, f)).map(cellToDay);
-    return [f, days.filter((d) => d === undefined).length, days.filter((d) => d === null).length];
+  const badDates = (request.where ? dateFields(request.where) : []).map((f): [string, number, number, DateOrderCounts] => {
+    const values = columnValues(ds, columnIndex(ds, f));
+    const days = values.map(cellToDay);
+    return [f, days.filter((d) => d === undefined).length, days.filter((d) => d === null).length, dateOrderCounts(values)];
   });
   return whereResult(request, asOf, count, ds.rows.length, sumCol === -1 ? null : acc, badDates);
 }
