@@ -48,7 +48,10 @@ function inferType(nonBlank: string[], name: string): InferredType {
   // Phone before number: bare 10-digit phones are number-like, but a column of
   // mixed +/()/-/x formats reads as phones. Date is checked first so ISO dates
   // (which also parse as phone-ish digit strings) never land here.
-  if (frac(looksLikePhone) >= 0.7) return "phone";
+  // Barcodes, SKUs and other codes are long digit strings too. A column named
+  // like one is never phones: "0012345678905" must not become "+12345678905".
+  const codeName = /barcode|\bean\b|\bupc\b|gtin|isbn|\bsku\b|\bid\b|_id\b|\bcode\b|account\s*(no|number)|order\s*(no|number)|invoice/i.test(name);
+  if (!codeName && frac(looksLikePhone) >= 0.7) return "phone";
   // Postcode is gated on a name hint, so a plain 5-digit number column (counts,
   // IDs) is never mistaken for ZIP codes.
   if (/postal?\s*code|postcode|zip/i.test(name) && frac(looksLikePostcode) >= 0.6) {

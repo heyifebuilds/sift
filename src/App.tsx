@@ -4453,7 +4453,12 @@ function ReadinessPanel({
                           style={{ marginLeft: 8 }}
                           onClick={() => onAutoFix(src, mapping)}
                         >
-                          Auto-map {n} {n === 1 ? "value" : "values"}
+                          Auto-map {n} {n === 1 ? "value" : "values"}:{" "}
+                          {Object.entries(mapping)
+                            .slice(0, 4)
+                            .map(([from, to]) => `${from} → ${to}`)
+                            .join(", ")}
+                          {n > 4 ? ", ..." : ""}
                         </button>
                       );
                     })()}

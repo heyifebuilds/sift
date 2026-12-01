@@ -275,6 +275,9 @@ export function suggestFixes(ds: Dataset, profiles: ColumnProfile[]): FixSuggest
           "Strip currency symbols and separators so values import as numbers ($1,000 becomes 1000)." + mixNote,
         affected: currencyCells,
         scope: "cell",
+        // Stripping mixed currencies loses which value was which, so it is
+        // never part of "Approve safe fixes": the person ticks it on purpose.
+        ...(symbols.size > 1 ? { optIn: true } : {}),
       });
     }
     // Email-ish matters as much as email-typed: enough broken addresses drag a
@@ -530,13 +533,22 @@ export function suggestFixes(ds: Dataset, profiles: ColumnProfile[]): FixSuggest
     // Postcodes: consistent casing/spacing (UK/CA), US ZIPs left as-is.
     if (p.inferredType === "postcode") {
       const pcAffected = colCells.filter((v) => needsPostcodeNormalize(v)).length;
+      // Padding 2000 to 02000 is only right for a US ZIP that lost its zero.
+      // Australian, Norwegian, Danish and other 4-digit postcodes are real, so
+      // padding is never a safe fix: the person ticks it on purpose.
+      const pads = colCells.filter((v) => /^\d{3,4}$/.test(v.trim())).length;
       if (pcAffected > 0) {
         out.push({
           op: { id: nextId(), type: "normalize_postcode", columnIndex: p.index },
           title: `Normalise postcodes in “${p.name}”`,
-          description: "Put postcodes in a consistent format (uppercase, single space before the final group).",
+          description:
+            "Put postcodes in a consistent format (uppercase, single space before the final group)." +
+            (pads > 0
+              ? ` It also pads ${pads} 3 or 4 digit ${pads === 1 ? "code" : "codes"} to 5 digits, which is only right for US ZIPs that lost a leading zero. Australian, Norwegian and other 4-digit postcodes would be broken.`
+              : ""),
           affected: pcAffected,
           scope: "cell",
+          ...(pads > 0 ? { optIn: true } : {}),
         });
       }
     }
