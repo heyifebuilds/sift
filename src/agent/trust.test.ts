@@ -391,3 +391,27 @@ describe("round 4 (agent): equals says what it missed by case or spaces", () => 
     ]);
   });
 });
+
+describe("replay: a Chinese Excel export in GBK with full-width commas", () => {
+  it("reads 3 columns of Chinese, not one garbled column", () => {
+    const { TextEncoder: _ } = globalThis as any;
+    // 姓名，手机，备注 / 张三，13800007919，VIP客户 in GB18030 bytes.
+    const gb = (s: string) => {
+      const map: Record<string, number[]> = {
+        "姓": [0xd0, 0xd5], "名": [0xc3, 0xfb], "手": [0xca, 0xd6], "机": [0xbb, 0xfa], "备": [0xb1, 0xb8], "注": [0xd7, 0xa2],
+        "张": [0xd5, 0xc5], "三": [0xc8, 0xfd], "客": [0xbf, 0xcd], "户": [0xbb, 0xa7], "，": [0xa3, 0xac], "李": [0xc0, 0xee], "四": [0xcb, 0xc4],
+      };
+      return [...s].flatMap((c) => map[c] ?? [c.charCodeAt(0)]);
+    };
+    const p = tmp("cn.csv", Buffer.from(gb("姓名，手机，备注\n张三，13800007919，VIP客户\n李四，13900001111，客户\n")));
+    const ds = readTableSync(p);
+    expect(ds.columns).toEqual(["姓名", "手机", "备注"]);
+    expect(ds.rows).toEqual([["张三", "13800007919", "VIP客户"], ["李四", "13900001111", "客户"]]);
+    expect(ds.notes?.[0]).toMatch(/GBK\/GB18030/);
+  });
+  it("a Chinese mobile is never turned into a +1 number", async () => {
+    const { normalizePhone } = await import("../lib/normalize");
+    expect(normalizePhone("13800007919")).toBe("13800007919");
+    expect(normalizePhone("1-555-234-5678")).toBe("+15552345678");
+  });
+});

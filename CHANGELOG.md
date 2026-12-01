@@ -25,6 +25,14 @@ Sift is MIT licensed. See [LICENSE](LICENSE).
   - The dry run ID also covers the share-of-rows limit it was judged against.
   - Personal columns are recognised more loosely (Customer Name, surname,
     E mail, Mob), so their values stay withheld.
+- Browser cleaner, from replaying real visitors' uploads: "Approve safe
+  fixes" no longer merges people on cut-off or invalid emails (the sample
+  data lost 5 people), adds +1 to bare 11-digit numbers like Chinese mobiles,
+  turns a State column's CA into Canada, title-cases notes, cities or
+  websites (casing outside name columns is opt-in), drops a time of day from
+  a date, or reads EUR 12,50 as 1250. A full name is never mapped to Last
+  name, and Zip maps to Salesforce's Mailing Zip/Postal Code. Chinese files
+  in GBK/GB18030 are read as Chinese (agent side too).
 - Browser cleaner (round 4): postcode padding and mixed-currency strips are
   opt-in, never "safe"; barcodes and IDs are never read as phones; auto-map
   only maps near-certain matches and shows each one; readiness warns on dates

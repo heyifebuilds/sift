@@ -78,7 +78,40 @@ export function isZip(bytes: Uint8Array): boolean {
  * Windows-1252, which is what Excel on Windows writes for "CSV" and which
  * covers Latin-1. Decoding non-UTF-8 bytes as UTF-8 would silently turn every
  * accent into a replacement character. */
-export function decodeBytes(bytes: Uint8Array): { text: string; encoding: "utf-8" | "windows-1252" | "utf-16" } {
+/** Chinese text saved by Excel on a Chinese Windows (GBK / GB18030). Chosen
+ * only when the bytes decode cleanly as GB18030 and turn into mostly Chinese
+ * characters; a Latin file with accents almost never does (an accented letter
+ * is followed by plain text, which GB18030 rejects). */
+function looksGb18030(bytes: Uint8Array): string | null {
+  let text: string;
+  try {
+    text = new TextDecoder("gb18030", { fatal: true }).decode(bytes);
+  } catch {
+    return null;
+  }
+  // GBK lets the second byte of a character be a plain letter, so "é" + "n"
+  // in a Latin file also decodes. Real Chinese text almost always uses two
+  // high bytes per character; Latin accents are followed by plain letters.
+  let pairs = 0;
+  let highPairs = 0;
+  for (let i = 0; i < bytes.length; i++) {
+    if (bytes[i] < 0x81) continue;
+    const next = bytes[i + 1] ?? 0;
+    if (next >= 0x30 && next <= 0x39) {
+      i += 3; // a four-byte GB18030 sequence
+      continue;
+    }
+    pairs++;
+    if (next >= 0xa1) highPairs++;
+    i++;
+  }
+  if (pairs < 2 || highPairs / pairs < 0.9) return null;
+  const nonAscii = [...text].filter((c) => c.charCodeAt(0) > 0x7f);
+  const cjk = nonAscii.filter((c) => /[\u3000-\u303f\u3400-\u9fff\uff00-\uffef]/.test(c)).length;
+  return nonAscii.length > 0 && cjk / nonAscii.length >= 0.8 ? text : null;
+}
+
+export function decodeBytes(bytes: Uint8Array): { text: string; encoding: "utf-8" | "windows-1252" | "utf-16" | "gb18030" } {
   // "Unicode text" from Excel is UTF-16 with a byte-order mark.
   if (bytes.length >= 2 && bytes[0] === 0xff && bytes[1] === 0xfe) {
     return { text: new TextDecoder("utf-16le").decode(bytes), encoding: "utf-16" };
@@ -94,6 +127,8 @@ export function decodeBytes(bytes: Uint8Array): { text: string; encoding: "utf-8
   try {
     return { text: new TextDecoder("utf-8", { fatal: true }).decode(bytes), encoding: "utf-8" };
   } catch {
+    const gb = looksGb18030(bytes);
+    if (gb !== null) return { text: gb, encoding: "gb18030" };
     return { text: decodeWindows1252(bytes), encoding: "windows-1252" };
   }
 }
@@ -313,7 +348,10 @@ export async function parseFile(file: File): Promise<ParseOutcome> {
     }
     const dataset = normalizeMatrix(result.data as unknown[][]);
     const notes = [
-      encoding === "windows-1252" ? WINDOWS_1252_NOTE : encoding === "utf-16" ? "This file is UTF-16 (Excel's \"Unicode text\"). Sift read it as that. Exports are UTF-8." : "",
+      encoding === "windows-1252" ? WINDOWS_1252_NOTE
+        : encoding === "utf-16" ? "This file is UTF-16 (Excel's \"Unicode text\"). Sift read it as that. Exports are UTF-8."
+        : encoding === "gb18030" ? "This file isn't UTF-8: it is Chinese text in GBK/GB18030 (Excel's CSV on a Chinese Windows), and Sift read it as that. Check a few names look right. Exports are UTF-8."
+        : "",
       duplicateHeaderNote(dataset.columns),
     ].filter(Boolean);
     return notes.length ? { ok: true, dataset, note: notes.join(" ") } : { ok: true, dataset };
