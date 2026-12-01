@@ -2,7 +2,7 @@ import { isBlank } from "../lib/normalize";
 import type { Dataset } from "../lib/types";
 import {
   cellToDay, dateFields, evaluate, makeContext, prefixFields, usesDates, validateSingleCondition,
-  type Condition, type RowView, dateOrderCounts, dateWarnings, numberFields, numberWarnings, testsBlank, type DateOrderCounts } from "./conditions";
+  type Condition, type RowView, dateOrderCounts, dateWarnings, nearMatches, nearMatchWarning, numberFields, numberWarnings, testsBlank, textTargets, type DateOrderCounts } from "./conditions";
 import { cellNumber } from "../lib/numbers";
 import { totalsNote, totalsRows } from "../lib/parse";
 import { ExactSum, mixedCurrencyWarning, pct, sumFigures, sumWarnings, type SumResult } from "./match";
@@ -221,11 +221,13 @@ export function whereResult(
   sum: { units: bigint; values: number; skipped: number; decimals: number; currencies: Set<string> } | null,
   badDates: Array<[string, number, number?, DateOrderCounts?]>,
   badNumbers: Array<[string, number]> = [],
+  near: Array<[string, number, Set<string>]> = [],
 ): WhereResult {
   const share = of === 0 ? 0 : count / of;
   const warnings = badDates.flatMap(([field, bad, blank, order]) =>
     dateWarnings(field, bad, request.where && testsBlank(request.where, field) ? 0 : blank ?? 0, order));
   for (const [field, bad] of badNumbers) warnings.push(...numberWarnings(field, bad));
+  for (const [field, n, targets] of near) warnings.push(...nearMatchWarning(field, n, targets));
   const out: WhereResult = {
     condition: request.where ?? null,
     count,
@@ -277,5 +279,8 @@ function countWhere(ds: Dataset, request: CountRequest, rules: Rules): WhereResu
     f,
     columnValues(ds, columnIndex(ds, f)).filter((v) => !isBlank(v) && cellNumber(v) === null).length,
   ]);
-  return whereResult(request, asOf, count, ds.rows.length, sumCol === -1 ? null : acc, badDates, badNumbers);
+  const near = [...(request.where ? textTargets(request.where) : new Map<string, Set<string>>())].map(
+    ([f, targets]): [string, number, Set<string>] => [f, nearMatches(columnValues(ds, columnIndex(ds, f)), targets), targets],
+  );
+  return whereResult(request, asOf, count, ds.rows.length, sumCol === -1 ? null : acc, badDates, badNumbers, near);
 }

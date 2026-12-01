@@ -370,3 +370,24 @@ describe("round 4 (agent): totals rows are said, not silently doubled", () => {
     expect(w.warnings.join(" ")).toMatch(/adds up other rows/);
   });
 });
+
+describe("round 4 (agent): date_format never reads against the order given", () => {
+  const rules: Rules = { row_id_field: "id", hands_off: ["id"], guardrails: { stop_if_share_of_rows_changed_over: 1 } };
+  it("12/13/2026 under day_first is flagged, 03/04/2026 becomes 3 April", () => {
+    const p = tmp("due.csv", "id,due\n1,03/04/2026\n2,12/13/2026\n3,25/12/2026\n");
+    const d = dryRunFix(p, "date_format", rules, { column: "due", params: { to: "YYYY-MM-DD", order: "day_first" } });
+    expect(d).toMatchObject({ wouldChange: 2, flagged: 1 });
+    expect(d.flagReasons).toEqual({ "only works month first, but the order given is day_first": 1 });
+  });
+});
+
+describe("round 4 (agent): equals says what it missed by case or spaces", () => {
+  it("3 rows are open, Open, OPEN or ' open': both engines count 1 and warn about 3", async () => {
+    const p = tmp("st.csv", 'id,status\n1,open\n2,Open\n3,OPEN\n4," open"\n5,closed\n');
+    const w = await bothCount(p, { where: { field: "status", op: "eq", value: "open" } });
+    expect(w.count).toBe(1);
+    expect(w.warnings).toEqual([
+      'status: 3 value(s) match "open" only when case or spaces are ignored, so they are not counted as equal. If they mean the same, compare with "in" listing each spelling, or tidy the column first.',
+    ]);
+  });
+});

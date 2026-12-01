@@ -1,7 +1,7 @@
 import { existsSync } from "node:fs";
 import { isBlank, isBlankToken, needsTrim } from "../lib/normalize";
 import type { Dataset } from "../lib/types";
-import { cellToDay, DATE_OPS, dateFields as conditionDates, dateOrderOf, dateWarnings, numberFields, numberWarnings, testsBlank, isoToDay, type Condition, type GapOp, type Op, type Side } from "./conditions";
+import { cellToDay, DATE_OPS, dateFields as conditionDates, dateOrderOf, dateWarnings, numberFields, numberWarnings, testsBlank, textTargets, isoToDay, type Condition, type GapOp, type Op, type Side } from "./conditions";
 import {
   applyNormalise, MAX_INVALID_VALUES, validateWhere, whereResult,
   type CountRequest, type CountResult, type DuplicateCount, type InvalidCount, type Normalise,
@@ -538,7 +538,14 @@ export async function duckCount(src: Source, rules: Rules = {}, request: CountRe
         const [[bad]] = await s.run(`SELECT count_if(sift_bad_num(${col(f)})) FROM ${t.name}`);
         badNumbers.push([f, n(bad)]);
       }
-      result.where = whereResult(request, asOf, n(count), t.rows, sum, badDates, badNumbers);
+      const near: Array<[string, number, Set<string>]> = [];
+      for (const [f, targets] of request.where ? textTargets(request.where) : new Map<string, Set<string>>()) {
+        const exact = [...targets].map(lit).join(", ");
+        const loose = [...new Set([...targets].map((x) => x.trim().toLowerCase()))].map(lit).join(", ");
+        const [[k]] = await s.run(`SELECT count_if(${col(f)} NOT IN (${exact}) AND lower(trim(${col(f)})) IN (${loose})) FROM ${t.name}`);
+        near.push([f, n(k), targets]);
+      }
+      result.where = whereResult(request, asOf, n(count), t.rows, sum, badDates, badNumbers, near);
       if (request.sum !== undefined) {
         const totals = [totalsNote(await totalRowIds(s, t)), ...(t.notes ?? []).filter((x) => x.includes("adds up other rows"))].filter(Boolean);
         result.where.warnings.push(...totals);
