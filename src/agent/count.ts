@@ -4,7 +4,7 @@ import {
   cellToDay, dateFields, evaluate, makeContext, prefixFields, usesDates, validateSingleCondition,
   type Condition, type RowView,
 } from "./conditions";
-import { pct, roundHalfUp, toPence, type SumResult } from "./match";
+import { ExactSum, pct, sumFigures, type SumResult } from "./match";
 import { columnIndex, columnValues, readTable, readTableSync, requireColumn } from "./read";
 import type { Rules } from "./types";
 
@@ -209,7 +209,7 @@ export function whereResult(
   asOf: string | null,
   count: number,
   of: number,
-  sum: { pence: number; values: number; skipped: number } | null,
+  sum: { micros: bigint; values: number; skipped: number; decimals: number } | null,
   badDates: Array<[string, number]>,
 ): WhereResult {
   const share = of === 0 ? 0 : count / of;
@@ -228,8 +228,7 @@ export function whereResult(
   if (sum) {
     out.sum = {
       field: request.sum!,
-      total: sum.pence / 100,
-      average: sum.values === 0 ? null : roundHalfUp(sum.pence / sum.values) / 100,
+      ...sumFigures(sum.micros, sum.values, sum.decimals),
       values: sum.values,
       skipped: sum.skipped,
     };
@@ -246,9 +245,7 @@ function countWhere(ds: Dataset, request: CountRequest, rules: Rules): WhereResu
   const ctx = makeContext(asOf ?? undefined);
   const sumCol = request.sum !== undefined ? columnIndex(ds, request.sum) : -1;
   let count = 0;
-  let pence = 0;
-  let values = 0;
-  let skipped = 0;
+  const acc = new ExactSum();
   for (let r = 0; r < ds.rows.length; r++) {
     const row = ds.rows[r];
     const view: RowView = {
@@ -258,14 +255,7 @@ function countWhere(ds: Dataset, request: CountRequest, rules: Rules): WhereResu
     };
     if (cond && !evaluate(cond, view, ctx)) continue;
     count++;
-    if (sumCol !== -1) {
-      const p = toPence(row[sumCol] ?? "");
-      if (p === null) skipped++;
-      else {
-        pence += p;
-        values++;
-      }
-    }
+    if (sumCol !== -1) acc.add(row[sumCol] ?? "");
   }
   // Unreadable dates are counted over the whole column, not only the rows the
   // condition reached, so the warning doesn't depend on how the condition is
@@ -274,5 +264,5 @@ function countWhere(ds: Dataset, request: CountRequest, rules: Rules): WhereResu
     f,
     columnValues(ds, columnIndex(ds, f)).filter((v) => cellToDay(v) === undefined).length,
   ]);
-  return whereResult(request, asOf, count, ds.rows.length, sumCol === -1 ? null : { pence, values, skipped }, badDates);
+  return whereResult(request, asOf, count, ds.rows.length, sumCol === -1 ? null : acc, badDates);
 }

@@ -33,3 +33,30 @@ describe("Excel date cells", () => {
     expect(r.count).toBe(1);
   });
 });
+
+describe("Excel date cells in the browser cleaner", () => {
+  it("parseFile reads the same ISO dates as the agent", async () => {
+    const { parseFile } = await import("../lib/parse");
+    const { readFileSync } = await import("node:fs");
+    const file = new File([readFileSync(book())], "dates.xlsx");
+    const out = await parseFile(file);
+    expect(out.ok).toBe(true);
+    if (out.ok) expect(out.dataset.rows[0]).toEqual(["A", "2026-03-11", "2026-03-11 15:30:00", "10"]);
+  });
+  it("a file named .xlsx that isn't a workbook is refused, not read as an empty sheet", async () => {
+    const { parseFile } = await import("../lib/parse");
+    const out = await parseFile(new File(["garbage\u0000\u0001binary"], "junk.xlsx"));
+    expect(out).toMatchObject({ ok: false });
+    expect(() => readTableSync(join(mkdtempSync(join(tmpdir(), "sift-j-")), "x.xlsx"))).toThrow();
+  });
+  it("an empty file says so", async () => {
+    const { parseFile } = await import("../lib/parse");
+    expect(await parseFile(new File([""], "empty.csv"))).toEqual({ ok: false, error: "That file is empty: it has no header and no rows." });
+    const p = join(mkdtempSync(join(tmpdir(), "sift-e-")), "empty.csv");
+    writeFileSync(p, "");
+    expect(() => readTableSync(p)).toThrow(/empty/);
+    const j = join(mkdtempSync(join(tmpdir(), "sift-j-")), "junk.xlsx");
+    writeFileSync(j, "garbage\u0000\u0001binary");
+    expect(() => readTableSync(j)).toThrow(/not a readable Excel file/);
+  });
+});

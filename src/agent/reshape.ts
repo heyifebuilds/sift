@@ -73,7 +73,7 @@ export type ReadinessSummary = {
   warnings: number;
   issues: Array<{
     target: string;
-    kind: "required" | "type" | "enum" | "ambiguous_date";
+    kind: "required" | "type" | "enum" | "duplicate" | "spacing" | "ambiguous_date";
     rows: number;
     detail: string;
     blocker: boolean;
@@ -237,7 +237,9 @@ function resolveMapping(mapping: unknown, targets: string[], ds: Dataset): Array
 
 // --- Readiness ----------------------------------------------------------------
 
-function suggestionFor(kind: "required" | "type" | "enum", expected: string, hasSource: boolean): string | null {
+function suggestionFor(kind: "required" | "type" | "enum" | "duplicate" | "spacing", expected: string, hasSource: boolean): string | null {
+  if (kind === "spacing") return "trim on the source column";
+  if (kind === "duplicate") return "mark_duplicates to see which rows repeat, or sift_prepare_import to hold repeats back; never delete without the person's say";
   if (!hasSource) return kind === "required" ? "map a source column to it, or a fixed value" : null;
   if (kind === "required") return "fill the blanks in the source first (blank_to or fill_id), or check they should be blank";
   if (kind === "enum") return "map_values on the source column, with a table the person agrees, to the target's allowed values";
