@@ -3,7 +3,7 @@ import { dirname, isAbsolute, resolve } from "node:path";
 import { isBlank } from "../lib/normalize";
 import { encodeCell } from "./csvspans";
 import {
-  applyPlanned, guardrailMessage, loadCsvExact as load, pct, sha256,
+  applyPlanned, changesDigest, guardrailMessage, loadCsvExact as load, pct, sha256,
   flaggedOut, type ApplyOptions, type ApplyResult, type DryRunOptions, type FlaggedOut, type Loaded, type PlannedChange, type PlannedFlag,
 } from "./fix";
 import { readCsvFile, requireColumn } from "./read";
@@ -138,8 +138,8 @@ function planFill(file: Loaded, fr: FillRules, rules: Rules): FillPlan {
   };
 }
 
-const fillDryRunId = (file: Loaded, fr: FillRules) =>
-  `dry_${sha256(`dry-run\nfill_id\n${file.sha}\n${fr.sha}`).slice(0, 16)}`;
+const fillDryRunId = (file: Loaded, fr: FillRules, changes: Array<{ start: number; end: number; newRaw: string }>) =>
+  `dry_${sha256(`dry-run\nfill_id\n${file.sha}\n${fr.sha}\n${changesDigest(changes)}`).slice(0, 16)}`;
 
 export type FillDryRunResult = {
   status: "dry_run";
@@ -163,7 +163,7 @@ export function dryRunFill(path: string, fillRulesPath: string, rules: Rules = {
   const fr = loadFillRules(fillRulesPath);
   const p = planFill(file, fr, rules);
   const wouldStop = p.limit !== null && p.share > p.limit;
-  const dryRunId = fillDryRunId(file, fr);
+  const dryRunId = fillDryRunId(file, fr, p.changes);
   return {
     status: "dry_run",
     dryRunId,
@@ -198,7 +198,7 @@ export function applyFill(path: string, fillRulesPath: string, rules: Rules = {}
     flags: p.flags,
     share: p.share,
     limit: p.limit,
-    dryRunId: fillDryRunId(file, fr),
+    dryRunId: fillDryRunId(file, fr, p.changes),
     receiptId: `rcpt_${sha256(`receipt\nfill_id\n${file.sha}\n${fr.sha}`).slice(0, 16)}`,
     fillBlanksOnly: true,
     fillRules: { path: fr.path, sha256: fr.sha },

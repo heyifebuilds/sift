@@ -132,7 +132,7 @@ describe("where on awkward values", () => {
     expect(w.count).toBe(1);
     expect(w.warnings).toEqual([
       "when: 1 value(s) are not readable dates, so a date condition on them counts as not met.",
-      'when: 1 value(s) are blank. A blank date never meets a date condition, so those rows are not in this count. To count them too, add { "field": "when", "op": "blank" } inside an "any".',
+      'when: 1 value(s) are blank. A blank date never passes a date test itself, so those rows are left out of a plain date test and counted under a "not". To decide them on purpose, use { "field": "when", "op": "blank" } or "not_blank".',
     ]);
   });
 

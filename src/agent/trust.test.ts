@@ -139,3 +139,51 @@ describe("a sum over more than one currency warns", () => {
     expect((await bothCount(p, { sum: "amt" })).warnings).toEqual([]);
   });
 });
+
+describe("round 3: email shapes that are not addresses", () => {
+  it.each([
+    ["jo.@site.com", "not an email address shape"],
+    [".jo@site.com", "not an email address shape"],
+    ["jo..x@site.com", "not an email address shape"],
+    ["jo@-site.com", "not an email address shape"],
+    ["jo@site.c", "not an email address shape"],
+    ["jo@site,co,uk", "the domain has no dot"],
+  ])("%s is flagged", (v, reason) => {
+    expect(email.check(v)).toEqual({ status: "flag", reason });
+  });
+  it.each(["jo@site.co.uk", "jo.x@sub-domain.example.com", "zoë@exämple.de", "a@b.xn--p1ai"])("%s is fine", (v) => {
+    expect(email.check(v)).toEqual({ status: "standard" });
+  });
+});
+
+describe("round 3: a dry run covers what apply will write", () => {
+  // set_if with older_than_days 30. as_of 2026-11-01: rows A (2026-09-01) and
+  // B (2026-08-01) are older; C (2026-10-20) is not. Moving as_of to
+  // 2027-06-01 makes C older too, so apply would write 3, not the 2 approved.
+  const csv = "id,last,flag\nA,2026-09-01,\nB,2026-08-01,\nC,2026-10-20,\n";
+  const spec = { column: "flag", params: { where: { field: "last", op: "older_than_days", value: 30 }, value: "stale" } };
+  const rules = (asOf: string): Rules => ({ row_id_field: "id", hands_off: ["id"], as_of: asOf, guardrails: { stop_if_share_of_rows_changed_over: 1 } } as Rules);
+  it("the old dryRunId stops when as_of changed", () => {
+    const file = tmp("stale.csv", csv);
+    const d = dryRunFix(file, "set_if", rules("2026-11-01"), spec);
+    expect(d.wouldChange).toBe(2);
+    expect(applyFix(file, "set_if", rules("2027-06-01"), { ...spec, dryRunId: d.dryRunId }).status).toBe("stopped");
+    expect(applyFix(file, "set_if", rules("2026-11-01"), { ...spec, dryRunId: d.dryRunId })).toMatchObject({ status: "applied", rowsChanged: 2 });
+  });
+});
+
+describe("round 3: blank dates are reported in a match too", () => {
+  // left: 5 rows, 3 blank `last`; older than 30 days of 2026-11-01: L1 only.
+  const left = tmp("l.csv", "id,last,amount\nL1,2026-01-01,10\nL2,,20\nL3,,30\nL4,2026-10-25,40\nL5,,50\n");
+  const right = tmp("r.csv", "id\nL1\n");
+  it("both engines say 3 are blank", async () => {
+    const { matchFiles } = await import("./match");
+    const { duckMatch } = await import("./duck");
+    const checks = [{ name: "stale", rows: "left" as const, where: { field: "left.last", op: "older_than_days" as const, value: 30 } }];
+    const mem = matchFiles({ left: { file: left, key: "id" }, right: { file: right, key: "id" }, asOf: "2026-11-01", checks });
+    const duck = await duckMatch({ left: { source: { type: "file", path: left }, key: "id" }, right: { source: { type: "file", path: right }, key: "id" }, asOf: "2026-11-01", checks });
+    expect(mem.checks[0].count).toBe(1);
+    expect(mem.checks[0].warnings).toEqual([expect.stringMatching(/^left\.last: 3 value\(s\) are blank\./)]);
+    expect(duck.checks[0].warnings).toEqual(mem.checks[0].warnings);
+  });
+});

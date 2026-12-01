@@ -1,7 +1,7 @@
 import { isBlank } from "../lib/normalize";
 import type { Dataset } from "../lib/types";
 import {
-  cellToDay, evaluate, makeContext, usesDates, validateCondition, validateDatePair,
+  cellToDay, dateFields, dateWarnings, evaluate, testsBlank, makeContext, usesDates, validateCondition, validateDatePair,
   type Condition, type RowView, type Side,
 } from "./conditions";
 import { columnIndex, columnValues, readTable, readTableSync, requireColumn } from "./read";
@@ -45,12 +45,14 @@ export type DaysResult = {
 
 export type SumResult = {
   field: string;
-  /** Added exactly (to six decimals), so no rounding drift and no value is
-   * rounded to pence before it is added. */
+  /** Added exactly: no value is rounded before it is added. */
   total: number;
   /** total / values, rounded half up to two decimals, or to as many decimals
-   * as the values have (up to six). null when there were no numbers. */
+   * as the values have. null when there were no numbers. */
   average: number | null;
+  /** The exact total as text, only when it has more than 15 significant digits. */
+  totalExact?: string;
+  averageExact?: string;
   /** Values that were numbers and were added. */
   values: number;
   /** Blank or non-numeric values left out. Never counted as 0. */
@@ -185,31 +187,36 @@ export function toPence(raw: string): number | null {
   return pence;
 }
 
-/** Six decimal places: sums are added in millionths, so 0.125 + 0.125 is 0.25
- * exactly, not 0.26 from rounding each value to pence first. */
-const MICRO = 1_000_000n;
+/** Sums are added as whole units of 10^-18 in a BigInt, so no value is
+ * rounded before it is added (0.125 + 0.125 is 0.25, not 0.26 from pence) and
+ * no total loses digits. A value with more than 18 decimals is the only thing
+ * ever rounded, and the result says so. */
+export const SUM_SCALE = 18;
+const UNIT = 10n ** BigInt(SUM_SCALE);
 
-/** A value in millionths, or null when it isn't a number. Same forms as
- * toPence. Anything past six decimals is rounded half up. */
-export function toMicros(raw: string): bigint | null {
-  const m = raw.trim().match(/^(-)?[£$€]?(-)?(\d{1,3}(?:,\d{3})+|\d+)?(?:\.(\d+))?$/);
+const NUMBER_CELL = /^(-)?[£$€]?(-)?(\d{1,3}(?:,\d{3})+|\d+)?(?:\.(\d+))?$/;
+
+/** A value in units of 10^-18, or null when it isn't a number. Accepts
+ * 1,200.50, £1,200.50, -12.5. Past 18 decimals it is rounded half up. */
+export function toUnits(raw: string): bigint | null {
+  const m = raw.trim().match(NUMBER_CELL);
   if (!m || (m[3] === undefined && m[4] === undefined) || (m[1] && m[2])) return null;
   const whole = BigInt((m[3] ?? "0").replace(/,/g, ""));
-  const frac = (m[4] ?? "").padEnd(7, "0");
-  let micros = whole * MICRO + BigInt(frac.slice(0, 6)) + (Number(frac[6]) >= 5 ? 1n : 0n);
-  if (m[1] || m[2]) micros = -micros;
-  return micros;
+  const frac = (m[4] ?? "").padEnd(SUM_SCALE + 1, "0");
+  let units = whole * UNIT + BigInt(frac.slice(0, SUM_SCALE)) + (Number(frac[SUM_SCALE]) >= 5 ? 1n : 0n);
+  if (m[1] || m[2]) units = -units;
+  return units;
 }
 
-/** How many decimals a number cell is written with (0 to 6). */
+/** How many decimals a number cell is written with, as written. */
 export function decimalsOf(raw: string): number {
   const m = raw.trim().match(/\.(\d+)$/);
-  return m ? Math.min(m[1].length, 6) : 0;
+  return m ? m[1].length : 0;
 }
 
 /** A running exact sum: what every engine adds a sum column into. */
 export class ExactSum {
-  micros = 0n;
+  units = 0n;
   values = 0;
   skipped = 0;
   decimals = 0;
@@ -217,12 +224,12 @@ export class ExactSum {
    * adds different currencies together. */
   currencies = new Set<string>();
   add(raw: string): void {
-    const v = toMicros(raw);
+    const v = toUnits(raw);
     if (v === null) {
       this.skipped++;
       return;
     }
-    this.micros += v;
+    this.units += v;
     this.values++;
     this.decimals = Math.max(this.decimals, decimalsOf(raw));
     const c = currencyOf(raw);
@@ -239,20 +246,58 @@ export function mixedCurrencyWarning(field: string, currencies: Iterable<string>
   return `${field} has values in more than one currency (${[...currencies].sort().join(" ")}). The sum adds them as plain numbers, so it is not a total in any one currency. Count or sum each currency separately.`;
 }
 
-/** Total and average from an exact sum in millionths. The total is exact; the
- * average is rounded half up to two decimals, or more when the values have more. */
-export function sumFigures(micros: bigint, values: number, decimals: number): { total: number; average: number | null } {
-  const total = Number(micros) / 1e6;
-  if (values === 0) return { total, average: null };
-  const places = Math.max(2, decimals);
-  const unit = 10n ** BigInt(6 - places);
+/** An integer count of 10^-scale units as a plain decimal string, no
+ * trailing zeros: 1250n at scale 3 is "1.25". */
+export function unitsToDecimal(units: bigint, scale: number): string {
+  const neg = units < 0n;
+  const digits = (neg ? -units : units).toString().padStart(scale + 1, "0");
+  const whole = digits.slice(0, digits.length - scale);
+  const frac = digits.slice(digits.length - scale).replace(/0+$/, "");
+  const out = frac ? `${whole}.${frac}` : whole;
+  return neg && out !== "0" ? `-${out}` : out;
+}
+
+/** A JSON number keeps about 15 significant digits for sure. More than that
+ * and the exact figure goes out as text too. */
+function significantDigits(dec: string): number {
+  return dec.replace(/^-/, "").replace(".", "").replace(/^0+/, "").length;
+}
+
+export type SumFigures = {
+  total: number;
+  average: number | null;
+  /** The exact total as text, when it has more digits than a JSON number keeps. */
+  totalExact?: string;
+  /** The average as text, when it has more digits than a JSON number keeps. */
+  averageExact?: string;
+};
+
+/** Total and average from an exact sum. The total is exact; the average is
+ * rounded half up to two decimals, or to as many decimals as the values have. */
+export function sumFigures(units: bigint, values: number, decimals: number): SumFigures {
+  const totalDec = unitsToDecimal(units, SUM_SCALE);
+  const out: SumFigures = { total: Number(totalDec), average: null };
+  if (significantDigits(totalDec) > 15) out.totalExact = totalDec;
+  if (values === 0) return out;
+  const places = Math.min(Math.max(2, decimals), SUM_SCALE);
   const k = BigInt(values);
-  const neg = micros < 0n;
-  const abs = neg ? -micros : micros;
-  // Round |micros| / values half up to `places` decimals, in whole units of 10^-places.
-  const q = (abs * 2n + k * unit) / (2n * k * unit);
-  const avg = Number(q) / 10 ** places;
-  return { total, average: neg ? -avg : avg };
+  const neg = units < 0n;
+  const abs = neg ? -units : units;
+  // |units| / values in units of 10^-places, rounded half up.
+  const den = k * 10n ** BigInt(SUM_SCALE - places);
+  const q = (abs * 2n + den) / (2n * den);
+  const avgDec = unitsToDecimal(neg ? -q : q, places);
+  out.average = Number(avgDec);
+  if (significantDigits(avgDec) > 15) out.averageExact = avgDec;
+  return out;
+}
+
+/** Warnings every engine adds to a sum the same way. */
+export function sumWarnings(field: string, f: SumFigures, decimals: number): string[] {
+  const w: string[] = [];
+  if (decimals > SUM_SCALE) w.push(`${field} has values with more than ${SUM_SCALE} decimals; those were rounded at the ${SUM_SCALE}th decimal before adding.`);
+  if (f.totalExact) w.push(`The total of ${field} has more digits than a JSON number keeps, so total is rounded; the exact total is in totalExact.`);
+  return w;
 }
 
 export const roundHalfUp = (x: number) => Math.sign(x) * Math.round(Math.abs(x));
@@ -365,9 +410,15 @@ export function matchDatasets(leftDs: Dataset, rightDs: Dataset, request: MatchR
         if (sumCol !== -1) acc.add(self.ds.rows[r][sumCol] ?? "");
       }
     }
-    const warnings = [...ctx.badDates.entries()].map(
-      ([field, n]) => `${field}: ${n} value(s) were not readable dates and counted as not meeting the condition.`,
-    );
+    // Unreadable and blank dates over the whole column of each side, the
+    // same way the duckdb engine counts them.
+    const warnings = dateFields(check.where).flatMap((f) => {
+      const [side, ...rest] = f.split(".");
+      const ds = side === "left" ? L.ds : R.ds;
+      const days = columnValues(ds, columnIndex(ds, rest.join("."))).map(cellToDay);
+      const blank = testsBlank(check.where, f) ? 0 : days.filter((d) => d === null).length;
+      return dateWarnings(f, days.filter((d) => d === undefined).length, blank);
+    });
     const otherSide: Side = check.rows === "left" ? "right" : "left";
     const otherSideRepeats = sidesRead(check.where).has(otherSide)
       ? [...self.byKey.keys()].filter((k) => (other.byKey.get(k)?.length ?? 0) > 1).length
@@ -379,7 +430,9 @@ export function matchDatasets(leftDs: Dataset, rightDs: Dataset, request: MatchR
     warnings.push(...checkWarnings(result, request[otherSide].file));
     if (check.sum) {
       const { skipped } = acc;
-      result.sum = { field: check.sum, ...sumFigures(acc.micros, acc.values, acc.decimals), values: acc.values, skipped };
+      const figures = sumFigures(acc.units, acc.values, acc.decimals);
+      result.sum = { field: check.sum, ...figures, values: acc.values, skipped };
+      warnings.push(...sumWarnings(check.sum, figures, acc.decimals));
       if (acc.currencies.size > 1) warnings.push(mixedCurrencyWarning(check.sum, acc.currencies));
       if (skipped > 0) {
         warnings.push(`${skipped} value(s) in ${check.sum} were blank or not numbers, so they were left out of the sum and average.`);

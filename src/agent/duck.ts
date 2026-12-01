@@ -1,14 +1,14 @@
 import { existsSync } from "node:fs";
 import { isBlank, isBlankToken, needsTrim } from "../lib/normalize";
 import type { Dataset } from "../lib/types";
-import { cellToDay, DATE_OPS, dateFields as conditionDates, isoToDay, type Condition, type GapOp, type Op, type Side } from "./conditions";
+import { cellToDay, DATE_OPS, dateFields as conditionDates, dateWarnings, testsBlank, isoToDay, type Condition, type GapOp, type Op, type Side } from "./conditions";
 import {
   applyNormalise, MAX_INVALID_VALUES, validateWhere, whereResult,
   type CountRequest, type CountResult, type DuplicateCount, type InvalidCount, type Normalise,
 } from "./count";
 import { checkerFor } from "./formats";
 import {
-  checkWarnings, currencyOf, decimalsOf, matchNotes, mixedCurrencyWarning, normaliseKey, pct, roundHalfUp, sidesRead, sumFigures, toMicros, validateChecks,
+  checkWarnings, currencyOf, decimalsOf, matchNotes, mixedCurrencyWarning, normaliseKey, pct, roundHalfUp, sidesRead, sumFigures, sumWarnings, toUnits, validateChecks,
   type MatchCheck, type MatchCheckResult, type MatchResult,
 } from "./match";
 import { csvBytesKind, readTableSync, tableKind } from "./read";
@@ -78,7 +78,7 @@ export async function withDuck<T>(fn: (run: Run, conn: Conn) => Promise<T>): Pro
 }
 
 function registerChecks(duck: Duck, conn: Conn): void {
-  const { VARCHAR, BOOLEAN, INTEGER, BIGINT, DOUBLE, DuckDBScalarFunction } = duck;
+  const { VARCHAR, BOOLEAN, INTEGER, DOUBLE, DuckDBScalarFunction } = duck;
   type T = Parameters<typeof DuckDBScalarFunction.create>[0]["returnType"];
   const fn = (name: string, params: T[], returnType: T, f: (...a: any[]) => unknown) =>
     conn.registerScalarFunction(DuckDBScalarFunction.create({
@@ -102,9 +102,11 @@ function registerChecks(duck: Duck, conn: Conn): void {
   });
   fn("sift_day", [VARCHAR], INTEGER, (v: string) => cellToDay(v) ?? null);
   fn("sift_bad_date", [VARCHAR], BOOLEAN, (v: string) => cellToDay(v) === undefined);
-  fn("sift_micros", [VARCHAR], BIGINT, (v: string) => toMicros(v));
-  fn("sift_currency", [VARCHAR], VARCHAR, (v: string) => (toMicros(v) === null ? null : currencyOf(v)));
-  fn("sift_decimals", [VARCHAR], INTEGER, (v: string) => (toMicros(v) === null ? null : decimalsOf(v)));
+  // Exact sums: each value as whole units of 10^-18, as text, cast to HUGEINT
+  // and added in DuckDB, so the sum is exact and the same as the in-memory one.
+  fn("sift_units", [VARCHAR], VARCHAR, (v: string) => toUnits(v)?.toString() ?? null);
+  fn("sift_currency", [VARCHAR], VARCHAR, (v: string) => (toUnits(v) === null ? null : currencyOf(v)));
+  fn("sift_decimals", [VARCHAR], INTEGER, (v: string) => (toUnits(v) === null ? null : decimalsOf(v)));
   fn("sift_num", [VARCHAR], DOUBLE, (v: string) => {
     if (v.trim() === "") return null;
     const n = Number(v.replace(/,/g, ""));
@@ -488,10 +490,10 @@ export async function duckCount(src: Source, rules: Rules = {}, request: CountRe
         return valueTestSql(col(c.field), c.op, c.value, asOfDay);
       };
       const tree = request.where ? compile(request.where) : "true";
-      const p = request.sum !== undefined ? `sift_micros(${col(request.sum)})` : "NULL::BIGINT";
+      const p = request.sum !== undefined ? `CAST(sift_units(${col(request.sum)}) AS HUGEINT)` : "NULL::HUGEINT";
       const d = request.sum !== undefined ? `sift_decimals(${col(request.sum)})` : "NULL::INTEGER";
       const cur = request.sum !== undefined ? `sift_currency(${col(request.sum)})` : "NULL::VARCHAR";
-      const [[count, micros, values, decimals, curs]] = await s.run(
+      const [[count, units, values, decimals, curs]] = await s.run(
         `SELECT count(*), CAST(coalesce(sum(p), 0) AS VARCHAR), count(p), max(d), string_agg(DISTINCT c, '') FROM (SELECT ${p} AS p, ${d} AS d, ${cur} AS c FROM ${t.name} WHERE ${tree})`,
       );
       const badDates: Array<[string, number, number]> = [];
@@ -500,7 +502,7 @@ export async function duckCount(src: Source, rules: Rules = {}, request: CountRe
         badDates.push([f, n(bad), n(blank)]);
       }
       const sum = request.sum !== undefined
-        ? { micros: BigInt(String(micros)), values: n(values), skipped: n(count) - n(values), decimals: n(decimals), currencies: new Set(String(curs ?? "").split("").filter(Boolean)) }
+        ? { units: BigInt(String(units)), values: n(values), skipped: n(count) - n(values), decimals: n(decimals), currencies: new Set(String(curs ?? "").split("").filter(Boolean)) }
         : null;
       result.where = whereResult(request, asOf, n(count), t.rows, sum, badDates);
     }
@@ -628,7 +630,7 @@ export async function duckMatch(request: DuckMatchRequest, rules: Rules = {}): P
       const tree = compile(check.where);
       const sumCol = check.sum ? `s.${field(check.sum).col}` : null;
       const dayCols = check.days ? check.days.map((d) => `s.${field(d).col}`) : null;
-      const [[count, micros, values, decimals, curs, gaps, gapSum, gapMin, gapMax, gapMedian, negative, customers]] = await s.run(`
+      const [[count, units, values, decimals, curs, gaps, gapSum, gapMin, gapMax, gapMedian, negative, customers]] = await s.run(`
         WITH g AS (
           SELECT s.__rid, ${leaves.map((l, i) => `${l} AS l${i}`).join(", ")}
           FROM ${S} s LEFT JOIN ${O} o ON s.__k = o.__k
@@ -636,7 +638,7 @@ export async function duckMatch(request: DuckMatchRequest, rules: Rules = {}): P
         ), hit AS (SELECT __rid FROM g WHERE ${tree})
         SELECT count(*), CAST(coalesce(sum(p), 0) AS VARCHAR), count(p), max(d), string_agg(DISTINCT c, ''), count(gap), sum(gap), min(gap), max(gap), quantile_cont(gap, 0.5), count_if(gap < 0), count(DISTINCT k)
         FROM (
-          SELECT s.__k AS k, ${sumCol ? `sift_micros(${sumCol})` : "NULL::BIGINT"} AS p,
+          SELECT s.__k AS k, ${sumCol ? `CAST(sift_units(${sumCol}) AS HUGEINT)` : "NULL::HUGEINT"} AS p,
                  ${sumCol ? `sift_decimals(${sumCol})` : "NULL::INTEGER"} AS d,
                  ${sumCol ? `sift_currency(${sumCol})` : "NULL::VARCHAR"} AS c,
                  ${dayCols ? `sift_day(${dayCols[1]}) - sift_day(${dayCols[0]})` : "NULL::INTEGER"} AS gap
@@ -645,10 +647,8 @@ export async function duckMatch(request: DuckMatchRequest, rules: Rules = {}): P
 
       const warnings: string[] = [];
       for (const [name, { side, col }] of dateFields) {
-        const [[bad]] = await s.run(`SELECT count_if(sift_bad_date(${col})) FROM ${keyed[side]}`);
-        if (n(bad) > 0) {
-          warnings.push(`${name}: ${n(bad)} value(s) are not readable dates, so a date condition on them counts as not met.`);
-        }
+        const [[bad, blank]] = await s.run(`SELECT count_if(sift_bad_date(${col})), count_if(sift_day(${col}) IS NULL AND NOT sift_bad_date(${col})) FROM ${keyed[side]}`);
+        warnings.push(...dateWarnings(name, n(bad), testsBlank(check.where, name) ? 0 : n(blank)));
       }
       const otherSide: Side = self === "left" ? "right" : "left";
       let otherSideRepeats = 0;
@@ -666,7 +666,9 @@ export async function duckMatch(request: DuckMatchRequest, rules: Rules = {}): P
       if (check.sum) {
         const k = n(values);
         const skipped = n(count) - k;
-        result.sum = { field: check.sum, ...sumFigures(BigInt(String(micros)), k, n(decimals)), values: k, skipped };
+        const figures = sumFigures(BigInt(String(units)), k, n(decimals));
+        result.sum = { field: check.sum, ...figures, values: k, skipped };
+        warnings.push(...sumWarnings(check.sum, figures, n(decimals)));
         const currencies = String(curs ?? "").split("").filter(Boolean);
         if (currencies.length > 1) warnings.push(mixedCurrencyWarning(check.sum, currencies));
         if (skipped > 0) {
