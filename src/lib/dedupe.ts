@@ -1,5 +1,5 @@
 import type { Dataset } from "./types";
-import { fingerprint, isBlank, normalizePhone, parseDate } from "./normalize";
+import { fingerprint, isBlank, isEmail, normalizePhone, parseDate } from "./normalize";
 
 // Fuzzy / golden-record dedupe: the part of list-cleaning you genuinely can't do
 // by hand. Group rows by a FUZZY key (a fingerprint, a normalised email or
@@ -12,13 +12,17 @@ export type DedupeSurvivor = "most_complete" | "most_recent" | "first";
 export function dedupeKey(v: string, mode: DedupeKeyMode): string {
   const t = (v ?? "").trim();
   if (t === "") return "";
+  // A cut-off value ("james...", "conno…") can't identify anyone: never a key.
+  if (/\.\.\.|…/.test(t)) return "";
   switch (mode) {
     case "exact":
       return t.toLowerCase();
     case "fuzzy":
       return fingerprint(t);
-    case "email":
-      return t.toLowerCase().replace(/\s+/g, "");
+    case "email": {
+      const e = t.toLowerCase().replace(/\s+/g, "");
+      return isEmail(e) ? e : ""; // not a real address: never merges two people
+    }
     case "phone":
       return normalizePhone(t); // "" if it isn't a phone -> treated as blank key
   }

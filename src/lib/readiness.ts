@@ -1,3 +1,4 @@
+import { presetFor } from "./crmPresets";
 import { isBooleanLike, isEmail, isNumberLike, parseDate } from "./normalize";
 import { profileDataset } from "./profile";
 import type { Dataset, InferredType } from "./types";
@@ -28,18 +29,25 @@ export type TargetColumn = {
   allowedValues: Set<string> | null;
   /** A few original-case values for display. */
   allowedSample: string[];
+  /** Every row must fill at least one column of this group (HubSpot contacts:
+   * first name, last name or email). Set on each column of the group. */
+  oneOf?: string[];
 };
 
 const ENUM_MAX = 12;
 
 export function buildTargetSchema(targetData: Dataset | null, targetColumns: string[]): TargetColumn[] {
   if (!targetData || targetData.rows.length === 0) {
+    // Headers only. A built-in CRM preset knows its required fields; any other
+    // header-only template can't say, so nothing is required.
+    const preset = presetFor(targetColumns);
     return targetColumns.map((name) => ({
       name,
       expectedType: impliedTypeFromName(name) ?? "any",
-      required: false,
+      required: preset?.required.includes(name) ?? false,
       allowedValues: null,
       allowedSample: [],
+      ...(preset?.oneOf?.includes(name) ? { oneOf: preset.oneOf } : {}),
     }));
   }
   const profiles = profileDataset(targetData);
@@ -87,7 +95,7 @@ function matchesType(v: string, t: InferredType | "any"): boolean {
 
 export type ReadinessIssue = {
   targetName: string;
-  kind: "required" | "type" | "enum";
+  kind: "required" | "type" | "enum" | "duplicate" | "spacing" | "ambiguous_date" | "unmapped_name";
   count: number;
   detail: string;
   blocker: boolean;
@@ -106,45 +114,47 @@ export type ReadinessResult = {
   fromData: boolean; // were the rules learned from real target data?
 };
 
-// Match each out-of-set value to the closest allowed value (Dice bigram
-// similarity), but only when the match is confident, so "cust" -> "Customer"
-// happens automatically while a genuinely new value is left for manual review.
-function diceSim(a: string, b: string): number {
-  const bigrams = (s: string) => {
-    const t = s.toLowerCase().trim();
-    const g: string[] = [];
-    for (let i = 0; i < t.length - 1; i++) g.push(t.slice(i, i + 2));
-    return g;
-  };
-  const A = bigrams(a);
-  const B = bigrams(b);
-  if (A.length === 0 || B.length === 0) return a.toLowerCase().trim() === b.toLowerCase().trim() ? 1 : 0;
-  const counts = new Map<string, number>();
-  for (const g of B) counts.set(g, (counts.get(g) ?? 0) + 1);
-  let inter = 0;
-  for (const g of A) {
-    const c = counts.get(g) ?? 0;
-    if (c > 0) {
-      inter++;
-      counts.set(g, c - 1);
+// Map an out-of-set value to an allowed value only when there is no real doubt:
+// the same text apart from case, spaces and punctuation ("customer " ->
+// "Customer"), a clear abbreviation ("cust" -> "Customer", one allowed value
+// starts with it), or a one-letter typo in a word of 5+ letters ("Actve" ->
+// "Active"). Anything looser can flip a meaning ("Unsubscribed" is not
+// "Subscriber", "Former customer" is not "Customer"), so it is left for the
+// person to map by hand.
+const squash = (v: string) => v.toLowerCase().replace(/[^\p{L}\p{N}]+/gu, "");
+
+function oneEditApart(a: string, b: string): boolean {
+  if (a === b || Math.abs(a.length - b.length) > 1) return false;
+  let i = 0;
+  let j = 0;
+  let edits = 0;
+  while (i < a.length && j < b.length) {
+    if (a[i] === b[j]) {
+      i++;
+      j++;
+      continue;
+    }
+    if (++edits > 1) return false;
+    if (a.length > b.length) i++;
+    else if (b.length > a.length) j++;
+    else {
+      i++;
+      j++;
     }
   }
-  return (2 * inter) / (A.length + B.length);
+  return edits + (a.length - i) + (b.length - j) <= 1;
 }
 
 export function buildEnumFixMapping(offending: string[], allowed: string[]): Record<string, string> {
   const map: Record<string, string> = {};
   for (const v of offending) {
-    let best = "";
-    let bestScore = 0;
-    for (const a of allowed) {
-      const s = diceSim(v, a);
-      if (s > bestScore) {
-        bestScore = s;
-        best = a;
-      }
-    }
-    if (best && best !== v && bestScore >= 0.34) map[v] = best;
+    const k = squash(v);
+    if (k === "") continue;
+    const same = allowed.filter((a) => squash(a) === k);
+    const prefix = k.length >= 3 ? allowed.filter((a) => squash(a).startsWith(k)) : [];
+    const typo = k.length >= 5 ? allowed.filter((a) => oneEditApart(squash(a), k)) : [];
+    const pick = same.length === 1 ? same : prefix.length === 1 ? prefix : typo.length === 1 ? typo : [];
+    if (pick.length === 1 && pick[0] !== v) map[v] = pick[0];
   }
   return map;
 }
@@ -173,6 +183,41 @@ export function checkReadiness(
     }
     const values = source.rows.map((r) => r[srcIdx] ?? "");
 
+    // Spaces at the start or end: most importers keep them, so " a@b.com "
+    // won't match the existing a@b.com.
+    const spaced = values.filter((v) => v !== v.trim() && v.trim() !== "").length;
+    if (spaced > 0) {
+      issues.push({
+        targetName: tc.name,
+        kind: "spacing",
+        count: spaced,
+        detail: `has ${spaced.toLocaleString()} ${spaced === 1 ? "value" : "values"} with spaces at the start or end`,
+        blocker: false,
+      });
+    }
+
+    // An email column is usually the CRM's match key, so a repeat creates a
+    // duplicate or overwrites the earlier row.
+    if (tc.expectedType === "email") {
+      const seen = new Set<string>();
+      let repeats = 0;
+      for (const v of values) {
+        const k = v.trim().toLowerCase();
+        if (k === "") continue;
+        if (seen.has(k)) repeats++;
+        else seen.add(k);
+      }
+      if (repeats > 0) {
+        issues.push({
+          targetName: tc.name,
+          kind: "duplicate",
+          count: repeats,
+          detail: `has ${repeats.toLocaleString()} ${repeats === 1 ? "row that repeats an email" : "rows that repeat an email"} from an earlier row, ignoring case and spaces`,
+          blocker: false,
+        });
+      }
+    }
+
     if (tc.required) {
       const blanks = values.filter((v) => v.trim() === "").length;
       if (blanks > 0) {
@@ -182,6 +227,24 @@ export function checkReadiness(
           count: blanks,
           detail: `has ${blanks.toLocaleString()} blank ${blanks === 1 ? "row" : "rows"} in a required field`,
           blocker: true,
+        });
+      }
+    }
+
+    // 03/04/2026 reads as a date either way, so the type check passes it. It
+    // could be 3 April or 4 March, and the import will pick one: say so.
+    if (tc.expectedType === "date") {
+      const amb = values.filter((v) => {
+        const m = v.trim().match(/^(\d{1,2})[/\-.](\d{1,2})[/\-.](\d{2,4})$/);
+        return m !== null && Number(m[1]) <= 12 && Number(m[2]) <= 12 && Number(m[1]) !== Number(m[2]);
+      }).length;
+      if (amb > 0) {
+        issues.push({
+          targetName: tc.name,
+          kind: "ambiguous_date",
+          count: amb,
+          detail: `has ${amb} ${amb === 1 ? "date" : "dates"} that could be day first or month first`,
+          blocker: false,
         });
       }
     }
@@ -229,6 +292,50 @@ export function checkReadiness(
       }
     }
   });
+
+  // A full-name column left out while the target's first and last name stay
+  // empty: the import would carry no names at all. Say so, and how to fix it.
+  const firstLast = schema
+    .map((tc, t) => ({ tc, t }))
+    .filter(({ tc }) => /^(first|last)[\s_-]*name$/i.test(tc.name.trim()));
+  if (firstLast.length > 0 && firstLast.every(({ t }) => sourceForTarget[t] == null)) {
+    const used = new Set(sourceForTarget.filter((i): i is number => i != null));
+    const fullName = source.columns.findIndex(
+      (c, i) => !used.has(i) && /^(full[\s_-]*name|name|contact[\s_-]*name|customer[\s_-]*name)$/i.test(c.trim()),
+    );
+    if (fullName !== -1) {
+      issues.push({
+        targetName: firstLast.map(({ tc }) => tc.name).join(", "),
+        kind: "unmapped_name",
+        count: source.rows.length,
+        detail: `are empty, while “${source.columns[fullName]}” holds full names and isn't used. Split it into first and last name (Reshape > Split column) and map those, or the import will have no names`,
+        blocker: false,
+      });
+    }
+  }
+
+  // One-of groups: a row with every column of the group blank can't import.
+  const groups = new Map<string, string[]>();
+  for (const tc of schema) if (tc.oneOf) groups.set(tc.oneOf.join("\u0000"), tc.oneOf);
+  for (const group of groups.values()) {
+    const idx = group
+      .map((name) => schema.findIndex((tc) => tc.name === name))
+      .map((t) => (t === -1 ? null : sourceForTarget[t]))
+      .filter((i): i is number => i != null);
+    const empty = source.rows.filter((r) => idx.every((i) => (r[i] ?? "").trim() === "")).length;
+    if (empty > 0) {
+      issues.push({
+        targetName: group.join(", "),
+        kind: "required",
+        count: empty,
+        detail:
+          idx.length === 0
+            ? "need at least one of these mapped and filled on every row, and none is mapped"
+            : `are all blank on ${empty.toLocaleString()} ${empty === 1 ? "row" : "rows"}; every row needs at least one of them`,
+        blocker: true,
+      });
+    }
+  }
 
   const blockers = issues.filter((i) => i.blocker).length;
   return { issues, blockers, warnings: issues.length - blockers, ready: blockers === 0, fromData };

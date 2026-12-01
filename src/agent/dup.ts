@@ -70,8 +70,8 @@ function planDuplicates(file: Loaded, rules: Rules): DupPlan {
   };
 }
 
-const dryId = (file: Loaded, rules: Rules) =>
-  `dry_${sha256(`dry-run\nmark_duplicates\n${file.sha}\n${JSON.stringify(rules.duplicates ?? {})}`).slice(0, 16)}`;
+const dryId = (file: Loaded, rules: Rules, marks: Map<number, string>) =>
+  `dry_${sha256(`dry-run\nmark_duplicates\n${file.sha}\n${JSON.stringify(rules.duplicates ?? {})}\n${[...marks].map(([r, k]) => `${r}:${k}`).join("\n")}\nlimit=${rules.guardrails?.stop_if_share_of_rows_changed_over ?? null}`).slice(0, 16)}`;
 
 export type DupDryRunResult = {
   status: "dry_run";
@@ -97,7 +97,7 @@ export function dryRunDuplicates(path: string, rules: Rules = {}): DupDryRunResu
   const wouldStop = p.limit !== null && p.share > p.limit;
   return {
     status: "dry_run",
-    dryRunId: dryId(file, rules),
+    dryRunId: dryId(file, rules, p.marks),
     file: file.path,
     fix: "mark_duplicates",
     column: DUP_COLUMN,
@@ -121,11 +121,10 @@ export function applyDuplicates(path: string, rules: Rules = {}, options: ApplyO
     wouldChange: p.marks.size, shareChanged: Math.round(p.share * 10000) / 10000,
     shareChangedPct: pct(p.share), limit: p.limit, filesWritten: [],
   });
-  if (rules.guardrails?.report_only_on_first_run) {
-    if (!options.dryRunId) return stopped("The rules say the first run is report only. Run the dry run first, then apply with its dryRunId.");
-    if (options.dryRunId !== dryId(file, rules)) {
-      return stopped("That dryRunId does not match this file and these rules. Run the dry run again.");
-    }
+  // The first run is report only, always, as for every other fix.
+  if (!options.dryRunId) return stopped("The first run is report only. Run the dry run first, then apply with its dryRunId.");
+  if (options.dryRunId !== dryId(file, rules, p.marks)) {
+    return stopped("That dryRunId does not match this file and these rules. Run the dry run again.");
   }
   let limit = p.limit;
   let raised = false;

@@ -33,15 +33,25 @@ function detectDayFirst(values: string[]): boolean {
 function inferType(nonBlank: string[], name: string): InferredType {
   if (nonBlank.length === 0) return "empty";
   const sample = nonBlank.slice(0, 200);
-  const frac = (pred: (v: string) => boolean) =>
-    sample.filter(pred).length / sample.length;
+  // On a small column one odd value is a big share: 3 numbers and "abc" is
+  // 75%, under the 80% line, so the column read as text and "abc" stopped
+  // being flagged, often right after a dedupe took the column under 5 rows.
+  // With 10 values or fewer, one value that doesn't fit is allowed.
+  const frac = (pred: (v: string) => boolean) => {
+    const hits = sample.filter(pred).length;
+    if (sample.length <= 10 && hits >= 2 && sample.length - hits <= 1) return 1;
+    return hits / sample.length;
+  };
 
   if (frac(isEmail) >= 0.8) return "email";
   if (frac((v) => parseDate(v, true) !== null) >= 0.8) return "date";
   // Phone before number: bare 10-digit phones are number-like, but a column of
   // mixed +/()/-/x formats reads as phones. Date is checked first so ISO dates
   // (which also parse as phone-ish digit strings) never land here.
-  if (frac(looksLikePhone) >= 0.7) return "phone";
+  // Barcodes, SKUs and other codes are long digit strings too. A column named
+  // like one is never phones: "0012345678905" must not become "+12345678905".
+  const codeName = /barcode|\bean\b|\bupc\b|gtin|isbn|\bsku\b|\bid\b|_id\b|\bcode\b|account\s*(no|number)|order\s*(no|number)|invoice/i.test(name);
+  if (!codeName && frac(looksLikePhone) >= 0.7) return "phone";
   // Postcode is gated on a name hint, so a plain 5-digit number column (counts,
   // IDs) is never mistaken for ZIP codes.
   if (/postal?\s*code|postcode|zip/i.test(name) && frac(looksLikePostcode) >= 0.6) {

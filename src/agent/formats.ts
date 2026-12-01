@@ -1,4 +1,4 @@
-import { isEmail, repairEmail } from "../lib/normalize";
+import { isEmail } from "../lib/normalize";
 
 // Standard-form checks. Each one is deterministic and answers three questions
 // about a value: is it already standard, can it be fixed without guessing, and
@@ -153,8 +153,18 @@ function emailCandidate(value: string): string {
   const named = /^.*<([^<>]+@[^<>]+)>\s*$/.exec(c);
   if (named) c = named[1].trim();
   if (!isEmail(c)) {
-    const repaired = repairEmail(c);
-    if (isEmail(repaired)) c = repaired;
+    // Only the repairs that need no guess: spaces around the @, and a comma
+    // for a dot in the domain. A double @, "at"/"dot" spelled out, or a space
+    // inside the address is flagged for a person instead.
+    const at = c.indexOf("@");
+    if (at !== -1 && at === c.lastIndexOf("@")) {
+      const local = c.slice(0, at).trimEnd();
+      // One comma in the domain reads as a dot; more than one is a guess.
+      const rawDomain = c.slice(at + 1).trimStart();
+      const domain = (rawDomain.match(/,/g) ?? []).length === 1 ? rawDomain.replace(",", ".") : rawDomain;
+      const repaired = `${local}@${domain}`;
+      if (isEmail(repaired)) c = repaired;
+    }
   }
   return c.toLowerCase();
 }

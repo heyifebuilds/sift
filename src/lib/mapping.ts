@@ -73,11 +73,32 @@ function dice(a: string, b: string): number {
   return (2 * overlap) / (a.length - 1 + (b.length - 1));
 }
 
-function scorePair(srcNorm: string, tgtNorm: string): { score: number; reason: ColumnMapping["reason"] } {
+/** The synonym groups a header belongs to, also reading through a
+ * "Mailing"/"Billing"/"Address 1:" prefix and "/" alternatives, so Salesforce's
+ * "Mailing Zip/Postal Code" is a zip field. */
+function groupsOf(header: string): Set<number> {
+  const out = new Set<number>();
+  const whole = groupOf(normalizeHeader(header));
+  if (whole != null) out.add(whole);
+  const stripped = header.replace(/^\s*(mailing|billing|shipping|other|address\s*\d*\s*:?)\s*/i, "");
+  for (const part of [stripped, ...stripped.split("/")]) {
+    const g = groupOf(normalizeHeader(part));
+    if (g != null) out.add(g);
+  }
+  return out;
+}
+
+function scorePair(src: string, tgt: string): { score: number; reason: ColumnMapping["reason"] } {
+  const srcNorm = normalizeHeader(src);
+  const tgtNorm = normalizeHeader(tgt);
   if (srcNorm === tgtNorm) return { score: 1, reason: "exact" };
-  const sg = groupOf(srcNorm);
-  const tg = groupOf(tgtNorm);
-  if (sg != null && tg != null && sg === tg) return { score: 0.95, reason: "synonym" };
+  const sg = groupsOf(src);
+  const tg = groupsOf(tgt);
+  if ([...sg].some((g) => tg.has(g))) return { score: 0.95, reason: "synonym" };
+  // Two headers that each name a known field, but different ones, are never
+  // matched by spelling: "Name" (a full name) is not "Last name", "State" is
+  // not "Status". A full name in a last-name column would import wrong.
+  if (sg.size > 0 && tg.size > 0) return { score: 0, reason: "similar" };
   return { score: dice(srcNorm, tgtNorm), reason: "similar" };
 }
 
@@ -94,14 +115,11 @@ function toConfidence(score: number): MatchConfidence {
  * targets never claim the same source. Returns one mapping row per target.
  */
 export function autoMap(sourceColumns: string[], targetColumns: string[]): ColumnMapping[] {
-  const srcNorm = sourceColumns.map(normalizeHeader);
-  const tgtNorm = targetColumns.map(normalizeHeader);
-
   type Cand = { t: number; s: number; score: number; reason: ColumnMapping["reason"] };
   const cands: Cand[] = [];
   for (let t = 0; t < targetColumns.length; t++) {
     for (let s = 0; s < sourceColumns.length; s++) {
-      const { score, reason } = scorePair(srcNorm[s], tgtNorm[t]);
+      const { score, reason } = scorePair(sourceColumns[s], targetColumns[t]);
       if (score >= ACCEPT_THRESHOLD) cands.push({ t, s, score, reason });
     }
   }

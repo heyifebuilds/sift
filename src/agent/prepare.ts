@@ -109,9 +109,11 @@ export async function prepareImport(request: PrepareRequest, rules: Rules = {}):
   }));
 
   // Is the key a format Sift checks? Then unusable values are held, and
-  // fixable ones are worth fixing first.
-  const checker = rules.formats && Object.keys(rules.formats).some((c) => c.toLowerCase() === key.toLowerCase())
-    ? checkerFor(key) : null;
+  // fixable ones are worth fixing first. An email key is always checked: an
+  // address with no @ or no domain can't be sent to, whatever the rules say.
+  // Other formats (UK phone, postcode) only when the rules file names them.
+  const listed = rules.formats && Object.keys(rules.formats).some((c) => c.toLowerCase() === key.toLowerCase());
+  const checker = listed ? checkerFor(key) : /e-?mail/i.test(key) ? checkerFor("email") : null;
   let fixable = 0;
 
   const idCol = rules.row_id_field ? columnIndex(list.ds, rules.row_id_field) : -1;

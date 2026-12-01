@@ -116,9 +116,10 @@ describe("where and sum on the product file", () => {
 });
 
 describe("where on awkward values", () => {
-  it("numbers with commas count; text and a pound sign do not", async () => {
+  it("numbers with commas and a pound sign count, as in a sum; text is said", async () => {
     const w = await both(SMALL, { where: { field: "price", op: "gt", value: 5 } }, {});
-    expect(w.count).toBe(2); // 10.50 and 1,200
+    expect(w.count).toBe(3); // 10.50, 1,200 and £5.25
+    expect(w.warnings).toEqual([expect.stringMatching(/^price: 1 value\(s\) are not numbers Sift can read/)]); // abc
   });
 
   it("sum skips blanks and text, never counts them as 0", async () => {
@@ -130,7 +131,10 @@ describe("where on awkward values", () => {
   it("an unreadable date is not met, and is reported", async () => {
     const w = await both(SMALL, { where: { field: "when", op: "within_days", value: 7 }, asOf: "2026-11-01" }, {});
     expect(w.count).toBe(1);
-    expect(w.warnings).toEqual(["when: 1 value(s) are not readable dates, so a date condition on them counts as not met."]);
+    expect(w.warnings).toEqual([
+      "when: 1 value(s) are not readable dates, so a date condition on them counts as not met.",
+      'when: 1 value(s) are blank. A blank date never passes a date test itself, so those rows are left out of a plain date test and counted under a "not". To decide them on purpose, use { "field": "when", "op": "blank" } or "not_blank".',
+    ]);
   });
 
   it("all and not_blank combine", async () => {

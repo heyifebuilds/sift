@@ -9,6 +9,90 @@ Sift is MIT licensed. See [LICENSE](LICENSE).
 
 ## Unreleased
 
+- Round 4 of end-to-end testing (agent side):
+  - JSON numbers keep their exact text, so IDs above 2^53 no longer merge
+    and 1e21 or 17-digit amounts add exactly. Sums read scientific notation.
+  - Excel: the first visible sheet is read (a hidden draft is skipped), other
+    sheets are named in a note, 1904-system dates read right, IDs formatted
+    000417 keep their zeros, and error cells (#DIV/0!) keep their text.
+  - Number tests (gt, lt...) read cells the way sums do (£1,234.50 is a
+    number) and warn how many values they couldn't read, both engines.
+  - New warnings: totals rows (TOTAL, =SUM) in a sum; values equal to a
+    compared value only when case or spaces are ignored; date_format values
+    that contradict the confirmed order.
+  - Mixed line endings, UTF-16 "Unicode text", .tsv files with commas inside
+    values, and accented letters stored two ways are read right.
+  - The dry run ID also covers the share-of-rows limit it was judged against.
+  - Personal columns are recognised more loosely (Customer Name, surname,
+    E mail, Mob), so their values stay withheld.
+- Browser cleaner, after re-checking the replays: a full-name column left
+  out while First and Last name stay empty is a warning (split it first), so
+  a file is never "ready" with no names; merging near-duplicate values is
+  opt-in; company names are not title-cased as a safe fix; the row filter
+  can't be applied empty or remove every row.
+- Browser cleaner, from replaying real visitors' uploads: "Approve safe
+  fixes" no longer merges people on cut-off or invalid emails (the sample
+  data lost 5 people), adds +1 to bare 11-digit numbers like Chinese mobiles,
+  turns a State column's CA into Canada, title-cases notes, cities or
+  websites (casing outside name columns is opt-in), drops a time of day from
+  a date, or reads EUR 12,50 as 1250. A full name is never mapped to Last
+  name, and Zip maps to Salesforce's Mailing Zip/Postal Code. Chinese files
+  in GBK/GB18030 are read as Chinese (agent side too).
+- Browser cleaner (round 4): postcode padding and mixed-currency strips are
+  opt-in, never "safe"; barcodes and IDs are never read as phones; auto-map
+  only maps near-certain matches and shows each one; readiness warns on dates
+  that could be day or month first; notes name other sheets and duplicate
+  column names.
+- Fix: a dryRunId now covers exactly what apply will write. Before, changing
+  the rules (a lookup table, as_of) after a dry run let apply write something
+  other than what was approved. mark_duplicates also always needs its dry run.
+- Fix: sums keep every digit. Values are added at 18 decimals (they were
+  rounded to 6) and a total with more digits than a JSON number keeps is also
+  given exactly as text, in totalExact, with a warning.
+- New warning: a date condition over numeric dates that could be day first
+  or month first (03/04/2026) says how many there are, and says so plainly
+  when the same column has dates that only work month first (10/25/2026).
+- Blank dates are reported in sift_match checks as well as sift_count, with
+  one wording for both engines; the warning is right under a "not" too, and
+  is left out when the condition already tests that field for blanks.
+- The email check is stricter: a local part ending in a dot, a domain label
+  starting with a hyphen, or a one-letter ending are not addresses. A comma
+  in the domain is read as a dot only when there is one.
+- Browser cleaner: a real date (2024-01-15) is never read as a phone number,
+  so a date column with one bad value is no longer "normalised" to 20240115.
+  A small column (10 values or fewer) keeps its type with one odd value, so
+  that value stays flagged after a dedupe. The import download says "mapped"
+  while warnings are open, not only blockers.
+- Fix: Excel number cells are read as the value stored, not the text a
+  format shows. A cost of 12.345 formatted "0.00" was read and summed as 12.35.
+- Fix: apply always needs the dryRunId from a dry run of the same file, fix
+  and settings, as the docs said. Before, without `report_only_on_first_run`
+  in the rules, a mismatched or missing dryRunId was applied.
+- Fix: a CSV that isn't UTF-8 is read as Windows-1252 (Excel's usual CSV on
+  Windows) instead of turning every accent into a replacement character. The
+  browser cleaner says when it did this.
+- Fix: the duckdb engine refuses an empty CSV instead of inventing a column.
+- The email fix no longer collapses a double @, joins a space inside the
+  address or reads "at"/"dot" spelled out: those are flagged for a person.
+  Spaces around the @ and a comma for a dot are still fixed.
+- New warnings: a sum over more than one currency, and blank dates that a
+  date condition leaves out of a count.
+- Browser cleaner: the import download says "mapped", not "import-ready",
+  while blockers are open.
+- Fix: sums were rounded to pence value by value before adding, so four
+  prices of 0.125 came to 0.52, not 0.50. Sums now add exactly (to six
+  decimals) in `sift_count` and `sift_match`, both engines. Averages keep two
+  decimals, or more when the values have more.
+- Fix: `sift_prepare_import` now holds an unusable email key (no @, no
+  domain) even with no rules file, as its description said.
+- Fix: a file named .xlsx that isn't a workbook is refused instead of read as
+  an empty sheet, and an empty file says it is empty.
+- Browser cleaner: real Excel date cells read as ISO dates (11 March stays
+  11 March); CRM presets enforce their required fields (Salesforce Last Name,
+  Leads Company, Dynamics Last Name, Pipedrive Person Name, Mailchimp Email,
+  HubSpot one of first name, last name or email); email columns warn on
+  repeats and stray spaces; "import ready" only shows with no warnings open.
+  Reshape readiness reports the same repeats and spaces.
 - New date condition `due_within_days`: 0 to N days after `asOf`, for
   renewals, contracts and invoices due soon. A date on `asOf` is due; one
   already past is not. Works in `sift_count`, `sift_match` and `set_if`, in
