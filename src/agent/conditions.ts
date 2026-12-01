@@ -190,8 +190,42 @@ export function prefixFields(c: Condition, side: Side): Condition {
  * aren't dates, and blanks. Neither ever passes a date test itself (within,
  * older than, due within), so they are left out of a plain date test and
  * counted under a "not". Either way the person should know they are there. */
-export function dateWarnings(field: string, unreadable: number, blank: number): string[] {
+export type DateOrderCounts = { ambiguous: number; monthFirstOnly: number };
+
+/** What a numeric date says about its order: "ambiguous" (03/04/2026 could be
+ * either), "month_first" (10/25/2026 only works month first), "day_first"
+ * (25/10/2026), or null for anything else. */
+export function dateOrderOf(v: string): "ambiguous" | "month_first" | "day_first" | null {
+  const m = v.trim().match(/^(\d{1,2})[/\-.](\d{1,2})[/\-.](\d{2,4})$/);
+  if (!m) return null;
+  const a = Number(m[1]);
+  const b = Number(m[2]);
+  if (a <= 12 && b <= 12) return a === b ? null : "ambiguous";
+  if (a <= 12 && b > 12) return "month_first";
+  if (a > 12 && b <= 12) return "day_first";
+  return null;
+}
+
+export function dateOrderCounts(values: string[]): DateOrderCounts {
+  let ambiguous = 0;
+  let monthFirstOnly = 0;
+  for (const v of values) {
+    const o = dateOrderOf(v);
+    if (o === "ambiguous") ambiguous++;
+    else if (o === "month_first") monthFirstOnly++;
+  }
+  return { ambiguous, monthFirstOnly };
+}
+
+export function dateWarnings(field: string, unreadable: number, blank: number, order?: DateOrderCounts): string[] {
   const w: string[] = [];
+  if (order && order.ambiguous > 0) {
+    let msg = `${field}: ${order.ambiguous} value(s) could be day first or month first (such as 03/04/2026), and Sift read them day first.`;
+    if (order.monthFirstOnly > 0) {
+      msg += ` The same column has ${order.monthFirstOnly} value(s) that only work month first (such as 10/25/2026), so the column is probably month first and those ${order.ambiguous} may be read wrong.`;
+    }
+    w.push(`${msg} To be sure, fix the column with date_format and the order the person confirms, then count again.`);
+  }
   if (unreadable > 0) {
     w.push(`${field}: ${unreadable} value(s) are not readable dates, so a date condition on them counts as not met.`);
   }

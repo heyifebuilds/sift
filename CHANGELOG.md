@@ -15,6 +15,9 @@ Sift is MIT licensed. See [LICENSE](LICENSE).
 - Fix: sums keep every digit. Values are added at 18 decimals (they were
   rounded to 6) and a total with more digits than a JSON number keeps is also
   given exactly as text, in totalExact, with a warning.
+- New warning: a date condition over numeric dates that could be day first
+  or month first (03/04/2026) says how many there are, and says so plainly
+  when the same column has dates that only work month first (10/25/2026).
 - Blank dates are reported in sift_match checks as well as sift_count, with
   one wording for both engines; the warning is right under a "not" too, and
   is left out when the condition already tests that field for blanks.

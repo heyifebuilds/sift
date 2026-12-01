@@ -1,7 +1,7 @@
 import { existsSync } from "node:fs";
 import { isBlank, isBlankToken, needsTrim } from "../lib/normalize";
 import type { Dataset } from "../lib/types";
-import { cellToDay, DATE_OPS, dateFields as conditionDates, dateWarnings, testsBlank, isoToDay, type Condition, type GapOp, type Op, type Side } from "./conditions";
+import { cellToDay, DATE_OPS, dateFields as conditionDates, dateOrderOf, dateWarnings, testsBlank, isoToDay, type Condition, type GapOp, type Op, type Side } from "./conditions";
 import {
   applyNormalise, MAX_INVALID_VALUES, validateWhere, whereResult,
   type CountRequest, type CountResult, type DuplicateCount, type InvalidCount, type Normalise,
@@ -101,6 +101,7 @@ function registerChecks(duck: Duck, conn: Conn): void {
     return checker ? checker.check(v).status : null;
   });
   fn("sift_day", [VARCHAR], INTEGER, (v: string) => cellToDay(v) ?? null);
+  fn("sift_date_order", [VARCHAR], VARCHAR, (v: string) => dateOrderOf(v));
   fn("sift_bad_date", [VARCHAR], BOOLEAN, (v: string) => cellToDay(v) === undefined);
   // Exact sums: each value as whole units of 10^-18, as text, cast to HUGEINT
   // and added in DuckDB, so the sum is exact and the same as the in-memory one.
@@ -496,10 +497,10 @@ export async function duckCount(src: Source, rules: Rules = {}, request: CountRe
       const [[count, units, values, decimals, curs]] = await s.run(
         `SELECT count(*), CAST(coalesce(sum(p), 0) AS VARCHAR), count(p), max(d), string_agg(DISTINCT c, '') FROM (SELECT ${p} AS p, ${d} AS d, ${cur} AS c FROM ${t.name} WHERE ${tree})`,
       );
-      const badDates: Array<[string, number, number]> = [];
+      const badDates: Array<[string, number, number, { ambiguous: number; monthFirstOnly: number }]> = [];
       for (const f of request.where ? conditionDates(request.where) : []) {
-        const [[bad, blank]] = await s.run(`SELECT count_if(sift_bad_date(${col(f)})), count_if(sift_day(${col(f)}) IS NULL AND NOT sift_bad_date(${col(f)})) FROM ${t.name}`);
-        badDates.push([f, n(bad), n(blank)]);
+        const [[bad, blank, amb, mf]] = await s.run(`SELECT count_if(sift_bad_date(${col(f)})), count_if(sift_day(${col(f)}) IS NULL AND NOT sift_bad_date(${col(f)})), count_if(sift_date_order(${col(f)}) = 'ambiguous'), count_if(sift_date_order(${col(f)}) = 'month_first') FROM ${t.name}`);
+        badDates.push([f, n(bad), n(blank), { ambiguous: n(amb), monthFirstOnly: n(mf) }]);
       }
       const sum = request.sum !== undefined
         ? { units: BigInt(String(units)), values: n(values), skipped: n(count) - n(values), decimals: n(decimals), currencies: new Set(String(curs ?? "").split("").filter(Boolean)) }
@@ -647,8 +648,8 @@ export async function duckMatch(request: DuckMatchRequest, rules: Rules = {}): P
 
       const warnings: string[] = [];
       for (const [name, { side, col }] of dateFields) {
-        const [[bad, blank]] = await s.run(`SELECT count_if(sift_bad_date(${col})), count_if(sift_day(${col}) IS NULL AND NOT sift_bad_date(${col})) FROM ${keyed[side]}`);
-        warnings.push(...dateWarnings(name, n(bad), testsBlank(check.where, name) ? 0 : n(blank)));
+        const [[bad, blank, amb, mf]] = await s.run(`SELECT count_if(sift_bad_date(${col})), count_if(sift_day(${col}) IS NULL AND NOT sift_bad_date(${col})), count_if(sift_date_order(${col}) = 'ambiguous'), count_if(sift_date_order(${col}) = 'month_first') FROM ${keyed[side]}`);
+        warnings.push(...dateWarnings(name, n(bad), testsBlank(check.where, name) ? 0 : n(blank), { ambiguous: n(amb), monthFirstOnly: n(mf) }));
       }
       const otherSide: Side = self === "left" ? "right" : "left";
       let otherSideRepeats = 0;

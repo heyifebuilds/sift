@@ -187,3 +187,18 @@ describe("round 3: blank dates are reported in a match too", () => {
     expect(duck.checks[0].warnings).toEqual(mem.checks[0].warnings);
   });
 });
+
+describe("round 3: dates that could be day first or month first", () => {
+  // 10/03/2026 and 03/10/2026 could be either; 10/25/2026 only works month first.
+  const p = tmp("amb.csv", "id,d\n1,10/03/2026\n2,10/25/2026\n3,03/10/2026\n4,2026-10-20\n");
+  it("both engines warn, and say the column looks month first", async () => {
+    const w = await bothCount(p, { where: { field: "d", op: "within_days", value: 30 }, asOf: "2026-11-01" });
+    expect(w.warnings).toEqual([
+      "d: 2 value(s) could be day first or month first (such as 03/04/2026), and Sift read them day first. The same column has 1 value(s) that only work month first (such as 10/25/2026), so the column is probably month first and those 2 may be read wrong. To be sure, fix the column with date_format and the order the person confirms, then count again.",
+    ]);
+  });
+  it("ISO dates: no warning", async () => {
+    const q = tmp("iso.csv", "id,d\n1,2026-10-03\n2,2026-10-25\n");
+    expect((await bothCount(q, { where: { field: "d", op: "within_days", value: 30 }, asOf: "2026-11-01" })).warnings).toEqual([]);
+  });
+});
