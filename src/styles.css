@@ -1602,6 +1602,14 @@ table.diff tr:last-child td {
   color: var(--muted);
   max-width: 760px;
 }
+.privacy-statement a {
+  color: var(--accent);
+  text-decoration: underline;
+  text-underline-offset: 2px;
+}
+.privacy-statement a:hover {
+  color: var(--on);
+}
 .privacy-controls {
   display: flex;
   align-items: center;
