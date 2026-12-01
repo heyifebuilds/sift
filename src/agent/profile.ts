@@ -1,4 +1,4 @@
-import { duplicateHeaderNote } from "../lib/parse";
+import { duplicateHeaderNote, totalsNote, totalsRows } from "../lib/parse";
 import { isBlank, isBlankToken, needsTrim } from "../lib/normalize";
 import { checkerFor } from "./formats";
 import type { Dataset } from "../lib/types";
@@ -6,7 +6,12 @@ import { columnIndex, columnValues, readTable, readTableSync } from "./read";
 import type { ColumnValues, FormatCount, ProfileResult, Rules, ValuesRequest } from "./types";
 
 /** Column names that hold personal data. Their values are never shown unless allowed. */
-export const PERSONAL = /(e-?mail|phone|mobile|^tel|first_?name|last_?name|full_?name|^name$|contact_?name|address|street|postcode|post_code|zip|linkedin|birth|^dob$)/i;
+// Column names that hold personal data, matched loosely: "Customer Name",
+// "surname", "E mail", "Mob", "Tel No" all count. A name column counts when
+// it names a person (customer, contact, member, guest...); a company, product
+// or file name doesn't.
+export const PERSONAL =
+  /(e[\s_-]?mail|phone|mobile|\bmob\b|^mob|\btel\b|^tel|telephone|cell|surname|forename|given[\s_-]?name|family[\s_-]?name|first[\s_-]?name|last[\s_-]?name|full[\s_-]?name|(customer|contact|person|member|client|guest|donor|attendee|delegate|staff|employee|tenant|patient|student|lead|owner|rep)[\s_-]?name|^name$|address|street|postcode|post[\s_-]?code|\bzip|linkedin|birth|^dob$|\bssn\b|national[\s_-]?insurance|\bni[\s_-]?(no|number)\b|passport|iban|sort[\s_-]?code|account[\s_-]?number|\bip[\s_-]?address)/i;
 export const MAX_TOP_VALUES = 20;
 const SHOW_CHARS = 60;
 
@@ -58,7 +63,7 @@ export async function profileTable(path: string, rules: Rules = {}, values?: Val
 }
 
 export function profileDataset(ds: Dataset, path: string, rules: Rules = {}, valuesReq?: ValuesRequest): ProfileResult {
-  const notes = [...(ds.notes ?? []), duplicateHeaderNote(ds.columns)].filter(Boolean);
+  const notes = [...(ds.notes ?? []), duplicateHeaderNote(ds.columns), totalsNote(totalsRows(ds.rows))].filter(Boolean);
   const planned = valuesReq ? planValues(ds.columns, valuesReq) : null;
 
   const blanks: Record<string, number> = {};
