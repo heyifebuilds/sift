@@ -95,7 +95,7 @@ function matchesType(v: string, t: InferredType | "any"): boolean {
 
 export type ReadinessIssue = {
   targetName: string;
-  kind: "required" | "type" | "enum" | "duplicate" | "spacing" | "ambiguous_date";
+  kind: "required" | "type" | "enum" | "duplicate" | "spacing" | "ambiguous_date" | "unmapped_name";
   count: number;
   detail: string;
   blocker: boolean;
@@ -292,6 +292,27 @@ export function checkReadiness(
       }
     }
   });
+
+  // A full-name column left out while the target's first and last name stay
+  // empty: the import would carry no names at all. Say so, and how to fix it.
+  const firstLast = schema
+    .map((tc, t) => ({ tc, t }))
+    .filter(({ tc }) => /^(first|last)[\s_-]*name$/i.test(tc.name.trim()));
+  if (firstLast.length > 0 && firstLast.every(({ t }) => sourceForTarget[t] == null)) {
+    const used = new Set(sourceForTarget.filter((i): i is number => i != null));
+    const fullName = source.columns.findIndex(
+      (c, i) => !used.has(i) && /^(full[\s_-]*name|name|contact[\s_-]*name|customer[\s_-]*name)$/i.test(c.trim()),
+    );
+    if (fullName !== -1) {
+      issues.push({
+        targetName: firstLast.map(({ tc }) => tc.name).join(", "),
+        kind: "unmapped_name",
+        count: source.rows.length,
+        detail: `are empty, while “${source.columns[fullName]}” holds full names and isn't used. Split it into first and last name (Reshape > Split column) and map those, or the import will have no names`,
+        blocker: false,
+      });
+    }
+  }
 
   // One-of groups: a row with every column of the group blank can't import.
   const groups = new Map<string, string[]>();

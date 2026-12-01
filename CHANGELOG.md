@@ -25,6 +25,11 @@ Sift is MIT licensed. See [LICENSE](LICENSE).
   - The dry run ID also covers the share-of-rows limit it was judged against.
   - Personal columns are recognised more loosely (Customer Name, surname,
     E mail, Mob), so their values stay withheld.
+- Browser cleaner, after re-checking the replays: a full-name column left
+  out while First and Last name stay empty is a warning (split it first), so
+  a file is never "ready" with no names; merging near-duplicate values is
+  opt-in; company names are not title-cased as a safe fix; the row filter
+  can't be applied empty or remove every row.
 - Browser cleaner, from replaying real visitors' uploads: "Approve safe
   fixes" no longer merges people on cut-off or invalid emails (the sample
   data lost 5 people), adds +1 to bare 11-digit numbers like Chinese mobiles,
