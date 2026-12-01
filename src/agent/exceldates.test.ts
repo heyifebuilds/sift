@@ -68,7 +68,7 @@ describe("notes the cleaner shows when it loads a file", () => {
     XLSX.utils.book_append_sheet(wb, XLSX.utils.aoa_to_sheet([["Report", "Q3"]]), "Cover");
     XLSX.utils.book_append_sheet(wb, XLSX.utils.aoa_to_sheet([["id", "amount"], ["A", 1]]), "Ledger");
     const out = await parseFile(new File([XLSX.write(wb, { type: "buffer", bookType: "xlsx" })], "book.xlsx"));
-    expect(out.ok && out.note).toMatch(/2 sheets\. Sift read only the first, “Cover”\. The others \(“Ledger”\)/);
+    expect(out.ok && out.note).toMatch(/Sift read "Cover" \(the first one Excel shows\); not read: "Ledger"/);
   });
   it("two columns called Email are named", async () => {
     const { parseFile } = await import("../lib/parse");

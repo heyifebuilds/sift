@@ -229,12 +229,60 @@ describe("round 4: the agent profile says how a file was read", () => {
     const xl = tmp("two.xlsx", XLSX.write(wb, { type: "buffer", bookType: "xlsx" }));
     const mem = profileFile(xl);
     expect(mem.notes).toEqual([
-      'This workbook has 2 sheets. Sift read only the first, "Data". Not read: "Notes".',
+      'This workbook has more than one sheet. Sift read "Data" (the first one Excel shows); not read: "Notes". To use another, move it to the front in Excel or save it as its own file.',
       "More than one column is called “id”. Fixes, mapping and counts can mix them up, so rename one in the source file before you rely on the result.",
     ]);
     expect((await duckProfile({ type: "file", path: xl })).notes).toEqual(mem.notes);
     const latin = tmp("l.csv", Buffer.from("Nom\nZoë\n", "latin1"));
     expect(profileFile(latin).notes?.[0]).toMatch(/Windows-1252/);
     expect((await duckProfile({ type: "file", path: latin })).notes?.[0]).toMatch(/Windows-1252/);
+  });
+});
+
+describe("round 4 (agent): JSON numbers, hidden sheets, 1904 dates, scientific notation", () => {
+  it("JSON IDs above 2^53 stay themselves and match a CSV", async () => {
+    const { matchFiles } = await import("./match");
+    const { duckMatch } = await import("./duck");
+    const csv = tmp("donors.csv", "donor_id\n9007199254740993\n9007199254740995\n9007199254740992\n9007199254740996\n");
+    const json = tmp("gifts.json", '[{"donor_id": 9007199254740993},{"donor_id": 9007199254740995},{"donor_id": 9007199254740992},{"donor_id": 9007199254740996}]');
+    const req = { left: { file: csv, key: "donor_id" }, right: { file: json, key: "donor_id" } };
+    expect(matchFiles(req)).toMatchObject({ matched: 4, leftOnly: 0, rightOnly: 0 });
+    const d = await duckMatch({ left: { source: { type: "file", path: csv }, key: "donor_id" }, right: { source: { type: "file", path: json }, key: "donor_id" } });
+    expect(d).toMatchObject({ matched: 4, leftOnly: 0, rightOnly: 0 });
+  });
+  it("JSON and JSON Lines sums keep 1e21, 0.0000001 and 17 digits", async () => {
+    // 0.0000001 + 12345678901234567.89 + 1e21 + 25.10 + "25.10" = 1000012345678901234618.0900001
+    const body = [0.0000001, "12345678901234567.89", "1e21", "25.10", '"25.10"', "null"];
+    const json = tmp("a.json", `[${body.map((v) => `{"amount": ${v}}`).join(",")}]`);
+    const jsonl = tmp("a.jsonl", body.map((v) => `{"amount": ${v}}`).join("\n"));
+    for (const p of [json, jsonl]) {
+      const w = await bothCount(p, { sum: "amount" });
+      // The {"amount": null} record is an empty row, which Sift drops: nothing to skip.
+      expect(w.sum).toMatchObject({ totalExact: "1000012345678901234618.0900001", values: 5, skipped: 0 });
+    }
+  });
+  it("CSV 1.5E+3 and 2e-7 add exactly", async () => {
+    const p = tmp("sci.csv", "v\n1.5E+3\n2e-7\n");
+    expect((await bothCount(p, { sum: "v" })).sum).toMatchObject({ total: 1500.0000002, values: 2 });
+  });
+  it("a hidden first sheet is skipped, and said", () => {
+    const wb = XLSX.utils.book_new();
+    XLSX.utils.book_append_sheet(wb, XLSX.utils.aoa_to_sheet([["amount"], [999999]]), "old_draft");
+    XLSX.utils.book_append_sheet(wb, XLSX.utils.aoa_to_sheet([["amount"], [225]]), "Final");
+    wb.Workbook = { Sheets: [{ name: "old_draft", Hidden: 1 }, { name: "Final", Hidden: 0 }] } as any;
+    const p = tmp("hidden.xlsx", XLSX.write(wb, { type: "buffer", bookType: "xlsx" }));
+    const ds = readTableSync(p);
+    expect(ds.rows).toEqual([["225"]]);
+    expect(ds.notes?.[0]).toMatch(/Sift read "Final".*hidden, not read: "old_draft"/);
+  });
+  it("a 1904-date workbook reads 15 November 2026 as itself", () => {
+    // 2026-11-15 is serial 46341 in the 1900 system, 44879 (46341 - 1462) in 1904.
+    const ws = XLSX.utils.aoa_to_sheet([["renewal"], [44879]]);
+    ws.A2.z = "yyyy-mm-dd";
+    const wb = XLSX.utils.book_new();
+    XLSX.utils.book_append_sheet(wb, ws, "S");
+    wb.Workbook = { WBProps: { date1904: true } } as any;
+    const p = tmp("mac.xlsx", XLSX.write(wb, { type: "buffer", bookType: "xlsx" }));
+    expect(readTableSync(p).rows).toEqual([["2026-11-15"]]);
   });
 });

@@ -105,7 +105,17 @@ function registerChecks(duck: Duck, conn: Conn): void {
   fn("sift_bad_date", [VARCHAR], BOOLEAN, (v: string) => cellToDay(v) === undefined);
   // Exact sums: each value as whole units of 10^-18, as text, cast to HUGEINT
   // and added in DuckDB, so the sum is exact and the same as the in-memory one.
-  fn("sift_units", [VARCHAR], VARCHAR, (v: string) => toUnits(v)?.toString() ?? null);
+  // Each value split into whole units and the 18-decimal fraction, added as
+  // two HUGEINT sums and joined exactly in JS: one HUGEINT can't hold 1e21 at
+  // 18 decimals (1e39), but its whole part and its fraction each fit.
+  fn("sift_units_hi", [VARCHAR], VARCHAR, (v: string) => {
+    const u = toUnits(v);
+    return u === null ? null : (u / UNIT18).toString();
+  });
+  fn("sift_units_lo", [VARCHAR], VARCHAR, (v: string) => {
+    const u = toUnits(v);
+    return u === null ? null : (u % UNIT18).toString();
+  });
   fn("sift_currency", [VARCHAR], VARCHAR, (v: string) => (toUnits(v) === null ? null : currencyOf(v)));
   fn("sift_decimals", [VARCHAR], INTEGER, (v: string) => (toUnits(v) === null ? null : decimalsOf(v)));
   fn("sift_num", [VARCHAR], DOUBLE, (v: string) => {
@@ -118,6 +128,8 @@ function registerChecks(duck: Duck, conn: Conn): void {
   fn("sift_key", [VARCHAR, VARCHAR], VARCHAR, (v: string, s: string) =>
     isBlank(v) ? null : normaliseKey(v, steps(s) as Array<"trim" | "lowercase">));
 }
+
+const UNIT18 = 10n ** 18n;
 
 // --- Sources ----------------------------------------------------------------
 
@@ -497,19 +509,21 @@ export async function duckCount(src: Source, rules: Rules = {}, request: CountRe
         return valueTestSql(col(c.field), c.op, c.value, asOfDay);
       };
       const tree = request.where ? compile(request.where) : "true";
-      const p = request.sum !== undefined ? `CAST(sift_units(${col(request.sum)}) AS HUGEINT)` : "NULL::HUGEINT";
+      const p = request.sum !== undefined ? `CAST(sift_units_hi(${col(request.sum)}) AS HUGEINT)` : "NULL::HUGEINT";
+      const plo = request.sum !== undefined ? `CAST(sift_units_lo(${col(request.sum)}) AS HUGEINT)` : "NULL::HUGEINT";
       const d = request.sum !== undefined ? `sift_decimals(${col(request.sum)})` : "NULL::INTEGER";
       const cur = request.sum !== undefined ? `sift_currency(${col(request.sum)})` : "NULL::VARCHAR";
-      const [[count, units, values, decimals, curs]] = await s.run(
-        `SELECT count(*), CAST(coalesce(sum(p), 0) AS VARCHAR), count(p), max(d), string_agg(DISTINCT c, '') FROM (SELECT ${p} AS p, ${d} AS d, ${cur} AS c FROM ${t.name} WHERE ${tree})`,
+      const [[count, hi, lo, values, decimals, curs]] = await s.run(
+        `SELECT count(*), CAST(coalesce(sum(p), 0) AS VARCHAR), CAST(coalesce(sum(plo), 0) AS VARCHAR), count(p), max(d), string_agg(DISTINCT c, '') FROM (SELECT ${p} AS p, ${plo} AS plo, ${d} AS d, ${cur} AS c FROM ${t.name} WHERE ${tree})`,
       );
+      const units = BigInt(String(hi)) * UNIT18 + BigInt(String(lo));
       const badDates: Array<[string, number, number, { ambiguous: number; monthFirstOnly: number }]> = [];
       for (const f of request.where ? conditionDates(request.where) : []) {
         const [[bad, blank, amb, mf]] = await s.run(`SELECT count_if(sift_bad_date(${col(f)})), count_if(sift_day(${col(f)}) IS NULL AND NOT sift_bad_date(${col(f)})), count_if(sift_date_order(${col(f)}) = 'ambiguous'), count_if(sift_date_order(${col(f)}) = 'month_first') FROM ${t.name}`);
         badDates.push([f, n(bad), n(blank), { ambiguous: n(amb), monthFirstOnly: n(mf) }]);
       }
       const sum = request.sum !== undefined
-        ? { units: BigInt(String(units)), values: n(values), skipped: n(count) - n(values), decimals: n(decimals), currencies: new Set(String(curs ?? "").split("").filter(Boolean)) }
+        ? { units, values: n(values), skipped: n(count) - n(values), decimals: n(decimals), currencies: new Set(String(curs ?? "").split("").filter(Boolean)) }
         : null;
       result.where = whereResult(request, asOf, n(count), t.rows, sum, badDates);
     }
@@ -637,15 +651,16 @@ export async function duckMatch(request: DuckMatchRequest, rules: Rules = {}): P
       const tree = compile(check.where);
       const sumCol = check.sum ? `s.${field(check.sum).col}` : null;
       const dayCols = check.days ? check.days.map((d) => `s.${field(d).col}`) : null;
-      const [[count, units, values, decimals, curs, gaps, gapSum, gapMin, gapMax, gapMedian, negative, customers]] = await s.run(`
+      const [[count, hi, lo, values, decimals, curs, gaps, gapSum, gapMin, gapMax, gapMedian, negative, customers]] = await s.run(`
         WITH g AS (
           SELECT s.__rid, ${leaves.map((l, i) => `${l} AS l${i}`).join(", ")}
           FROM ${S} s LEFT JOIN ${O} o ON s.__k = o.__k
           GROUP BY s.__rid
         ), hit AS (SELECT __rid FROM g WHERE ${tree})
-        SELECT count(*), CAST(coalesce(sum(p), 0) AS VARCHAR), count(p), max(d), string_agg(DISTINCT c, ''), count(gap), sum(gap), min(gap), max(gap), quantile_cont(gap, 0.5), count_if(gap < 0), count(DISTINCT k)
+        SELECT count(*), CAST(coalesce(sum(p), 0) AS VARCHAR), CAST(coalesce(sum(plo), 0) AS VARCHAR), count(p), max(d), string_agg(DISTINCT c, ''), count(gap), sum(gap), min(gap), max(gap), quantile_cont(gap, 0.5), count_if(gap < 0), count(DISTINCT k)
         FROM (
-          SELECT s.__k AS k, ${sumCol ? `CAST(sift_units(${sumCol}) AS HUGEINT)` : "NULL::HUGEINT"} AS p,
+          SELECT s.__k AS k, ${sumCol ? `CAST(sift_units_hi(${sumCol}) AS HUGEINT)` : "NULL::HUGEINT"} AS p,
+                 ${sumCol ? `CAST(sift_units_lo(${sumCol}) AS HUGEINT)` : "NULL::HUGEINT"} AS plo,
                  ${sumCol ? `sift_decimals(${sumCol})` : "NULL::INTEGER"} AS d,
                  ${sumCol ? `sift_currency(${sumCol})` : "NULL::VARCHAR"} AS c,
                  ${dayCols ? `sift_day(${dayCols[1]}) - sift_day(${dayCols[0]})` : "NULL::INTEGER"} AS gap
@@ -673,7 +688,7 @@ export async function duckMatch(request: DuckMatchRequest, rules: Rules = {}): P
       if (check.sum) {
         const k = n(values);
         const skipped = n(count) - k;
-        const figures = sumFigures(BigInt(String(units)), k, n(decimals));
+        const figures = sumFigures(BigInt(String(hi)) * UNIT18 + BigInt(String(lo)), k, n(decimals));
         result.sum = { field: check.sum, ...figures, values: k, skipped };
         warnings.push(...sumWarnings(check.sum, figures, n(decimals)));
         const currencies = String(curs ?? "").split("").filter(Boolean);

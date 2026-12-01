@@ -9,7 +9,30 @@ import type * as XLSXModule from "xlsx";
  * flags it). Any other number is written in full: a cell formatted "0.00" that
  * holds 12.345 is 12.345, not 12.35, so a sum is the sum of what is stored.
  * Needs cellNF: true. */
-export function excelCellsAsStored(XLSX: typeof XLSXModule, sheet: XLSXModule.WorkSheet): void {
+/** The sheet Sift reads: the first one Excel shows. A hidden first sheet (an
+ * old draft, a lookup) is skipped. Returns its name and the sheets not read. */
+export function pickSheet(wb: XLSXModule.WorkBook): { name: string; skipped: string[]; hidden: string[] } {
+  const meta = wb.Workbook?.Sheets ?? [];
+  const isHidden = (i: number) => (meta[i]?.Hidden ?? 0) !== 0;
+  const first = wb.SheetNames.findIndex((_, i) => !isHidden(i));
+  const idx = first === -1 ? 0 : first;
+  return {
+    name: wb.SheetNames[idx],
+    skipped: wb.SheetNames.filter((_, i) => i !== idx && !isHidden(i)),
+    hidden: wb.SheetNames.filter((_, i) => i !== idx && isHidden(i)),
+  };
+}
+
+/** What a note says about the sheets Sift did not read, or "" for one sheet. */
+export function sheetNote(pick: { name: string; skipped: string[]; hidden: string[] }): string {
+  const parts: string[] = [];
+  if (pick.skipped.length) parts.push(`not read: ${pick.skipped.map((n) => `"${n}"`).join(", ")}`);
+  if (pick.hidden.length) parts.push(`hidden, not read: ${pick.hidden.map((n) => `"${n}"`).join(", ")}`);
+  if (!parts.length) return "";
+  return `This workbook has more than one sheet. Sift read "${pick.name}" (the first one Excel shows); ${parts.join("; ")}. To use another, move it to the front in Excel or save it as its own file.`;
+}
+
+export function excelCellsAsStored(XLSX: typeof XLSXModule, sheet: XLSXModule.WorkSheet, date1904 = false): void {
   for (const [ref, cell] of Object.entries(sheet)) {
     if (ref.startsWith("!") || !cell) continue;
     // An error cell (#DIV/0!, #N/A, #REF!) keeps its error text: it is not a
@@ -25,7 +48,9 @@ export function excelCellsAsStored(XLSX: typeof XLSXModule, sheet: XLSXModule.Wo
     const fmt = typeof cell.z === "string" ? cell.z : XLSX.SSF.get_table()[(cell as { z?: number }).z as number];
     if (fmt && XLSX.SSF.is_date(fmt)) {
       const hasTime = Math.abs(cell.v - Math.floor(cell.v)) > 1e-9;
-      cell.w = XLSX.SSF.format(hasTime ? "yyyy-mm-dd hh:mm:ss" : "yyyy-mm-dd", cell.v);
+      // Workbooks made on old Macs count days from 1904, not 1900: without
+      // this, every date would be 4 years and a day early.
+      cell.w = XLSX.SSF.format(hasTime ? "yyyy-mm-dd hh:mm:ss" : "yyyy-mm-dd", cell.v, { date1904 });
     } else {
       // Excel keeps 15 significant digits; this drops float noise like
       // 0.30000000000000004 without rounding anything Excel stored.
@@ -195,21 +220,16 @@ export async function parseFile(file: File): Promise<ParseOutcome> {
         return { ok: false, error: `${file.name} ${NOT_XLSX}` };
       }
       const wb = XLSX.read(buf, { type: "array", cellNF: true });
-      const sheet = wb.Sheets[wb.SheetNames[0]];
-      excelCellsAsStored(XLSX, sheet); // stored values: ISO dates, full numbers
+      const pick = pickSheet(wb);
+      const sheet = wb.Sheets[pick.name];
+      excelCellsAsStored(XLSX, sheet, Boolean(wb.Workbook?.WBProps?.date1904)); // stored values: ISO dates, full numbers
       const matrix = XLSX.utils.sheet_to_json<unknown[]>(sheet, {
         header: 1,
         raw: false, // displayed text for everything else, good for cleaning
         defval: "",
       });
       const dataset = normalizeMatrix(matrix);
-      const others = wb.SheetNames.slice(1);
-      const notes = [
-        others.length > 0
-          ? `This workbook has ${wb.SheetNames.length} sheets. Sift read only the first, “${wb.SheetNames[0]}”. The others (${others.map((n) => `“${n}”`).join(", ")}) were not read: to clean one, move it to the front in Excel or save it as its own file.`
-          : "",
-        duplicateHeaderNote(dataset.columns),
-      ].filter(Boolean);
+      const notes = [sheetNote(pick), duplicateHeaderNote(dataset.columns)].filter(Boolean);
       return notes.length ? { ok: true, dataset, note: notes.join(" ") } : { ok: true, dataset };
     }
 

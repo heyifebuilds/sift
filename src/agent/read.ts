@@ -1,7 +1,7 @@
 import { readFileSync, openSync, readSync, closeSync } from "node:fs";
 import { extname } from "node:path";
 import * as XLSX from "xlsx";
-import { EMPTY_FILE, decodeBytes, NOT_XLSX, excelCellsAsStored, isZip, normalizeMatrix, parseCsvText } from "../lib/parse";
+import { EMPTY_FILE, decodeBytes, pickSheet, sheetNote, NOT_XLSX, excelCellsAsStored, isZip, normalizeMatrix, parseCsvText } from "../lib/parse";
 import type { Dataset } from "../lib/types";
 
 // Read a CSV from disk into the same Dataset shape the site uses, through the
@@ -84,8 +84,61 @@ function readBytes(path: string): Buffer {
 
 /** A JSON value as cell text: numbers and booleans as written, null as blank,
  * nested objects as compact JSON. */
+/** A JSON number kept as the text it was written with, so 9007199254740993
+ * stays itself (a double would make it ...992) and 1e21 or 12345678901234567.89
+ * add up exactly. */
+class JsonNumber {
+  constructor(readonly text: string) {}
+  toJSON(): number {
+    return Number(this.text);
+  }
+}
+
+const MARK = "\u0000#";
+let sourceTextSupported: boolean | undefined;
+
+/** JSON.parse, with every number kept as its source text. Node 21+ hands the
+ * reviver the source; older Node gets the numbers quoted first, outside
+ * strings, by a small scanner. */
+export function parseJsonExact(text: string): unknown {
+  if (sourceTextSupported === undefined) {
+    sourceTextSupported = JSON.parse("[1]", (_k, v, ctx?: { source?: string }) => (typeof v === "number" ? ctx?.source === "1" : v))[0] === true;
+  }
+  if (sourceTextSupported) {
+    return JSON.parse(text, (_k, v, ctx?: { source?: string }) => (typeof v === "number" && ctx?.source !== undefined ? new JsonNumber(ctx.source) : v));
+  }
+  let out = "";
+  let inString = false;
+  for (let i = 0; i < text.length; i++) {
+    const c = text[i];
+    if (inString) {
+      out += c;
+      if (c === "\\") {
+        out += text[++i] ?? "";
+      } else if (c === '"') inString = false;
+      continue;
+    }
+    if (c === '"') {
+      inString = true;
+      out += c;
+      continue;
+    }
+    if (c === "-" || (c >= "0" && c <= "9")) {
+      const m = /^-?\d+(?:\.\d+)?(?:[eE][+-]?\d+)?/.exec(text.slice(i));
+      if (m) {
+        out += JSON.stringify(MARK + m[0]);
+        i += m[0].length - 1;
+        continue;
+      }
+    }
+    out += c;
+  }
+  return JSON.parse(out, (_k, v) => (typeof v === "string" && v.startsWith(MARK) ? new JsonNumber(v.slice(MARK.length)) : v));
+}
+
 function cellText(v: unknown): string {
   if (v === null || v === undefined) return "";
+  if (v instanceof JsonNumber) return v.text;
   if (typeof v === "string") return v;
   if (typeof v === "number" || typeof v === "boolean" || typeof v === "bigint") return String(v);
   return JSON.stringify(v);
@@ -108,7 +161,7 @@ export function datasetFromRecords(records: unknown[], label: string): Dataset {
 function readJson(path: string): Dataset {
   let parsed: unknown;
   try {
-    parsed = JSON.parse(readBytes(path).toString("utf8"));
+    parsed = parseJsonExact(readBytes(path).toString("utf8"));
   } catch (e) {
     if (e instanceof Error && e.message.startsWith("Could not read")) throw e;
     throw new Error(`${path} is not valid JSON.`);
@@ -126,7 +179,7 @@ function readJsonLines(path: string): Dataset {
   const lines = readBytes(path).toString("utf8").split(/\r?\n/).filter((l) => l.trim() !== "");
   const records = lines.map((l, i) => {
     try {
-      return JSON.parse(l);
+      return parseJsonExact(l);
     } catch {
       throw new Error(`${path}: line ${i + 1} is not valid JSON.`);
     }
@@ -168,15 +221,14 @@ function readExcel(path: string): Dataset {
   const bytes = readBytes(path);
   if (path.toLowerCase().endsWith(".xlsx") && !isZip(bytes)) throw new Error(`${path} ${NOT_XLSX}`);
   const book = XLSX.read(bytes, { type: "buffer", cellNF: true });
-  const sheet = book.Sheets[book.SheetNames[0]];
+  const pick = pickSheet(book);
+  const sheet = book.Sheets[pick.name];
   if (!sheet) throw new Error(`${path} has no sheets.`);
-  excelCellsAsStored(XLSX, sheet);
+  excelCellsAsStored(XLSX, sheet, Boolean(book.Workbook?.WBProps?.date1904));
   const matrix = XLSX.utils.sheet_to_json<unknown[]>(sheet, { header: 1, raw: false, defval: "" });
   const ds = normalizeMatrix(matrix);
-  const others = book.SheetNames.slice(1);
-  if (others.length > 0) {
-    ds.notes = [`This workbook has ${book.SheetNames.length} sheets. Sift read only the first, "${book.SheetNames[0]}". Not read: ${others.map((n) => `"${n}"`).join(", ")}.`];
-  }
+  const note = sheetNote(pick);
+  if (note) ds.notes = [note];
   return ds;
 }
 
