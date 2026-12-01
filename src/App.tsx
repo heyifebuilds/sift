@@ -4363,6 +4363,13 @@ function TemplateMapper({
                 file won't import cleanly yet. You can still download the mapped file to look at it.
               </p>
             )}
+            {readiness && readiness.ready && readiness.warnings > 0 && (
+              <p className="recipe-note" style={{ marginTop: 16 }}>
+                {readiness.warnings} {readiness.warnings === 1 ? "warning is" : "warnings are"} still open. The file
+                may import, but some rows could fail, repeat or keep stray spaces. Look at{" "}
+                {readiness.warnings === 1 ? "it" : "them"} above first.
+              </p>
+            )}
             <div className="actions" style={{ marginTop: 16 }}>
               <button
                 className="btn"
@@ -4371,7 +4378,7 @@ function TemplateMapper({
                   downloadCsv(conform(cleaned, targetColumns, sourceForTarget), `${fileName}-for-import`);
                 }}
               >
-                {readiness && !readiness.ready ? "Download mapped CSV" : "Download import-ready CSV"}
+                {readiness && (!readiness.ready || readiness.warnings > 0) ? "Download mapped CSV" : "Download import-ready CSV"}
               </button>
               <button
                 className="btn primary"
@@ -4380,7 +4387,7 @@ function TemplateMapper({
                   downloadXlsx(conform(cleaned, targetColumns, sourceForTarget), `${fileName}-for-import`);
                 }}
               >
-                {readiness && !readiness.ready ? "Download mapped .xlsx" : "Download import-ready .xlsx"}
+                {readiness && (!readiness.ready || readiness.warnings > 0) ? "Download mapped .xlsx" : "Download import-ready .xlsx"}
               </button>
             </div>
           </>
