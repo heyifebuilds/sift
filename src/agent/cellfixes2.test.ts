@@ -115,7 +115,9 @@ describe("strip_currency", () => {
     const d = dryRunFix(file, "strip_currency", rules, { column: "rate" });
     expect(d).toMatchObject({ wouldChange: 7, flagged: 2, alreadyFine: 1 });
     expect(d.flagReasons).toEqual({ "has a currency symbol but is not a plain amount": 1, "not an amount": 1 });
-    const a = applyFix(file, "strip_currency", { ...rules, guardrails: { ...rules.guardrails, stop_if_share_of_rows_changed_over: 0.9 } }, { column: "rate", dryRunId: d.dryRunId });
+    // The limit is raised for this one job, not by swapping in a looser rules
+    // file (that would need its own dry run).
+    const a = applyFix(file, "strip_currency", rules, { column: "rate", dryRunId: d.dryRunId, maxShareChanged: 0.9 });
     if (a.status !== "applied") throw new Error(a.reason);
     expect(column(a.outputPath, "rate")).toEqual(["120.00", "95.50", "1050.00", "120", "99.00", "80", "abc", "£2,1,00", "60.00", "1200.00"]);
     expect(readFileSync(undoFix(a.receiptPath).restoredPath).equals(original)).toBe(true);

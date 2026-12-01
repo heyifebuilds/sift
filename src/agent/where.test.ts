@@ -116,9 +116,10 @@ describe("where and sum on the product file", () => {
 });
 
 describe("where on awkward values", () => {
-  it("numbers with commas count; text and a pound sign do not", async () => {
+  it("numbers with commas and a pound sign count, as in a sum; text is said", async () => {
     const w = await both(SMALL, { where: { field: "price", op: "gt", value: 5 } }, {});
-    expect(w.count).toBe(2); // 10.50 and 1,200
+    expect(w.count).toBe(3); // 10.50, 1,200 and £5.25
+    expect(w.warnings).toEqual([expect.stringMatching(/^price: 1 value\(s\) are not numbers Sift can read/)]); // abc
   });
 
   it("sum skips blanks and text, never counts them as 0", async () => {

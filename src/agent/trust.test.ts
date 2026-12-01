@@ -286,3 +286,56 @@ describe("round 4 (agent): JSON numbers, hidden sheets, 1904 dates, scientific n
     expect(readTableSync(p).rows).toEqual([["2026-11-15"]]);
   });
 });
+
+describe("round 4 (agent): line endings, UTF-16, tabs, accents, limits, numbers", () => {
+  it("mixed CRLF and LF: 4 rows, york once, both engines", async () => {
+    const p = tmp("mixed.csv", "id,city\r\n1,leeds\n2,york\r\n3,bath\n4,hull\r\n");
+    const w = await bothCount(p, { where: { field: "city", op: "eq", value: "york" } });
+    expect(w).toMatchObject({ count: 1, of: 4 });
+  });
+  it("UTF-16 LE with a BOM reads as 2 columns, 2 rows", () => {
+    const text = "name\tcity\r\nZoë\tKöln\r\nJosé\tMálaga\r\n";
+    const p = tmp("u16.csv", Buffer.concat([Buffer.from([0xff, 0xfe]), Buffer.from(text, "utf16le")]));
+    const ds = readTableSync(p);
+    expect(ds.columns).toEqual(["name", "city"]);
+    expect(ds.rows).toEqual([["Zoë", "Köln"], ["José", "Málaga"]]);
+    expect(ds.notes?.[0]).toMatch(/UTF-16/);
+  });
+  it("a .tsv with commas inside values splits on tabs", () => {
+    const p = tmp("c.tsv", "name\tnote\nAda\tone, two, three\nBen\tfour, five\n");
+    expect(readTableSync(p).rows).toEqual([["Ada", "one, two, three"], ["Ben", "four, five"]]);
+  });
+  it("a semicolon file with quoted commas splits on semicolons", () => {
+    const p = tmp("s.csv", 'name;note;city\n"Smith, Jo";"a, b";Leeds\n"Ng, Al";"c";York\n"Ode, Bo";"d, e, f";Bath\n');
+    expect(readTableSync(p).rows).toEqual([["Smith, Jo", "a, b", "Leeds"], ["Ng, Al", "c", "York"], ["Ode, Bo", "d, e, f", "Bath"]]);
+  });
+  it("é as one character or e plus an accent is one duplicate once normalised", async () => {
+    const p = tmp("nfd.csv", `email\njosé@x.com\njosé@x.com\n`);
+    const c = countFile(p, {}, { duplicates: { fields: ["email"], normalise: ["trim", "lowercase"] } });
+    expect(JSON.stringify(c)).toMatch(/"rows":1|"duplicateRows":1/);
+  });
+  it("a dry run judged under a 50% limit can't be applied under a looser rules file", () => {
+    const PRICES = fileURLToPath(new URL("../../test-data/price_list.csv", import.meta.url));
+    const file = tmp("p.csv", readFileSync(PRICES));
+    const strict: Rules = { row_id_field: "sku", hands_off: ["sku"], guardrails: { stop_if_share_of_rows_changed_over: 0.05 } };
+    const loose: Rules = { ...strict, guardrails: { stop_if_share_of_rows_changed_over: 0.99 } };
+    const spec = { column: "price", params: { op: "add", value: "+5%" } };
+    const d = dryRunFix(file, "number", strict, spec);
+    expect(applyFix(file, "number", loose, { ...spec, dryRunId: d.dryRunId }).status).toBe("stopped");
+  });
+  it("a number test in a match says which values it couldn't read, both engines", async () => {
+    const { matchFiles } = await import("./match");
+    const { duckMatch } = await import("./duck");
+    const l = tmp("inv.csv", "id,amount\n1,£1,234.50\n2,abc\n3,50\n4,1.234,56\n");
+    // Quoted so the commas stay in the cell.
+    writeFileSync(l, 'id,amount\n1,"£1,234.50"\n2,abc\n3,50\n4,"1.234,56"\n');
+    const r = tmp("pay.csv", "id\n1\n2\n3\n4\n");
+    const checks = [{ name: "big", rows: "left" as const, where: { field: "left.amount", op: "gt" as const, value: 100 } }];
+    const mem = matchFiles({ left: { file: l, key: "id" }, right: { file: r, key: "id" }, checks });
+    const duck = await duckMatch({ left: { source: { type: "file", path: l }, key: "id" }, right: { source: { type: "file", path: r }, key: "id" }, checks });
+    expect(mem.checks[0].count).toBe(1); // £1,234.50 only
+    expect(mem.checks[0].warnings).toEqual([expect.stringMatching(/^left\.amount: 2 value\(s\) are not numbers/)]);
+    expect(duck.checks[0].count).toBe(1);
+    expect(duck.checks[0].warnings).toEqual(mem.checks[0].warnings);
+  });
+});

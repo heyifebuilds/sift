@@ -71,7 +71,7 @@ function planDuplicates(file: Loaded, rules: Rules): DupPlan {
 }
 
 const dryId = (file: Loaded, rules: Rules, marks: Map<number, string>) =>
-  `dry_${sha256(`dry-run\nmark_duplicates\n${file.sha}\n${JSON.stringify(rules.duplicates ?? {})}\n${[...marks].map(([r, k]) => `${r}:${k}`).join("\n")}`).slice(0, 16)}`;
+  `dry_${sha256(`dry-run\nmark_duplicates\n${file.sha}\n${JSON.stringify(rules.duplicates ?? {})}\n${[...marks].map(([r, k]) => `${r}:${k}`).join("\n")}\nlimit=${rules.guardrails?.stop_if_share_of_rows_changed_over ?? null}`).slice(0, 16)}`;
 
 export type DupDryRunResult = {
   status: "dry_run";
