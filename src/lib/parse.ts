@@ -11,7 +11,17 @@ import type * as XLSXModule from "xlsx";
  * Needs cellNF: true. */
 export function excelCellsAsStored(XLSX: typeof XLSXModule, sheet: XLSXModule.WorkSheet): void {
   for (const [ref, cell] of Object.entries(sheet)) {
-    if (ref.startsWith("!") || !cell || cell.t !== "n" || typeof cell.v !== "number") continue;
+    if (ref.startsWith("!") || !cell) continue;
+    // An error cell (#DIV/0!, #N/A, #REF!) keeps its error text: it is not a
+    // blank, and turning it into one would hide a broken formula.
+    if (cell.t === "e") {
+      const text = typeof cell.w === "string" && cell.w !== "" ? cell.w : XLSX.SSF.format("General", cell.v as number);
+      cell.t = "s";
+      cell.v = text;
+      cell.w = text;
+      continue;
+    }
+    if (cell.t !== "n" || typeof cell.v !== "number") continue;
     const fmt = typeof cell.z === "string" ? cell.z : XLSX.SSF.get_table()[(cell as { z?: number }).z as number];
     if (fmt && XLSX.SSF.is_date(fmt)) {
       const hasTime = Math.abs(cell.v - Math.floor(cell.v)) > 1e-9;
@@ -19,7 +29,16 @@ export function excelCellsAsStored(XLSX: typeof XLSXModule, sheet: XLSXModule.Wo
     } else {
       // Excel keeps 15 significant digits; this drops float noise like
       // 0.30000000000000004 without rounding anything Excel stored.
-      cell.w = String(Number(cell.v.toPrecision(15)));
+      const stored = String(Number(cell.v.toPrecision(15)));
+      // A display that only pads or punctuates the stored value (000417 for
+      // 417, £1,234.50 for 1234.5) loses nothing and keeps what the person
+      // sees, such as an ID's leading zeros. A display that rounds (12.35 for
+      // 12.345) or rescales (25% for 0.25) is not the value, so the stored
+      // value is used.
+      const shown = typeof cell.w === "string" ? cell.w.trim() : "";
+      const bare = shown.replace(/^[£$€¥]|[£$€¥]$/g, "").replace(/,/g, "");
+      const lossless = /^-?\d+(\.\d+)?$/.test(bare) && Number(bare) === Number(stored);
+      cell.w = lossless ? shown : stored;
     }
   }
 }
@@ -64,6 +83,19 @@ function decodeWindows1252(bytes: Uint8Array): string {
 
 export const WINDOWS_1252_NOTE =
   "This file isn't UTF-8, so Sift read it as Windows-1252 (Excel's usual CSV on Windows). Check a few accented names look right. Exports are UTF-8.";
+
+/** Two columns with the same name are easy to mix up: a fix, a mapping or a
+ * count can quietly use one and not the other. Say so. */
+export function duplicateHeaderNote(columns: string[]): string {
+  const seen = new Map<string, number>();
+  for (const c of columns) {
+    const k = c.trim().toLowerCase();
+    if (k !== "") seen.set(k, (seen.get(k) ?? 0) + 1);
+  }
+  const dups = columns.filter((c, i) => (seen.get(c.trim().toLowerCase()) ?? 0) > 1 && columns.findIndex((x) => x.trim().toLowerCase() === c.trim().toLowerCase()) === i);
+  if (dups.length === 0) return "";
+  return `More than one column is called ${dups.map((d) => `“${d}”`).join(", ")}. Fixes, mapping and counts can mix them up, so rename one in the source file before you rely on the result.`;
+}
 
 export const NOT_XLSX = "is not a readable Excel file (an .xlsx file is a zip, and this one isn't). Save it again from Excel, or as a CSV.";
 export const EMPTY_FILE = "That file is empty: it has no header and no rows.";
@@ -170,7 +202,15 @@ export async function parseFile(file: File): Promise<ParseOutcome> {
         raw: false, // displayed text for everything else, good for cleaning
         defval: "",
       });
-      return { ok: true, dataset: normalizeMatrix(matrix) };
+      const dataset = normalizeMatrix(matrix);
+      const others = wb.SheetNames.slice(1);
+      const notes = [
+        others.length > 0
+          ? `This workbook has ${wb.SheetNames.length} sheets. Sift read only the first, “${wb.SheetNames[0]}”. The others (${others.map((n) => `“${n}”`).join(", ")}) were not read: to clean one, move it to the front in Excel or save it as its own file.`
+          : "",
+        duplicateHeaderNote(dataset.columns),
+      ].filter(Boolean);
+      return notes.length ? { ok: true, dataset, note: notes.join(" ") } : { ok: true, dataset };
     }
 
     // CSV / TSV
@@ -184,7 +224,8 @@ export async function parseFile(file: File): Promise<ParseOutcome> {
       }
     }
     const dataset = normalizeMatrix(result.data as unknown[][]);
-    return encoding === "utf-8" ? { ok: true, dataset } : { ok: true, dataset, note: WINDOWS_1252_NOTE };
+    const notes = [encoding === "utf-8" ? "" : WINDOWS_1252_NOTE, duplicateHeaderNote(dataset.columns)].filter(Boolean);
+    return notes.length ? { ok: true, dataset, note: notes.join(" ") } : { ok: true, dataset };
   } catch (e) {
     return { ok: false, error: e instanceof Error ? e.message : "Could not read that file." };
   }

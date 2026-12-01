@@ -10,8 +10,11 @@ import type { Dataset } from "../lib/types";
 
 export function readCsvFile(path: string): Dataset {
   let text: string;
+  let encoding = "utf-8";
   try {
-    text = decodeBytes(readFileSync(path)).text;
+    const decoded = decodeBytes(readFileSync(path));
+    text = decoded.text;
+    encoding = decoded.encoding;
   } catch {
     throw new Error(`Could not read the file at ${path}.`);
   }
@@ -21,7 +24,9 @@ export function readCsvFile(path: string): Dataset {
   if ((!result.data || result.data.length === 0) && result.errors.length > 0) {
     throw new Error(`Could not parse ${path} as CSV: ${result.errors[0].message}`);
   }
-  return normalizeMatrix(result.data as unknown[][]);
+  const ds = normalizeMatrix(result.data as unknown[][]);
+  if (encoding !== "utf-8") ds.notes = ["This file isn't UTF-8, so Sift read it as Windows-1252 (Excel's usual CSV on Windows). Fixes need UTF-8 and will refuse it."];
+  return ds;
 }
 
 /** Column index by name, or -1. Exact match first, then case-insensitive. */
@@ -167,7 +172,12 @@ function readExcel(path: string): Dataset {
   if (!sheet) throw new Error(`${path} has no sheets.`);
   excelCellsAsStored(XLSX, sheet);
   const matrix = XLSX.utils.sheet_to_json<unknown[]>(sheet, { header: 1, raw: false, defval: "" });
-  return normalizeMatrix(matrix);
+  const ds = normalizeMatrix(matrix);
+  const others = book.SheetNames.slice(1);
+  if (others.length > 0) {
+    ds.notes = [`This workbook has ${book.SheetNames.length} sheets. Sift read only the first, "${book.SheetNames[0]}". Not read: ${others.map((n) => `"${n}"`).join(", ")}.`];
+  }
+  return ds;
 }
 
 /** Read any supported file except Parquet, which needs DuckDB (see readTable). */

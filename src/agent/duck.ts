@@ -12,7 +12,7 @@ import {
   type MatchCheck, type MatchCheckResult, type MatchResult,
 } from "./match";
 import { csvBytesKind, readTableSync, tableKind } from "./read";
-import { EMPTY_FILE } from "../lib/parse";
+import { EMPTY_FILE, duplicateHeaderNote } from "../lib/parse";
 import { planValues, showValue, WITHHELD } from "./profile";
 import type { ColumnValues, FormatCount, ProfileResult, Rules, ValuesRequest } from "./types";
 
@@ -136,6 +136,8 @@ type Table = {
   columns: string[];
   label: string;
   rows: number;
+  /** How the file was read, when it matters (other sheets, encoding). */
+  notes?: string[];
 };
 
 const lit = (s: string) => `'${s.replace(/'/g, "''")}'`;
@@ -292,7 +294,7 @@ class Session {
     });
     appender.flushSync();
     appender.closeSync();
-    return { name, columns: ds.columns.slice(), label, rows: ds.rows.length };
+    return { name, columns: ds.columns.slice(), label, rows: ds.rows.length, ...(ds.notes?.length ? { notes: ds.notes } : {}) };
   }
 }
 
@@ -411,6 +413,10 @@ export async function duckProfile(src: Source, rules: Rules = {}, valuesReq?: Va
       untrimmed,
       formats,
       missingColumns,
+      ...((): { notes?: string[] } => {
+        const notes = [...(t.notes ?? []), duplicateHeaderNote(t.columns)].filter(Boolean);
+        return notes.length ? { notes } : {};
+      })(),
     };
   });
 }

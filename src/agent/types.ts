@@ -88,6 +88,9 @@ export type ProfileResult = {
   missingColumns: string[];
   /** The most common values per column, only when asked for (topValues). */
   values?: Record<string, ColumnValues>;
+  /** How the file was read, when it matters: other Excel sheets not read, a
+   * Windows-1252 file, two columns with the same name. Tell the person. */
+  notes?: string[];
 };
 
 /** Ask the profile for the most common values in some columns. */

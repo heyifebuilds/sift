@@ -1,3 +1,4 @@
+import { duplicateHeaderNote } from "../lib/parse";
 import { isBlank, isBlankToken, needsTrim } from "../lib/normalize";
 import { checkerFor } from "./formats";
 import type { Dataset } from "../lib/types";
@@ -57,6 +58,7 @@ export async function profileTable(path: string, rules: Rules = {}, values?: Val
 }
 
 export function profileDataset(ds: Dataset, path: string, rules: Rules = {}, valuesReq?: ValuesRequest): ProfileResult {
+  const notes = [...(ds.notes ?? []), duplicateHeaderNote(ds.columns)].filter(Boolean);
   const planned = valuesReq ? planValues(ds.columns, valuesReq) : null;
 
   const blanks: Record<string, number> = {};
@@ -116,6 +118,7 @@ export function profileDataset(ds: Dataset, path: string, rules: Rules = {}, val
     untrimmed,
     formats,
     missingColumns,
+    ...(notes.length ? { notes } : {}),
     ...(planned ? {
       values: Object.fromEntries(planned.map((p) => [p.name, columnValuesFor(columnValues(ds, p.col), valuesReq!.topValues, p.personal)])),
     } : {}),
