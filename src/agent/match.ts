@@ -192,26 +192,41 @@ export function toPence(raw: string): number | null {
  * no total loses digits. A value with more than 18 decimals is the only thing
  * ever rounded, and the result says so. */
 export const SUM_SCALE = 18;
-const UNIT = 10n ** BigInt(SUM_SCALE);
 
-const NUMBER_CELL = /^(-)?[£$€]?(-)?(\d{1,3}(?:,\d{3})+|\d+)?(?:\.(\d+))?$/;
+const NUMBER_CELL = /^(-)?[£$€]?(-)?(\d{1,3}(?:,\d{3})+|\d+)?(?:\.(\d+))?(?:[eE]([+-]?\d{1,4}))?$/;
 
-/** A value in units of 10^-18, or null when it isn't a number. Accepts
- * 1,200.50, £1,200.50, -12.5. Past 18 decimals it is rounded half up. */
-export function toUnits(raw: string): bigint | null {
+/** A number cell as its digits and a power of ten: "£1,200.50" is 120050
+ * x 10^-2, "1e21" is 1 x 10^21. null when it isn't a number. */
+function numberParts(raw: string): { digits: bigint; exp: number } | null {
   const m = raw.trim().match(NUMBER_CELL);
   if (!m || (m[3] === undefined && m[4] === undefined) || (m[1] && m[2])) return null;
-  const whole = BigInt((m[3] ?? "0").replace(/,/g, ""));
-  const frac = (m[4] ?? "").padEnd(SUM_SCALE + 1, "0");
-  let units = whole * UNIT + BigInt(frac.slice(0, SUM_SCALE)) + (Number(frac[SUM_SCALE]) >= 5 ? 1n : 0n);
-  if (m[1] || m[2]) units = -units;
-  return units;
+  // An exponent is only read on a plain number, never on a currency amount.
+  if (m[5] !== undefined && /[£$€,]/.test(raw)) return null;
+  const frac = m[4] ?? "";
+  let digits = BigInt(((m[3] ?? "0").replace(/,/g, "")) + frac);
+  if (m[1] || m[2]) digits = -digits;
+  return { digits, exp: Number(m[5] ?? 0) - frac.length };
 }
 
-/** How many decimals a number cell is written with, as written. */
+/** A value in units of 10^-18, or null when it isn't a number. Accepts
+ * 1,200.50, £1,200.50, -12.5, 1e21, 2.5E-7. Past 18 decimals it is rounded
+ * half up. */
+export function toUnits(raw: string): bigint | null {
+  const p = numberParts(raw);
+  if (!p) return null;
+  const shift = p.exp + SUM_SCALE;
+  if (shift >= 0) return p.digits * 10n ** BigInt(shift);
+  const div = 10n ** BigInt(-shift);
+  const neg = p.digits < 0n;
+  const abs = neg ? -p.digits : p.digits;
+  const q = (abs * 2n + div) / (2n * div);
+  return neg ? -q : q;
+}
+
+/** How many decimals a number cell holds, as written (1.5e-3 holds 4). */
 export function decimalsOf(raw: string): number {
-  const m = raw.trim().match(/\.(\d+)$/);
-  return m ? m[1].length : 0;
+  const p = numberParts(raw);
+  return p ? Math.max(0, -p.exp) : 0;
 }
 
 /** A running exact sum: what every engine adds a sum column into. */
