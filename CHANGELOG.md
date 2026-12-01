@@ -9,6 +9,20 @@ Sift is MIT licensed. See [LICENSE](LICENSE).
 
 ## Unreleased
 
+- Fix: sums were rounded to pence value by value before adding, so four
+  prices of 0.125 came to 0.52, not 0.50. Sums now add exactly (to six
+  decimals) in `sift_count` and `sift_match`, both engines. Averages keep two
+  decimals, or more when the values have more.
+- Fix: `sift_prepare_import` now holds an unusable email key (no @, no
+  domain) even with no rules file, as its description said.
+- Fix: a file named .xlsx that isn't a workbook is refused instead of read as
+  an empty sheet, and an empty file says it is empty.
+- Browser cleaner: real Excel date cells read as ISO dates (11 March stays
+  11 March); CRM presets enforce their required fields (Salesforce Last Name,
+  Leads Company, Dynamics Last Name, Pipedrive Person Name, Mailchimp Email,
+  HubSpot one of first name, last name or email); email columns warn on
+  repeats and stray spaces; "import ready" only shows with no warnings open.
+  Reshape readiness reports the same repeats and spaces.
 - New date condition `due_within_days`: 0 to N days after `asOf`, for
   renewals, contracts and invoices due soon. A date on `asOf` is due; one
   already past is not. Works in `sift_count`, `sift_match` and `set_if`, in

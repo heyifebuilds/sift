@@ -8,7 +8,7 @@ import {
 } from "./count";
 import { checkerFor } from "./formats";
 import {
-  checkWarnings, matchNotes, normaliseKey, pct, roundHalfUp, sidesRead, toPence, validateChecks,
+  checkWarnings, decimalsOf, matchNotes, normaliseKey, pct, roundHalfUp, sidesRead, sumFigures, toMicros, validateChecks,
   type MatchCheck, type MatchCheckResult, type MatchResult,
 } from "./match";
 import { readTableSync, tableKind } from "./read";
@@ -101,10 +101,8 @@ function registerChecks(duck: Duck, conn: Conn): void {
   });
   fn("sift_day", [VARCHAR], INTEGER, (v: string) => cellToDay(v) ?? null);
   fn("sift_bad_date", [VARCHAR], BOOLEAN, (v: string) => cellToDay(v) === undefined);
-  fn("sift_pence", [VARCHAR], BIGINT, (v: string) => {
-    const p = toPence(v);
-    return p === null ? null : BigInt(p);
-  });
+  fn("sift_micros", [VARCHAR], BIGINT, (v: string) => toMicros(v));
+  fn("sift_decimals", [VARCHAR], INTEGER, (v: string) => (toMicros(v) === null ? null : decimalsOf(v)));
   fn("sift_num", [VARCHAR], DOUBLE, (v: string) => {
     if (v.trim() === "") return null;
     const n = Number(v.replace(/,/g, ""));
@@ -483,9 +481,10 @@ export async function duckCount(src: Source, rules: Rules = {}, request: CountRe
         return valueTestSql(col(c.field), c.op, c.value, asOfDay);
       };
       const tree = request.where ? compile(request.where) : "true";
-      const p = request.sum !== undefined ? `sift_pence(${col(request.sum)})` : "NULL::BIGINT";
-      const [[count, pence, values]] = await s.run(
-        `SELECT count(*), sum(p), count(p) FROM (SELECT ${p} AS p FROM ${t.name} WHERE ${tree})`,
+      const p = request.sum !== undefined ? `sift_micros(${col(request.sum)})` : "NULL::BIGINT";
+      const d = request.sum !== undefined ? `sift_decimals(${col(request.sum)})` : "NULL::INTEGER";
+      const [[count, micros, values, decimals]] = await s.run(
+        `SELECT count(*), CAST(coalesce(sum(p), 0) AS VARCHAR), count(p), max(d) FROM (SELECT ${p} AS p, ${d} AS d FROM ${t.name} WHERE ${tree})`,
       );
       const badDates: Array<[string, number]> = [];
       for (const f of request.where ? conditionDates(request.where) : []) {
@@ -493,7 +492,7 @@ export async function duckCount(src: Source, rules: Rules = {}, request: CountRe
         badDates.push([f, n(bad)]);
       }
       const sum = request.sum !== undefined
-        ? { pence: n(pence), values: n(values), skipped: n(count) - n(values) }
+        ? { micros: BigInt(String(micros)), values: n(values), skipped: n(count) - n(values), decimals: n(decimals) }
         : null;
       result.where = whereResult(request, asOf, n(count), t.rows, sum, badDates);
     }
@@ -621,15 +620,16 @@ export async function duckMatch(request: DuckMatchRequest, rules: Rules = {}): P
       const tree = compile(check.where);
       const sumCol = check.sum ? `s.${field(check.sum).col}` : null;
       const dayCols = check.days ? check.days.map((d) => `s.${field(d).col}`) : null;
-      const [[count, pence, values, gaps, gapSum, gapMin, gapMax, gapMedian, negative, customers]] = await s.run(`
+      const [[count, micros, values, decimals, gaps, gapSum, gapMin, gapMax, gapMedian, negative, customers]] = await s.run(`
         WITH g AS (
           SELECT s.__rid, ${leaves.map((l, i) => `${l} AS l${i}`).join(", ")}
           FROM ${S} s LEFT JOIN ${O} o ON s.__k = o.__k
           GROUP BY s.__rid
         ), hit AS (SELECT __rid FROM g WHERE ${tree})
-        SELECT count(*), sum(p), count(p), count(gap), sum(gap), min(gap), max(gap), quantile_cont(gap, 0.5), count_if(gap < 0), count(DISTINCT k)
+        SELECT count(*), CAST(coalesce(sum(p), 0) AS VARCHAR), count(p), max(d), count(gap), sum(gap), min(gap), max(gap), quantile_cont(gap, 0.5), count_if(gap < 0), count(DISTINCT k)
         FROM (
-          SELECT s.__k AS k, ${sumCol ? `sift_pence(${sumCol})` : "NULL::BIGINT"} AS p,
+          SELECT s.__k AS k, ${sumCol ? `sift_micros(${sumCol})` : "NULL::BIGINT"} AS p,
+                 ${sumCol ? `sift_decimals(${sumCol})` : "NULL::INTEGER"} AS d,
                  ${dayCols ? `sift_day(${dayCols[1]}) - sift_day(${dayCols[0]})` : "NULL::INTEGER"} AS gap
           FROM hit JOIN ${S} s USING (__rid)
         )`);
@@ -655,16 +655,9 @@ export async function duckMatch(request: DuckMatchRequest, rules: Rules = {}): P
       };
       warnings.push(...checkWarnings(result, loaded[otherSide].label));
       if (check.sum) {
-        const total = n(pence);
         const k = n(values);
         const skipped = n(count) - k;
-        result.sum = {
-          field: check.sum,
-          total: total / 100,
-          average: k === 0 ? null : roundHalfUp(total / k) / 100,
-          values: k,
-          skipped,
-        };
+        result.sum = { field: check.sum, ...sumFigures(BigInt(String(micros)), k, n(decimals)), values: k, skipped };
         if (skipped > 0) {
           warnings.push(`${skipped} value(s) in ${check.sum} were blank or not numbers, so they were left out of the sum and average.`);
         }

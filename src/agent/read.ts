@@ -1,7 +1,7 @@
 import { readFileSync } from "node:fs";
 import { extname } from "node:path";
 import * as XLSX from "xlsx";
-import { normalizeMatrix, parseCsvText } from "../lib/parse";
+import { EMPTY_FILE, NOT_XLSX, excelDatesAsIso, isZip, normalizeMatrix, parseCsvText } from "../lib/parse";
 import type { Dataset } from "../lib/types";
 
 // Read a CSV from disk into the same Dataset shape the site uses, through the
@@ -16,6 +16,7 @@ export function readCsvFile(path: string): Dataset {
     throw new Error(`Could not read the file at ${path}.`);
   }
   if (text.charCodeAt(0) === 0xfeff) text = text.slice(1); // strip a UTF-8 BOM
+  if (text.trim() === "") throw new Error(`${path}: ${EMPTY_FILE}`);
   const result = parseCsvText(text);
   if ((!result.data || result.data.length === 0) && result.errors.length > 0) {
     throw new Error(`Could not parse ${path} as CSV: ${result.errors[0].message}`);
@@ -129,26 +130,14 @@ function readJsonLines(path: string): Dataset {
 }
 
 function readExcel(path: string): Dataset {
-  const book = XLSX.read(readBytes(path), { type: "buffer", cellNF: true });
+  const bytes = readBytes(path);
+  if (path.toLowerCase().endsWith(".xlsx") && !isZip(bytes)) throw new Error(`${path} ${NOT_XLSX}`);
+  const book = XLSX.read(bytes, { type: "buffer", cellNF: true });
   const sheet = book.Sheets[book.SheetNames[0]];
   if (!sheet) throw new Error(`${path} has no sheets.`);
-  isoDates(sheet);
+  excelDatesAsIso(XLSX, sheet);
   const matrix = XLSX.utils.sheet_to_json<unknown[]>(sheet, { header: 1, raw: false, defval: "" });
   return normalizeMatrix(matrix);
-}
-
-/** Real Excel date cells are numbers with a date format. Their display text
- * follows the workbook's locale (often US m/d/yy), which a day-first reader
- * would turn round. Write them as ISO instead, so 11 March is never 3 November.
- * A time of day is kept, so a date fix still flags it. */
-function isoDates(sheet: XLSX.WorkSheet): void {
-  for (const [ref, cell] of Object.entries(sheet)) {
-    if (ref.startsWith("!") || !cell || cell.t !== "n" || typeof cell.v !== "number") continue;
-    const fmt = typeof cell.z === "string" ? cell.z : XLSX.SSF.get_table()[(cell as { z?: number }).z as number];
-    if (!fmt || !XLSX.SSF.is_date(fmt)) continue;
-    const hasTime = Math.abs(cell.v - Math.floor(cell.v)) > 1e-9;
-    cell.w = XLSX.SSF.format(hasTime ? "yyyy-mm-dd hh:mm:ss" : "yyyy-mm-dd", cell.v);
-  }
 }
 
 /** Read any supported file except Parquet, which needs DuckDB (see readTable). */
