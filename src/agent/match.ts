@@ -1,7 +1,7 @@
 import { isBlank } from "../lib/normalize";
 import type { Dataset } from "../lib/types";
 import {
-  cellToDay, dateFields, dateWarnings, evaluate, testsBlank, makeContext, usesDates, validateCondition, validateDatePair,
+  cellToDay, dateFields, dateOrderCounts, dateWarnings, evaluate, testsBlank, makeContext, usesDates, validateCondition, validateDatePair,
   type Condition, type RowView, type Side,
 } from "./conditions";
 import { columnIndex, columnValues, readTable, readTableSync, requireColumn } from "./read";
@@ -415,9 +415,10 @@ export function matchDatasets(leftDs: Dataset, rightDs: Dataset, request: MatchR
     const warnings = dateFields(check.where).flatMap((f) => {
       const [side, ...rest] = f.split(".");
       const ds = side === "left" ? L.ds : R.ds;
-      const days = columnValues(ds, columnIndex(ds, rest.join("."))).map(cellToDay);
+      const values = columnValues(ds, columnIndex(ds, rest.join(".")));
+      const days = values.map(cellToDay);
       const blank = testsBlank(check.where, f) ? 0 : days.filter((d) => d === null).length;
-      return dateWarnings(f, days.filter((d) => d === undefined).length, blank);
+      return dateWarnings(f, days.filter((d) => d === undefined).length, blank, dateOrderCounts(values));
     });
     const otherSide: Side = check.rows === "left" ? "right" : "left";
     const otherSideRepeats = sidesRead(check.where).has(otherSide)
