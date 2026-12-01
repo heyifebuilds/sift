@@ -1840,7 +1840,7 @@ function Workspace({
               <div className="next-step">
                 Cleaning is done: nothing safe is left to fix.{" "}
                 <button className="btn tiny" onClick={() => setTab("match")}>
-                  Next: match your CRM →
+                  Next: match &amp; check →
                 </button>{" "}
                 <button className="btn tiny" onClick={() => setTab("export")}>
                   or export →
@@ -1939,7 +1939,9 @@ function Workspace({
 
       {tab === "match" && readiness?.ready && (
         <div className="next-step" style={{ marginTop: 18 }}>
-          Mapping checks out: this file is import ready.{" "}
+          {readiness.warnings === 0
+            ? "Mapping checks out: this file is import ready."
+            : `No blockers, but ${readiness.warnings} ${readiness.warnings === 1 ? "warning" : "warnings"} below could make rows fail or duplicate. Look at ${readiness.warnings === 1 ? "it" : "them"} before you import.`}{" "}
           <button className="btn tiny" onClick={() => setTab("export")}>
             Next: export →
           </button>
@@ -4412,6 +4414,8 @@ function ReadinessPanel({
                 <span className="readiness-tag">{iss.blocker ? "blocker" : "warn"}</span>
                 <span>
                   <b>{iss.targetName}</b> {iss.detail}.
+                  {iss.kind === "spacing" && " Clean > Trim whitespace fixes this."}
+                  {iss.kind === "duplicate" && " Clean > Merge duplicate rows by this column fixes this."}
                   {iss.kind === "enum" &&
                     iss.sourceIndex != null &&
                     iss.allowed &&

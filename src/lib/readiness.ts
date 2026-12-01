@@ -1,3 +1,4 @@
+import { presetFor } from "./crmPresets";
 import { isBooleanLike, isEmail, isNumberLike, parseDate } from "./normalize";
 import { profileDataset } from "./profile";
 import type { Dataset, InferredType } from "./types";
@@ -28,18 +29,25 @@ export type TargetColumn = {
   allowedValues: Set<string> | null;
   /** A few original-case values for display. */
   allowedSample: string[];
+  /** Every row must fill at least one column of this group (HubSpot contacts:
+   * first name, last name or email). Set on each column of the group. */
+  oneOf?: string[];
 };
 
 const ENUM_MAX = 12;
 
 export function buildTargetSchema(targetData: Dataset | null, targetColumns: string[]): TargetColumn[] {
   if (!targetData || targetData.rows.length === 0) {
+    // Headers only. A built-in CRM preset knows its required fields; any other
+    // header-only template can't say, so nothing is required.
+    const preset = presetFor(targetColumns);
     return targetColumns.map((name) => ({
       name,
       expectedType: impliedTypeFromName(name) ?? "any",
-      required: false,
+      required: preset?.required.includes(name) ?? false,
       allowedValues: null,
       allowedSample: [],
+      ...(preset?.oneOf?.includes(name) ? { oneOf: preset.oneOf } : {}),
     }));
   }
   const profiles = profileDataset(targetData);
@@ -87,7 +95,7 @@ function matchesType(v: string, t: InferredType | "any"): boolean {
 
 export type ReadinessIssue = {
   targetName: string;
-  kind: "required" | "type" | "enum";
+  kind: "required" | "type" | "enum" | "duplicate" | "spacing";
   count: number;
   detail: string;
   blocker: boolean;
@@ -173,6 +181,41 @@ export function checkReadiness(
     }
     const values = source.rows.map((r) => r[srcIdx] ?? "");
 
+    // Spaces at the start or end: most importers keep them, so " a@b.com "
+    // won't match the existing a@b.com.
+    const spaced = values.filter((v) => v !== v.trim() && v.trim() !== "").length;
+    if (spaced > 0) {
+      issues.push({
+        targetName: tc.name,
+        kind: "spacing",
+        count: spaced,
+        detail: `has ${spaced.toLocaleString()} ${spaced === 1 ? "value" : "values"} with spaces at the start or end`,
+        blocker: false,
+      });
+    }
+
+    // An email column is usually the CRM's match key, so a repeat creates a
+    // duplicate or overwrites the earlier row.
+    if (tc.expectedType === "email") {
+      const seen = new Set<string>();
+      let repeats = 0;
+      for (const v of values) {
+        const k = v.trim().toLowerCase();
+        if (k === "") continue;
+        if (seen.has(k)) repeats++;
+        else seen.add(k);
+      }
+      if (repeats > 0) {
+        issues.push({
+          targetName: tc.name,
+          kind: "duplicate",
+          count: repeats,
+          detail: `has ${repeats.toLocaleString()} ${repeats === 1 ? "row that repeats an email" : "rows that repeat an email"} from an earlier row, ignoring case and spaces`,
+          blocker: false,
+        });
+      }
+    }
+
     if (tc.required) {
       const blanks = values.filter((v) => v.trim() === "").length;
       if (blanks > 0) {
@@ -229,6 +272,29 @@ export function checkReadiness(
       }
     }
   });
+
+  // One-of groups: a row with every column of the group blank can't import.
+  const groups = new Map<string, string[]>();
+  for (const tc of schema) if (tc.oneOf) groups.set(tc.oneOf.join("\u0000"), tc.oneOf);
+  for (const group of groups.values()) {
+    const idx = group
+      .map((name) => schema.findIndex((tc) => tc.name === name))
+      .map((t) => (t === -1 ? null : sourceForTarget[t]))
+      .filter((i): i is number => i != null);
+    const empty = source.rows.filter((r) => idx.every((i) => (r[i] ?? "").trim() === "")).length;
+    if (empty > 0) {
+      issues.push({
+        targetName: group.join(", "),
+        kind: "required",
+        count: empty,
+        detail:
+          idx.length === 0
+            ? "need at least one of these mapped and filled on every row, and none is mapped"
+            : `are all blank on ${empty.toLocaleString()} ${empty === 1 ? "row" : "rows"}; every row needs at least one of them`,
+        blocker: true,
+      });
+    }
+  }
 
   const blockers = issues.filter((i) => i.blocker).length;
   return { issues, blockers, warnings: issues.length - blockers, ready: blockers === 0, fromData };

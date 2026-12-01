@@ -45,9 +45,11 @@ export type DaysResult = {
 
 export type SumResult = {
   field: string;
-  /** Added in whole pence, so no rounding drift. Two decimals. */
+  /** Added exactly (to six decimals), so no rounding drift and no value is
+   * rounded to pence before it is added. */
   total: number;
-  /** total / values, rounded half up to two decimals. null when there were no numbers. */
+  /** total / values, rounded half up to two decimals, or to as many decimals
+   * as the values have (up to six). null when there were no numbers. */
   average: number | null;
   /** Values that were numbers and were added. */
   values: number;
@@ -183,6 +185,62 @@ export function toPence(raw: string): number | null {
   return pence;
 }
 
+/** Six decimal places: sums are added in millionths, so 0.125 + 0.125 is 0.25
+ * exactly, not 0.26 from rounding each value to pence first. */
+const MICRO = 1_000_000n;
+
+/** A value in millionths, or null when it isn't a number. Same forms as
+ * toPence. Anything past six decimals is rounded half up. */
+export function toMicros(raw: string): bigint | null {
+  const m = raw.trim().match(/^(-)?[£$€]?(-)?(\d{1,3}(?:,\d{3})+|\d+)?(?:\.(\d+))?$/);
+  if (!m || (m[3] === undefined && m[4] === undefined) || (m[1] && m[2])) return null;
+  const whole = BigInt((m[3] ?? "0").replace(/,/g, ""));
+  const frac = (m[4] ?? "").padEnd(7, "0");
+  let micros = whole * MICRO + BigInt(frac.slice(0, 6)) + (Number(frac[6]) >= 5 ? 1n : 0n);
+  if (m[1] || m[2]) micros = -micros;
+  return micros;
+}
+
+/** How many decimals a number cell is written with (0 to 6). */
+export function decimalsOf(raw: string): number {
+  const m = raw.trim().match(/\.(\d+)$/);
+  return m ? Math.min(m[1].length, 6) : 0;
+}
+
+/** A running exact sum: what every engine adds a sum column into. */
+export class ExactSum {
+  micros = 0n;
+  values = 0;
+  skipped = 0;
+  decimals = 0;
+  add(raw: string): void {
+    const v = toMicros(raw);
+    if (v === null) {
+      this.skipped++;
+      return;
+    }
+    this.micros += v;
+    this.values++;
+    this.decimals = Math.max(this.decimals, decimalsOf(raw));
+  }
+}
+
+/** Total and average from an exact sum in millionths. The total is exact; the
+ * average is rounded half up to two decimals, or more when the values have more. */
+export function sumFigures(micros: bigint, values: number, decimals: number): { total: number; average: number | null } {
+  const total = Number(micros) / 1e6;
+  if (values === 0) return { total, average: null };
+  const places = Math.max(2, decimals);
+  const unit = 10n ** BigInt(6 - places);
+  const k = BigInt(values);
+  const neg = micros < 0n;
+  const abs = neg ? -micros : micros;
+  // Round |micros| / values half up to `places` decimals, in whole units of 10^-places.
+  const q = (abs * 2n + k * unit) / (2n * k * unit);
+  const avg = Number(q) / 10 ** places;
+  return { total, average: neg ? -avg : avg };
+}
+
 export const roundHalfUp = (x: number) => Math.sign(x) * Math.round(Math.abs(x));
 
 export const pct = (x: number) => `${(Math.round(x * 1000) / 10).toFixed(1)}%`;
@@ -264,9 +322,7 @@ export function matchDatasets(leftDs: Dataset, rightDs: Dataset, request: MatchR
     const sumCol = check.sum ? columnIndex(self.ds, check.sum.slice(check.rows.length + 1)) : -1;
     let count = 0;
     const customers = new Set<string>();
-    let pence = 0;
-    let values = 0;
-    let skipped = 0;
+    const acc = new ExactSum();
     const dayCols = check.days ? check.days.map((f) => columnIndex(self.ds, f.slice(check.rows.length + 1))) : null;
     const gaps: number[] = [];
     let daysSkipped = 0;
@@ -292,14 +348,7 @@ export function matchDatasets(leftDs: Dataset, rightDs: Dataset, request: MatchR
           if (from == null || to == null) daysSkipped++;
           else gaps.push(to - from);
         }
-        if (sumCol !== -1) {
-          const p = toPence(self.ds.rows[r][sumCol] ?? "");
-          if (p === null) skipped++;
-          else {
-            pence += p;
-            values++;
-          }
-        }
+        if (sumCol !== -1) acc.add(self.ds.rows[r][sumCol] ?? "");
       }
     }
     const warnings = [...ctx.badDates.entries()].map(
@@ -315,13 +364,8 @@ export function matchDatasets(leftDs: Dataset, rightDs: Dataset, request: MatchR
     };
     warnings.push(...checkWarnings(result, request[otherSide].file));
     if (check.sum) {
-      result.sum = {
-        field: check.sum,
-        total: pence / 100,
-        average: values === 0 ? null : roundHalfUp(pence / values) / 100,
-        values,
-        skipped,
-      };
+      const { skipped } = acc;
+      result.sum = { field: check.sum, ...sumFigures(acc.micros, acc.values, acc.decimals), values: acc.values, skipped };
       if (skipped > 0) {
         warnings.push(`${skipped} value(s) in ${check.sum} were blank or not numbers, so they were left out of the sum and average.`);
       }

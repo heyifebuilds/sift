@@ -1,5 +1,29 @@
 import Papa from "papaparse";
 import type { Dataset } from "./types";
+import type * as XLSXModule from "xlsx";
+
+/** Real Excel date cells are numbers with a date format. Their display text
+ * follows the workbook's locale (often US m/d/yy), which a day-first reader
+ * would turn round. Write them as ISO instead, so 11 March is never 3 November.
+ * A time of day is kept, so a date fix still flags it. Needs cellNF: true. */
+export function excelDatesAsIso(XLSX: typeof XLSXModule, sheet: XLSXModule.WorkSheet): void {
+  for (const [ref, cell] of Object.entries(sheet)) {
+    if (ref.startsWith("!") || !cell || cell.t !== "n" || typeof cell.v !== "number") continue;
+    const fmt = typeof cell.z === "string" ? cell.z : XLSX.SSF.get_table()[(cell as { z?: number }).z as number];
+    if (!fmt || !XLSX.SSF.is_date(fmt)) continue;
+    const hasTime = Math.abs(cell.v - Math.floor(cell.v)) > 1e-9;
+    cell.w = XLSX.SSF.format(hasTime ? "yyyy-mm-dd hh:mm:ss" : "yyyy-mm-dd", cell.v);
+  }
+}
+
+/** An .xlsx file is a zip, so it starts with "PK". Anything else named .xlsx
+ * is not a workbook, and reading it anyway would invent a sheet. */
+export function isZip(bytes: Uint8Array): boolean {
+  return bytes.length >= 4 && bytes[0] === 0x50 && bytes[1] === 0x4b;
+}
+
+export const NOT_XLSX = "is not a readable Excel file (an .xlsx file is a zip, and this one isn't). Save it again from Excel, or as a CSV.";
+export const EMPTY_FILE = "That file is empty: it has no header and no rows.";
 
 // Turn an imported file into a Dataset. CSV/TSV go through PapaParse; .xlsx /
 // .xls go through SheetJS. Both run entirely in the browser — the File is read
@@ -92,11 +116,15 @@ export async function parseFile(file: File): Promise<ParseOutcome> {
     if (name.endsWith(".xlsx") || name.endsWith(".xls")) {
       const XLSX = await import("xlsx"); // loaded only when an Excel file is opened
       const buf = await file.arrayBuffer();
-      const wb = XLSX.read(buf, { type: "array" });
+      if (name.endsWith(".xlsx") && !isZip(new Uint8Array(buf))) {
+        return { ok: false, error: `${file.name} ${NOT_XLSX}` };
+      }
+      const wb = XLSX.read(buf, { type: "array", cellNF: true });
       const sheet = wb.Sheets[wb.SheetNames[0]];
+      excelDatesAsIso(XLSX, sheet); // real dates as yyyy-mm-dd, never the locale's display text
       const matrix = XLSX.utils.sheet_to_json<unknown[]>(sheet, {
         header: 1,
-        raw: false, // keep displayed text (dates as shown), good for cleaning
+        raw: false, // displayed text for everything else, good for cleaning
         defval: "",
       });
       return { ok: true, dataset: normalizeMatrix(matrix) };
@@ -104,6 +132,7 @@ export async function parseFile(file: File): Promise<ParseOutcome> {
 
     // CSV / TSV
     const text = await file.text();
+    if (text.replace(/^\uFEFF/, "").trim() === "") return { ok: false, error: EMPTY_FILE };
     const result = parseCsvText(text);
     if (result.errors.length > 0) {
       // PapaParse recovers from most issues; surface only if nothing parsed.
