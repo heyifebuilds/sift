@@ -1,7 +1,7 @@
 import { existsSync } from "node:fs";
 import { isBlank, isBlankToken, needsTrim } from "../lib/normalize";
 import type { Dataset } from "../lib/types";
-import { cellToDay, DATE_OPS, dateFields as conditionDates, dateOrderOf, dateWarnings, testsBlank, isoToDay, type Condition, type GapOp, type Op, type Side } from "./conditions";
+import { cellToDay, DATE_OPS, dateFields as conditionDates, dateOrderOf, dateWarnings, numberFields, numberWarnings, testsBlank, isoToDay, type Condition, type GapOp, type Op, type Side } from "./conditions";
 import {
   applyNormalise, MAX_INVALID_VALUES, validateWhere, whereResult,
   type CountRequest, type CountResult, type DuplicateCount, type InvalidCount, type Normalise,
@@ -13,6 +13,7 @@ import {
 } from "./match";
 import { csvBytesKind, readTableSync, tableKind } from "./read";
 import { EMPTY_FILE, duplicateHeaderNote } from "../lib/parse";
+import { cellNumber } from "../lib/numbers";
 import { planValues, showValue, WITHHELD } from "./profile";
 import type { ColumnValues, FormatCount, ProfileResult, Rules, ValuesRequest } from "./types";
 
@@ -118,11 +119,8 @@ function registerChecks(duck: Duck, conn: Conn): void {
   });
   fn("sift_currency", [VARCHAR], VARCHAR, (v: string) => (toUnits(v) === null ? null : currencyOf(v)));
   fn("sift_decimals", [VARCHAR], INTEGER, (v: string) => (toUnits(v) === null ? null : decimalsOf(v)));
-  fn("sift_num", [VARCHAR], DOUBLE, (v: string) => {
-    if (v.trim() === "") return null;
-    const n = Number(v.replace(/,/g, ""));
-    return Number.isNaN(n) ? null : n;
-  });
+  fn("sift_num", [VARCHAR], DOUBLE, (v: string) => cellNumber(v));
+  fn("sift_bad_num", [VARCHAR], BOOLEAN, (v: string) => !isBlank(v) && cellNumber(v) === null);
   fn("sift_num_eq", [VARCHAR, DOUBLE], BOOLEAN, (v: string, x: number) => v.trim() !== "" && Number(v) === x);
   fn("sift_norm", [VARCHAR, VARCHAR], VARCHAR, (v: string, s: string) => applyNormalise(v, steps(s)));
   fn("sift_key", [VARCHAR, VARCHAR], VARCHAR, (v: string, s: string) =>
@@ -525,7 +523,12 @@ export async function duckCount(src: Source, rules: Rules = {}, request: CountRe
       const sum = request.sum !== undefined
         ? { units, values: n(values), skipped: n(count) - n(values), decimals: n(decimals), currencies: new Set(String(curs ?? "").split("").filter(Boolean)) }
         : null;
-      result.where = whereResult(request, asOf, n(count), t.rows, sum, badDates);
+      const badNumbers: Array<[string, number]> = [];
+      for (const f of request.where ? numberFields(request.where) : []) {
+        const [[bad]] = await s.run(`SELECT count_if(sift_bad_num(${col(f)})) FROM ${t.name}`);
+        badNumbers.push([f, n(bad)]);
+      }
+      result.where = whereResult(request, asOf, n(count), t.rows, sum, badDates, badNumbers);
     }
     return result;
   });
@@ -621,6 +624,7 @@ export async function duckMatch(request: DuckMatchRequest, rules: Rules = {}): P
       const O = keyed[self === "left" ? "right" : "left"];
       const leaves: string[] = [];
       const dateFields = new Map<string, { side: Side; col: string }>();
+      const numberCols = new Map<string, { side: Side; col: string }>();
       const field = (f: string) => {
         const [, side, column] = f.match(/^(left|right)\.(.+)$/)!;
         const col = `c${colIndex(loaded[side as Side], column)}`;
@@ -646,6 +650,7 @@ export async function duckMatch(request: DuckMatchRequest, rules: Rules = {}): P
         }
         const f = field(c.field);
         if (DATE_OPS.includes(c.op)) dateFields.set(c.field, { side: f.side, col: f.col });
+        if (c.op === "gt" || c.op === "gte" || c.op === "lt" || c.op === "lte") numberCols.set(c.field, { side: f.side, col: f.col });
         return leaf(f.side, valueTestSql(f.ref, c.op, c.value, asOfDay));
       };
       const tree = compile(check.where);
@@ -671,6 +676,10 @@ export async function duckMatch(request: DuckMatchRequest, rules: Rules = {}): P
       for (const [name, { side, col }] of dateFields) {
         const [[bad, blank, amb, mf]] = await s.run(`SELECT count_if(sift_bad_date(${col})), count_if(sift_day(${col}) IS NULL AND NOT sift_bad_date(${col})), count_if(sift_date_order(${col}) = 'ambiguous'), count_if(sift_date_order(${col}) = 'month_first') FROM ${keyed[side]}`);
         warnings.push(...dateWarnings(name, n(bad), testsBlank(check.where, name) ? 0 : n(blank), { ambiguous: n(amb), monthFirstOnly: n(mf) }));
+      }
+      for (const [name, { side, col }] of numberCols) {
+        const [[bad]] = await s.run(`SELECT count_if(sift_bad_num(${col})) FROM ${keyed[side]}`);
+        warnings.push(...numberWarnings(name, n(bad)));
       }
       const otherSide: Side = self === "left" ? "right" : "left";
       let otherSideRepeats = 0;

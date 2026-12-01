@@ -239,8 +239,11 @@ export function changesDigest(changes: Array<{ start: number; end: number; newRa
   return sha256(changes.map((c) => `${c.start}:${c.end}:${c.newRaw}`).join("\n"));
 }
 
-function dryRunIdFor(file: Loaded, fix: string, changes: Array<{ start: number; end: number; newRaw: string }>): string {
-  return `dry_${sha256(`dry-run\n${fix}\n${file.sha}\n${changesDigest(changes)}`).slice(0, 16)}`;
+/** The dry run ID: the fix, the file's bytes, exactly what would be written,
+ * and the share-of-rows limit the dry run was judged against. A looser rules
+ * file at apply time is a different decision, so it needs its own dry run. */
+function dryRunIdFor(file: Loaded, fix: string, changes: Array<{ start: number; end: number; newRaw: string }>, limit: number | null): string {
+  return `dry_${sha256(`dry-run\n${fix}\n${file.sha}\n${changesDigest(changes)}\nlimit=${limit}`).slice(0, 16)}`;
 }
 
 function receiptIdFor(file: Loaded, fix: string): string {
@@ -333,7 +336,7 @@ export function dryRunFix(path: string, fix: string, rules: Rules = {}, options:
     else patterns.set(key, { from, to, rows: 1 });
   }
   const wouldStop = p.limit !== null && p.share > p.limit;
-  const dryRunId = dryRunIdFor(file, p.key, p.changes);
+  const dryRunId = dryRunIdFor(file, p.key, p.changes, p.limit);
   return {
     status: "dry_run",
     dryRunId,
@@ -497,7 +500,7 @@ export function applyFix(path: string, fix: string, rules: Rules = {}, options: 
   return applyPlanned(file, {
     fix, column: p.def.column, standardForm: p.def.checker.name, col: p.col, rows: p.rows,
     changes: p.changes, flags: p.flags, share: p.share, limit: p.limit,
-    dryRunId: dryRunIdFor(file, p.key, p.changes), receiptId: receiptIdFor(file, p.key),
+    dryRunId: dryRunIdFor(file, p.key, p.changes, p.limit), receiptId: receiptIdFor(file, p.key),
     ...(options.params !== undefined ? { params: options.params } : {}),
     ...(p.def.fillBlanksOnly ? { fillBlanksOnly: true } : {}),
   }, rules, options);

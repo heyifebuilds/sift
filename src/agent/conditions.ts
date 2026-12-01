@@ -1,4 +1,5 @@
 import { isBlank, parseDate } from "../lib/normalize";
+import { cellNumber } from "../lib/numbers";
 
 // Simple conditions across a join. Plain data, so an agent can write them and
 // the same condition always gives the same count. Fields are written as
@@ -245,6 +246,28 @@ export function testsBlank(c: Condition, field: string): boolean {
   return c.field === field && (c.op === "blank" || c.op === "not_blank");
 }
 
+/** Fields a number condition (gt, gte, lt, lte) reads. */
+export function numberFields(c: Condition): string[] {
+  const out = new Set<string>();
+  const walk = (x: Condition) => {
+    if ("all" in x) x.all.forEach(walk);
+    else if ("any" in x) x.any.forEach(walk);
+    else if ("not" in x) walk(x.not);
+    else if ("matched" in x || "days_between" in x) return;
+    else if (x.op === "gt" || x.op === "gte" || x.op === "lt" || x.op === "lte") out.add(x.field);
+  };
+  walk(c);
+  return [...out];
+}
+
+/** Non-blank values a number condition can't read, said the same way by
+ * every engine. They never pass the number test itself. */
+export function numberWarnings(field: string, unreadable: number): string[] {
+  return unreadable > 0
+    ? [`${field}: ${unreadable} value(s) are not numbers Sift can read (text, or a decimal comma like 1.234,56), so a number test on them is never met: they are left out of a plain test and counted under a "not".`]
+    : [];
+}
+
 export function dateFields(c: Condition): string[] {
   const out = new Set<string>();
   const walk = (x: Condition) => {
@@ -310,8 +333,8 @@ function testValue(v: string, op: Op, value: unknown, field: string, ctx: EvalCo
     }
     case "gt": case "gte": case "lt": case "lte": {
       if (v.trim() === "") return false;
-      const n = Number(v.replace(/,/g, ""));
-      if (Number.isNaN(n)) return false;
+      const n = cellNumber(v);
+      if (n === null) return false;
       const t = value as number;
       return op === "gt" ? n > t : op === "gte" ? n >= t : op === "lt" ? n < t : n <= t;
     }
