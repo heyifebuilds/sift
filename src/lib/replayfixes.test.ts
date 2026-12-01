@@ -74,3 +74,21 @@ describe("replay: mapping a full name", () => {
     expect(by["Mailing Zip/Postal Code"]).toBe(2);
   });
 });
+
+describe("re-check: a full name never vanishes quietly", () => {
+  it("HubSpot with a 'name' column and no first/last mapped warns, and is not 'import ready'", async () => {
+    const { CRM_PRESETS } = await import("./crmPresets");
+    const { buildTargetSchema, checkReadiness } = await import("./readiness");
+    const p = CRM_PRESETS.find((x) => x.id === "hubspot-contacts")!;
+    const src = ds(["name", "email"], [["Olivia Smith", "olivia@example.com"], ["Ben Ode", "ben@example.com"]]);
+    const map = p.columns.map((c) => (c === "Email" ? 1 : null));
+    const r = checkReadiness(src, buildTargetSchema(null, p.columns), map, false);
+    expect(r.warnings).toBe(1);
+    expect(r.issues[0]).toMatchObject({ kind: "unmapped_name", targetName: "First name, Last name" });
+  });
+  it("merging near-duplicate values is opt-in", () => {
+    const d = ds(["Status"], [["Prospect"], ["PROSPECT"], ["PROSPECT"], ["prospect."], ["Lead"], ["Lead"]]);
+    const fix = suggest(d).find((s) => s.op.type === "cluster_values");
+    if (fix) expect(fix.optIn).toBe(true);
+  });
+});
