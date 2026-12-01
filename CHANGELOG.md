@@ -7,7 +7,10 @@ separately in plain Python, so each version lists its test count.
 
 Sift is MIT licensed. See [LICENSE](LICENSE).
 
-## Unreleased
+## 0.8.1, 1 Dec 2026
+
+Trust fixes from four rounds of end-to-end testing and replays of real
+uploads: no wrong numbers, no silent guesses, no false "ready".
 
 - Round 4 of end-to-end testing (agent side):
   - JSON numbers keep their exact text, so IDs above 2^53 no longer merge
@@ -100,6 +103,7 @@ Sift is MIT licensed. See [LICENSE](LICENSE).
 - Fixed: a real date cell in an Excel file was read from its US display text
   (11 March 2026 as "3/11/26") and then day first, as 3 November, with no
   warning. Excel date cells are now read as ISO dates, with any time kept.
+- 828 tests.
 
 ## 0.8.0, 30 Nov 2026
 
