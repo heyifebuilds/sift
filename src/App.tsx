@@ -3309,7 +3309,10 @@ function FilterRows({
       <div className="actions" style={{ marginTop: 6 }}>
         <button
           className="btn primary"
-          disabled={preview.removed === 0}
+          // Nothing to apply until a value is typed (an empty "is" would keep
+          // no rows and remove the whole file), and never a filter that would
+          // leave no rows at all.
+          disabled={preview.removed === 0 || (needsValue && value.trim() === "") || preview.kept === 0}
           onClick={() => onFilter(colIndex, op, value, ci, mode)}
         >
           Apply filter
