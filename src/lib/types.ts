@@ -7,6 +7,9 @@
 export type Dataset = {
   columns: string[];
   rows: string[][];
+  /** Things about how the file was read that the person should know: other
+   * sheets not read, a non-UTF-8 encoding. */
+  notes?: string[];
 };
 
 export type InferredType =

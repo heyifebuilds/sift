@@ -231,8 +231,19 @@ function plan(file: Loaded, fix: string, rules: Rules, spec: FixSpec = {}): Plan
   return { fix, key, def, col, rows, changes, flags, unchanged, blank, share: rows === 0 ? 0 : changes.length / rows, limit };
 }
 
-function dryRunIdFor(file: Loaded, fix: string): string {
-  return `dry_${sha256(`dry-run\n${fix}\n${file.sha}`).slice(0, 16)}`;
+/** A fingerprint of exactly what a fix would write: every changed cell, where
+ * it is and its new text. Part of the dry run ID, so an apply that would write
+ * anything other than what the dry run showed (the rules, as_of, a lookup
+ * table or a source file changed since) does not match and stops. */
+export function changesDigest(changes: Array<{ start: number; end: number; newRaw: string }>): string {
+  return sha256(changes.map((c) => `${c.start}:${c.end}:${c.newRaw}`).join("\n"));
+}
+
+/** The dry run ID: the fix, the file's bytes, exactly what would be written,
+ * and the share-of-rows limit the dry run was judged against. A looser rules
+ * file at apply time is a different decision, so it needs its own dry run. */
+function dryRunIdFor(file: Loaded, fix: string, changes: Array<{ start: number; end: number; newRaw: string }>, limit: number | null): string {
+  return `dry_${sha256(`dry-run\n${fix}\n${file.sha}\n${changesDigest(changes)}\nlimit=${limit}`).slice(0, 16)}`;
 }
 
 function receiptIdFor(file: Loaded, fix: string): string {
@@ -325,7 +336,7 @@ export function dryRunFix(path: string, fix: string, rules: Rules = {}, options:
     else patterns.set(key, { from, to, rows: 1 });
   }
   const wouldStop = p.limit !== null && p.share > p.limit;
-  const dryRunId = dryRunIdFor(file, p.key);
+  const dryRunId = dryRunIdFor(file, p.key, p.changes, p.limit);
   return {
     status: "dry_run",
     dryRunId,
@@ -489,7 +500,7 @@ export function applyFix(path: string, fix: string, rules: Rules = {}, options: 
   return applyPlanned(file, {
     fix, column: p.def.column, standardForm: p.def.checker.name, col: p.col, rows: p.rows,
     changes: p.changes, flags: p.flags, share: p.share, limit: p.limit,
-    dryRunId: dryRunIdFor(file, p.key), receiptId: receiptIdFor(file, p.key),
+    dryRunId: dryRunIdFor(file, p.key, p.changes, p.limit), receiptId: receiptIdFor(file, p.key),
     ...(options.params !== undefined ? { params: options.params } : {}),
     ...(p.def.fillBlanksOnly ? { fillBlanksOnly: true } : {}),
   }, rules, options);
@@ -511,15 +522,14 @@ export function applyPlanned(file: Loaded, p: ApplyPlan, rules: Rules, options: 
     filesWritten: [],
   });
 
-  // Guardrail: the first run is report only. Applying needs the ID from a dry
-  // run of these exact bytes, which also proves the file has not changed since.
-  if (rules.guardrails?.report_only_on_first_run) {
-    if (!options.dryRunId) {
-      return stopped("The rules say the first run is report only. Run the dry run first, then apply with its dryRunId.");
-    }
-    if (options.dryRunId !== p.dryRunId) {
-      return stopped("That dryRunId does not match this file and fix. The file or the rules may have changed since the dry run. Run the dry run again.");
-    }
+  // Guardrail: the first run is report only, always. Applying needs the ID
+  // from a dry run of these exact bytes, fix and settings, which also proves
+  // the file has not changed since.
+  if (!options.dryRunId) {
+    return stopped("The first run is report only. Run the dry run first, then apply with its dryRunId.");
+  }
+  if (options.dryRunId !== p.dryRunId) {
+    return stopped("That dryRunId does not match this file and fix. The file, the fix settings or the rules may have changed since the dry run. Run the dry run again.");
   }
 
   // Guardrail: share of rows changed.

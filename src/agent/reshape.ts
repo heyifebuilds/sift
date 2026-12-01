@@ -3,7 +3,6 @@ import { basename, extname, join, resolve } from "node:path";
 import { autoMap, unmappedSources } from "../lib/mapping";
 import { buildTargetSchema, checkReadiness } from "../lib/readiness";
 import type { Dataset } from "../lib/types";
-import { isAmbiguousDate } from "./cellfixes";
 import { encodeCell } from "./csvspans";
 import type { Source } from "./duck";
 import { sha256, writeNew } from "./fix";
@@ -73,7 +72,7 @@ export type ReadinessSummary = {
   warnings: number;
   issues: Array<{
     target: string;
-    kind: "required" | "type" | "enum" | "ambiguous_date";
+    kind: "required" | "type" | "enum" | "duplicate" | "spacing" | "ambiguous_date" | "unmapped_name";
     rows: number;
     detail: string;
     blocker: boolean;
@@ -237,7 +236,11 @@ function resolveMapping(mapping: unknown, targets: string[], ds: Dataset): Array
 
 // --- Readiness ----------------------------------------------------------------
 
-function suggestionFor(kind: "required" | "type" | "enum", expected: string, hasSource: boolean): string | null {
+function suggestionFor(kind: "required" | "type" | "enum" | "duplicate" | "spacing" | "ambiguous_date" | "unmapped_name", expected: string, hasSource: boolean): string | null {
+  if (kind === "unmapped_name") return "split the full-name column into first and last name in a copy, then reshape with those mapped";
+  if (kind === "ambiguous_date") return "date_format on the source column, with the order the person confirms (day_first or month_first)";
+  if (kind === "spacing") return "trim on the source column";
+  if (kind === "duplicate") return "mark_duplicates to see which rows repeat, or sift_prepare_import to hold repeats back; never delete without the person's say";
   if (!hasSource) return kind === "required" ? "map a source column to it, or a fixed value" : null;
   if (kind === "required") return "fill the blanks in the source first (blank_to or fill_id), or check they should be blank";
   if (kind === "enum") return "map_values on the source column, with a table the person agrees, to the target's allowed values";
@@ -252,29 +255,11 @@ function readinessOf(out: Dataset, templateData: Dataset | null, plan: Array<{ s
   // Check the output itself, column by column; a target left blank on purpose
   // has no source, so a required one is reported as unmapped.
   const result = checkReadiness(out, schema, plan.map((p, i) => (p === null ? null : i)), templateData !== null);
-  // The shared check reads 03/04/2026 as a date and moves on. It could be
-  // 3 April or 4 March, so Sift says how many there are.
-  const ambiguous: ReadinessSummary["issues"] = [];
-  schema.forEach((tc, t) => {
-    const p = plan[t];
-    if (tc.expectedType !== "date" || p === null) return;
-    const n = out.rows.filter((r) => isAmbiguousDate(r[t] ?? "")).length;
-    if (n === 0) return;
-    ambiguous.push({
-      target: tc.name,
-      kind: "ambiguous_date",
-      rows: n,
-      detail: `has ${n} ${n === 1 ? "date" : "dates"} that could be day first or month first`,
-      blocker: false,
-      sourceColumn: "src" in p ? source.columns[p.src] : null,
-      suggestion: "date_format on the source column, with the order the person confirms (day_first or month_first)",
-    });
-  });
   return {
     ready: result.ready,
     fromTemplateData: result.fromData,
     blockers: result.blockers,
-    warnings: result.warnings + ambiguous.length,
+    warnings: result.warnings,
     issues: [...result.issues.map((iss) => {
       const t = out.columns.indexOf(iss.targetName);
       const p = plan[t];
@@ -291,7 +276,7 @@ function readinessOf(out: Dataset, templateData: Dataset | null, plan: Array<{ s
         sourceColumn,
         suggestion: suggestionFor(iss.kind, expected, p !== null),
       };
-    }), ...ambiguous],
+    })],
   };
 }
 

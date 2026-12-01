@@ -1,4 +1,5 @@
 import { isBlank, parseDate } from "../lib/normalize";
+import { cellNumber } from "../lib/numbers";
 
 // Simple conditions across a join. Plain data, so an agent can write them and
 // the same condition always gives the same count. Fields are written as
@@ -186,6 +187,120 @@ export function prefixFields(c: Condition, side: Side): Condition {
 }
 
 /** The columns a condition reads as dates (date ops and days_between). */
+/** What every engine says about a date column a condition reads: values that
+ * aren't dates, and blanks. Neither ever passes a date test itself (within,
+ * older than, due within), so they are left out of a plain date test and
+ * counted under a "not". Either way the person should know they are there. */
+export type DateOrderCounts = { ambiguous: number; monthFirstOnly: number };
+
+/** What a numeric date says about its order: "ambiguous" (03/04/2026 could be
+ * either), "month_first" (10/25/2026 only works month first), "day_first"
+ * (25/10/2026), or null for anything else. */
+export function dateOrderOf(v: string): "ambiguous" | "month_first" | "day_first" | null {
+  const m = v.trim().match(/^(\d{1,2})[/\-.](\d{1,2})[/\-.](\d{2,4})$/);
+  if (!m) return null;
+  const a = Number(m[1]);
+  const b = Number(m[2]);
+  if (a <= 12 && b <= 12) return a === b ? null : "ambiguous";
+  if (a <= 12 && b > 12) return "month_first";
+  if (a > 12 && b <= 12) return "day_first";
+  return null;
+}
+
+export function dateOrderCounts(values: string[]): DateOrderCounts {
+  let ambiguous = 0;
+  let monthFirstOnly = 0;
+  for (const v of values) {
+    const o = dateOrderOf(v);
+    if (o === "ambiguous") ambiguous++;
+    else if (o === "month_first") monthFirstOnly++;
+  }
+  return { ambiguous, monthFirstOnly };
+}
+
+export function dateWarnings(field: string, unreadable: number, blank: number, order?: DateOrderCounts): string[] {
+  const w: string[] = [];
+  if (order && order.ambiguous > 0) {
+    let msg = `${field}: ${order.ambiguous} value(s) could be day first or month first (such as 03/04/2026), and Sift read them day first.`;
+    if (order.monthFirstOnly > 0) {
+      msg += ` The same column has ${order.monthFirstOnly} value(s) that only work month first (such as 10/25/2026), so the column is probably month first and those ${order.ambiguous} may be read wrong.`;
+    }
+    w.push(`${msg} To be sure, fix the column with date_format and the order the person confirms, then count again.`);
+  }
+  if (unreadable > 0) {
+    w.push(`${field}: ${unreadable} value(s) are not readable dates, so a date condition on them counts as not met.`);
+  }
+  if (blank > 0) {
+    w.push(`${field}: ${blank} value(s) are blank. A blank date never passes a date test itself, so those rows are left out of a plain date test and counted under a "not". To decide them on purpose, use { "field": "${field}", "op": "blank" } or "not_blank".`);
+  }
+  return w;
+}
+
+/** Does the condition already decide blanks in this field (blank or
+ * not_blank)? Then a warning about its blanks would only be noise. */
+export function testsBlank(c: Condition, field: string): boolean {
+  if ("all" in c) return c.all.some((x) => testsBlank(x, field));
+  if ("any" in c) return c.any.some((x) => testsBlank(x, field));
+  if ("not" in c) return testsBlank(c.not, field);
+  if ("matched" in c || "days_between" in c) return false;
+  return c.field === field && (c.op === "blank" || c.op === "not_blank");
+}
+
+/** Text values an eq / in / neq / not_in condition compares, per field. */
+export function textTargets(c: Condition): Map<string, Set<string>> {
+  const out = new Map<string, Set<string>>();
+  const walk = (x: Condition) => {
+    if ("all" in x) x.all.forEach(walk);
+    else if ("any" in x) x.any.forEach(walk);
+    else if ("not" in x) walk(x.not);
+    else if ("matched" in x || "days_between" in x) return;
+    else if (x.op === "eq" || x.op === "neq" || x.op === "in" || x.op === "not_in") {
+      const vals = (Array.isArray(x.value) ? x.value : [x.value]).filter((v): v is string => typeof v === "string");
+      if (!vals.length) return;
+      const set = out.get(x.field) ?? new Set<string>();
+      vals.forEach((v) => set.add(v));
+      out.set(x.field, set);
+    }
+  };
+  walk(c);
+  return out;
+}
+
+/** How many values equal a compared value only once case and spaces are
+ * ignored ("Open" or " open" against "open"). They don't count as equal. */
+export function nearMatches(values: string[], targets: Set<string>): number {
+  const loose = new Set([...targets].map((t) => t.trim().toLowerCase()));
+  return values.filter((v) => !targets.has(v) && loose.has(v.trim().toLowerCase())).length;
+}
+
+export function nearMatchWarning(field: string, n: number, targets: Set<string>): string[] {
+  if (n === 0) return [];
+  const shown = [...targets].slice(0, 3).map((t) => `"${t}"`).join(", ");
+  return [`${field}: ${n} value(s) match ${shown} only when case or spaces are ignored, so they are not counted as equal. If they mean the same, compare with "in" listing each spelling, or tidy the column first.`];
+}
+
+/** Fields a number condition (gt, gte, lt, lte) reads. */
+export function numberFields(c: Condition): string[] {
+  const out = new Set<string>();
+  const walk = (x: Condition) => {
+    if ("all" in x) x.all.forEach(walk);
+    else if ("any" in x) x.any.forEach(walk);
+    else if ("not" in x) walk(x.not);
+    else if ("matched" in x || "days_between" in x) return;
+    else if (x.op === "gt" || x.op === "gte" || x.op === "lt" || x.op === "lte") out.add(x.field);
+  };
+  walk(c);
+  return [...out];
+}
+
+/** Non-blank values a number condition can't read, said the same way by
+ * every engine. They never pass the number test itself. */
+export function numberWarnings(field: string, unreadable: number): string[] {
+  return unreadable > 0
+    ? [`${field}: ${unreadable} value(s) are not numbers Sift can read (text, or a decimal comma like 1.234,56), so a number test on them is never met: they are left out of a plain test and counted under a "not".`]
+    : [];
+}
+
 export function dateFields(c: Condition): string[] {
   const out = new Set<string>();
   const walk = (x: Condition) => {
@@ -251,8 +366,8 @@ function testValue(v: string, op: Op, value: unknown, field: string, ctx: EvalCo
     }
     case "gt": case "gte": case "lt": case "lte": {
       if (v.trim() === "") return false;
-      const n = Number(v.replace(/,/g, ""));
-      if (Number.isNaN(n)) return false;
+      const n = cellNumber(v);
+      if (n === null) return false;
       const t = value as number;
       return op === "gt" ? n > t : op === "gte" ? n >= t : op === "lt" ? n < t : n <= t;
     }

@@ -1,17 +1,19 @@
 import { existsSync } from "node:fs";
 import { isBlank, isBlankToken, needsTrim } from "../lib/normalize";
 import type { Dataset } from "../lib/types";
-import { cellToDay, DATE_OPS, dateFields as conditionDates, isoToDay, type Condition, type GapOp, type Op, type Side } from "./conditions";
+import { cellToDay, DATE_OPS, dateFields as conditionDates, dateOrderOf, dateWarnings, numberFields, numberWarnings, testsBlank, textTargets, isoToDay, type Condition, type GapOp, type Op, type Side } from "./conditions";
 import {
   applyNormalise, MAX_INVALID_VALUES, validateWhere, whereResult,
   type CountRequest, type CountResult, type DuplicateCount, type InvalidCount, type Normalise,
 } from "./count";
 import { checkerFor } from "./formats";
 import {
-  checkWarnings, matchNotes, normaliseKey, pct, roundHalfUp, sidesRead, toPence, validateChecks,
+  checkWarnings, currencyOf, decimalsOf, matchNotes, mixedCurrencyWarning, normaliseKey, pct, roundHalfUp, sidesRead, sumFigures, sumWarnings, toUnits, validateChecks,
   type MatchCheck, type MatchCheckResult, type MatchResult,
 } from "./match";
-import { readTableSync, tableKind } from "./read";
+import { csvBytesKind, readTableSync, tableKind } from "./read";
+import { EMPTY_FILE, duplicateHeaderNote, TOTAL_LABEL_SQL, totalsNote } from "../lib/parse";
+import { cellNumber } from "../lib/numbers";
 import { planValues, showValue, WITHHELD } from "./profile";
 import type { ColumnValues, FormatCount, ProfileResult, Rules, ValuesRequest } from "./types";
 
@@ -77,7 +79,7 @@ export async function withDuck<T>(fn: (run: Run, conn: Conn) => Promise<T>): Pro
 }
 
 function registerChecks(duck: Duck, conn: Conn): void {
-  const { VARCHAR, BOOLEAN, INTEGER, BIGINT, DOUBLE, DuckDBScalarFunction } = duck;
+  const { VARCHAR, BOOLEAN, INTEGER, DOUBLE, DuckDBScalarFunction } = duck;
   type T = Parameters<typeof DuckDBScalarFunction.create>[0]["returnType"];
   const fn = (name: string, params: T[], returnType: T, f: (...a: any[]) => unknown) =>
     conn.registerScalarFunction(DuckDBScalarFunction.create({
@@ -100,21 +102,32 @@ function registerChecks(duck: Duck, conn: Conn): void {
     return checker ? checker.check(v).status : null;
   });
   fn("sift_day", [VARCHAR], INTEGER, (v: string) => cellToDay(v) ?? null);
+  fn("sift_date_order", [VARCHAR], VARCHAR, (v: string) => dateOrderOf(v));
   fn("sift_bad_date", [VARCHAR], BOOLEAN, (v: string) => cellToDay(v) === undefined);
-  fn("sift_pence", [VARCHAR], BIGINT, (v: string) => {
-    const p = toPence(v);
-    return p === null ? null : BigInt(p);
+  // Exact sums: each value as whole units of 10^-18, as text, cast to HUGEINT
+  // and added in DuckDB, so the sum is exact and the same as the in-memory one.
+  // Each value split into whole units and the 18-decimal fraction, added as
+  // two HUGEINT sums and joined exactly in JS: one HUGEINT can't hold 1e21 at
+  // 18 decimals (1e39), but its whole part and its fraction each fit.
+  fn("sift_units_hi", [VARCHAR], VARCHAR, (v: string) => {
+    const u = toUnits(v);
+    return u === null ? null : (u / UNIT18).toString();
   });
-  fn("sift_num", [VARCHAR], DOUBLE, (v: string) => {
-    if (v.trim() === "") return null;
-    const n = Number(v.replace(/,/g, ""));
-    return Number.isNaN(n) ? null : n;
+  fn("sift_units_lo", [VARCHAR], VARCHAR, (v: string) => {
+    const u = toUnits(v);
+    return u === null ? null : (u % UNIT18).toString();
   });
+  fn("sift_currency", [VARCHAR], VARCHAR, (v: string) => (toUnits(v) === null ? null : currencyOf(v)));
+  fn("sift_decimals", [VARCHAR], INTEGER, (v: string) => (toUnits(v) === null ? null : decimalsOf(v)));
+  fn("sift_num", [VARCHAR], DOUBLE, (v: string) => cellNumber(v));
+  fn("sift_bad_num", [VARCHAR], BOOLEAN, (v: string) => !isBlank(v) && cellNumber(v) === null);
   fn("sift_num_eq", [VARCHAR, DOUBLE], BOOLEAN, (v: string, x: number) => v.trim() !== "" && Number(v) === x);
   fn("sift_norm", [VARCHAR, VARCHAR], VARCHAR, (v: string, s: string) => applyNormalise(v, steps(s)));
   fn("sift_key", [VARCHAR, VARCHAR], VARCHAR, (v: string, s: string) =>
     isBlank(v) ? null : normaliseKey(v, steps(s) as Array<"trim" | "lowercase">));
 }
+
+const UNIT18 = 10n ** 18n;
 
 // --- Sources ----------------------------------------------------------------
 
@@ -133,6 +146,8 @@ type Table = {
   columns: string[];
   label: string;
   rows: number;
+  /** How the file was read, when it matters (other sheets, encoding). */
+  notes?: string[];
 };
 
 const lit = (s: string) => `'${s.replace(/'/g, "''")}'`;
@@ -206,6 +221,11 @@ class Session {
       const kind = tableKind(src.path);
       if (kind === "parquet") return this.materialise(`SELECT * FROM read_parquet(${lit(src.path)})`, label, true);
       if (kind === "csv") {
+        const bytes = csvBytesKind(src.path);
+        if (bytes === "empty") throw new Error(`${src.path}: ${EMPTY_FILE}`);
+        // DuckDB reads CSV as UTF-8. A Windows-1252 file is read the way the
+        // in-memory engine reads it, so accents come through, not as \uFFFD.
+        if (bytes === "other") return this.fromDataset(readTableSync(src.path), label);
         return this.materialise(
           `SELECT * FROM read_csv(${lit(src.path)}, header = true, all_varchar = true, null_padding = true, strict_mode = false, skip = 0)`,
           label, true,
@@ -284,7 +304,7 @@ class Session {
     });
     appender.flushSync();
     appender.closeSync();
-    return { name, columns: ds.columns.slice(), label, rows: ds.rows.length };
+    return { name, columns: ds.columns.slice(), label, rows: ds.rows.length, ...(ds.notes?.length ? { notes: ds.notes } : {}) };
   }
 }
 
@@ -330,9 +350,19 @@ export async function duckDays(values: string[]): Promise<Array<number | null | 
 
 export type DuckProfileResult = ProfileResult & { engine: "duckdb" };
 
+/** Data rows (by row ID) with a cell that labels a total, like the in-memory
+ * totalsRows. */
+async function totalRowIds(s: Session, t: Table): Promise<number[]> {
+  if (t.columns.length === 0) return [];
+  const test = t.columns.map((_, i) => `regexp_full_match(trim(coalesce(c${i}, '')), ${lit(TOTAL_LABEL_SQL)})`).join(" OR ");
+  const rows = await s.run(`SELECT __rid FROM ${t.name} WHERE ${test} ORDER BY __rid LIMIT 1000`);
+  return rows.map((r) => n(r[0]));
+}
+
 export async function duckProfile(src: Source, rules: Rules = {}, valuesReq?: ValuesRequest): Promise<DuckProfileResult> {
   return withSession(async (s) => {
     const t = await s.load(src);
+    const totalRows = await totalRowIds(s, t);
     const planned = valuesReq ? planValues(t.columns, valuesReq) : null;
     const aggs = t.columns.flatMap((_, i) => [
       `count_if(sift_blank(c${i}))`, `count_if(sift_blank_token(c${i}))`, `count_if(sift_untrimmed(c${i}))`,
@@ -403,6 +433,10 @@ export async function duckProfile(src: Source, rules: Rules = {}, valuesReq?: Va
       untrimmed,
       formats,
       missingColumns,
+      ...((): { notes?: string[] } => {
+        const notes = [...(t.notes ?? []), duplicateHeaderNote(t.columns), totalsNote(totalRows)].filter(Boolean);
+        return notes.length ? { notes } : {};
+      })(),
     };
   });
 }
@@ -483,19 +517,39 @@ export async function duckCount(src: Source, rules: Rules = {}, request: CountRe
         return valueTestSql(col(c.field), c.op, c.value, asOfDay);
       };
       const tree = request.where ? compile(request.where) : "true";
-      const p = request.sum !== undefined ? `sift_pence(${col(request.sum)})` : "NULL::BIGINT";
-      const [[count, pence, values]] = await s.run(
-        `SELECT count(*), sum(p), count(p) FROM (SELECT ${p} AS p FROM ${t.name} WHERE ${tree})`,
+      const p = request.sum !== undefined ? `CAST(sift_units_hi(${col(request.sum)}) AS HUGEINT)` : "NULL::HUGEINT";
+      const plo = request.sum !== undefined ? `CAST(sift_units_lo(${col(request.sum)}) AS HUGEINT)` : "NULL::HUGEINT";
+      const d = request.sum !== undefined ? `sift_decimals(${col(request.sum)})` : "NULL::INTEGER";
+      const cur = request.sum !== undefined ? `sift_currency(${col(request.sum)})` : "NULL::VARCHAR";
+      const [[count, hi, lo, values, decimals, curs]] = await s.run(
+        `SELECT count(*), CAST(coalesce(sum(p), 0) AS VARCHAR), CAST(coalesce(sum(plo), 0) AS VARCHAR), count(p), max(d), string_agg(DISTINCT c, '') FROM (SELECT ${p} AS p, ${plo} AS plo, ${d} AS d, ${cur} AS c FROM ${t.name} WHERE ${tree})`,
       );
-      const badDates: Array<[string, number]> = [];
+      const units = BigInt(String(hi)) * UNIT18 + BigInt(String(lo));
+      const badDates: Array<[string, number, number, { ambiguous: number; monthFirstOnly: number }]> = [];
       for (const f of request.where ? conditionDates(request.where) : []) {
-        const [[bad]] = await s.run(`SELECT count_if(sift_bad_date(${col(f)})) FROM ${t.name}`);
-        badDates.push([f, n(bad)]);
+        const [[bad, blank, amb, mf]] = await s.run(`SELECT count_if(sift_bad_date(${col(f)})), count_if(sift_day(${col(f)}) IS NULL AND NOT sift_bad_date(${col(f)})), count_if(sift_date_order(${col(f)}) = 'ambiguous'), count_if(sift_date_order(${col(f)}) = 'month_first') FROM ${t.name}`);
+        badDates.push([f, n(bad), n(blank), { ambiguous: n(amb), monthFirstOnly: n(mf) }]);
       }
       const sum = request.sum !== undefined
-        ? { pence: n(pence), values: n(values), skipped: n(count) - n(values) }
+        ? { units, values: n(values), skipped: n(count) - n(values), decimals: n(decimals), currencies: new Set(String(curs ?? "").split("").filter(Boolean)) }
         : null;
-      result.where = whereResult(request, asOf, n(count), t.rows, sum, badDates);
+      const badNumbers: Array<[string, number]> = [];
+      for (const f of request.where ? numberFields(request.where) : []) {
+        const [[bad]] = await s.run(`SELECT count_if(sift_bad_num(${col(f)})) FROM ${t.name}`);
+        badNumbers.push([f, n(bad)]);
+      }
+      const near: Array<[string, number, Set<string>]> = [];
+      for (const [f, targets] of request.where ? textTargets(request.where) : new Map<string, Set<string>>()) {
+        const exact = [...targets].map(lit).join(", ");
+        const loose = [...new Set([...targets].map((x) => x.trim().toLowerCase()))].map(lit).join(", ");
+        const [[k]] = await s.run(`SELECT count_if(${col(f)} NOT IN (${exact}) AND lower(trim(${col(f)})) IN (${loose})) FROM ${t.name}`);
+        near.push([f, n(k), targets]);
+      }
+      result.where = whereResult(request, asOf, n(count), t.rows, sum, badDates, badNumbers, near);
+      if (request.sum !== undefined) {
+        const totals = [totalsNote(await totalRowIds(s, t)), ...(t.notes ?? []).filter((x) => x.includes("adds up other rows"))].filter(Boolean);
+        result.where.warnings.push(...totals);
+      }
     }
     return result;
   });
@@ -591,6 +645,7 @@ export async function duckMatch(request: DuckMatchRequest, rules: Rules = {}): P
       const O = keyed[self === "left" ? "right" : "left"];
       const leaves: string[] = [];
       const dateFields = new Map<string, { side: Side; col: string }>();
+      const numberCols = new Map<string, { side: Side; col: string }>();
       const field = (f: string) => {
         const [, side, column] = f.match(/^(left|right)\.(.+)$/)!;
         const col = `c${colIndex(loaded[side as Side], column)}`;
@@ -616,30 +671,36 @@ export async function duckMatch(request: DuckMatchRequest, rules: Rules = {}): P
         }
         const f = field(c.field);
         if (DATE_OPS.includes(c.op)) dateFields.set(c.field, { side: f.side, col: f.col });
+        if (c.op === "gt" || c.op === "gte" || c.op === "lt" || c.op === "lte") numberCols.set(c.field, { side: f.side, col: f.col });
         return leaf(f.side, valueTestSql(f.ref, c.op, c.value, asOfDay));
       };
       const tree = compile(check.where);
       const sumCol = check.sum ? `s.${field(check.sum).col}` : null;
       const dayCols = check.days ? check.days.map((d) => `s.${field(d).col}`) : null;
-      const [[count, pence, values, gaps, gapSum, gapMin, gapMax, gapMedian, negative, customers]] = await s.run(`
+      const [[count, hi, lo, values, decimals, curs, gaps, gapSum, gapMin, gapMax, gapMedian, negative, customers]] = await s.run(`
         WITH g AS (
           SELECT s.__rid, ${leaves.map((l, i) => `${l} AS l${i}`).join(", ")}
           FROM ${S} s LEFT JOIN ${O} o ON s.__k = o.__k
           GROUP BY s.__rid
         ), hit AS (SELECT __rid FROM g WHERE ${tree})
-        SELECT count(*), sum(p), count(p), count(gap), sum(gap), min(gap), max(gap), quantile_cont(gap, 0.5), count_if(gap < 0), count(DISTINCT k)
+        SELECT count(*), CAST(coalesce(sum(p), 0) AS VARCHAR), CAST(coalesce(sum(plo), 0) AS VARCHAR), count(p), max(d), string_agg(DISTINCT c, ''), count(gap), sum(gap), min(gap), max(gap), quantile_cont(gap, 0.5), count_if(gap < 0), count(DISTINCT k)
         FROM (
-          SELECT s.__k AS k, ${sumCol ? `sift_pence(${sumCol})` : "NULL::BIGINT"} AS p,
+          SELECT s.__k AS k, ${sumCol ? `CAST(sift_units_hi(${sumCol}) AS HUGEINT)` : "NULL::HUGEINT"} AS p,
+                 ${sumCol ? `CAST(sift_units_lo(${sumCol}) AS HUGEINT)` : "NULL::HUGEINT"} AS plo,
+                 ${sumCol ? `sift_decimals(${sumCol})` : "NULL::INTEGER"} AS d,
+                 ${sumCol ? `sift_currency(${sumCol})` : "NULL::VARCHAR"} AS c,
                  ${dayCols ? `sift_day(${dayCols[1]}) - sift_day(${dayCols[0]})` : "NULL::INTEGER"} AS gap
           FROM hit JOIN ${S} s USING (__rid)
         )`);
 
       const warnings: string[] = [];
       for (const [name, { side, col }] of dateFields) {
-        const [[bad]] = await s.run(`SELECT count_if(sift_bad_date(${col})) FROM ${keyed[side]}`);
-        if (n(bad) > 0) {
-          warnings.push(`${name}: ${n(bad)} value(s) are not readable dates, so a date condition on them counts as not met.`);
-        }
+        const [[bad, blank, amb, mf]] = await s.run(`SELECT count_if(sift_bad_date(${col})), count_if(sift_day(${col}) IS NULL AND NOT sift_bad_date(${col})), count_if(sift_date_order(${col}) = 'ambiguous'), count_if(sift_date_order(${col}) = 'month_first') FROM ${keyed[side]}`);
+        warnings.push(...dateWarnings(name, n(bad), testsBlank(check.where, name) ? 0 : n(blank), { ambiguous: n(amb), monthFirstOnly: n(mf) }));
+      }
+      for (const [name, { side, col }] of numberCols) {
+        const [[bad]] = await s.run(`SELECT count_if(sift_bad_num(${col})) FROM ${keyed[side]}`);
+        warnings.push(...numberWarnings(name, n(bad)));
       }
       const otherSide: Side = self === "left" ? "right" : "left";
       let otherSideRepeats = 0;
@@ -655,16 +716,13 @@ export async function duckMatch(request: DuckMatchRequest, rules: Rules = {}): P
       };
       warnings.push(...checkWarnings(result, loaded[otherSide].label));
       if (check.sum) {
-        const total = n(pence);
         const k = n(values);
         const skipped = n(count) - k;
-        result.sum = {
-          field: check.sum,
-          total: total / 100,
-          average: k === 0 ? null : roundHalfUp(total / k) / 100,
-          values: k,
-          skipped,
-        };
+        const figures = sumFigures(BigInt(String(hi)) * UNIT18 + BigInt(String(lo)), k, n(decimals));
+        result.sum = { field: check.sum, ...figures, values: k, skipped };
+        warnings.push(...sumWarnings(check.sum, figures, n(decimals)));
+        const currencies = String(curs ?? "").split("").filter(Boolean);
+        if (currencies.length > 1) warnings.push(mixedCurrencyWarning(check.sum, currencies));
         if (skipped > 0) {
           warnings.push(`${skipped} value(s) in ${check.sum} were blank or not numbers, so they were left out of the sum and average.`);
         }

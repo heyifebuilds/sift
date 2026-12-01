@@ -2,9 +2,10 @@ import { isBlank } from "../lib/normalize";
 import type { Dataset } from "../lib/types";
 import {
   cellToDay, dateFields, evaluate, makeContext, prefixFields, usesDates, validateSingleCondition,
-  type Condition, type RowView,
-} from "./conditions";
-import { pct, roundHalfUp, toPence, type SumResult } from "./match";
+  type Condition, type RowView, dateOrderCounts, dateWarnings, nearMatches, nearMatchWarning, numberFields, numberWarnings, testsBlank, textTargets, type DateOrderCounts } from "./conditions";
+import { cellNumber } from "../lib/numbers";
+import { totalsNote, totalsRows } from "../lib/parse";
+import { ExactSum, mixedCurrencyWarning, pct, sumFigures, sumWarnings, type SumResult } from "./match";
 import { columnIndex, columnValues, readTable, readTableSync, requireColumn } from "./read";
 import type { Rules } from "./types";
 
@@ -86,7 +87,8 @@ export type CountResult = {
 export const MAX_INVALID_VALUES = 10;
 
 export function applyNormalise(v: string, steps: Normalise[]): string {
-  let out = v;
+  // é typed as one character or as e plus an accent is the same letter.
+  let out = steps.length ? v.normalize("NFC") : v;
   for (const s of steps) {
     if (s === "trim") out = out.replace(/\s+/g, " ").trim();
     else if (s === "lowercase") out = out.toLowerCase();
@@ -177,7 +179,14 @@ export function countDataset(ds: Dataset, path: string, rules: Rules = {}, reque
   }
 
   const result: CountResult = { file: path, rows: ds.rows.length, duplicates, missing, invalid };
-  if (request.where !== undefined || request.sum !== undefined) result.where = countWhere(ds, request, rules);
+  if (request.where !== undefined || request.sum !== undefined) {
+    result.where = countWhere(ds, request, rules);
+    // A sum over a file with a totals row adds every total twice: say so.
+    if (request.sum !== undefined) {
+      const totals = [totalsNote(totalsRows(ds.rows)), ...(ds.notes ?? []).filter((n) => n.includes("adds up other rows"))].filter(Boolean);
+      result.where.warnings.push(...totals);
+    }
+  }
   return result;
 }
 
@@ -209,13 +218,16 @@ export function whereResult(
   asOf: string | null,
   count: number,
   of: number,
-  sum: { pence: number; values: number; skipped: number } | null,
-  badDates: Array<[string, number]>,
+  sum: { units: bigint; values: number; skipped: number; decimals: number; currencies: Set<string> } | null,
+  badDates: Array<[string, number, number?, DateOrderCounts?]>,
+  badNumbers: Array<[string, number]> = [],
+  near: Array<[string, number, Set<string>]> = [],
 ): WhereResult {
   const share = of === 0 ? 0 : count / of;
-  const warnings = badDates
-    .filter(([, n]) => n > 0)
-    .map(([field, n]) => `${field}: ${n} value(s) are not readable dates, so a date condition on them counts as not met.`);
+  const warnings = badDates.flatMap(([field, bad, blank, order]) =>
+    dateWarnings(field, bad, request.where && testsBlank(request.where, field) ? 0 : blank ?? 0, order));
+  for (const [field, bad] of badNumbers) warnings.push(...numberWarnings(field, bad));
+  for (const [field, n, targets] of near) warnings.push(...nearMatchWarning(field, n, targets));
   const out: WhereResult = {
     condition: request.where ?? null,
     count,
@@ -226,16 +238,13 @@ export function whereResult(
     warnings,
   };
   if (sum) {
-    out.sum = {
-      field: request.sum!,
-      total: sum.pence / 100,
-      average: sum.values === 0 ? null : roundHalfUp(sum.pence / sum.values) / 100,
-      values: sum.values,
-      skipped: sum.skipped,
-    };
+    const figures = sumFigures(sum.units, sum.values, sum.decimals);
+    out.sum = { field: request.sum!, ...figures, values: sum.values, skipped: sum.skipped };
+    warnings.push(...sumWarnings(request.sum!, figures, sum.decimals));
     if (sum.skipped > 0) {
       warnings.push(`${sum.skipped} value(s) in ${request.sum} were blank or not numbers, so they were left out of the sum and average.`);
     }
+    if (sum.currencies.size > 1) warnings.push(mixedCurrencyWarning(request.sum!, sum.currencies));
   }
   return out;
 }
@@ -246,9 +255,7 @@ function countWhere(ds: Dataset, request: CountRequest, rules: Rules): WhereResu
   const ctx = makeContext(asOf ?? undefined);
   const sumCol = request.sum !== undefined ? columnIndex(ds, request.sum) : -1;
   let count = 0;
-  let pence = 0;
-  let values = 0;
-  let skipped = 0;
+  const acc = new ExactSum();
   for (let r = 0; r < ds.rows.length; r++) {
     const row = ds.rows[r];
     const view: RowView = {
@@ -258,21 +265,22 @@ function countWhere(ds: Dataset, request: CountRequest, rules: Rules): WhereResu
     };
     if (cond && !evaluate(cond, view, ctx)) continue;
     count++;
-    if (sumCol !== -1) {
-      const p = toPence(row[sumCol] ?? "");
-      if (p === null) skipped++;
-      else {
-        pence += p;
-        values++;
-      }
-    }
+    if (sumCol !== -1) acc.add(row[sumCol] ?? "");
   }
   // Unreadable dates are counted over the whole column, not only the rows the
   // condition reached, so the warning doesn't depend on how the condition is
   // written.
-  const badDates = (request.where ? dateFields(request.where) : []).map((f): [string, number] => [
+  const badDates = (request.where ? dateFields(request.where) : []).map((f): [string, number, number, DateOrderCounts] => {
+    const values = columnValues(ds, columnIndex(ds, f));
+    const days = values.map(cellToDay);
+    return [f, days.filter((d) => d === undefined).length, days.filter((d) => d === null).length, dateOrderCounts(values)];
+  });
+  const badNumbers = (request.where ? numberFields(request.where) : []).map((f): [string, number] => [
     f,
-    columnValues(ds, columnIndex(ds, f)).filter((v) => cellToDay(v) === undefined).length,
+    columnValues(ds, columnIndex(ds, f)).filter((v) => !isBlank(v) && cellNumber(v) === null).length,
   ]);
-  return whereResult(request, asOf, count, ds.rows.length, sumCol === -1 ? null : { pence, values, skipped }, badDates);
+  const near = [...(request.where ? textTargets(request.where) : new Map<string, Set<string>>())].map(
+    ([f, targets]): [string, number, Set<string>] => [f, nearMatches(columnValues(ds, columnIndex(ds, f)), targets), targets],
+  );
+  return whereResult(request, asOf, count, ds.rows.length, sumCol === -1 ? null : acc, badDates, badNumbers, near);
 }

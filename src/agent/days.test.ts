@@ -113,7 +113,7 @@ describe("days between: messy dates", () => {
     ]);
     expect(m.checks[0].count).toBe(3); // b, e, f
     expect(m.checks[1].count).toBe(3); // a, e, f
-    expect(m.checks[0].warnings.join(" ")).toMatch(/right\.start: 1 value\(s\) were not readable dates/);
+    expect(m.checks[0].warnings.join(" ")).toMatch(/right\.start: 1 value\(s\) are not readable dates/);
   });
 
   it("works on the other file's dates, through the join", () => {
