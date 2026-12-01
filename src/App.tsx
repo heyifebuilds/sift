@@ -1668,7 +1668,7 @@ function Workspace({
     ["clean", "Clean", "Approve deterministic fixes with a before/after diff"],
     ["reshape", "Reshape", "Combine, split, join, filter, dedupe, tidy headers"],
     ["score", "Score", "Qualify leads with a persona and a transparent score"],
-    ["match", "Match & check", "Map to your CRM and check it will import"],
+    ["match", "Match & check", "Map to a CRM or any template and check it will import"],
     ["export", "Export", "Preview and download the cleaned file, accounts, or change log"],
   ] as const;
 
