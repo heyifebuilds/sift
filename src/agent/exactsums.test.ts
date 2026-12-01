@@ -33,15 +33,15 @@ describe("exact sums", () => {
   it("four 0.125s are 0.5, not 0.52", () => {
     const s = new ExactSum();
     for (let i = 0; i < 4; i++) s.add("0.125");
-    expect(sumFigures(s.micros, s.values, s.decimals)).toEqual({ total: 0.5, average: 0.125 });
+    expect(sumFigures(s.units, s.values, s.decimals)).toEqual({ total: 0.5, average: 0.125 });
   });
   it("money columns still average to two decimals, half up, negatives away from zero", () => {
     const s = new ExactSum();
     ["10", "10", "0.01"].forEach((v) => s.add(v));
-    expect(sumFigures(s.micros, s.values, s.decimals)).toEqual({ total: 20.01, average: 6.67 });
+    expect(sumFigures(s.units, s.values, s.decimals)).toEqual({ total: 20.01, average: 6.67 });
     const n = new ExactSum();
     ["-0.125", "-0.124"].forEach((v) => n.add(v));
-    expect(sumFigures(n.micros, n.values, n.decimals)).toEqual({ total: -0.249, average: -0.125 });
+    expect(sumFigures(n.units, n.values, n.decimals)).toEqual({ total: -0.249, average: -0.125 });
   });
   it("sums across a join are exact too", async () => {
     const checks = [{ name: "all", rows: "left" as const, where: { matched: true }, sum: "left.unit_price" }];
@@ -53,5 +53,34 @@ describe("exact sums", () => {
     });
     expect(mem.checks[0].sum).toMatchObject({ total: 1213.264, average: 134.807, values: 9, skipped: 1 });
     expect(duck.checks[0].sum).toEqual(mem.checks[0].sum);
+  });
+});
+
+describe("exact sums past six decimals and past a JSON number", () => {
+  // Worked out with Python decimal:
+  //   0.12345678 + 0.00000001 + 1.5 = 1.62345679
+  //   0.0000004 x 3 = 0.0000012
+  //   98765432101.234567 + 0.000001 - 0.000002 = 98765432101.234566 (17 digits)
+  //   4503599627370495.5 + 1 = 4503599627370496.5 (17 digits, past 2^53)
+  const cases: Array<[string, string, number, string | undefined]> = [
+    ["v\n0.12345678\n0.00000001\n1.5\n", "1.62345679", 1.62345679, undefined],
+    ["v\n0.0000004\n0.0000004\n0.0000004\n", "0.0000012", 0.0000012, undefined],
+    ["v\n98765432101.234567\n0.000001\n-0.000002\n", "98765432101.234566", 98765432101.234566, "98765432101.234566"],
+    ["v\n4503599627370495.5\n1\n", "4503599627370496.5", 4503599627370496.5, "4503599627370496.5"],
+  ];
+  it.each(cases)("%#: total %s on both engines", async (csv, _dec, total, exact) => {
+    const { mkdtempSync, writeFileSync } = await import("node:fs");
+    const { join } = await import("node:path");
+    const { tmpdir } = await import("node:os");
+    const p = join(mkdtempSync(join(tmpdir(), "sift-sum-")), "s.csv");
+    writeFileSync(p, csv);
+    const req = { sum: "v" };
+    const mem = countFile(p, {}, req).where!;
+    const duck = (await duckCount({ type: "file", path: p }, {}, req)).where!;
+    expect(duck.sum).toEqual(mem.sum);
+    expect(duck.warnings).toEqual(mem.warnings);
+    expect(mem.sum!.total).toBe(total);
+    expect(mem.sum!.totalExact).toBe(exact);
+    if (exact) expect(mem.warnings.some((w) => w.includes("totalExact"))).toBe(true);
   });
 });

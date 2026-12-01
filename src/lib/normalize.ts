@@ -36,7 +36,12 @@ export function needsTrim(v: string): boolean {
 
 // Domain must be real labels separated by dots, each with at least one
 // non-dot character, so truncated junk like "tomh@a..." is rejected.
-const EMAIL_RE = /^[^\s@]+@[^\s@.]+(?:\.[^\s@.]+)+$/;
+// One @. The local part can't start or end with a dot or hold two in a row.
+// Each domain label is letters, digits or hyphens and can't start or end with
+// a hyphen; the last label is at least two letters (or punycode, xn--).
+// Unicode letters are allowed.
+const EMAIL_RE =
+  /^(?!\.)(?!.*\.\.)[^\s@]+(?<!\.)@(?:[\p{L}\p{N}](?:[\p{L}\p{N}-]*[\p{L}\p{N}])?\.)+(?:\p{L}{2,}|xn--[a-z0-9-]+)$/iu;
 const NUMBER_RE = /^-?(?:\d{1,3}(?:,\d{3})+|\d+)(?:\.\d+)?$/;
 const BOOL_VALUES = new Set(["true", "false", "yes", "no", "y", "n", "0", "1"]);
 
@@ -400,6 +405,10 @@ export type ParsedPhone = { e164: string; ext: string };
 export function parsePhone(v: string): ParsedPhone | null {
   const raw = (v ?? "").trim();
   if (raw === "") return null;
+  // A real calendar date (2024-01-15, 15/01/2024) is never a phone number,
+  // even though its digits would fit one. Without this, a date column with one
+  // bad value fell under the date threshold and was "normalised" to 20240115.
+  if (/^\d{1,4}[-/.]\d{1,2}[-/.]\d{1,4}$/.test(raw) && parseDate(raw, true) !== null) return null;
   let ext = "";
   let main = raw;
   const em = raw.match(PHONE_EXT_RE);

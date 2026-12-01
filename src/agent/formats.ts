@@ -159,7 +159,9 @@ function emailCandidate(value: string): string {
     const at = c.indexOf("@");
     if (at !== -1 && at === c.lastIndexOf("@")) {
       const local = c.slice(0, at).trimEnd();
-      const domain = c.slice(at + 1).trimStart().replace(/,/g, ".");
+      // One comma in the domain reads as a dot; more than one is a guess.
+      const rawDomain = c.slice(at + 1).trimStart();
+      const domain = (rawDomain.match(/,/g) ?? []).length === 1 ? rawDomain.replace(",", ".") : rawDomain;
       const repaired = `${local}@${domain}`;
       if (isEmail(repaired)) c = repaired;
     }

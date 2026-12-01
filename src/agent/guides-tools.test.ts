@@ -210,7 +210,7 @@ describe("guide: gym members with no visit in 30 days (gym_members.csv, gym_visi
     expect(m.checks[0].count).toBe(13);
     expect(m.checks[1]).toMatchObject({ count: 7, customers: 7, otherSideRepeats: 5, sum: { total: 254.98, average: 36.43, values: 7, skipped: 0 } });
     expect(m.checks[2].count).toBe(2);
-    expect(m.checks[1].warnings.join(" ")).toMatch(/1 value\(s\) were not readable dates/);
+    expect(m.checks[1].warnings.join(" ")).toMatch(/1 value\(s\) are not readable dates/);
   });
 
   it("the list: 7 written to a file, 9 left out (7 visited in 30 days, 3 not Active, one member both)", async () => {

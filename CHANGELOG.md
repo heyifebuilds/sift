@@ -9,6 +9,23 @@ Sift is MIT licensed. See [LICENSE](LICENSE).
 
 ## Unreleased
 
+- Fix: a dryRunId now covers exactly what apply will write. Before, changing
+  the rules (a lookup table, as_of) after a dry run let apply write something
+  other than what was approved. mark_duplicates also always needs its dry run.
+- Fix: sums keep every digit. Values are added at 18 decimals (they were
+  rounded to 6) and a total with more digits than a JSON number keeps is also
+  given exactly as text, in totalExact, with a warning.
+- Blank dates are reported in sift_match checks as well as sift_count, with
+  one wording for both engines; the warning is right under a "not" too, and
+  is left out when the condition already tests that field for blanks.
+- The email check is stricter: a local part ending in a dot, a domain label
+  starting with a hyphen, or a one-letter ending are not addresses. A comma
+  in the domain is read as a dot only when there is one.
+- Browser cleaner: a real date (2024-01-15) is never read as a phone number,
+  so a date column with one bad value is no longer "normalised" to 20240115.
+  A small column (10 values or fewer) keeps its type with one odd value, so
+  that value stays flagged after a dedupe. The import download says "mapped"
+  while warnings are open, not only blockers.
 - Fix: Excel number cells are read as the value stored, not the text a
   format shows. A cost of 12.345 formatted "0.00" was read and summed as 12.35.
 - Fix: apply always needs the dryRunId from a dry run of the same file, fix

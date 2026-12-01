@@ -186,6 +186,31 @@ export function prefixFields(c: Condition, side: Side): Condition {
 }
 
 /** The columns a condition reads as dates (date ops and days_between). */
+/** What every engine says about a date column a condition reads: values that
+ * aren't dates, and blanks. Neither ever passes a date test itself (within,
+ * older than, due within), so they are left out of a plain date test and
+ * counted under a "not". Either way the person should know they are there. */
+export function dateWarnings(field: string, unreadable: number, blank: number): string[] {
+  const w: string[] = [];
+  if (unreadable > 0) {
+    w.push(`${field}: ${unreadable} value(s) are not readable dates, so a date condition on them counts as not met.`);
+  }
+  if (blank > 0) {
+    w.push(`${field}: ${blank} value(s) are blank. A blank date never passes a date test itself, so those rows are left out of a plain date test and counted under a "not". To decide them on purpose, use { "field": "${field}", "op": "blank" } or "not_blank".`);
+  }
+  return w;
+}
+
+/** Does the condition already decide blanks in this field (blank or
+ * not_blank)? Then a warning about its blanks would only be noise. */
+export function testsBlank(c: Condition, field: string): boolean {
+  if ("all" in c) return c.all.some((x) => testsBlank(x, field));
+  if ("any" in c) return c.any.some((x) => testsBlank(x, field));
+  if ("not" in c) return testsBlank(c.not, field);
+  if ("matched" in c || "days_between" in c) return false;
+  return c.field === field && (c.op === "blank" || c.op === "not_blank");
+}
+
 export function dateFields(c: Condition): string[] {
   const out = new Set<string>();
   const walk = (x: Condition) => {
