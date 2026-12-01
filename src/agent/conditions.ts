@@ -246,6 +246,39 @@ export function testsBlank(c: Condition, field: string): boolean {
   return c.field === field && (c.op === "blank" || c.op === "not_blank");
 }
 
+/** Text values an eq / in / neq / not_in condition compares, per field. */
+export function textTargets(c: Condition): Map<string, Set<string>> {
+  const out = new Map<string, Set<string>>();
+  const walk = (x: Condition) => {
+    if ("all" in x) x.all.forEach(walk);
+    else if ("any" in x) x.any.forEach(walk);
+    else if ("not" in x) walk(x.not);
+    else if ("matched" in x || "days_between" in x) return;
+    else if (x.op === "eq" || x.op === "neq" || x.op === "in" || x.op === "not_in") {
+      const vals = (Array.isArray(x.value) ? x.value : [x.value]).filter((v): v is string => typeof v === "string");
+      if (!vals.length) return;
+      const set = out.get(x.field) ?? new Set<string>();
+      vals.forEach((v) => set.add(v));
+      out.set(x.field, set);
+    }
+  };
+  walk(c);
+  return out;
+}
+
+/** How many values equal a compared value only once case and spaces are
+ * ignored ("Open" or " open" against "open"). They don't count as equal. */
+export function nearMatches(values: string[], targets: Set<string>): number {
+  const loose = new Set([...targets].map((t) => t.trim().toLowerCase()));
+  return values.filter((v) => !targets.has(v) && loose.has(v.trim().toLowerCase())).length;
+}
+
+export function nearMatchWarning(field: string, n: number, targets: Set<string>): string[] {
+  if (n === 0) return [];
+  const shown = [...targets].slice(0, 3).map((t) => `"${t}"`).join(", ");
+  return [`${field}: ${n} value(s) match ${shown} only when case or spaces are ignored, so they are not counted as equal. If they mean the same, compare with "in" listing each spelling, or tidy the column first.`];
+}
+
 /** Fields a number condition (gt, gte, lt, lte) reads. */
 export function numberFields(c: Condition): string[] {
   const out = new Set<string>();

@@ -329,6 +329,15 @@ function dateFormatChecker(params: FixParams, rules: Rules): FormatChecker {
         if (a <= 12 && b <= 12 && a !== b && order === undefined) {
           return { status: "flag", reason: "day and month could be either way round; set order to day_first or month_first" };
         }
+        // A date that only works the other way round contradicts the order
+        // the person confirmed (12/13/2026 under day_first). Flag it: it also
+        // puts the column's either-way dates in doubt.
+        if (order === "day_first" && a <= 12 && b > 12) {
+          return { status: "flag", reason: "only works month first, but the order given is day_first" };
+        }
+        if (order === "month_first" && a > 12 && b <= 12) {
+          return { status: "flag", reason: "only works day first, but the order given is month_first" };
+        }
       }
       if (!/\d{4}/.test(v)) {
         if (parseDate(v, true)) return { status: "flag", reason: "two-digit year, so the century is not certain" };
