@@ -9,6 +9,22 @@ Sift is MIT licensed. See [LICENSE](LICENSE).
 
 ## Unreleased
 
+- Fix: Excel number cells are read as the value stored, not the text a
+  format shows. A cost of 12.345 formatted "0.00" was read and summed as 12.35.
+- Fix: apply always needs the dryRunId from a dry run of the same file, fix
+  and settings, as the docs said. Before, without `report_only_on_first_run`
+  in the rules, a mismatched or missing dryRunId was applied.
+- Fix: a CSV that isn't UTF-8 is read as Windows-1252 (Excel's usual CSV on
+  Windows) instead of turning every accent into a replacement character. The
+  browser cleaner says when it did this.
+- Fix: the duckdb engine refuses an empty CSV instead of inventing a column.
+- The email fix no longer collapses a double @, joins a space inside the
+  address or reads "at"/"dot" spelled out: those are flagged for a person.
+  Spaces around the @ and a comma for a dot are still fixed.
+- New warnings: a sum over more than one currency, and blank dates that a
+  date condition leaves out of a count.
+- Browser cleaner: the import download says "mapped", not "import-ready",
+  while blockers are open.
 - Fix: sums were rounded to pence value by value before adding, so four
   prices of 0.125 came to 0.52, not 0.50. Sums now add exactly (to six
   decimals) in `sift_count` and `sift_match`, both engines. Averages keep two

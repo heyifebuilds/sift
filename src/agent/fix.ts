@@ -511,15 +511,14 @@ export function applyPlanned(file: Loaded, p: ApplyPlan, rules: Rules, options: 
     filesWritten: [],
   });
 
-  // Guardrail: the first run is report only. Applying needs the ID from a dry
-  // run of these exact bytes, which also proves the file has not changed since.
-  if (rules.guardrails?.report_only_on_first_run) {
-    if (!options.dryRunId) {
-      return stopped("The rules say the first run is report only. Run the dry run first, then apply with its dryRunId.");
-    }
-    if (options.dryRunId !== p.dryRunId) {
-      return stopped("That dryRunId does not match this file and fix. The file or the rules may have changed since the dry run. Run the dry run again.");
-    }
+  // Guardrail: the first run is report only, always. Applying needs the ID
+  // from a dry run of these exact bytes, fix and settings, which also proves
+  // the file has not changed since.
+  if (!options.dryRunId) {
+    return stopped("The first run is report only. Run the dry run first, then apply with its dryRunId.");
+  }
+  if (options.dryRunId !== p.dryRunId) {
+    return stopped("That dryRunId does not match this file and fix. The file, the fix settings or the rules may have changed since the dry run. Run the dry run again.");
   }
 
   // Guardrail: share of rows changed.

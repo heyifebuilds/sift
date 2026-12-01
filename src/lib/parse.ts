@@ -2,17 +2,25 @@ import Papa from "papaparse";
 import type { Dataset } from "./types";
 import type * as XLSXModule from "xlsx";
 
-/** Real Excel date cells are numbers with a date format. Their display text
- * follows the workbook's locale (often US m/d/yy), which a day-first reader
- * would turn round. Write them as ISO instead, so 11 March is never 3 November.
- * A time of day is kept, so a date fix still flags it. Needs cellNF: true. */
-export function excelDatesAsIso(XLSX: typeof XLSXModule, sheet: XLSXModule.WorkSheet): void {
+/** Excel number cells are read as the value stored, never as the text a
+ * format shows. A date cell's display follows the workbook's locale (often US
+ * m/d/yy), which a day-first reader would turn round, so it is written as ISO
+ * (11 March is never 3 November; a time of day is kept, so a date fix still
+ * flags it). Any other number is written in full: a cell formatted "0.00" that
+ * holds 12.345 is 12.345, not 12.35, so a sum is the sum of what is stored.
+ * Needs cellNF: true. */
+export function excelCellsAsStored(XLSX: typeof XLSXModule, sheet: XLSXModule.WorkSheet): void {
   for (const [ref, cell] of Object.entries(sheet)) {
     if (ref.startsWith("!") || !cell || cell.t !== "n" || typeof cell.v !== "number") continue;
     const fmt = typeof cell.z === "string" ? cell.z : XLSX.SSF.get_table()[(cell as { z?: number }).z as number];
-    if (!fmt || !XLSX.SSF.is_date(fmt)) continue;
-    const hasTime = Math.abs(cell.v - Math.floor(cell.v)) > 1e-9;
-    cell.w = XLSX.SSF.format(hasTime ? "yyyy-mm-dd hh:mm:ss" : "yyyy-mm-dd", cell.v);
+    if (fmt && XLSX.SSF.is_date(fmt)) {
+      const hasTime = Math.abs(cell.v - Math.floor(cell.v)) > 1e-9;
+      cell.w = XLSX.SSF.format(hasTime ? "yyyy-mm-dd hh:mm:ss" : "yyyy-mm-dd", cell.v);
+    } else {
+      // Excel keeps 15 significant digits; this drops float noise like
+      // 0.30000000000000004 without rounding anything Excel stored.
+      cell.w = String(Number(cell.v.toPrecision(15)));
+    }
   }
 }
 
@@ -22,6 +30,41 @@ export function isZip(bytes: Uint8Array): boolean {
   return bytes.length >= 4 && bytes[0] === 0x50 && bytes[1] === 0x4b;
 }
 
+/** Text from a file's bytes. UTF-8 when the bytes are valid UTF-8; otherwise
+ * Windows-1252, which is what Excel on Windows writes for "CSV" and which
+ * covers Latin-1. Decoding non-UTF-8 bytes as UTF-8 would silently turn every
+ * accent into a replacement character. */
+export function decodeBytes(bytes: Uint8Array): { text: string; encoding: "utf-8" | "windows-1252" } {
+  try {
+    return { text: new TextDecoder("utf-8", { fatal: true }).decode(bytes), encoding: "utf-8" };
+  } catch {
+    return { text: decodeWindows1252(bytes), encoding: "windows-1252" };
+  }
+}
+
+// Windows-1252 is Latin-1 except 0x80 to 0x9F, which hold the euro sign,
+// curly quotes, dashes and a few letters. Decoded by hand so every runtime
+// agrees (Node's TextDecoder treats this label as plain Latin-1). Unassigned
+// bytes (0x81, 0x8D, 0x8F, 0x90, 0x9D) map to the same code point.
+const CP1252_HIGH = "\u20AC\u0081\u201A\u0192\u201E\u2026\u2020\u2021\u02C6\u2030\u0160\u2039\u0152\u008D\u017D\u008F\u0090\u2018\u2019\u201C\u201D\u2022\u2013\u2014\u02DC\u2122\u0161\u203A\u0153\u009D\u017E\u0178";
+
+function decodeWindows1252(bytes: Uint8Array): string {
+  let out = "";
+  for (let i = 0; i < bytes.length; i += 8192) {
+    const chunk = bytes.subarray(i, i + 8192);
+    const codes = new Array<number>(chunk.length);
+    for (let j = 0; j < chunk.length; j++) {
+      const b = chunk[j];
+      codes[j] = b >= 0x80 && b < 0xa0 ? CP1252_HIGH.charCodeAt(b - 0x80) : b;
+    }
+    out += String.fromCharCode(...codes);
+  }
+  return out;
+}
+
+export const WINDOWS_1252_NOTE =
+  "This file isn't UTF-8, so Sift read it as Windows-1252 (Excel's usual CSV on Windows). Check a few accented names look right. Exports are UTF-8.";
+
 export const NOT_XLSX = "is not a readable Excel file (an .xlsx file is a zip, and this one isn't). Save it again from Excel, or as a CSV.";
 export const EMPTY_FILE = "That file is empty: it has no header and no rows.";
 
@@ -30,7 +73,7 @@ export const EMPTY_FILE = "That file is empty: it has no header and no rows.";
 // locally and never uploaded.
 
 export type ParseOutcome =
-  | { ok: true; dataset: Dataset }
+  | { ok: true; dataset: Dataset; note?: string }
   | { ok: false; error: string };
 
 const MAX_PREVIEW_BYTES = 150 * 1024 * 1024; // 150MB; parsing runs in a worker
@@ -121,7 +164,7 @@ export async function parseFile(file: File): Promise<ParseOutcome> {
       }
       const wb = XLSX.read(buf, { type: "array", cellNF: true });
       const sheet = wb.Sheets[wb.SheetNames[0]];
-      excelDatesAsIso(XLSX, sheet); // real dates as yyyy-mm-dd, never the locale's display text
+      excelCellsAsStored(XLSX, sheet); // stored values: ISO dates, full numbers
       const matrix = XLSX.utils.sheet_to_json<unknown[]>(sheet, {
         header: 1,
         raw: false, // displayed text for everything else, good for cleaning
@@ -131,7 +174,7 @@ export async function parseFile(file: File): Promise<ParseOutcome> {
     }
 
     // CSV / TSV
-    const text = await file.text();
+    const { text, encoding } = decodeBytes(new Uint8Array(await file.arrayBuffer()));
     if (text.replace(/^\uFEFF/, "").trim() === "") return { ok: false, error: EMPTY_FILE };
     const result = parseCsvText(text);
     if (result.errors.length > 0) {
@@ -140,7 +183,8 @@ export async function parseFile(file: File): Promise<ParseOutcome> {
         return { ok: false, error: result.errors[0].message };
       }
     }
-    return { ok: true, dataset: normalizeMatrix(result.data as unknown[][]) };
+    const dataset = normalizeMatrix(result.data as unknown[][]);
+    return encoding === "utf-8" ? { ok: true, dataset } : { ok: true, dataset, note: WINDOWS_1252_NOTE };
   } catch (e) {
     return { ok: false, error: e instanceof Error ? e.message : "Could not read that file." };
   }

@@ -83,6 +83,9 @@ type Loaded = {
   profiles: ColumnProfile[];
   scorecard: Scorecard;
   suggestions: FixSuggestion[];
+  /** Something about how the file was read the person should know, such as a
+   * non-UTF-8 encoding. Shown above the workspace until the next file. */
+  note?: string;
 };
 
 // When the current file landed, for the time-to-first-export activation metric
@@ -224,6 +227,7 @@ function loadViaWorker(
           profiles: d.profiles,
           suggestions: d.suggestions,
           scorecard: d.scorecard,
+          ...(d.note ? { note: d.note } : {}),
         },
       });
     };
@@ -1678,6 +1682,11 @@ function Workspace({
         <div className="commit-toast" role="status" onClick={onDismissToast}>
           <span aria-hidden="true">✓</span>
           <span>{commitToast}</span>
+        </div>
+      )}
+      {loaded.note && (
+        <div className="next-step" role="status" style={{ marginTop: 0, marginBottom: 12 }}>
+          {loaded.note}
         </div>
       )}
       <div className="diff-bar" style={{ marginTop: 0, marginBottom: 18 }}>
@@ -4348,6 +4357,12 @@ function TemplateMapper({
             </div>
             {savedNote && <p className="recipe-note">{savedNote}</p>}
 
+            {readiness && !readiness.ready && (
+              <p className="error" style={{ marginTop: 16 }}>
+                {readiness.blockers} {readiness.blockers === 1 ? "blocker is" : "blockers are"} still open, so this
+                file won't import cleanly yet. You can still download the mapped file to look at it.
+              </p>
+            )}
             <div className="actions" style={{ marginTop: 16 }}>
               <button
                 className="btn"
@@ -4356,7 +4371,7 @@ function TemplateMapper({
                   downloadCsv(conform(cleaned, targetColumns, sourceForTarget), `${fileName}-for-import`);
                 }}
               >
-                Download import-ready CSV
+                {readiness && !readiness.ready ? "Download mapped CSV" : "Download import-ready CSV"}
               </button>
               <button
                 className="btn primary"
@@ -4365,7 +4380,7 @@ function TemplateMapper({
                   downloadXlsx(conform(cleaned, targetColumns, sourceForTarget), `${fileName}-for-import`);
                 }}
               >
-                Download import-ready .xlsx
+                {readiness && !readiness.ready ? "Download mapped .xlsx" : "Download import-ready .xlsx"}
               </button>
             </div>
           </>

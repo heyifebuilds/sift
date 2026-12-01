@@ -213,6 +213,9 @@ export class ExactSum {
   values = 0;
   skipped = 0;
   decimals = 0;
+  /** Currency symbols seen on added values. More than one means the total
+   * adds different currencies together. */
+  currencies = new Set<string>();
   add(raw: string): void {
     const v = toMicros(raw);
     if (v === null) {
@@ -222,7 +225,18 @@ export class ExactSum {
     this.micros += v;
     this.values++;
     this.decimals = Math.max(this.decimals, decimalsOf(raw));
+    const c = currencyOf(raw);
+    if (c) this.currencies.add(c);
   }
+}
+
+/** The currency symbol on a number cell, if any. */
+export function currencyOf(raw: string): string | null {
+  return raw.match(/[£$€]/)?.[0] ?? null;
+}
+
+export function mixedCurrencyWarning(field: string, currencies: Iterable<string>): string {
+  return `${field} has values in more than one currency (${[...currencies].sort().join(" ")}). The sum adds them as plain numbers, so it is not a total in any one currency. Count or sum each currency separately.`;
 }
 
 /** Total and average from an exact sum in millionths. The total is exact; the
@@ -366,6 +380,7 @@ export function matchDatasets(leftDs: Dataset, rightDs: Dataset, request: MatchR
     if (check.sum) {
       const { skipped } = acc;
       result.sum = { field: check.sum, ...sumFigures(acc.micros, acc.values, acc.decimals), values: acc.values, skipped };
+      if (acc.currencies.size > 1) warnings.push(mixedCurrencyWarning(check.sum, acc.currencies));
       if (skipped > 0) {
         warnings.push(`${skipped} value(s) in ${check.sum} were blank or not numbers, so they were left out of the sum and average.`);
       }
