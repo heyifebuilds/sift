@@ -1,7 +1,7 @@
-import { readFileSync } from "node:fs";
+import { readFileSync, openSync, readSync, closeSync } from "node:fs";
 import { extname } from "node:path";
 import * as XLSX from "xlsx";
-import { normalizeMatrix, parseCsvText } from "../lib/parse";
+import { EMPTY_FILE, decodeBytes, excelTotalFormulaNote, excelTotalFormulaRows, oneLineEnding, pickSheet, sheetNote, NOT_XLSX, excelCellsAsStored, isZip, normalizeMatrix, parseCsvText } from "../lib/parse";
 import type { Dataset } from "../lib/types";
 
 // Read a CSV from disk into the same Dataset shape the site uses, through the
@@ -10,17 +10,25 @@ import type { Dataset } from "../lib/types";
 
 export function readCsvFile(path: string): Dataset {
   let text: string;
+  let encoding = "utf-8";
   try {
-    text = readFileSync(path, "utf8");
+    const decoded = decodeBytes(readFileSync(path));
+    text = decoded.text;
+    encoding = decoded.encoding;
   } catch {
     throw new Error(`Could not read the file at ${path}.`);
   }
   if (text.charCodeAt(0) === 0xfeff) text = text.slice(1); // strip a UTF-8 BOM
-  const result = parseCsvText(text);
+  if (text.trim() === "") throw new Error(`${path}: ${EMPTY_FILE}`);
+  const result = parseCsvText(oneLineEnding(text), path.toLowerCase().endsWith(".tsv") ? "\t" : undefined);
   if ((!result.data || result.data.length === 0) && result.errors.length > 0) {
     throw new Error(`Could not parse ${path} as CSV: ${result.errors[0].message}`);
   }
-  return normalizeMatrix(result.data as unknown[][]);
+  const ds = normalizeMatrix(result.data as unknown[][]);
+  if (encoding === "windows-1252") ds.notes = ["This file isn't UTF-8, so Sift read it as Windows-1252 (Excel's usual CSV on Windows). Fixes need UTF-8 and will refuse it."];
+  if (encoding === "utf-16") ds.notes = ["This file is UTF-16 (Excel's \"Unicode text\"), and Sift read it as that. Fixes need UTF-8 and will refuse it."];
+  if (encoding === "gb18030") ds.notes = ["This file is Chinese text in GBK/GB18030, not UTF-8, and Sift read it as that. Fixes need UTF-8 and will refuse it."];
+  return ds;
 }
 
 /** Column index by name, or -1. Exact match first, then case-insensitive. */
@@ -78,8 +86,61 @@ function readBytes(path: string): Buffer {
 
 /** A JSON value as cell text: numbers and booleans as written, null as blank,
  * nested objects as compact JSON. */
+/** A JSON number kept as the text it was written with, so 9007199254740993
+ * stays itself (a double would make it ...992) and 1e21 or 12345678901234567.89
+ * add up exactly. */
+class JsonNumber {
+  constructor(readonly text: string) {}
+  toJSON(): number {
+    return Number(this.text);
+  }
+}
+
+const MARK = "\u0000#";
+let sourceTextSupported: boolean | undefined;
+
+/** JSON.parse, with every number kept as its source text. Node 21+ hands the
+ * reviver the source; older Node gets the numbers quoted first, outside
+ * strings, by a small scanner. */
+export function parseJsonExact(text: string): unknown {
+  if (sourceTextSupported === undefined) {
+    sourceTextSupported = JSON.parse("[1]", (_k, v, ctx?: { source?: string }) => (typeof v === "number" ? ctx?.source === "1" : v))[0] === true;
+  }
+  if (sourceTextSupported) {
+    return JSON.parse(text, (_k, v, ctx?: { source?: string }) => (typeof v === "number" && ctx?.source !== undefined ? new JsonNumber(ctx.source) : v));
+  }
+  let out = "";
+  let inString = false;
+  for (let i = 0; i < text.length; i++) {
+    const c = text[i];
+    if (inString) {
+      out += c;
+      if (c === "\\") {
+        out += text[++i] ?? "";
+      } else if (c === '"') inString = false;
+      continue;
+    }
+    if (c === '"') {
+      inString = true;
+      out += c;
+      continue;
+    }
+    if (c === "-" || (c >= "0" && c <= "9")) {
+      const m = /^-?\d+(?:\.\d+)?(?:[eE][+-]?\d+)?/.exec(text.slice(i));
+      if (m) {
+        out += JSON.stringify(MARK + m[0]);
+        i += m[0].length - 1;
+        continue;
+      }
+    }
+    out += c;
+  }
+  return JSON.parse(out, (_k, v) => (typeof v === "string" && v.startsWith(MARK) ? new JsonNumber(v.slice(MARK.length)) : v));
+}
+
 function cellText(v: unknown): string {
   if (v === null || v === undefined) return "";
+  if (v instanceof JsonNumber) return v.text;
   if (typeof v === "string") return v;
   if (typeof v === "number" || typeof v === "boolean" || typeof v === "bigint") return String(v);
   return JSON.stringify(v);
@@ -102,7 +163,7 @@ export function datasetFromRecords(records: unknown[], label: string): Dataset {
 function readJson(path: string): Dataset {
   let parsed: unknown;
   try {
-    parsed = JSON.parse(readBytes(path).toString("utf8"));
+    parsed = parseJsonExact(readBytes(path).toString("utf8"));
   } catch (e) {
     if (e instanceof Error && e.message.startsWith("Could not read")) throw e;
     throw new Error(`${path} is not valid JSON.`);
@@ -120,7 +181,7 @@ function readJsonLines(path: string): Dataset {
   const lines = readBytes(path).toString("utf8").split(/\r?\n/).filter((l) => l.trim() !== "");
   const records = lines.map((l, i) => {
     try {
-      return JSON.parse(l);
+      return parseJsonExact(l);
     } catch {
       throw new Error(`${path}: line ${i + 1} is not valid JSON.`);
     }
@@ -128,27 +189,49 @@ function readJsonLines(path: string): Dataset {
   return datasetFromRecords(records, path);
 }
 
-function readExcel(path: string): Dataset {
-  const book = XLSX.read(readBytes(path), { type: "buffer", cellNF: true });
-  const sheet = book.Sheets[book.SheetNames[0]];
-  if (!sheet) throw new Error(`${path} has no sheets.`);
-  isoDates(sheet);
-  const matrix = XLSX.utils.sheet_to_json<unknown[]>(sheet, { header: 1, raw: false, defval: "" });
-  return normalizeMatrix(matrix);
+/** What a CSV's bytes hold, read in 1 MB chunks so a large file isn't loaded
+ * whole: empty (nothing but spaces), valid UTF-8, or not UTF-8. */
+export function csvBytesKind(path: string): "empty" | "utf-8" | "other" {
+  const fd = openSync(path, "r");
+  try {
+    const decoder = new TextDecoder("utf-8", { fatal: true });
+    const buf = Buffer.alloc(1 << 20);
+    let blank = true;
+    for (;;) {
+      const n = readSync(fd, buf, 0, buf.length, null);
+      if (n === 0) break;
+      let text: string;
+      try {
+        text = decoder.decode(buf.subarray(0, n), { stream: true });
+      } catch {
+        return "other";
+      }
+      if (blank && text.replace(/^\uFEFF/, "").trim() !== "") blank = false;
+    }
+    try {
+      decoder.decode();
+    } catch {
+      return "other";
+    }
+    return blank ? "empty" : "utf-8";
+  } finally {
+    closeSync(fd);
+  }
 }
 
-/** Real Excel date cells are numbers with a date format. Their display text
- * follows the workbook's locale (often US m/d/yy), which a day-first reader
- * would turn round. Write them as ISO instead, so 11 March is never 3 November.
- * A time of day is kept, so a date fix still flags it. */
-function isoDates(sheet: XLSX.WorkSheet): void {
-  for (const [ref, cell] of Object.entries(sheet)) {
-    if (ref.startsWith("!") || !cell || cell.t !== "n" || typeof cell.v !== "number") continue;
-    const fmt = typeof cell.z === "string" ? cell.z : XLSX.SSF.get_table()[(cell as { z?: number }).z as number];
-    if (!fmt || !XLSX.SSF.is_date(fmt)) continue;
-    const hasTime = Math.abs(cell.v - Math.floor(cell.v)) > 1e-9;
-    cell.w = XLSX.SSF.format(hasTime ? "yyyy-mm-dd hh:mm:ss" : "yyyy-mm-dd", cell.v);
-  }
+function readExcel(path: string): Dataset {
+  const bytes = readBytes(path);
+  if (path.toLowerCase().endsWith(".xlsx") && !isZip(bytes)) throw new Error(`${path} ${NOT_XLSX}`);
+  const book = XLSX.read(bytes, { type: "buffer", cellNF: true });
+  const pick = pickSheet(book);
+  const sheet = book.Sheets[pick.name];
+  if (!sheet) throw new Error(`${path} has no sheets.`);
+  excelCellsAsStored(XLSX, sheet, Boolean(book.Workbook?.WBProps?.date1904));
+  const matrix = XLSX.utils.sheet_to_json<unknown[]>(sheet, { header: 1, raw: false, defval: "" });
+  const ds = normalizeMatrix(matrix);
+  const notes = [sheetNote(pick), excelTotalFormulaNote(excelTotalFormulaRows(XLSX, sheet))].filter(Boolean);
+  if (notes.length) ds.notes = notes;
+  return ds;
 }
 
 /** Read any supported file except Parquet, which needs DuckDB (see readTable). */

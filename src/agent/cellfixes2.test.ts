@@ -75,7 +75,9 @@ describe("date_format", () => {
   it("the order can come from the rules file, and month_first reads 03/04/2026 as 4 March", () => {
     const f = dateFormatFix({ to: "YYYY-MM-DD" }, { date_order: "month_first" });
     expect(f.check("03/04/2026")).toEqual({ status: "fixable", fixed: "2026-03-04" });
-    expect(f.check("14/03/2026")).toEqual({ status: "fixable", fixed: "2026-03-14" }); // 14 can only be a day
+    // 14 can only be a day, which contradicts month_first: flagged for a person,
+    // not quietly read the other way.
+    expect(f.check("14/03/2026")).toEqual({ status: "flag", reason: "only works day first, but the order given is month_first" });
   });
 
   it("writes month names and short forms", () => {
@@ -115,7 +117,9 @@ describe("strip_currency", () => {
     const d = dryRunFix(file, "strip_currency", rules, { column: "rate" });
     expect(d).toMatchObject({ wouldChange: 7, flagged: 2, alreadyFine: 1 });
     expect(d.flagReasons).toEqual({ "has a currency symbol but is not a plain amount": 1, "not an amount": 1 });
-    const a = applyFix(file, "strip_currency", { ...rules, guardrails: { ...rules.guardrails, stop_if_share_of_rows_changed_over: 0.9 } }, { column: "rate", dryRunId: d.dryRunId });
+    // The limit is raised for this one job, not by swapping in a looser rules
+    // file (that would need its own dry run).
+    const a = applyFix(file, "strip_currency", rules, { column: "rate", dryRunId: d.dryRunId, maxShareChanged: 0.9 });
     if (a.status !== "applied") throw new Error(a.reason);
     expect(column(a.outputPath, "rate")).toEqual(["120.00", "95.50", "1050.00", "120", "99.00", "80", "abc", "£2,1,00", "60.00", "1200.00"]);
     expect(readFileSync(undoFix(a.receiptPath).restoredPath).equals(original)).toBe(true);

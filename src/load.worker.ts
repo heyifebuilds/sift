@@ -16,13 +16,13 @@ const post = (msg: unknown) =>
 // profile+suggest+score pass off the main thread so the UI never freezes.
 type LoadMsg = { file: File } | { dataset: Dataset };
 
-function emit(dataset: Dataset, includeDataset: boolean) {
+function emit(dataset: Dataset, includeDataset: boolean, note?: string) {
   const profiles = profileDataset(dataset);
   const suggestions = suggestFixesDeep(dataset, profiles);
   const scorecard = scoreDataset(dataset, profiles, suggestions);
   // In recompute mode the main thread already holds the dataset it sent, so we
   // don't echo it back — that halves the structured-clone cost on a big file.
-  post(includeDataset ? { ok: true, dataset, profiles, suggestions, scorecard } : { ok: true, profiles, suggestions, scorecard });
+  post(includeDataset ? { ok: true, dataset, profiles, suggestions, scorecard, note } : { ok: true, profiles, suggestions, scorecard });
 }
 
 self.onmessage = async (e: MessageEvent<LoadMsg>) => {
@@ -36,7 +36,7 @@ self.onmessage = async (e: MessageEvent<LoadMsg>) => {
       post({ ok: false, error: outcome.error });
       return;
     }
-    emit(outcome.dataset, true);
+    emit(outcome.dataset, true, outcome.note);
   } catch (err) {
     post({ ok: false, error: err instanceof Error ? err.message : "Could not read that file." });
   }

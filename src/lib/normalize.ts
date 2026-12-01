@@ -36,7 +36,12 @@ export function needsTrim(v: string): boolean {
 
 // Domain must be real labels separated by dots, each with at least one
 // non-dot character, so truncated junk like "tomh@a..." is rejected.
-const EMAIL_RE = /^[^\s@]+@[^\s@.]+(?:\.[^\s@.]+)+$/;
+// One @. The local part can't start or end with a dot or hold two in a row.
+// Each domain label is letters, digits or hyphens and can't start or end with
+// a hyphen; the last label is at least two letters (or punycode, xn--).
+// Unicode letters are allowed.
+const EMAIL_RE =
+  /^(?!\.)(?!.*\.\.)[^\s@]+(?<!\.)@(?:[\p{L}\p{N}](?:[\p{L}\p{N}-]*[\p{L}\p{N}])?\.)+(?:\p{L}{2,}|xn--[a-z0-9-]+)$/iu;
 const NUMBER_RE = /^-?(?:\d{1,3}(?:,\d{3})+|\d+)(?:\.\d+)?$/;
 const BOOL_VALUES = new Set(["true", "false", "yes", "no", "y", "n", "0", "1"]);
 
@@ -330,7 +335,10 @@ export function needsPostcodeNormalize(v: string): boolean {
 // "$780,000,000" / "£1,234.56" are numbers wearing a costume. They don't parse
 // as numbers (the symbol breaks it), so without this they'd silently pass as
 // clean text. We flag them and can strip to a plain number for import.
-const CURRENCY_RE = /^[$£€¥]\s?\d[\d,]*(\.\d+)?$/;
+// Commas only as real thousands groups (1,234,567). "€12,50" is a decimal
+// comma: stripping the comma would make it 1250, a hundred times too much, so
+// it isn't treated as an amount Sift can convert.
+const CURRENCY_RE = /^[$£€¥]\s?(\d{1,3}(,\d{3})+|\d+)(\.\d+)?$/;
 export function isCurrencyText(v: string): boolean {
   return CURRENCY_RE.test(v.trim());
 }
@@ -400,6 +408,10 @@ export type ParsedPhone = { e164: string; ext: string };
 export function parsePhone(v: string): ParsedPhone | null {
   const raw = (v ?? "").trim();
   if (raw === "") return null;
+  // A real calendar date (2024-01-15, 15/01/2024) is never a phone number,
+  // even though its digits would fit one. Without this, a date column with one
+  // bad value fell under the date threshold and was "normalised" to 20240115.
+  if (/^\d{1,4}[-/.]\d{1,2}[-/.]\d{1,4}$/.test(raw) && parseDate(raw, true) !== null) return null;
   let ext = "";
   let main = raw;
   const em = raw.match(PHONE_EXT_RE);
@@ -414,7 +426,10 @@ export function parsePhone(v: string): ParsedPhone | null {
   if (digits.length < 7 || digits.length > 15) return null;
   let e164: string;
   if (intl) e164 = `+${digits}`;
-  else if (digits.length === 11 && digits.startsWith("1")) e164 = `+${digits}`; // NANP
+  // 11 digits starting with 1 is a US/Canada number only when it is written
+  // like one (1-555-123-4567, 1 (555) 123 4567). Bare, it could as well be a
+  // Chinese mobile (13800007919), so it is left as digits, not guessed +1.
+  else if (digits.length === 11 && digits.startsWith("1") && /^1[\s.-]+\(?[2-9]\d{2}\)?[\s.-]*[2-9]\d{2}[\s.-]*\d{4}$|^1\s*\([2-9]\d{2}\)\s*[2-9]\d{2}[\s.-]*\d{4}$/.test(main)) e164 = `+${digits}`; // NANP
   else e164 = digits; // national number, unknown country: leave as digits
   return { e164, ext };
 }

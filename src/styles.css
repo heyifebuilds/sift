@@ -744,6 +744,12 @@ table.diff td {
 table.diff tr:last-child td {
   border-bottom: none;
 }
+.cell-before,
+.cell-after {
+  /* Long emails, URLs and IDs wrap instead of pushing a phone screen sideways. */
+  overflow-wrap: anywhere;
+  word-break: break-word;
+}
 .cell-before {
   color: var(--faint);
   text-decoration: line-through;

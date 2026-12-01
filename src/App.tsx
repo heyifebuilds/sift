@@ -83,6 +83,9 @@ type Loaded = {
   profiles: ColumnProfile[];
   scorecard: Scorecard;
   suggestions: FixSuggestion[];
+  /** Something about how the file was read the person should know, such as a
+   * non-UTF-8 encoding. Shown above the workspace until the next file. */
+  note?: string;
 };
 
 // When the current file landed, for the time-to-first-export activation metric
@@ -224,6 +227,7 @@ function loadViaWorker(
           profiles: d.profiles,
           suggestions: d.suggestions,
           scorecard: d.scorecard,
+          ...(d.note ? { note: d.note } : {}),
         },
       });
     };
@@ -1680,6 +1684,11 @@ function Workspace({
           <span>{commitToast}</span>
         </div>
       )}
+      {loaded.note && (
+        <div className="next-step" role="status" style={{ marginTop: 0, marginBottom: 12 }}>
+          {loaded.note}
+        </div>
+      )}
       <div className="diff-bar" style={{ marginTop: 0, marginBottom: 18 }}>
         <div className="diff-summary">
           <b>{fileName}</b> · {scorecard.rows.toLocaleString()} rows × {scorecard.columns} columns
@@ -1840,7 +1849,7 @@ function Workspace({
               <div className="next-step">
                 Cleaning is done: nothing safe is left to fix.{" "}
                 <button className="btn tiny" onClick={() => setTab("match")}>
-                  Next: match your CRM →
+                  Next: match &amp; check →
                 </button>{" "}
                 <button className="btn tiny" onClick={() => setTab("export")}>
                   or export →
@@ -1939,7 +1948,9 @@ function Workspace({
 
       {tab === "match" && readiness?.ready && (
         <div className="next-step" style={{ marginTop: 18 }}>
-          Mapping checks out: this file is import ready.{" "}
+          {readiness.warnings === 0
+            ? "Mapping checks out: this file is import ready."
+            : `No blockers, but ${readiness.warnings} ${readiness.warnings === 1 ? "warning" : "warnings"} below could make rows fail or duplicate. Look at ${readiness.warnings === 1 ? "it" : "them"} before you import.`}{" "}
           <button className="btn tiny" onClick={() => setTab("export")}>
             Next: export →
           </button>
@@ -3298,7 +3309,10 @@ function FilterRows({
       <div className="actions" style={{ marginTop: 6 }}>
         <button
           className="btn primary"
-          disabled={preview.removed === 0}
+          // Nothing to apply until a value is typed (an empty "is" would keep
+          // no rows and remove the whole file), and never a filter that would
+          // leave no rows at all.
+          disabled={preview.removed === 0 || (needsValue && value.trim() === "") || preview.kept === 0}
           onClick={() => onFilter(colIndex, op, value, ci, mode)}
         >
           Apply filter
@@ -4346,6 +4360,19 @@ function TemplateMapper({
             </div>
             {savedNote && <p className="recipe-note">{savedNote}</p>}
 
+            {readiness && !readiness.ready && (
+              <p className="error" style={{ marginTop: 16 }}>
+                {readiness.blockers} {readiness.blockers === 1 ? "blocker is" : "blockers are"} still open, so this
+                file won't import cleanly yet. You can still download the mapped file to look at it.
+              </p>
+            )}
+            {readiness && readiness.ready && readiness.warnings > 0 && (
+              <p className="recipe-note" style={{ marginTop: 16 }}>
+                {readiness.warnings} {readiness.warnings === 1 ? "warning is" : "warnings are"} still open. The file
+                may import, but some rows could fail, repeat or keep stray spaces. Look at{" "}
+                {readiness.warnings === 1 ? "it" : "them"} above first.
+              </p>
+            )}
             <div className="actions" style={{ marginTop: 16 }}>
               <button
                 className="btn"
@@ -4354,7 +4381,7 @@ function TemplateMapper({
                   downloadCsv(conform(cleaned, targetColumns, sourceForTarget), `${fileName}-for-import`);
                 }}
               >
-                Download import-ready CSV
+                {readiness && (!readiness.ready || readiness.warnings > 0) ? "Download mapped CSV" : "Download import-ready CSV"}
               </button>
               <button
                 className="btn primary"
@@ -4363,7 +4390,7 @@ function TemplateMapper({
                   downloadXlsx(conform(cleaned, targetColumns, sourceForTarget), `${fileName}-for-import`);
                 }}
               >
-                Download import-ready .xlsx
+                {readiness && (!readiness.ready || readiness.warnings > 0) ? "Download mapped .xlsx" : "Download import-ready .xlsx"}
               </button>
             </div>
           </>
@@ -4412,6 +4439,8 @@ function ReadinessPanel({
                 <span className="readiness-tag">{iss.blocker ? "blocker" : "warn"}</span>
                 <span>
                   <b>{iss.targetName}</b> {iss.detail}.
+                  {iss.kind === "spacing" && " Clean > Trim whitespace fixes this."}
+                  {iss.kind === "duplicate" && " Clean > Merge duplicate rows by this column fixes this."}
                   {iss.kind === "enum" &&
                     iss.sourceIndex != null &&
                     iss.allowed &&
@@ -4427,7 +4456,12 @@ function ReadinessPanel({
                           style={{ marginLeft: 8 }}
                           onClick={() => onAutoFix(src, mapping)}
                         >
-                          Auto-map {n} {n === 1 ? "value" : "values"}
+                          Auto-map {n} {n === 1 ? "value" : "values"}:{" "}
+                          {Object.entries(mapping)
+                            .slice(0, 4)
+                            .map(([from, to]) => `${from} → ${to}`)
+                            .join(", ")}
+                          {n > 4 ? ", ..." : ""}
                         </button>
                       );
                     })()}

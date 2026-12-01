@@ -7,7 +7,15 @@
 // preset cites its source. If a vendor renames fields, update from the same
 // source, never from memory.
 
-export type CrmPreset = { id: string; label: string; columns: string[] };
+export type CrmPreset = {
+  id: string;
+  label: string;
+  columns: string[];
+  /** Columns every row must fill, from the same vendor source as the columns. */
+  required: string[];
+  /** At least one of these must be filled on every row (HubSpot contacts). */
+  oneOf?: string[];
+};
 
 export const CRM_PRESETS: CrmPreset[] = [
   {
@@ -18,6 +26,8 @@ export const CRM_PRESETS: CrmPreset[] = [
     // of First name / Last name / Email.
     id: "hubspot-contacts",
     label: "HubSpot · Contacts",
+    required: [],
+    oneOf: ["First name", "Last name", "Email"],
     columns: [
       "First name",
       "Last name",
@@ -42,6 +52,7 @@ export const CRM_PRESETS: CrmPreset[] = [
     // account lookup.
     id: "salesforce-contacts",
     label: "Salesforce · Contacts",
+    required: ["Last Name"],
     columns: [
       "First Name",
       "Last Name",
@@ -64,6 +75,7 @@ export const CRM_PRESETS: CrmPreset[] = [
     // "Status"; address parts are "State/Province" and "Zip/Postal Code".
     id: "salesforce-leads",
     label: "Salesforce · Leads",
+    required: ["Last Name", "Company"],
     columns: [
       "First Name",
       "Last Name",
@@ -90,6 +102,8 @@ export const CRM_PRESETS: CrmPreset[] = [
     // are NOT default Person fields, so they are deliberately absent.
     id: "pipedrive-people",
     label: "Pipedrive · People",
+    // A person needs a name (support.pipedrive.com "Importing: mandatory fields").
+    required: ["Person - Name"],
     columns: [
       "Person - Name",
       "Person - Email (Work)",
@@ -106,6 +120,7 @@ export const CRM_PRESETS: CrmPreset[] = [
     // lookup that resolves against existing accounts.
     id: "dynamics-contacts",
     label: "Dynamics 365 · Contacts",
+    required: ["Last Name"],
     columns: [
       "First Name",
       "Last Name",
@@ -128,6 +143,13 @@ export const CRM_PRESETS: CrmPreset[] = [
     // during import.
     id: "mailchimp-audience",
     label: "Mailchimp · Audience",
+    required: ["Email Address"],
     columns: ["Email Address", "First Name", "Last Name", "Phone Number", "Address", "Tags"],
   },
 ];
+
+/** The built-in preset these exact columns came from, if any. Matched on the
+ * column list, so a recipe that restores a preset's columns keeps its rules. */
+export function presetFor(columns: string[]): CrmPreset | null {
+  return CRM_PRESETS.find((p) => p.columns.length === columns.length && p.columns.every((c, i) => c === columns[i])) ?? null;
+}
