@@ -75,7 +75,9 @@ describe("date_format", () => {
   it("the order can come from the rules file, and month_first reads 03/04/2026 as 4 March", () => {
     const f = dateFormatFix({ to: "YYYY-MM-DD" }, { date_order: "month_first" });
     expect(f.check("03/04/2026")).toEqual({ status: "fixable", fixed: "2026-03-04" });
-    expect(f.check("14/03/2026")).toEqual({ status: "fixable", fixed: "2026-03-14" }); // 14 can only be a day
+    // 14 can only be a day, which contradicts month_first: flagged for a person,
+    // not quietly read the other way.
+    expect(f.check("14/03/2026")).toEqual({ status: "flag", reason: "only works day first, but the order given is month_first" });
   });
 
   it("writes month names and short forms", () => {

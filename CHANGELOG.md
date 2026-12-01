@@ -9,6 +9,27 @@ Sift is MIT licensed. See [LICENSE](LICENSE).
 
 ## Unreleased
 
+- Round 4 of end-to-end testing (agent side):
+  - JSON numbers keep their exact text, so IDs above 2^53 no longer merge
+    and 1e21 or 17-digit amounts add exactly. Sums read scientific notation.
+  - Excel: the first visible sheet is read (a hidden draft is skipped), other
+    sheets are named in a note, 1904-system dates read right, IDs formatted
+    000417 keep their zeros, and error cells (#DIV/0!) keep their text.
+  - Number tests (gt, lt...) read cells the way sums do (£1,234.50 is a
+    number) and warn how many values they couldn't read, both engines.
+  - New warnings: totals rows (TOTAL, =SUM) in a sum; values equal to a
+    compared value only when case or spaces are ignored; date_format values
+    that contradict the confirmed order.
+  - Mixed line endings, UTF-16 "Unicode text", .tsv files with commas inside
+    values, and accented letters stored two ways are read right.
+  - The dry run ID also covers the share-of-rows limit it was judged against.
+  - Personal columns are recognised more loosely (Customer Name, surname,
+    E mail, Mob), so their values stay withheld.
+- Browser cleaner (round 4): postcode padding and mixed-currency strips are
+  opt-in, never "safe"; barcodes and IDs are never read as phones; auto-map
+  only maps near-certain matches and shows each one; readiness warns on dates
+  that could be day or month first; notes name other sheets and duplicate
+  column names.
 - Fix: a dryRunId now covers exactly what apply will write. Before, changing
   the rules (a lookup table, as_of) after a dry run let apply write something
   other than what was approved. mark_duplicates also always needs its dry run.
