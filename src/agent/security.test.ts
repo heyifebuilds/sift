@@ -63,7 +63,7 @@ describe("an output folder", () => {
   it("the ready and held files of an import, and a sample's trace", async () => {
     const { outDir } = job();
     const list = join(base, `in-${n}`, "outreach.csv");
-    copyFileSync(at("outreach_nationals.csv"), list);
+    copyFileSync(at("outreach_prospects.csv"), list);
     const p = await prepareImport({ list: { file: list, key: "email" }, against: [], write: true, outputDir: outDir }, loadRules(root("rules.contacts.json")));
     expect([p.readyPath, p.heldPath].every((f) => f!.startsWith(outDir + "/"))).toBe(true);
     const s = await sampleAndTrace({
