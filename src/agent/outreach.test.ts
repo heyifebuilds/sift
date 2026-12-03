@@ -17,7 +17,7 @@ import { loadRules } from "./rules";
 
 const CONTACT_RULES = fileURLToPath(new URL("../../rules.contacts.json", import.meta.url));
 const rules = loadRules(CONTACT_RULES);
-const LIST = at("outreach_nationals.csv");
+const LIST = at("outreach_prospects.csv");
 const dir = mkdtempSync(join(tmpdir(), "sift-outreach-"));
 afterAll(() => rmSync(dir, { recursive: true, force: true }));
 
@@ -37,7 +37,7 @@ const parse = (f: string) => Papa.parse<Record<string, string>>(readFileSync(f, 
 
 // One email-fixed copy, shared by the tests that need it.
 const fixedList = (() => {
-  const f = copy("outreach_nationals.csv");
+  const f = copy("outreach_prospects.csv");
   const d = dryRunFix(f, "email", rules);
   const a = applyFix(f, "email", rules, { dryRunId: d.dryRunId });
   if (a.status !== "applied") throw new Error(`expected the email fix to apply: ${a.status === "stopped" ? a.reason : ""}`);
@@ -108,7 +108,7 @@ describe("holding rows back before an import", () => {
     expect([r.held, r.ready]).toEqual([149, 651]);
   });
   it("writes the split: every row in exactly one file, the input untouched", async () => {
-    const f = copy("outreach_nationals.csv");
+    const f = copy("outreach_prospects.csv");
     const before = readFileSync(f);
     const r = await prepareImport({ list: { file: f, key: "email" }, against: AGAINST, write: true }, rules);
     expect(readFileSync(f).equals(before)).toBe(true);
@@ -145,7 +145,7 @@ describe("limits: a check that can fail", () => {
     expect([l["not_standard.email"].share, l["not_standard.email"].pass]).toEqual([0.0263, true]);
   });
   it("the file ready to import passes", async () => {
-    const f = copy("outreach_nationals.csv");
+    const f = copy("outreach_prospects.csv");
     const fixed = applyFix(f, "email", rules, { dryRunId: dryRunFix(f, "email", rules).dryRunId });
     if (fixed.status !== "applied") throw new Error("expected applied");
     const split = await prepareImport({ list: { file: fixed.outputPath, key: "email" }, against: AGAINST, write: true }, rules);
@@ -162,7 +162,7 @@ describe("limits: a check that can fail", () => {
   });
   it("history: says what moved since the last run of the same source", async () => {
     const history = join(dir, "history.jsonl");
-    const target = join(dir, "nationals.csv");
+    const target = join(dir, "prospects.csv");
     copyFileSync(LIST, target);
     const first = await checkSource({ file: target, history }, rules);
     expect(first.sincePrevious).toBeNull();
@@ -189,7 +189,7 @@ describe("the command line", () => {
     expect(r.out).toMatch(/duplicates/);
   });
   it("exit 0 when everything passes, JSON on request", async () => {
-    const f = copy("outreach_nationals.csv");
+    const f = copy("outreach_prospects.csv");
     const fixed = applyFix(f, "email", rules, { dryRunId: dryRunFix(f, "email", rules).dryRunId });
     if (fixed.status !== "applied") throw new Error("expected applied");
     const split = await prepareImport({ list: { file: fixed.outputPath, key: "email" }, against: AGAINST, write: true }, rules);

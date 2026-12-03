@@ -189,7 +189,7 @@ same record ID and new phone as the receipt.
 
 ## An outreach list before it goes into a sending tool
 
-New files: `outreach_nationals.csv`, 800 invented prospects headed for a
+New files: `outreach_prospects.csv`, 800 invented prospects headed for a
 sending tool, and `sending_tool_existing.csv`, 400 people already in that tool.
 Made by `scripts/make_outreach_fixtures.py`. Worked out separately in plain
 Python by `scripts/outreach_answers.py`, not with Sift's code. Rules:
