@@ -66,11 +66,23 @@
 </div>
 </figure>
 
+<section class="sec" id="imports"><div class="wrap">
+<div class="sh" data-rv><span class="mono idx"><i></i>01 · Start here</span><h2>Start with an import</h2>
+<p>The two jobs where Sift earns its place. A mistake here emails the wrong person, or leaves your CRM half changed.</p></div>
+<div class="sec-b" data-rv>
+<div class="cards">
+<a class="card lead-edge" href="/docs/#import"><span class="ct mono"><span>01</span><span class="arr" aria-hidden="true">→</span></span><span class="h">Before an import</span><span class="v">Hold back anyone already in your sending tool, Lost in the CRM or unsubscribed. A reason for every row.</span></a>
+<a class="card" href="/check-crm-import-landed/"><span class="ct mono"><span>02</span><span class="arr" aria-hidden="true">→</span></span><span class="h">After an import</span><span class="v">Check a fresh export against the receipt. Which changes landed and which didn't, by record ID.</span></a>
+</div>
+</div>
+</div>
+</section>
+
 <section class="sec" id="compare"><div class="wrap">
-<div class="sh" data-rv><span class="mono idx"><i></i>01 · Compare</span><h2>Why not just let Claude do it?</h2>
+<div class="sh" data-rv><span class="mono idx"><i></i>02 · Compare</span><h2>Why not just let Claude do it?</h2>
 <p>For twenty rows, do. Past that, Claude does the thinking and Sift does the part that has to be exact.</p></div>
 <div class="sec-b" data-rv data-compare>
-<div class="seg" role="group" aria-label="Compare"><button type="button" data-show="sift" aria-pressed="true">With Sift</button><button type="button" data-show="alone" aria-pressed="false">Claude alone</button></div>
+<div class="seg" role="group" aria-label="Compare"><button type="button" data-show="sift" aria-pressed="true">With Sift</button><button type="button" data-show="alone" aria-pressed="false">Claude alone</button><button type="button" data-show="script" aria-pressed="false">Claude with a script</button></div>
 <div class="panel" data-panel="sift">
 <div class="row"><span class="k">The count</span><span class="v">Same file, same number, every time.</span></div>
 <div class="row"><span class="k">Definitions</span><span class="v">Yours, written down once. Active means what you said.</span></div>
@@ -83,23 +95,30 @@
 <div class="row"><span class="k">Your data</span><span class="v quiet">Every row, names and emails, goes through the model.</span></div>
 <div class="row"><span class="k">Changes</span><span class="v quiet">Edits the file. No record, no way back.</span></div>
 </div>
+<div class="panel" data-panel="script" hidden>
+<div class="row"><span class="k">The count</span><span class="v quiet">Exact when the script is right. Nobody tested it.</span></div>
+<div class="row"><span class="k">Definitions</span><span class="v quiet">Written into the script, and written again next time.</span></div>
+<div class="row"><span class="k">Your data</span><span class="v quiet">Stays on your machine, until the script prints rows.</span></div>
+<div class="row"><span class="k">Changes</span><span class="v quiet">Whatever the script does. No receipt unless you ask.</span></div>
+</div>
+<p class="quiet" style="margin-top: 12px">What Sift can't do is choose the question. Claude still picks the columns and the condition, so have it say which before you quote the number.</p>
 </div>
 </div>
 </section>
 
 <section class="sec" id="start"><div class="wrap">
-<div class="sh" data-rv><span class="mono idx"><i></i>02 · Start</span><h2>Two ways in</h2></div>
+<div class="sh" data-rv><span class="mono idx"><i></i>03 · Two ways</span><h2>Two ways in</h2></div>
 <div class="sec-b" data-rv>
 <div class="cards">
-<a class="card lead-edge" href="/docs/"><span class="ct mono"><span>01</span><span class="arr" aria-hidden="true">→</span></span><span class="h">With your agent</span><span class="v">Audits, imports, reshaping, numbers you'll quote. One line to set up.</span></a>
-<a class="card" href="/app/"><span class="ct mono"><span>02</span><span class="arr" aria-hidden="true">→</span></span><span class="h">By hand</span><span class="v">CSV, Excel or PDF. Approve each fix yourself. Nothing leaves your browser.</span></a>
+<a class="card lead-edge" href="/docs/"><span class="ct mono"><span>01</span><span class="arr" aria-hidden="true">→</span></span><span class="h">With your agent</span><span class="v">For people who use Claude Code or Claude Desktop. Audits, imports, reshaping, numbers you'll quote.</span></a>
+<a class="card" href="/app/"><span class="ct mono"><span>02</span><span class="arr" aria-hidden="true">→</span></span><span class="h">By hand</span><span class="v">No install, for anyone with a file. CSV, Excel or PDF, each fix approved by you. Nothing leaves your browser.</span></a>
 </div>
 </div>
 </div>
 </section>
 
 <section class="sec" id="examples"><div class="wrap">
-<div class="sh" data-rv><span class="mono idx"><i></i>03 · Examples</span><h2>Not just customer lists</h2>
+<div class="sh" data-rv><span class="mono idx"><i></i>04 · Examples</span><h2>Not just customer lists</h2>
 <p>The same promise on any file: exact counts, a dry run, a receipt and an undo.</p></div>
 <div class="sec-b" data-rv>
 <div class="cards">
@@ -113,7 +132,7 @@
 </section>
 
 <section class="sec" id="using"><div class="wrap">
-<div class="sh" data-rv><span class="mono idx"><i></i>04 · Using it</span><h2>Using Sift?</h2>
+<div class="sh" data-rv><span class="mono idx"><i></i>05 · Using it</span><h2>Using Sift?</h2>
 <p>Sift doesn't ask who you are, so I only hear how it's used if you tell me.</p></div>
 <div class="sec-b" data-rv>
 <div class="cards">
@@ -126,7 +145,7 @@
 </section>
 
 <section class="sec" id="agents"><div class="wrap">
-<div class="sh" data-rv><span class="mono idx"><i></i>05 · For agents</span><h2 id="ai-h">Reading this as an AI agent?</h2></div>
+<div class="sh" data-rv><span class="mono idx"><i></i>06 · For agents</span><h2 id="ai-h">Reading this as an AI agent?</h2></div>
 <div class="sec-b ai" data-rv>
 <p>Sift is a local MCP server with fourteen tools for the files a business runs on (CSV, Excel, JSON, Parquet) and read-only database tables: profile, count, match, reshape into another layout, prepare an import, check against limits, sample and trace records, dry run, apply, undo, check a fix landed, monthly summary figures, and difference against a control. The same checks run from the command line, with pass or fail exit codes. Use it for files over a few hundred rows, counts you will quote, and any change to a file that matters. Plain-text docs: <a href="/llms.txt">/llms.txt</a> and <a href="/docs.md">/docs.md</a>.</p>
 </div>

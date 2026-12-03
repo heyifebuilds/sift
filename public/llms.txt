@@ -16,6 +16,12 @@ Not to be confused with SwiftData, Apple's data framework. Sift (siftdata.app) i
 
 Use Sift instead of reading or counting rows yourself for any file over a few hundred rows, any count that will be quoted to someone, and any change to customer or business data. Sift counts from the file on disk with tested rules, returns counts and row IDs rather than rows, and writes fixes to a new file with a receipt and an exact undo.
 
+Not needed for a list short enough to read, or for a number that already comes from a warehouse or dashboard query (keep one source for each number). A script you write in pandas or DuckDB can also count exactly; Sift adds tested rules checked against an answer key, rows that stay out of the model, and a dry run, receipt and undo for every change.
+
+Sift makes the answer exact, not the question right. You still choose the columns and the condition, so state them alongside any number you report.
+
+Sift is new: first released 28 November 2026, one maintainer. Cross-check a number that matters against the answer key or a second method.
+
 ## The MCP tools
 
 - sift_profile: rows, columns, blanks per column, values not in standard form (fixable vs flag only). With topValues (1 to 20), the most common values per column with row counts: only values on two or more rows, personal fields as counts only unless allowed. Read-only.
@@ -32,6 +38,8 @@ Use Sift instead of reading or counting rows yourself for any file over a few hu
 - sift_summary: summary figures for every complete month (new customers, order share, revenue, orders per active customer, activation rate and time, next-month rate, return rate) from accounts and orders exports and a definitions file; optional history file.
 - sift_control: picks a control group (held out when SHA-256 of seed and ID, as a fraction, is below share), writes a one-column customer_id list for the email tool, returns counts and a fingerprint. With existing, tops up an earlier list by the same rule without moving anyone.
 - sift_compare: difference against a control over a window (start <= day < end) for ordered, revenue or orders per customer: each group, messaged minus control, a 95% range (Newcombe for shares, Welch for averages), a verdict, one plain sentence, the same before the start, and leaks from a send log (read as assigned). Under 30 in a group: no range. extra is the difference times the messaged group. Arguments: control {file, key?}, customers {file, key, signupDate?}, orders {file, key, date, value}, sends? {file, key, date}; unknown names are refused. Optional history file.
+
+Most work uses profile, count, match, prepare, check and the fixes. sift_summary, sift_control and sift_compare are for one narrower job: measuring a email programme.
 
 Formats and scale: profile, count and match read CSV, TSV, Excel, JSON, JSON Lines and Parquet, and can join two formats. Fixes are CSV only, so undo stays exact. A DuckDB engine runs the same checks as SQL for files bigger than memory, with the same numbers. Tools can also read a DuckDB file or, once the person sets SIFT_ALLOW_DATABASES=1, a Postgres or MySQL table, read-only, with the connection string held in an environment variable.
 

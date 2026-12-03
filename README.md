@@ -14,6 +14,11 @@ runs on: CSV, Excel, JSON and Parquet files, and read-only database tables. It w
 
 No AI runs inside Sift. The same file always gives the same answer.
 
+Sift makes the answer exact, not the question right: your agent still picks
+the columns and the condition. And it is new, first released on 28 November
+2026 and maintained by one person, so cross-check any number that matters.
+[When to use it, and when a script will do](docs/agents.md#when-to-use-sift-and-when-not).
+
 ## Use it with Claude
 
 Needs Node 18 or newer. Add this to `.mcp.json` (Claude Code) or Claude
@@ -63,6 +68,10 @@ agent's name; never anything from your files). See
 | `sift_control` | Picks a control group by seed, or tops one up, and writes the list for the email tool | A control list |
 | `sift_compare` | Difference against the control over a window: each group, the difference, a 95% range, and the same before the start | Only a history file, when asked |
 <!-- /docs.md:tools -->
+
+Most work uses profile, count, match, prepare, check and the fixes.
+`sift_summary`, `sift_control` and `sift_compare` are for one narrower job,
+measuring a email programme.
 
 Profile, count and match read every format above. Big files and databases go
 through a DuckDB engine that runs the same checks as SQL and gives the same
@@ -124,6 +133,8 @@ and is written in by `npm run npm:pack`.
   page, or the [release feed](https://github.com/heyifebuilds/sift/releases.atom).
 - **Tell me how you use it:** a post in [Show and tell](https://github.com/heyifebuilds/sift/discussions/categories/show-and-tell) (public), or
   [a message on LinkedIn](https://www.linkedin.com/in/michael-ukaegbu/) (private). Never paste customer data.
+- **The tool list is frozen for now.** The work is on keeping these correct.
+  New tools will come from what people ask for.
 
 ## Licence
 

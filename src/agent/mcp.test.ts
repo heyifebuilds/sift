@@ -192,7 +192,7 @@ describe("preparing an import and checking limits through MCP", () => {
     ((await handleMessage({ jsonrpc: "2.0", id: 60, method: "tools/call", params: { name, arguments: args } })) as any).result;
   it("sift_prepare_import counts the reasons", async () => {
     const r = await tool("sift_prepare_import", {
-      list: { file: at("outreach_nationals.csv"), key: "email" },
+      list: { file: at("outreach_prospects.csv"), key: "email" },
       against: [
         { label: "already in the sending tool", file: at("sending_tool_existing.csv"), key: "email" },
         { label: "Lost in the CRM", file: at("crm_companies.csv"), key: "email", where: { field: "right.stage", op: "eq", value: "Lost" } },
@@ -205,7 +205,7 @@ describe("preparing an import and checking limits through MCP", () => {
     expect(r.structuredContent.filesWritten).toEqual([]);
   });
   it("sift_check fails the list and names the limits", async () => {
-    const r = await tool("sift_check", { file: at("outreach_nationals.csv"), rules: CONTACTS });
+    const r = await tool("sift_check", { file: at("outreach_prospects.csv"), rules: CONTACTS });
     expect(r.structuredContent.status).toBe("fail");
     expect(r.structuredContent.failed).toEqual(["duplicates", "not_standard.email"]);
   });

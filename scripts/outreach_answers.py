@@ -12,7 +12,7 @@ def read(name):
     with open(HERE / name, newline="", encoding="utf-8") as fh:
         return list(csv.DictReader(fh))
 
-lst = read("outreach_nationals.csv")
+lst = read("outreach_prospects.csv")
 tool = read("sending_tool_existing.csv")
 crm = read("crm_companies.csv")
 comms = read("comms_contacts.csv")

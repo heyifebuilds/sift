@@ -31,13 +31,14 @@
 </header>
 <div class="doc-grid wrap-wide">
 <nav class="rail" aria-label="On this page">
-<a href="#install">1. Install</a><a href="#connect">2. Connect</a><a href="#try">3. Try it</a><a href="#tools">The tools</a><a href="#import">Before an import</a><a href="#limits">Checks over time</a><a href="#reads">What it reads</a><a href="#rules">Rules file</a><a href="#files">Files it writes</a><a href="#privacy">What leaves</a><a href="#crm">Back to your CRM</a><a href="#sample">Tracing a sample</a><a href="#fixmode">Fix mode</a><a href="#measures">Summary figures</a><a href="#updates">Updates</a>
+<a href="#install">1. Install</a><a href="#connect">2. Connect</a><a href="#try">3. Try it</a><a href="#tools">The tools</a><a href="#when">When to use it</a><a href="#import">Before an import</a><a href="#limits">Checks over time</a><a href="#reads">What it reads</a><a href="#rules">Rules file</a><a href="#files">Files it writes</a><a href="#privacy">What leaves</a><a href="#crm">Back to your CRM</a><a href="#sample">Tracing a sample</a><a href="#fixmode">Fix mode</a><a href="#measures">Summary figures</a><a href="#updates">Updates</a>
 </nav>
 <main>
 <h1>Add Sift to your agent.</h1>
 <div class="byline mono"><span>Three steps</span><span>About two minutes</span><span>Node 18 or newer</span><span><a href="https://github.com/heyifebuilds/sift/blob/main/CHANGELOG.md">Release 0.8.1</a></span><span>MIT licence</span></div>
 <p class="lead">Sift runs on your own machine as an MCP server. Nothing is hosted, and no file leaves your computer.</p>
 <p class="quiet">Built and tested with Claude Code. Other MCP clients should work. Plain-text version: <a href="/docs.md">/docs.md</a>.</p>
+<p class="quiet">Sift is new. The first release was on 28 November 2026 and one person maintains it. Check it against the answer key in step 3, and cross-check any number that matters.</p>
 
 <h2 id="install">1. Install</h2>
 <p>Needs Node 18 or newer. Nothing else: Claude starts Sift with npx, which fetches the published package (<a href="https://www.npmjs.com/package/@heyife/siftdata">@heyife/siftdata</a>) the first time.</p>
@@ -82,10 +83,26 @@
 <div class="row"><span class="k code">sift_compare</span><span class="v quiet">Difference against the control: each group, the difference with a 95% range, and the same before the start</span></div>
 </div>
 <p class="quiet">A fix needs a rules file with a share-of-rows limit, or it refuses. A match check counts rows and customers, says how keys were compared, and warns when a customer is on several rows of the other file. topValues on sift_profile lists a column's common values, never a one-row value, and never a personal field unless allowed.</p>
+<p class="quiet">Most work uses profile, count, match, prepare, check and the fixes. sift_summary, sift_control and sift_compare are for one narrower job, measuring a email programme. Skip them unless that is your job.</p>
+
+<h2 id="when">When to use it, and when not</h2>
+<p>Use it for a file over a few hundred rows, a count you will quote to someone, and any change to customer data. You don't need it for:</p>
+<div class="panel">
+<div class="row"><span class="k">A short list</span><span class="v quiet">At twenty rows, let Claude read the file</span></div>
+<div class="row"><span class="k">A query's number</span><span class="v quiet">A warehouse or dashboard query is already exact and repeatable. Keep one source for each number</span></div>
+<div class="row"><span class="k">A quick look</span><span class="v quiet">Where a wrong count costs nothing</span></div>
+</div>
+<p><strong>Sift or a script.</strong> Claude can also write a pandas or DuckDB script and get an exact count. That is the real alternative, and it is often fine. Sift adds what a fresh script doesn't have:</p>
+<div class="panel">
+<div class="row"><span class="k">Tested rules</span><span class="v quiet">What counts as a duplicate, a blank or a valid UK phone number is fixed and checked against an answer key, not written again each time</span></div>
+<div class="row"><span class="k">Rows stay out</span><span class="v quiet">A script returns whatever it prints. Sift returns counts and row IDs</span></div>
+<div class="row"><span class="k">A way back</span><span class="v quiet">A dry run, a receipt and an exact undo for every change</span></div>
+</div>
+<p class="quiet"><strong>What Sift can't do.</strong> It can't choose the question. Claude still picks the columns and the condition, and can pick the wrong ones. Sift makes the answer exact, not the question right, so have Claude say which columns and condition it used before you quote the number.</p>
 
 <h2 id="import">Before an import</h2>
 <p>For a list headed into a sending tool, one prompt does the whole run:</p>
-<p class="quote">Use Sift with rules.contacts.json on nationals.csv. Dry run the email fix and apply it if it's under the limit. Then prepare the fixed file for import, holding back anyone already in sending_tool_export.csv, Lost in crm.csv, or unsubscribed in comms.csv. Write the ready and held files and check the ready file against the limits.</p>
+<p class="quote">Use Sift with rules.contacts.json on prospects.csv. Dry run the email fix and apply it if it's under the limit. Then prepare the fixed file for import, holding back anyone already in sending_tool_export.csv, Lost in crm.csv, or unsubscribed in comms.csv. Write the ready and held files and check the ready file against the limits.</p>
 <div class="panel">
 <div class="row"><span class="k">Email fix</span><span class="v quiet">Capitals, spaces, mailto:, a name around the address. A missing @ or a typo like gmial.com is flagged, never guessed</span></div>
 <div class="row"><span class="k">Hold back</span><span class="v quiet">Blank or unusable emails, repeats, and anyone in the files you name, each with its reason</span></div>
@@ -104,7 +121,7 @@
 }</pre>
 <p>The same check runs without an agent, for n8n, cron or CI. Exit code 1 on a fail, so a pipeline can stop the import:</p>
 <div class="code-head"><button type="button" class="ghost small" data-copy="cmd-check">Copy command</button></div>
-<pre class="code small" id="cmd-check">npx @heyife/siftdata@0.8.1 check nationals.csv --rules rules.contacts.json --history runs.jsonl</pre>
+<pre class="code small" id="cmd-check">npx @heyife/siftdata@0.8.1 check prospects.csv --rules rules.contacts.json --history runs.jsonl</pre>
 <p class="quiet">Point it at a warehouse table with --source and run it on a schedule to watch the source, not just one export.</p>
 
 <h2 id="reads">What Sift reads</h2>
@@ -211,10 +228,10 @@ npx @heyife/siftdata@0.8.1 clean /Users/you/sift-output --yes</pre>
 <div class="row"><span class="k code">sift_check_landed</span><span class="v quiet">After the import, checks a fresh export against the receipt: landed, still old, or gone</span></div>
 </div>
 
-<h2 id="measures">Summary figures</h2>
+<h2 id="measures">Advanced: summary figures</h2>
 <p>sift_summary works out order share, activation rate and time, next-month rate and return rate for every complete month, from your accounts and orders exports and a definitions file. With a history file it keeps every run. <a href="https://github.com/heyifebuilds/sift/blob/main/docs/measures.md">Definitions</a>.</p>
 
-<h2 id="difference">Difference against a control</h2>
+<h2 id="difference">Advanced: difference against a control</h2>
 <p>A change after a build goes live isn't proof the build caused it. A control is: a small random group who get no email messages.</p>
 <div class="panel">
 <div class="row"><span class="k code">sift_control</span><span class="v quiet">Picks the group by the SHA-256 of a seed and each ID. Same seed, same group. Topping up never moves anyone</span></div>

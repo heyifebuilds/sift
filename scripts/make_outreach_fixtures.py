@@ -133,7 +133,7 @@ for i in take(14):
 for i in take(11):
     rows[i]["first_name"] = ""
 
-with open(HERE / "outreach_nationals.csv", "w", newline="", encoding="utf-8") as fh:
+with open(HERE / "outreach_prospects.csv", "w", newline="", encoding="utf-8") as fh:
     w = csv.DictWriter(fh, fieldnames=list(rows[0].keys()), lineterminator="\n")
     w.writeheader()
     w.writerows(rows)
@@ -143,18 +143,18 @@ with open(HERE / "outreach_nationals.csv", "w", newline="", encoding="utf-8") as
 tool = []
 for k, i in enumerate(in_tool):
     e = rows[i]["email"]
-    tool.append({"email": caps(e) if k < 15 else e, "campaign": rng.choice(["Q3 nationals", "Autumn reactivation"]),
+    tool.append({"email": caps(e) if k < 15 else e, "campaign": rng.choice(["Q3 new business", "Autumn follow-up"]),
                  "lead_status": rng.choice(["Contacted", "Replied", "Bounced", "Not contacted"])})
 listed = {r["email"].strip().lower() for r in rows}
 others = [(f, l) for f in FIRST for l in LAST if (f, l) not in set(people)]
 for f, l in rng.sample(others, 345):
     e = f"{f}.{l}@{rng.choice(companies)[1]}"
     assert e not in listed
-    tool.append({"email": e, "campaign": rng.choice(["Q3 nationals", "Autumn reactivation"]),
+    tool.append({"email": e, "campaign": rng.choice(["Q3 new business", "Autumn follow-up"]),
                  "lead_status": rng.choice(["Contacted", "Replied", "Bounced", "Not contacted"])})
 rng.shuffle(tool)
 with open(HERE / "sending_tool_existing.csv", "w", newline="", encoding="utf-8") as fh:
     w = csv.DictWriter(fh, fieldnames=["email", "campaign", "lead_status"], lineterminator="\n")
     w.writeheader()
     w.writerows(tool)
-print("wrote outreach_nationals.csv (800 rows) and sending_tool_existing.csv", len(tool), "rows")
+print("wrote outreach_prospects.csv (800 rows) and sending_tool_existing.csv", len(tool), "rows")
