@@ -9,6 +9,10 @@ Built and tested with Claude Code. Other MCP clients should work.
 Latest release: 0.8.1. MIT licence. What changed in each version:
 [CHANGELOG.md](https://github.com/heyifebuilds/sift/blob/main/CHANGELOG.md).
 
+Sift is new. The first release was on 28 November 2026 and one person
+maintains it. Check it against the answer key in step 3, and cross-check any
+number that matters.
+
 ## 1. Install
 
 Needs Node 18 or newer. There is nothing else to install: Claude starts Sift
@@ -80,6 +84,38 @@ rest are in [test-data/ANSWERS.md](https://github.com/heyifebuilds/sift/blob/mai
 
 Every tool takes file paths or a database table, never rows. Results are
 counts, flagged row IDs, file paths and receipt IDs.
+
+Most work uses profile, count, match, prepare, check and the fixes.
+`sift_measures`, `sift_holdout` and `sift_lift` are for one narrower job,
+measuring a lifecycle programme. Skip them unless that is your job.
+
+## When to use Sift, and when not
+
+Use it for a file over a few hundred rows, a count you will quote to someone,
+and any change to customer data.
+
+You don't need it for:
+
+- **A short list.** At twenty rows, let Claude read the file.
+- **A number that already comes from a query.** A warehouse or dashboard
+  query is already exact and repeatable. Keep one source for each number.
+- **A quick look** where a wrong count costs nothing.
+
+**Sift or a script.** Claude can also write a pandas or DuckDB script and get
+an exact count. That is the real alternative, and it is often fine. Sift adds
+what a fresh script doesn't have:
+
+- **Tested rules.** What counts as a duplicate, a blank or a valid UK phone
+  number is fixed and checked against an answer key, not written again each
+  time.
+- **Rows stay out of the model.** A script returns whatever it prints. Sift
+  returns counts and row IDs.
+- **A dry run, a receipt and an exact undo** for every change.
+
+**What Sift can't do.** It can't choose the question. Claude still picks the
+columns and the condition, and can pick the wrong ones. Sift makes the answer
+exact, not the question right, so have Claude say which columns and condition
+it used before you quote the number.
 
 ### Reading the numbers right
 
@@ -158,7 +194,7 @@ prospect list and [rules.companies.json](https://github.com/heyifebuilds/sift/bl
 
 For a list headed into a sending tool, one prompt does the whole run:
 
-> Use Sift with rules.contacts.json on nationals.csv. Dry run the email fix and
+> Use Sift with rules.contacts.json on prospects.csv. Dry run the email fix and
 > apply it if it's under the limit. Then prepare the fixed file for import,
 > holding back anyone already in smartlead_export.csv, Lost in crm.csv, or
 > unsubscribed in comms.csv. Write the ready and held files and check the
@@ -200,7 +236,7 @@ moved since the last run of the same source.
 The same check runs without an agent, for n8n, cron or CI:
 
 ```bash
-npx @heyife/siftdata@0.8.1 check nationals.csv --rules rules.contacts.json --history runs.jsonl
+npx @heyife/siftdata@0.8.1 check prospects.csv --rules rules.contacts.json --history runs.jsonl
 ```
 
 Exit code 0 when every limit passes, 1 when one fails, 2 when Sift could not
@@ -343,7 +379,7 @@ change reached the CRM. Both need a second rules file, passed as `fixRules`.
 Same pattern as every fix: a dry run, then apply with its ID, a receipt and
 an exact undo.
 
-## Health measures
+## Advanced: health measures
 
 `sift_measures` works out new customers, active share, revenue, orders per
 active customer, activation rate, time to activation, repeat rate and
@@ -353,7 +389,7 @@ month's number can be compared later. Definitions:
 [docs/measures.md](https://github.com/heyifebuilds/sift/blob/main/docs/measures.md), sample:
 [measures.sample.json](https://github.com/heyifebuilds/sift/blob/main/measures.sample.json).
 
-## Lift against a hold-out
+## Advanced: lift against a hold-out
 
 A change after a build goes live isn't proof the build caused it. A hold-out
 is: a small random group who get no lifecycle messages, compared with
@@ -433,8 +469,8 @@ Next to the input, or in the output folder you set, for `crm_companies.csv`:
 | `crm_companies.sift-phone-<id>.receipt.json` | Every changed row, old and new value |
 | `crm_companies.sift-phone-<id>.changes.csv` | One row per change: record_id, field, old, new, row. For a CRM import |
 | `crm_companies.sift-undo-<id>.csv` | The original, rebuilt by undo |
-| `nationals.sift-ready-<id>.csv` | Rows to import, from prepare with `write` |
-| `nationals.sift-held-<id>.csv` | Rows held back, with a `sift_reason` column |
+| `prospects.sift-ready-<id>.csv` | Rows to import, from prepare with `write` |
+| `prospects.sift-held-<id>.csv` | Rows held back, with a `sift_reason` column |
 | `crm_companies.sift-sample-<id>.csv` | A sample's trace, from `sift_sample` with `write` |
 | `customers.sift-holdout-<id>.csv` | A hold-out list, from `sift_holdout` |
 
