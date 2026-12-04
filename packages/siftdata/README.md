@@ -4,6 +4,10 @@ Sift audits and cleans customer data for AI agents. It counts, checks and fixes
 deterministically, never returns rows to the model, and every fix has a
 receipt and an exact undo. No AI runs inside.
 
+Sift makes the answer exact, not the question right: your agent still picks
+the columns and the condition. It is new, first released on 28 November 2026
+and maintained by one person, so cross-check any number that matters.
+
 Source, docs and answer key: https://github.com/heyifebuilds/sift
 
 ## With an agent (MCP)
