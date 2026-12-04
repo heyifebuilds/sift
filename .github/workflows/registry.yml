@@ -1,0 +1,52 @@
+# List the current version of @heyife/siftdata in the official MCP registry
+# (registry.modelcontextprotocol.io). Run it by hand after a release has been
+# approved on npm: the registry checks the live npm package, so it cannot run
+# from the tag push, when the version is only staged.
+# No token is stored: GitHub OIDC proves the workflow belongs to this
+# repository, which owns the io.github.heyifebuilds namespace.
+name: MCP registry
+
+on:
+  workflow_dispatch:
+
+permissions:
+  id-token: write # OIDC sign-in to the registry
+  contents: read
+
+jobs:
+  publish:
+    runs-on: ubuntu-latest
+    env:
+      MCP_PUBLISHER_VERSION: v1.8.1
+    steps:
+      - uses: actions/checkout@d23441a48e516b6c34aea4fa41551a30e30af803 # v6.1.0
+      - uses: actions/setup-node@249970729cb0ef3589644e2896645e5dc5ba9c38 # v6.5.0
+        with:
+          node-version: 24
+      - name: The version in server.json is live on npm, with the same name
+        run: |
+          v="$(node -p "require('./server.json').version")"
+          name="$(node -p "require('./server.json').name")"
+          live="$(npm view "@heyife/siftdata@$v" mcpName 2>/dev/null || true)"
+          test "$live" = "$name" || { echo "npm has no @heyife/siftdata@$v with mcpName $name (found: '$live'). Approve the release on npm first."; exit 1; }
+      - uses: sigstore/cosign-installer@6f9f17788090df1f26f669e9d70d6ae9567deba6 # v4.1.2
+      - name: Download and verify mcp-publisher
+        run: |
+          set -euo pipefail
+          os="$(uname -s | tr '[:upper:]' '[:lower:]')"
+          arch="$(uname -m | sed 's/x86_64/amd64/;s/aarch64/arm64/')"
+          archive="mcp-publisher_${os}_${arch}.tar.gz"
+          base_url="https://github.com/modelcontextprotocol/registry/releases/download/${MCP_PUBLISHER_VERSION}"
+          curl --fail --location --silent --show-error --output "$archive" "$base_url/$archive"
+          curl --fail --location --silent --show-error --output "$archive.sigstore.json" "$base_url/$archive.sigstore.json"
+          cosign verify-blob \
+            --bundle "$archive.sigstore.json" \
+            --certificate-identity "https://github.com/modelcontextprotocol/registry/.github/workflows/release.yml@refs/tags/${MCP_PUBLISHER_VERSION}" \
+            --certificate-oidc-issuer "https://token.actions.githubusercontent.com" \
+            "$archive"
+          tar xzf "$archive" mcp-publisher
+          rm -f "$archive" "$archive.sigstore.json"
+      - name: Sign in to the MCP registry
+        run: ./mcp-publisher login github-oidc
+      - name: Publish server.json
+        run: ./mcp-publisher publish
