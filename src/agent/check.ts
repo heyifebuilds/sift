@@ -1,14 +1,18 @@
 import { appendFileSync, existsSync, readFileSync } from "node:fs";
 import { resolve } from "node:path";
-import { countTable, type CountRequest, type CountResult } from "./count";
+import { usesDates, validateSingleCondition, type Condition } from "./conditions";
+import { countDataset, countTable, type CountRequest, type CountResult } from "./count";
 import type { Source } from "./duck";
 import { pickEngine, toSource, type Engine, type EngineChoice } from "./engine";
 import { profileTable } from "./profile";
+import { readTable } from "./read";
+import { validateRowRules } from "./rules";
 import type { ProfileResult, Rules } from "./types";
 
 // A check that can fail. The rules file sets limits, each the largest share of
 // rows allowed: duplicates, blank key fields, values off the allowed list,
-// values not in standard form. Sift counts, compares, and says pass or fail.
+// values not in standard form, and rows breaking the team's own row rules.
+// Sift counts, compares, and says pass or fail.
 // The same check can run from an agent, from n8n or a scheduled job through
 // the command line, or before every import.
 //
@@ -26,8 +30,10 @@ export type CheckRequest = {
 };
 
 export type LimitResult = {
-  /** duplicates, missing.<field>, invalid.<field> or not_standard.<column>. */
+  /** duplicates, missing.<field>, invalid.<field>, not_standard.<column> or rule.<name>. */
   name: string;
+  /** For a row rule, its note from the rules file. */
+  note?: string;
   count: number;
   /** count / rows, four decimals. */
   share: number;
@@ -44,6 +50,10 @@ export type CheckResult = {
   engine: Engine;
   limits: LimitResult[];
   failed: string[];
+  /** Things the person should know about how a row rule read the data:
+   * dates or numbers Sift could not read, values that only match once case
+   * or spaces are ignored. Each starts with rule.<name>. */
+  warnings: string[];
   /** What changed since the last run of the same source in the history file. */
   sincePrevious: null | { at: string; changes: Array<{ name: string; before: number; after: number }> };
   historyWritten: string | null;
@@ -67,22 +77,65 @@ async function measure(req: CheckRequest, rules: Rules, engine: Engine, extraMis
   return { p, c, label: req.file! };
 }
 
+type RuleCount = { name: string; count: number; note?: string; warnings: string[] };
+
+/** Count the rows that break each row rule, with the same counting code as
+ * sift_count, so a rule gives the same number on every engine. */
+async function countRowRules(req: CheckRequest, rules: Rules, engine: Engine, columns: string[]): Promise<RuleCount[]> {
+  const list = rules.row_rules ?? [];
+  if (list.length === 0) return [];
+  const has = new Set(columns);
+  list.forEach((r, i) => validateSingleCondition(r.must, (c) => has.has(c), `row_rules[${i}] (${r.name}).must`));
+  const dated = list.find((r) => usesDates(r.must));
+  if (dated && !rules.as_of) {
+    throw new Error(`Row rule "${dated.name}" tests dates, so the rules file needs as_of ("today" for date checks, e.g. 2026-11-01). Sift never uses the clock, so checks stay repeatable.`);
+  }
+  // Only the rule's own count: no duplicates, blanks or allowed lists here.
+  const ask = (must: Condition): CountRequest => ({ where: { not: must }, missing: [], invalid: [], duplicates: { fields: [] } });
+  // A blank never meets a test, so it breaks a rule unless the rule allows it
+  // (as "renewal date only for won deals" does). The rule has already decided
+  // blanks, so the count's note about blank dates would only be noise here.
+  // Unreadable dates and numbers, and near matches, are kept: those are data
+  // problems the person should see.
+  const keep = (w: string) => !/: \d+ value\(s\) are blank\. A blank date never passes/.test(w);
+  const out: RuleCount[] = [];
+  if (engine === "duckdb") {
+    const d = await import("./duck");
+    const src = toSource(req);
+    for (const r of list) {
+      const c = await d.duckCount(src, rules, ask(r.must));
+      out.push({ name: r.name, count: c.where!.count, note: r.note, warnings: c.where!.warnings.filter(keep) });
+    }
+  } else {
+    const ds = await readTable(req.file!);
+    for (const r of list) {
+      const c = countDataset(ds, req.file!, rules, ask(r.must));
+      out.push({ name: r.name, count: c.where!.count, note: r.note, warnings: c.where!.warnings.filter(keep) });
+    }
+  }
+  return out;
+}
+
 export async function checkSource(req: CheckRequest, rules: Rules = {}): Promise<CheckResult> {
-  const limits = rules.limits;
-  if (!limits || Object.keys(limits).length === 0) {
-    throw new Error("The rules file has no limits, so there is nothing to pass or fail. Add a limits section, e.g. {\"duplicates\": 0.01, \"missing\": {\"email\": 0.02}}.");
+  validateRowRules(rules);
+  const limits = rules.limits ?? {};
+  const rowRules = rules.row_rules ?? [];
+  if (Object.keys(limits).length === 0 && rowRules.length === 0) {
+    throw new Error("The rules file has no limits and no row rules, so there is nothing to pass or fail. Add a limits section, e.g. {\"duplicates\": 0.01, \"missing\": {\"email\": 0.02}}, or row_rules.");
   }
   if ((req.file === undefined) === (req.source === undefined)) throw new Error("A check needs a file or a source, one of the two.");
   const engine = pickEngine(req.engine, [req]);
   const { p, c, label } = await measure(req, rules, engine, Object.keys(limits.missing ?? {}));
   const rows = p.rows;
 
+  const ruleCounts = await countRowRules(req, rules, engine, p.columnNames);
+
   const results: LimitResult[] = [];
-  const add = (name: string, count: number, max: number) => {
+  const add = (name: string, count: number, max: number, note?: string) => {
     const share = rows === 0 ? 0 : count / rows;
     // Four decimals, half up, in whole numbers so floating point never tips a half.
     const rounded = rows === 0 ? 0 : Math.floor((2 * count * 10000 + rows) / (2 * rows)) / 10000;
-    results.push({ name, count, share: rounded, sharePct: pct(share), max, maxPct: pct(max), pass: share <= max });
+    results.push({ name, count, share: rounded, sharePct: pct(share), max, maxPct: pct(max), pass: share <= max, ...(note ? { note } : {}) });
   };
   if (limits.duplicates !== undefined) {
     if (!c.duplicates) throw new Error("limits.duplicates needs rules.duplicates.match_on, the fields that make two rows duplicates.");
@@ -99,6 +152,9 @@ export async function checkSource(req: CheckRequest, rules: Rules = {}): Promise
     if (!f) throw new Error(`limits.not_standard.${column}: the rules file has no format for ${column}, or the file has no such column.`);
     add(`not_standard.${column}`, f.notStandard, max);
   }
+  // A rule with no limit allows no breaks at all: "must" means must.
+  for (const r of ruleCounts) add(`rule.${r.name}`, r.count, limits.row_rules?.[r.name] ?? 0, r.note);
+  const warnings = ruleCounts.flatMap((r) => r.warnings.map((w) => `rule.${r.name}: ${w}`));
 
   const failed = results.filter((r) => !r.pass).map((r) => r.name);
   const status = failed.length === 0 ? "pass" : "fail";
@@ -136,5 +192,5 @@ export async function checkSource(req: CheckRequest, rules: Rules = {}): Promise
     ? `Pass: all ${results.length} limits met on ${rows} rows.`
     : `Fail: ${failed.length} of ${results.length} limits broken on ${rows} rows: ${broken.join(", ")}.`;
 
-  return { status, source: label, rows, engine, limits: results, failed, sincePrevious, historyWritten, summary };
+  return { status, source: label, rows, engine, limits: results, failed, warnings, sincePrevious, historyWritten, summary };
 }

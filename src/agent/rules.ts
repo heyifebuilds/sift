@@ -40,5 +40,42 @@ export function loadRules(path: string): Rules {
       }
     }
   }
+  validateRowRules(rules);
   return rules;
+}
+
+/** The shape of row_rules and their limits. Column names are checked later,
+ * against the file, when a check runs. */
+export function validateRowRules(rules: Rules): void {
+  const list = rules.row_rules as unknown;
+  const names = new Set<string>();
+  if (list !== undefined) {
+    if (!Array.isArray(list)) throw new Error("rules.row_rules must be a list of rules, each with a name and a must condition.");
+    list.forEach((r: unknown, i) => {
+      const at = `rules.row_rules[${i}]`;
+      if (typeof r !== "object" || r === null || Array.isArray(r)) throw new Error(`${at} must be an object with a name and a must condition.`);
+      const o = r as Record<string, unknown>;
+      if (typeof o.name !== "string" || o.name.trim() === "") throw new Error(`${at}.name must be a short, non-empty name.`);
+      if (names.has(o.name)) throw new Error(`${at}.name: two rules are called "${o.name}". Each name must be unique.`);
+      names.add(o.name);
+      if (typeof o.must !== "object" || o.must === null || Array.isArray(o.must)) {
+        throw new Error(`${at} needs a "must" condition, saying what a good row looks like, e.g. {"field": "value", "op": "gt", "value": 0}.`);
+      }
+      if (o.note !== undefined && typeof o.note !== "string") throw new Error(`${at}.note must be text.`);
+      for (const k of Object.keys(o)) {
+        if (!["name", "must", "note"].includes(k)) throw new Error(`${at} has an unknown key ${k}. A rule has name, must and an optional note.`);
+      }
+    });
+  }
+  const limits = rules.limits?.row_rules as unknown;
+  if (limits === undefined) return;
+  if (typeof limits !== "object" || limits === null || Array.isArray(limits)) {
+    throw new Error("rules.limits.row_rules must map rule names to shares.");
+  }
+  for (const [name, v] of Object.entries(limits)) {
+    if (!names.has(name)) throw new Error(`rules.limits.row_rules names "${name}", but no rule in row_rules has that name.`);
+    if (typeof v !== "number" || Number.isNaN(v) || v < 0 || v > 1) {
+      throw new Error(`rules.limits.row_rules.${name} must be a share from 0 to 1, e.g. 0.05 for 5%.`);
+    }
+  }
 }
