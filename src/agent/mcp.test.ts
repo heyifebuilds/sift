@@ -395,3 +395,17 @@ describe("new general tools through MCP", () => {
     expect(bad.content[0].text).toMatch(/not column or params/);
   });
 });
+
+describe("wrongly shaped arguments", () => {
+  const text = (r: { content: Array<{ text: string }> }) => r.content[0].text;
+  it("names the missing field instead of failing inside the tool", () => {
+    const r = call("sift_count", { file: at("crm_companies.csv"), duplicates: { on: ["email"] } });
+    expect(r.isError).toBe(true);
+    expect(text(r)).toContain("duplicates needs fields. You sent: on.");
+  });
+  it("says what kind of value a field takes", () => {
+    const r = call("sift_count", { file: at("crm_companies.csv"), missing: "email" });
+    expect(r.isError).toBe(true);
+    expect(text(r)).toContain("missing should be a list.");
+  });
+});

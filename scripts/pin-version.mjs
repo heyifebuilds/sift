@@ -1,6 +1,6 @@
 // One version everywhere. The version lives in packages/siftdata/package.json;
-// this writes it into the server, every install snippet and the docs' release
-// line, so a pinned install always names the version the docs describe.
+// this writes it into the server, every install snippet, server.json (the MCP
+// registry entry) and the docs' release line, so a pinned install always names the version the docs describe.
 // Runs first in `npm run npm:pack`; docs/agents.md is then copied from
 // public/docs.md. security.test.ts fails on any drift.
 import { readFileSync, writeFileSync } from "node:fs";
@@ -13,13 +13,19 @@ const V = /\d+\.\d+\.\d+/.source;
 export const PINNED_FILES = [
   "README.md", "public/docs.md", "public/docs/index.html",
   "public/llms.txt", "packages/siftdata/README.md", "src/agent/tools.ts",
+  // Guide pages that carry an install snippet.
+  "public/add-sift-to-claude-code/index.html",
+  "public/ai-agent-count-postgres-mysql-table-read-only/index.html",
+  "public/check-a-csv-every-night/index.html",
 ];
 
 const rules = [
   // MCP config: "args": ["-y", "@heyife/siftdata@x.y.z"]
   [new RegExp(`("-y",\\s*")@heyife/siftdata(?:@${V})?(")`, "g"), `$1@heyife/siftdata@${version}$2`],
   // Command line: npx @heyife/siftdata@x.y.z check ...
-  [new RegExp(`npx (-y )?@heyife/siftdata(?:@${V})?(?=\\s)`, "g"), `npx $1@heyife/siftdata@${version}`],
+  [new RegExp(`npx (-y )?@heyife/siftdata(?:@${V})?(?=[\\s<])`, "g"), `npx $1@heyife/siftdata@${version}`],
+  // Guide prose: The <code>@x.y.z</code> pins the version
+  [new RegExp(`(<code>@)${V}(</code>)`, "g"), `$1${version}$2`],
   [new RegExp(`Latest release: ${V}`, "g"), `Latest release: ${version}`],
   [new RegExp(`>Release ${V}<`, "g"), `>Release ${version}<`],
   // Prose: "The config pins a version (`@x.y.z`)"
@@ -37,4 +43,12 @@ const mcp = root("src/agent/mcp.ts");
 const m = readFileSync(mcp, "utf8");
 const m2 = m.replace(new RegExp(`(title: "Sift", version: ")${V}(")`), `$1${version}$2`);
 if (m2 !== m) { writeFileSync(mcp, m2); changed++; }
+// The MCP registry entry: server.json names the same version twice.
+const sj = root("server.json");
+const s = readFileSync(sj, "utf8");
+const server = JSON.parse(s);
+server.version = version;
+for (const p of server.packages) p.version = version;
+const s2 = JSON.stringify(server, null, 2) + "\n";
+if (s2 !== s) { writeFileSync(sj, s2); changed++; }
 console.log(`Version ${version}: ${changed} file${changed === 1 ? "" : "s"} updated.`);

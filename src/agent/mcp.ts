@@ -7,7 +7,7 @@ import { TOOLS } from "./tools";
 // a live database source (SIFT_ALLOW_DATABASES=1) or the usage ping
 // (SIFT_TELEMETRY=1, see telemetry.ts; off by default).
 
-export const SERVER_INFO = { name: "sift", title: "Sift", version: "0.8.1" };
+export const SERVER_INFO = { name: "sift", title: "Sift", version: "0.8.2" };
 const SUPPORTED_VERSIONS = ["2025-06-18", "2025-03-26", "2024-11-05"];
 
 const INSTRUCTIONS =
@@ -65,6 +65,7 @@ export function handleMessage(msg: Message): Json | null | Promise<Json> {
       const args = (msg.params?.arguments ?? {}) as Json;
       const done = (ok: boolean, result?: unknown) => ping({ tool: tool.name, version: SERVER_INFO.version, ok, result });
       try {
+        checkShape(args, tool.inputSchema, "");
         const result = tool.run(args);
         if (result instanceof Promise) {
           return result.then(
@@ -83,6 +84,49 @@ export function handleMessage(msg: Message): Json | null | Promise<Json> {
     default:
       if (isNotification) return null; // e.g. notifications/initialized
       return fail(msg.id, -32601, `Method not found: ${msg.method}.`);
+  }
+}
+
+const TYPE_WORDS: Record<string, string> = {
+  object: "an object", array: "a list", string: "text", number: "a number", integer: "a whole number", boolean: "true or false",
+};
+
+function typeOf(v: unknown): string {
+  if (Array.isArray(v)) return "array";
+  if (v === null) return "null";
+  return typeof v;
+}
+
+/**
+ * Check a call's arguments against the tool's input schema before it runs:
+ * each value is the kind the schema names, and a nested object has its
+ * required fields.
+ * Clients are meant to check this and many don't, and without it a wrongly
+ * shaped argument fails deep inside a tool with a message about code.
+ * Unknown extra fields are left alone.
+ */
+export function checkShape(value: unknown, schema: unknown, path: string): void {
+  if (!schema || typeof schema !== "object") return;
+  const s = schema as { type?: unknown; properties?: Record<string, unknown>; required?: unknown; items?: unknown };
+  const want = typeof s.type === "string" ? s.type : undefined;
+  const got = typeOf(value);
+  const name = path || "The arguments";
+  if (want && !(got === want || (want === "integer" && got === "number"))) {
+    throw new Error(`${name} should be ${TYPE_WORDS[want] ?? want}.`);
+  }
+  if (got === "object") {
+    const o = value as Record<string, unknown>;
+    // Top-level required fields are left to each tool, which says more about them.
+    const missing = (path && Array.isArray(s.required) ? s.required as string[] : []).filter((k) => o[k] === undefined);
+    if (missing.length) {
+      const sent = Object.keys(o);
+      throw new Error(`${path} needs ${missing.join(", ")}.${sent.length ? ` You sent: ${sent.join(", ")}.` : ""}`);
+    }
+    for (const [k, sub] of Object.entries(s.properties ?? {})) {
+      if (o[k] !== undefined) checkShape(o[k], sub, path ? `${path}.${k}` : k);
+    }
+  } else if (got === "array" && s.items) {
+    (value as unknown[]).forEach((v, i) => checkShape(v, s.items, `${path}[${i}]`));
   }
 }
 

@@ -18,9 +18,9 @@ export const CLI_COMMANDS = ["check", "clean", "help", "--help", "-h", "version"
 
 const USAGE = `Sift ${SERVER_INFO.version}: deterministic checks for customer data.
 
-  sift check <file> --rules <rules.json> [options]
-  sift check --source '<json>' --rules <rules.json> [options]
-  sift clean <folder> [--older-than <days>] [--yes]
+  siftdata check <file> --rules <rules.json> [options]
+  siftdata check --source '<json>' --rules <rules.json> [options]
+  siftdata clean <folder> [--older-than <days>] [--yes]
 
 Options:
   --history <file>   Append this run to a JSON Lines file and say what moved since the last run
