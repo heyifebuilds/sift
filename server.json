@@ -1,0 +1,22 @@
+{
+  "$schema": "https://static.modelcontextprotocol.io/schemas/2025-12-11/server.schema.json",
+  "name": "io.github.heyifebuilds/sift",
+  "title": "Sift",
+  "description": "Exact counts, matches and fixes on customer data files. Rows stay local; every fix has an undo.",
+  "repository": {
+    "url": "https://github.com/heyifebuilds/sift",
+    "source": "github"
+  },
+  "websiteUrl": "https://siftdata.app",
+  "version": "0.8.2",
+  "packages": [
+    {
+      "registryType": "npm",
+      "identifier": "@heyife/siftdata",
+      "version": "0.8.2",
+      "transport": {
+        "type": "stdio"
+      }
+    }
+  ]
+}

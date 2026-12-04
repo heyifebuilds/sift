@@ -71,7 +71,8 @@ export const SUPPORTED_EXTENSIONS = Object.keys(KINDS);
 export function tableKind(path: string): TableKind {
   const kind = KINDS[extname(path).toLowerCase()];
   if (!kind) {
-    throw new Error(`Sift can't read ${extname(path) || "that"} files. It reads ${SUPPORTED_EXTENSIONS.join(", ")}.`);
+    const what = extname(path) ? `${extname(path)} files` : "a file with no extension";
+    throw new Error(`Sift can't read ${what}. It reads ${SUPPORTED_EXTENSIONS.join(", ")}.`);
   }
   return kind;
 }

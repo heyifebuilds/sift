@@ -1,4 +1,5 @@
-// Replays of real uploads (analytics, Sep to Nov 2026) turned up "safe" fixes
+// Replays of real usage (anonymous analytics, Sep to Nov 2026: counts only,
+// never file contents, so every file here is made up) turned up "safe" fixes
 // that changed data wrongly. Each case here is one of them.
 import { describe, expect, it } from "vitest";
 import { autoMap } from "./mapping";

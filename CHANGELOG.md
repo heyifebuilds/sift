@@ -7,10 +7,42 @@ separately in plain Python, so each version lists its test count.
 
 Sift is MIT licensed. See [LICENSE](LICENSE).
 
+## Reading this history
+
+Sift for agents was written and first published in one week, starting
+28 Nov 2026, so the early versions sit close together: 0.1.0 to 0.7.2 are
+two days of work. 0.1.0, 0.7.2 and 0.8.0 were tagged here and never
+published to npm; what they changed shipped in the next version. The tool
+list has stayed at fourteen since 0.8.0, and the releases since are fixes
+and wording. Every install line pins a version, so nothing changes for you
+until you change it.
+
+## 0.8.2, 4 Dec 2026
+
+Listing, wording and clearer errors. No count, match or fix gives a
+different answer.
+
+- The package carries `mcpName`, and the repository a `server.json`, so
+  Sift can be listed in the official MCP registry as
+  `io.github.heyifebuilds/sift`.
+- The npm README says what Sift can't do (choose the question) and that it
+  is new.
+- Tool descriptions name no sending tool, and the lift label example is
+  `T-001`.
+- The sample companies rules file calls its third stage Sleeping.
+- A wrongly shaped argument is refused before the tool runs, in plain
+  words (`duplicates needs fields. You sent: on.`), where it used to fail
+  inside the tool with a message about code.
+- A file with no extension gets its own message, and `siftdata --help`
+  names the command as `siftdata`.
+- Site: the page no longer logs a console error about `frame-ancestors`.
+  The response header still sends it.
+- 833 tests.
+
 ## 0.8.1, 1 Dec 2026
 
 Trust fixes from four rounds of end-to-end testing and replays of real
-uploads: no wrong numbers, no silent guesses, no false "ready".
+usage: no wrong numbers, no silent guesses, no false "ready".
 
 - Round 4 of end-to-end testing (agent side):
   - JSON numbers keep their exact text, so IDs above 2^53 no longer merge
@@ -33,7 +65,8 @@ uploads: no wrong numbers, no silent guesses, no false "ready".
   a file is never "ready" with no names; merging near-duplicate values is
   opt-in; company names are not title-cased as a safe fix; the row filter
   can't be applied empty or remove every row.
-- Browser cleaner, from replaying real visitors' uploads: "Approve safe
+- Browser cleaner, from replaying real usage on made-up files (the usage
+  analytics hold counts only, never file contents): "Approve safe
   fixes" no longer merges people on cut-off or invalid emails (the sample
   data lost 5 people), adds +1 to bare 11-digit numbers like Chinese mobiles,
   turns a State column's CA into Canada, title-cases notes, cities or

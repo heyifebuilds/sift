@@ -27,6 +27,10 @@ const CSP = [
   "frame-ancestors 'none'",
 ].join("; ");
 
+// frame-ancestors only works as a response header (vercel.json and
+// public/_headers send it); in a meta tag browsers ignore it and log an error.
+const META_CSP = CSP.split("; ").filter((d) => !d.startsWith("frame-ancestors")).join("; ");
+
 // Inject the CSP meta tag into the production build only (a strict CSP would
 // break Vite's dev-server HMR websocket).
 function cspPlugin(): Plugin {
@@ -36,7 +40,7 @@ function cspPlugin(): Plugin {
     transformIndexHtml(html) {
       return html.replace(
         "</head>",
-        `    <meta http-equiv="Content-Security-Policy" content="${CSP}" />\n  </head>`,
+        `    <meta http-equiv="Content-Security-Policy" content="${META_CSP}" />\n  </head>`,
       );
     },
   };
