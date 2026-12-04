@@ -162,6 +162,9 @@ export function sourceLabel(src: Source): string {
   return `${src.type}:${where}${src.table ? `#${src.table}` : " (query)"}`;
 }
 
+/** Scalar functions that reach outside the database. */
+const BLOCKED_FUNCTION = /^(getenv|current_setting|read_\w+|glob|\w+_scan|load_extension|sniff_csv|parquet_\w+|query|query_table)$/i;
+
 /** Is a quoted string used as a table, as in FROM 'file.csv' or FROM t, 'x'?
  * Takes the query with every literal already blanked to ''. */
 function literalInFrom(code: string): boolean {
@@ -288,11 +291,57 @@ class Session {
       }
     }
     const q = checkQuery(src.query!);
+    await this.checkQueryTree(q, alias);
     await this.run(`USE ${alias}`);
     try {
       return await this.materialise(`SELECT * FROM (${q}) AS q`, label, false);
     } finally {
       await this.run("USE memory");
+    }
+  }
+
+  /**
+   * The text check in checkQuery is a first pass; this is the real one. It
+   * reads DuckDB's own parse of the query, so quoting, comments and CTEs
+   * can't hide anything: no table functions, no file or environment
+   * functions, and every table is one in the attached database or a CTE the
+   * query defines. Anything DuckDB can't lay out (PIVOT, for one) is refused.
+   */
+  private async checkQueryTree(q: string, alias: string): Promise<void> {
+    const refuse = (why: string) => {
+      throw new Error(`A query may only read tables in the database it names (${why}). File, URL and environment readers are refused. Nothing was read.`);
+    };
+    const [[json]] = await this.run(`SELECT json_serialize_sql(${lit(q)})`);
+    let tree: { error?: boolean; statements?: unknown[] };
+    try { tree = JSON.parse(String(json)); } catch { return refuse("Sift could not read the query"); }
+    if (tree.error || !Array.isArray(tree.statements) || tree.statements.length !== 1) return refuse("only a plain SELECT can be checked");
+    const ctes = new Set<string>();
+    const tables: Array<{ table: string; schema: string; catalog: string }> = [];
+    const walk = (x: unknown): void => {
+      if (Array.isArray(x)) { x.forEach(walk); return; }
+      if (!x || typeof x !== "object") return;
+      const o = x as Record<string, unknown>;
+      if (o.type === "TABLE_FUNCTION") refuse("a table function");
+      if (o.class === "FUNCTION" && typeof o.function_name === "string" && BLOCKED_FUNCTION.test(o.function_name)) refuse(`${o.function_name}`);
+      if (o.type === "BASE_TABLE") tables.push({ table: String(o.table_name ?? ""), schema: String(o.schema_name ?? ""), catalog: String(o.catalog_name ?? "") });
+      const map = (o.cte_map as { map?: Array<{ key?: unknown }> } | undefined)?.map;
+      if (Array.isArray(map)) for (const m of map) if (typeof m.key === "string") ctes.add(m.key.toLowerCase());
+      Object.values(o).forEach(walk);
+    };
+    walk(tree.statements);
+    const known = new Set(
+      (await this.run(
+        `SELECT lower(table_name) FROM duckdb_tables() WHERE database_name = ${lit(alias)} UNION ALL SELECT lower(view_name) FROM duckdb_views() WHERE database_name = ${lit(alias)}`,
+      )).map((r) => String(r[0])),
+    );
+    for (const t of tables) {
+      if (t.catalog !== "" && t.catalog.toLowerCase() !== alias.toLowerCase()) refuse(`${t.catalog}.${t.table} is outside it`);
+      const name = t.table.toLowerCase();
+      if (t.schema === "" && ctes.has(name)) continue;
+      if (known.has(name)) continue;
+      // A live database's tables may not be listed; a name that could be a
+      // path never passes.
+      if (/[/\\.:~]/.test(t.table) || t.table === "") refuse(`${t.table} looks like a file`);
     }
   }
 

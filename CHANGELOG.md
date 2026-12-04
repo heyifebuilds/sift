@@ -44,8 +44,10 @@ Fixes from an outside audit. Some answers change: these were wrong before.
 - **A database query can only read tables.** File, URL and environment
   readers (`read_text`, `read_csv`, `glob`, `getenv`, `FROM 'path'`) are
   refused in a `query`, so a query can't get round a rule that keeps the
-  agent out of a folder.
-- 849 tests.
+  agent out of a folder. Sift checks DuckDB's own reading of the query, so
+  quoting, comments and CTEs can't hide one: only tables in the named
+  database, or ones the query defines, are read, and PIVOT is refused.
+- 850 tests.
 
 ## 0.8.2, 4 Dec 2026
 

@@ -89,9 +89,21 @@ describe("DuckDB sources are read-only", () => {
       "SELECT * FROM crm, '/tmp/x.csv'",
       "SELECT getenv('HOME') AS stage FROM crm",
       "SELECT * FROM glob('/*')",
+      "WITH x AS (FROM '/tmp/x.csv') SELECT * FROM x",
+      'SELECT * FROM "/tmp/creds.json"',
+      'SELECT content AS stage FROM "read_text"(\'/etc/hosts\')',
+      "SELECT * FROM crm, LATERAL (SELECT * FROM '/tmp/x.csv')",
+      "FROM crm UNION ALL FROM '/tmp/x.csv'",
+      'SELECT "getenv"(\'HOME\') AS stage FROM crm',
+      "SELECT name AS stage FROM duckdb_settings()",
+      "WITH x AS (SELECT stage FROM crm) PIVOT x ON stage USING count(*)",
     ]) {
       await expect(duckProfile({ type: "duckdb", path: dbFile, query }, rules), query).rejects.toThrow(/only read tables/);
     }
+  });
+  it("still allows CTEs, joins and unions over the database's own tables", async () => {
+    const r = await duckProfile({ type: "duckdb", path: dbFile, query: "WITH a AS (SELECT * FROM crm) SELECT * FROM a UNION ALL SELECT * FROM main.crm" }, rules);
+    expect(r.rows).toBeGreaterThan(0);
   });
   it("still allows text literals in a query", async () => {
     const r = await duckProfile({ type: "duckdb", path: dbFile, query: "SELECT *, '' AS note FROM crm WHERE stage <> 'read_text(x)'" }, rules);
