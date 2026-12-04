@@ -127,6 +127,14 @@ setting and command must be named, none that doesn't exist, and any tool
 count must be right. The version comes from `packages/siftdata/package.json`
 and is written in by `npm run npm:pack`.
 
+## Listed on Glama
+
+[![Sift MCP server](https://glama.ai/mcp/servers/heyifebuilds/sift/badges/score.svg)](https://glama.ai/mcp/servers/heyifebuilds/sift)
+
+Sift is in the [Glama MCP directory](https://glama.ai/mcp/servers/heyifebuilds/sift).
+There you can browse its tools and see its quality score before you
+install it.
+
 ## Updates and feedback
 
 - **Follow releases:** Watch, then Custom, then Releases, at the top of this
