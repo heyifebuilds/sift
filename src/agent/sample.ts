@@ -7,7 +7,7 @@ import { evaluate, makeContext, usesDates, validateCondition, type Condition, ty
 import type { Source } from "./duck";
 import { writeNew } from "./fix";
 import { normaliseKey } from "./match";
-import { PERSONAL } from "./profile";
+import { looksPersonal, PERSONAL } from "./profile";
 import { outputDir } from "./output";
 import { loadAny } from "./prepare";
 import { columnIndex, requireColumn } from "./read";
@@ -129,6 +129,9 @@ export async function sampleAndTrace(request: SampleRequest, rules: Rules = {}):
     labels.add(t.label);
     for (const f of t.fields ?? []) if (PERSONAL.test(f)) personal.push(`${t.label}.${f}`);
   });
+  // The group keys come back as the sampled IDs, so a personal key would send
+  // emails or phone numbers through the model.
+  request.groups.forEach((g) => { if (typeof g.key === "string" && PERSONAL.test(g.key)) personal.push(`${g.name} key ${g.key}`); });
   if (personal.length > 0 && !request.allowPersonalFields) {
     throw new Error(
       `${personal.join(", ")} look like personal data. A trace sends its values through the model, so Sift leaves them out. ` +
@@ -171,6 +174,9 @@ export async function sampleAndTrace(request: SampleRequest, rules: Rules = {}):
       .sort((a, b) => (a.r < b.r ? -1 : a.r > b.r ? 1 : a.k < b.k ? -1 : 1))
       .slice(0, g.size)
       .map((x) => x.k);
+    if (!request.allowPersonalFields && looksPersonal(ids)) {
+      throw new Error(`The ${g.name} key ${g.key} holds values that look like emails or phone numbers, and the sampled IDs would send them through the model. Sample by a record ID instead, or pass allowPersonalFields: true if the person has agreed.`);
+    }
     groups.push({ name: g.name, eligible: eligible.size, sampled: ids.length, ids });
   }
 

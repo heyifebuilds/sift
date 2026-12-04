@@ -347,7 +347,7 @@ describe("hold-out and lift through MCP", () => {
     };
     const bad = call("sift_lift", args);
     expect(bad.isError).toBe(true);
-    expect(bad.content[0].text).toMatch(/customers has signup, which Sift doesn't know\. It takes \{file, key, signupDate\?\}/);
+    expect(bad.content[0].text).toMatch(/customers has signup \(did you mean signupDate\?\), which Sift doesn't know\. It takes file, key, signupDate\./);
     const { orders: _, ...noOrders } = args;
     const missing = call("sift_lift", { ...noOrders, customers: { file: lift("lift_customers.csv"), key: "customer_id" } });
     expect(missing.isError).toBe(true);

@@ -4,6 +4,11 @@
 # so the npm page shows the commit each version was built from. The workflow
 # can only stage a version: it goes live when the maintainer approves it on
 # npmjs.com with 2FA, so a compromised workflow alone cannot publish.
+#
+# Two jobs. build installs dependencies and runs their code (install scripts,
+# tests, the bundler) with read-only access and no way to publish. publish
+# holds the publishing rights and runs none of that: it only takes the files
+# build made and stages them.
 name: Publish
 
 on:
@@ -11,21 +16,18 @@ on:
     tags: ["v*"]
 
 permissions:
-  contents: write # the GitHub release
-  discussions: write # the release's Announcements post
-  id-token: write # npm trusted publishing and provenance
+  contents: read
 
 jobs:
-  publish:
+  build:
     runs-on: ubuntu-latest
     steps:
       - uses: actions/checkout@d23441a48e516b6c34aea4fa41551a30e30af803 # v6.1.0
+        with:
+          persist-credentials: false
       - uses: actions/setup-node@249970729cb0ef3589644e2896645e5dc5ba9c38 # v6.5.0
         with:
           node-version: 24
-          registry-url: https://registry.npmjs.org
-      - name: npm 11.21.3, for trusted publishing and npm stage
-        run: npm install -g npm@11.21.3
       - run: npm ci
       - run: npm run typecheck
       - run: npm test
@@ -37,10 +39,36 @@ jobs:
           test "$v" = "$GITHUB_REF_NAME" || { echo "Tag $GITHUB_REF_NAME but the package says $v"; exit 1; }
           git diff --exit-code || { echo "npm:pack changed tracked files: run it and commit before tagging"; exit 1; }
           node scripts/release-notes.mjs "$GITHUB_REF_NAME" > release-notes.md
+      - uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
+        with:
+          name: release
+          if-no-files-found: error
+          path: |
+            packages/siftdata/
+            release-notes.md
+
+  publish:
+    needs: build
+    runs-on: ubuntu-latest
+    permissions:
+      contents: write # the GitHub release
+      discussions: write # the release's Announcements post
+      id-token: write # npm trusted publishing and provenance
+    steps:
+      - uses: actions/download-artifact@9000827ccba6bdab643e8b6fd33ac0654aef8333 # v8.0.2
+        with:
+          name: release
+      - uses: actions/setup-node@249970729cb0ef3589644e2896645e5dc5ba9c38 # v6.5.0
+        with:
+          node-version: 24
+          registry-url: https://registry.npmjs.org
+      - name: npm 11.21.3, for trusted publishing and npm stage
+        run: npm install -g npm@11.21.3
       - name: Stage on npm, for approval with 2FA
         working-directory: packages/siftdata
-        run: npm stage publish . --access public --provenance
+        run: npm stage publish . --access public --provenance --ignore-scripts
       - name: GitHub release
         env:
           GH_TOKEN: ${{ github.token }}
+          GH_REPO: ${{ github.repository }}
         run: gh release create "$GITHUB_REF_NAME" --title "$GITHUB_REF_NAME" --notes-file release-notes.md --verify-tag --discussion-category "Announcements"

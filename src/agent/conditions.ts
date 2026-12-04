@@ -279,7 +279,8 @@ export function nearMatchWarning(field: string, n: number, targets: Set<string>)
   return [`${field}: ${n} value(s) match ${shown} only when case or spaces are ignored, so they are not counted as equal. If they mean the same, compare with "in" listing each spelling, or tidy the column first.`];
 }
 
-/** Fields a number condition (gt, gte, lt, lte) reads. */
+/** Fields a number condition reads: gt, gte, lt, lte, and eq, neq, in or
+ * not_in compared with a number. */
 export function numberFields(c: Condition): string[] {
   const out = new Set<string>();
   const walk = (x: Condition) => {
@@ -288,6 +289,8 @@ export function numberFields(c: Condition): string[] {
     else if ("not" in x) walk(x.not);
     else if ("matched" in x || "days_between" in x) return;
     else if (x.op === "gt" || x.op === "gte" || x.op === "lt" || x.op === "lte") out.add(x.field);
+    else if ((x.op === "eq" || x.op === "neq" || x.op === "in" || x.op === "not_in") &&
+      (Array.isArray(x.value) ? x.value : [x.value]).some((v) => typeof v === "number")) out.add(x.field);
   };
   walk(c);
   return [...out];
@@ -349,19 +352,27 @@ export function makeContext(asOf: string | undefined): EvalContext {
   return { asOfDay: asOf ? isoToDay(asOf) : null, badDates: new Map() };
 }
 
+/** A cell equal to a number, read the way gt, gte and sum read it, so "£12"
+ * and "1,234.50" are numbers here too. Shared with the DuckDB engine. */
+export function numEq(v: string, x: number): boolean {
+  if (v.trim() === "") return false;
+  const n = cellNumber(v);
+  return n !== null && n === x;
+}
+
 function testValue(v: string, op: Op, value: unknown, field: string, ctx: EvalContext): boolean {
   switch (op) {
     case "blank": return isBlank(v);
     case "not_blank": return !isBlank(v);
     case "eq":
     case "neq": {
-      const same = typeof value === "number" ? v.trim() !== "" && Number(v) === value : v === String(value);
+      const same = typeof value === "number" ? numEq(v, value) : v === String(value);
       return op === "eq" ? same : !same;
     }
     case "in":
     case "not_in": {
       const hit = (value as Array<string | number>).some((x) =>
-        typeof x === "number" ? v.trim() !== "" && Number(v) === x : v === x);
+        typeof x === "number" ? numEq(v, x) : v === x);
       return op === "in" ? hit : !hit;
     }
     case "gt": case "gte": case "lt": case "lte": {

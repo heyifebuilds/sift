@@ -22,7 +22,8 @@ export type FixParams = Record<string, unknown>;
 
 /** Run one of the browser's cell fixes on a single value. */
 function libCell(type: FixType, value: string, params?: Record<string, unknown>): string {
-  const out = applyOps({ columns: ["v"], rows: [[value]] }, [{ id: "agent", type, columnIndex: 0, params }]);
+  // rawResult: the fix planner flags a value that would become a formula, with a reason.
+  const out = applyOps({ columns: ["v"], rows: [[value]] }, [{ id: "agent", type, columnIndex: 0, params: { ...params, rawResult: true } }]);
   return out.dataset.rows[0][0] ?? "";
 }
 

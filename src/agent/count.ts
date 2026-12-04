@@ -8,6 +8,7 @@ import { totalsNote, totalsRows } from "../lib/parse";
 import { ExactSum, mixedCurrencyWarning, pct, sumFigures, sumWarnings, type SumResult } from "./match";
 import { columnIndex, columnValues, readTable, readTableSync, requireColumn } from "./read";
 import type { Rules } from "./types";
+import { looksPersonal, PERSONAL, WITHHELD } from "./profile";
 
 // Slice 2: count. Duplicates on a chosen field (exactly, and after
 // normalising), missing key fields, and values not in an allowed list.
@@ -66,7 +67,19 @@ export type InvalidCount = {
   values: Array<{ value: string; count: number }>;
   /** True when more than 10 distinct bad values were seen. */
   truncated: boolean;
+  /** Set when the field is personal: the counts stand, the values are not shown. */
+  withheld?: string;
 };
+
+/** The bad values to show: none for a personal field (by name, or because
+ * the values look like emails or phones), so a tool that promises counts
+ * never hands back a person's details. Shared by both engines. */
+export function shownInvalid(field: string, sorted: Array<{ value: string; count: number }>): Pick<InvalidCount, "values" | "truncated" | "withheld"> {
+  if (PERSONAL.test(field) || looksPersonal(sorted.slice(0, 50).map((v) => v.value))) {
+    return { values: [], truncated: false, withheld: WITHHELD };
+  }
+  return { values: sorted.slice(0, MAX_INVALID_VALUES), truncated: sorted.length > MAX_INVALID_VALUES };
+}
 
 export type CountResult = {
   file: string;
@@ -173,8 +186,7 @@ export function countDataset(ds: Dataset, path: string, rules: Rules = {}, reque
       valid,
       invalid: sorted.reduce((n, v) => n + v.count, 0),
       blank,
-      values: sorted.slice(0, MAX_INVALID_VALUES),
-      truncated: sorted.length > MAX_INVALID_VALUES,
+      ...shownInvalid(field, sorted),
     };
   }
 
