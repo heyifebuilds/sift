@@ -1,0 +1,107 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="theme-color" content="#0b0b0c">
+<title>Clean a prospect list before it goes into your sending tool | Sift</title>
+<meta name="description" content="Before a list goes into Smartlead, Instantly or any sending tool: fix the emails, hold back anyone already contacted, Lost or unsubscribed, and check what's left. A worked example on 800 rows.">
+<link rel="canonical" href="https://siftdata.app/clean-prospect-list-before-sending-tool/">
+<meta name="robots" content="index, follow, max-snippet:-1, max-image-preview:large">
+<link rel="icon" href="/favicon.ico" sizes="any">
+<link rel="icon" type="image/svg+xml" href="/favicon.svg">
+<link rel="apple-touch-icon" sizes="180x180" href="/apple-touch-icon.png">
+<link rel="alternate" type="text/markdown" href="/docs.md" title="Sift docs for agents">
+<meta property="og:type" content="article">
+<meta property="og:site_name" content="Sift">
+<meta property="og:url" content="https://siftdata.app/clean-prospect-list-before-sending-tool/">
+<meta property="og:title" content="Clean a prospect list before it goes into your sending tool | Sift">
+<meta property="og:description" content="Before a list goes into Smartlead, Instantly or any sending tool: fix the emails, hold back anyone already contacted, Lost or unsubscribed, and check what's left. A worked example on 800 rows.">
+<meta property="og:image" content="https://siftdata.app/og-image.png">
+<meta name="twitter:card" content="summary_large_image">
+<link rel="preload" href="/fonts/archivo-latin-400-normal.woff2" as="font" type="font/woff2" crossorigin>
+<link rel="stylesheet" href="/site.css">
+<script type="application/ld+json">{"@context": "https://schema.org", "@graph": [{"@type": "Article", "headline": "Clean a prospect list before it goes into your sending tool", "description": "Before a list goes into Smartlead, Instantly or any sending tool: fix the emails, hold back anyone already contacted, Lost or unsubscribed, and check what's left. A worked example on 800 rows.", "url": "https://siftdata.app/clean-prospect-list-before-sending-tool/", "author": {"@type": "Person", "name": "Michael Ukaegbu", "url": "https://www.linkedin.com/in/michael-ukaegbu/", "sameAs": ["https://www.linkedin.com/in/michael-ukaegbu/", "https://x.com/heyife_", "https://github.com/heyifebuilds"]}, "about": {"@type": "SoftwareApplication", "name": "Sift", "url": "https://siftdata.app/", "codeRepository": "https://github.com/heyifebuilds/sift"}}, {"@type": "FAQPage", "mainEntity": [{"@type": "Question", "name": "What if I skip the email fix?", "acceptedAnswer": {"@type": "Answer", "text": "The hold-back still runs, and Sift warns that 96 emails could be fixed first. On the unfixed list it holds 148 rows and leaves 652 ready."}}, {"@type": "Question", "name": "Does Sift connect to my sending tool or CRM?", "acceptedAnswer": {"@type": "Answer", "text": "No. It reads the exports you give it and writes new files. You import the ready file yourself."}}, {"@type": "Question", "name": "Does Claude see the prospects?", "acceptedAnswer": {"@type": "Answer", "text": "No. Sift sends back counts, row IDs and file paths. The rows stay in the files on your machine."}}, {"@type": "Question", "name": "Can I hold rows back for my own reasons?", "acceptedAnswer": {"@type": "Answer", "text": "Yes. Each file you name gets a label, and a condition if it needs one, such as stage is Lost."}}]}]}</script>
+</head>
+<body>
+<header class="hdr wrap">
+<a class="logo" href="/" aria-label="Sift home"><svg class="sm" viewBox="80 80 300 140" role="img" aria-label="Sift" shape-rendering="crispEdges"><g class="sw" fill="#ecebe6"><rect x="100" y="120" width="60" height="20"/><rect x="80" y="140" width="20" height="20"/><rect x="100" y="160" width="40" height="20"/><rect x="140" y="180" width="20" height="20"/><rect x="80" y="200" width="60" height="20"/><rect x="180" y="120" width="20" height="100"/><rect x="260" y="80" width="40" height="20"/><rect x="240" y="100" width="20" height="20"/><rect x="220" y="120" width="80" height="20"/><rect x="240" y="140" width="20" height="80"/><rect x="340" y="100" width="20" height="20"/><rect x="320" y="120" width="60" height="20"/><rect x="340" y="140" width="20" height="60"/><rect x="340" y="200" width="40" height="20"/><g class="sd" fill="#ff7a45"><rect x="180" y="80" width="20" height="20"/></g></g></svg></a>
+<nav class="hdr-nav" aria-label="Main"><a class="navl" href="/docs/">Docs</a><a class="navl" href="/proof/">Proof</a><a class="navl" href="/guides/" aria-current="page">Guides</a><a class="navl" href="https://github.com/heyifebuilds/sift">GitHub ↗</a></nav>
+<a class="hdr-cta hdr-cta-agent" href="/docs/#install">Add to Claude</a>
+</header>
+<main class="wrap">
+<p class="mono" style="margin: 32px 0 0"><a href="/guides/#agents" style="color: inherit; text-decoration: none">Guides</a> · For agents</p>
+<h1 style="margin-top: 12px">Clean a prospect list before it goes into your sending tool</h1>
+<div class="byline mono"><span>Tools: sift_fix_dry_run, sift_fix_apply, sift_prepare_import, sift_check</span><span>Works with Claude Code</span></div>
+<p class="lead">Before a list goes into Smartlead, Instantly or any sending tool, Sift fixes the emails it can, holds back everyone you shouldn&#x27;t email, with a reason each, and checks what&#x27;s left. On the 800-row test list: 96 emails fixed, 149 rows held back, 651 ready to import.</p>
+
+<h2>The list</h2>
+<p>The test list is 800 invented prospects, with the mess a real export has: capitals, mailto: prefixes, repeats and blanks. Three more files say who not to email: an export of who is already in the sending tool, the CRM export and the comms export. All four are in <a href="https://github.com/heyifebuilds/sift/tree/main/test-data">test-data</a>, so you can run this yourself and check the numbers against the <a href="https://github.com/heyifebuilds/sift/blob/main/test-data/ANSWERS.md">answer key</a>.</p>
+
+<h2>Ask your agent</h2>
+<p class="quiet">With Sift connected (<a href="/docs/">setup takes three steps</a>), paste this, using full paths. For your own list, swap in your own files.</p>
+<div class="code-head"><button type="button" class="ghost small" data-copy="prompt">Copy prompt</button></div>
+<p class="quote" id="prompt">Use Sift with rules.contacts.json on test-data/outreach_prospects.csv. Dry run the email fix and apply it if it&#x27;s under the limit. Then prepare the fixed file for import, holding back anyone already in test-data/smartlead_existing.csv, Lost in test-data/crm_companies.csv, or unsubscribed in test-data/comms_contacts.csv. Write the ready and held files and check the ready file against the limits.</p>
+
+<h2>1. The email fix</h2>
+<div class="panel">
+<div class="row"><span class="k wide">Emails fixed</span><span class="v">96 (12.0% of rows, under the 20% limit)</span></div>
+<div class="row"><span class="k wide">Flagged, not changed</span><span class="v">21</span></div>
+<div class="row"><span class="k wide">Files written</span><span class="v">A fixed copy, a receipt and a changes file</span></div>
+</div>
+<p class="quiet" style="margin-top: 12px">Fixed means capitals, stray spaces, mailto:, a name around the address. Flagged means no @, no dot in the domain, a space inside the address, or a typo such as gmial.com. Sift never guesses those.</p>
+
+<h2>2. Rows held back</h2>
+<div class="panel">
+<div class="row"><span class="k wide">Already in the sending tool</span><span class="v">56</span></div>
+<div class="row"><span class="k wide">Lost in the CRM</span><span class="v">21</span></div>
+<div class="row"><span class="k wide">Unsubscribed</span><span class="v">16</span></div>
+<div class="row"><span class="k wide">Same email as an earlier row</span><span class="v">27</span></div>
+<div class="row"><span class="k wide">Email blank</span><span class="v">14</span></div>
+<div class="row"><span class="k wide">Email not usable</span><span class="v">21</span></div>
+<div class="row"><span class="k wide">Rows held</span><span class="v">149</span></div>
+<div class="row"><span class="k wide">Rows ready</span><span class="v">651</span></div>
+</div>
+<p class="quiet" style="margin-top: 12px">A row can have more than one reason, so the reasons add up to more than 149. Sift writes two files: ready to import, and held, with a sift_reason column. Every one of the 800 rows is in exactly one of them.</p>
+
+<h2>3. The check</h2>
+<div class="panel">
+<div class="row"><span class="k wide">Duplicates</span><span class="v">0%, limit 1%: pass</span></div>
+<div class="row"><span class="k wide">Blank email</span><span class="v">0%, limit 2%: pass</span></div>
+<div class="row"><span class="k wide">Blank first name</span><span class="v">1.69%, limit 5%: pass</span></div>
+<div class="row"><span class="k wide">Emails not in standard form</span><span class="v">0%, limit 5%: pass</span></div>
+<div class="row"><span class="k wide">Overall</span><span class="v">Pass</span></div>
+</div>
+<p class="quiet" style="margin-top: 12px">The original list failed the same check: 3.25% duplicates and 14.63% of emails not in standard form. The limits live in the <a href="/write-a-rules-file-for-your-crm/">rules file</a>, so they are yours to set.</p>
+
+<h2>What to do next</h2>
+<ul class="plain">
+<li>Import the ready file as it is.</li>
+<li>Read through the held file. The 21 unusable emails are worth a look: a typo can hide a real prospect.</li>
+<li>Keep the receipt. Undo rebuilds the original list byte for byte.</li>
+<li>If the import updates records in your CRM, <a href="/check-crm-import-landed/">check it landed</a> from a fresh export.</li>
+</ul>
+
+<h2>Questions</h2>
+<div class="panel">
+<div class="row"><span class="v"><strong>What if I skip the email fix?</strong><br>The hold-back still runs, and Sift warns that 96 emails could be fixed first. On the unfixed list it holds 148 rows and leaves 652 ready.</span></div>
+<div class="row"><span class="v"><strong>Does Sift connect to my sending tool or CRM?</strong><br>No. It reads the exports you give it and writes new files. You import the ready file yourself.</span></div>
+<div class="row"><span class="v"><strong>Does Claude see the prospects?</strong><br>No. Sift sends back counts, row IDs and file paths. The rows stay in the files on your machine.</span></div>
+<div class="row"><span class="v"><strong>Can I hold rows back for my own reasons?</strong><br>Yes. Each file you name gets a label, and a condition if it needs one, such as stage is Lost.</span></div>
+</div>
+
+<h2>More guides</h2>
+<div class="cards">
+<a class="card" href="/check-crm-import-landed/"><span class="mono">Guide <span class="arr" aria-hidden="true">→</span></span><span class="v">Did my CRM import actually land?</span></a>
+<a class="card" href="/stop-emailing-lost-and-unsubscribed-contacts/"><span class="mono">Guide <span class="arr" aria-hidden="true">→</span></span><span class="v">Check who you are emailing that you should not be</span></a>
+<a class="card" href="/write-a-rules-file-for-your-crm/"><span class="mono">Guide <span class="arr" aria-hidden="true">→</span></span><span class="v">Write a rules file for your CRM</span></a>
+</div>
+
+<footer class="foot">
+<a class="by" href="https://github.com/heyifebuilds" aria-label="By heyife on GitHub">by <svg class="hm" viewBox="80 80 520 180" role="img" aria-label="heyife" shape-rendering="crispEdges"><g class="lh" fill="#ecebe6"><rect x="80" y="80" width="20" height="20"/><rect x="80" y="100" width="20" height="20"/><rect x="80" y="120" width="60" height="20"/><rect x="80" y="140" width="20" height="20"/><rect x="140" y="140" width="20" height="20"/><rect x="80" y="160" width="20" height="20"/><rect x="140" y="160" width="20" height="20"/><rect x="80" y="180" width="20" height="20"/><rect x="140" y="180" width="20" height="20"/><rect x="80" y="200" width="20" height="20"/><rect x="140" y="200" width="20" height="20"/></g><g class="lo" fill="#ecebe6"><rect x="460" y="80" width="40" height="20"/><rect x="440" y="100" width="20" height="20"/><rect x="200" y="120" width="40" height="20"/><rect x="280" y="120" width="20" height="20"/><rect x="340" y="120" width="20" height="20"/><rect x="420" y="120" width="80" height="20"/><rect x="540" y="120" width="40" height="20"/><rect x="180" y="140" width="20" height="20"/><rect x="240" y="140" width="20" height="20"/><rect x="280" y="140" width="20" height="20"/><rect x="340" y="140" width="20" height="20"/><rect x="440" y="140" width="20" height="20"/><rect x="520" y="140" width="20" height="20"/><rect x="580" y="140" width="20" height="20"/><rect x="180" y="160" width="80" height="20"/><rect x="280" y="160" width="20" height="20"/><rect x="340" y="160" width="20" height="20"/><rect x="440" y="160" width="20" height="20"/><rect x="520" y="160" width="80" height="20"/><rect x="180" y="180" width="20" height="20"/><rect x="280" y="180" width="20" height="20"/><rect x="340" y="180" width="20" height="20"/><rect x="440" y="180" width="20" height="20"/><rect x="520" y="180" width="20" height="20"/><rect x="200" y="200" width="60" height="20"/><rect x="300" y="200" width="60" height="20"/><rect x="440" y="200" width="20" height="20"/><rect x="540" y="200" width="60" height="20"/><rect x="340" y="220" width="20" height="20"/><rect x="300" y="240" width="40" height="20"/></g><g class="li" fill="#ecebe6"><rect x="380" y="120" width="20" height="20"/><rect x="380" y="140" width="20" height="20"/><rect x="380" y="160" width="20" height="20"/><rect x="380" y="180" width="20" height="20"/><rect x="380" y="200" width="20" height="20"/><g class="ld" fill="#ff7a45"><rect x="380" y="80" width="20" height="20"/></g></g></svg></a>
+<span class="end"><span class="links"><a href="/llms.txt">llms.txt</a><a href="/privacy/">Privacy</a><a href="/terms/">Terms</a></span><span class="social"><a href="https://www.linkedin.com/in/michael-ukaegbu/" aria-label="LinkedIn" rel="me"><svg viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path d="M20.45 20.45h-3.55v-5.57c0-1.33-.03-3.04-1.85-3.04-1.85 0-2.14 1.45-2.14 2.94v5.67H9.35V9h3.41v1.56h.05c.48-.9 1.64-1.83 3.37-1.83 3.6 0 4.27 2.37 4.27 4.46v6.26ZM5.34 7.43a2.06 2.06 0 1 1 0-4.13 2.06 2.06 0 0 1 0 4.13ZM7.12 20.45H3.56V9h3.56v11.45ZM22.22 0H1.77C.79 0 0 .77 0 1.73v20.54C0 23.23.79 24 1.77 24h20.45c.98 0 1.78-.77 1.78-1.73V1.73C24 .77 23.2 0 22.22 0Z"/></svg></a><a href="https://x.com/heyife_" aria-label="X" rel="me"><svg viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path d="M18.9 1.15h3.68l-8.04 9.19L24 22.85h-7.41l-5.8-7.59-6.64 7.59H.47l8.6-9.83L0 1.15h7.59l5.24 6.93ZM17.61 20.64h2.04L6.49 3.24H4.3Z"/></svg></a><a href="https://github.com/heyifebuilds/sift" aria-label="GitHub"><svg viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path d="M12 .3a12 12 0 0 0-3.8 23.38c.6.12.82-.26.82-.57v-2.04c-3.34.72-4.04-1.61-4.04-1.61-.55-1.39-1.33-1.76-1.33-1.76-1.09-.74.08-.73.08-.73 1.2.08 1.84 1.24 1.84 1.24 1.07 1.83 2.81 1.3 3.5 1 .1-.78.42-1.31.76-1.61-2.67-.3-5.47-1.33-5.47-5.93 0-1.31.47-2.38 1.24-3.22-.14-.3-.54-1.52.1-3.18 0 0 1.01-.32 3.3 1.23a11.5 11.5 0 0 1 6 0c2.28-1.55 3.29-1.23 3.29-1.23.64 1.66.24 2.88.12 3.18a4.65 4.65 0 0 1 1.23 3.22c0 4.61-2.8 5.63-5.48 5.92.43.37.81 1.1.81 2.22v3.29c0 .32.21.69.82.57A12 12 0 0 0 12 .3Z"/></svg></a></span></span>
+</footer>
+</main>
+<script src="/site.js" defer></script>
+</body>
+</html>

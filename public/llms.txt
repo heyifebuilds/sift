@@ -90,6 +90,7 @@ For people who would rather approve each change themselves. Runs entirely in the
 - Dry run, receipt and undo: how Sift changes a file safely: https://siftdata.app/how-sift-changes-a-file-safely/
 - Did my email campaign actually work? Measure it with a hold-out group: https://siftdata.app/measure-email-campaign-with-holdout-group/
 - Monthly business health from an orders export: https://siftdata.app/monthly-business-health-from-orders-export/
+- Clean a prospect list before it goes into your sending tool (worked example: 96 emails fixed, 149 held back, 651 ready): https://siftdata.app/clean-prospect-list-before-sending-tool/
 - Did my CRM import actually land? Check it against a fresh export: https://siftdata.app/check-crm-import-landed/
 - Check a CSV every night automatically (n8n, cron or GitHub Actions): https://siftdata.app/check-a-csv-every-night/
 - Pick a fair random sample of customers to spot-check: https://siftdata.app/random-sample-of-customers-to-spot-check/
