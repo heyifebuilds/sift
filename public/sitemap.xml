@@ -382,6 +382,11 @@
     <priority>0.8</priority>
   </url>
   <url>
+    <loc>https://siftdata.app/clean-prospect-list-before-sending-tool/</loc>
+    <changefreq>monthly</changefreq>
+    <priority>0.8</priority>
+  </url>
+  <url>
     <loc>https://siftdata.app/check-crm-import-landed/</loc>
     <changefreq>monthly</changefreq>
     <priority>0.8</priority>
