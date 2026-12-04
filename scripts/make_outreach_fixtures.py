@@ -21,7 +21,7 @@ bishop carr doyle french gill haynes irwin jarvis kemp lowe marsh nash owens pik
 sutton tate vaughan webb yates ashby bray coles dunn ellis frost""".split()
 WORDS = """north south east west bridge mill stone river oak ash elm harbour castle vale moor
 park field brook lane cross""".split()
-KINDS = """freight logistics haulage foods packaging print fixings plastics joinery coatings
+KINDS = """biotech cosmetics apparel foods packaging print candles plastics hosiery textiles
 supplies engineering""".split()
 
 companies = []

@@ -267,8 +267,7 @@ from 26 to 27.
 
 ## Sample and trace customers across files
 
-The audit traces 20 new and 10 won customers through every tool (SEE-3,
-ACT-3, KNOW-5). Worked out by `answer_key_sample.py` in plain Python, not with
+An audit traces 20 new and 10 won customers through every tool. Worked out by `answer_key_sample.py` in plain Python, not with
 Sift's code. "Today" is 2026-11-01, the seed is `audit-2026-11`.
 
 A sample is repeatable: each eligible customer ID is ranked by the SHA-256 of
@@ -354,7 +353,7 @@ run, the share-of-rows limit, the receipt and a byte-for-byte undo.
 | --- | --- | --- | --- | --- |
 | trim on product | 4 | 0 | 7 | 1 |
 | case upper on supplier_status | 11 | 0 | 1 | 0 |
-| map_values on category, HW and hardware dept to Hardware, Gardening Stuff to Garden | 4 | 4 (not in the table) | 4 | 0 |
+| map_values on category, CW and cookware dept to Cookware, Gardening Stuff to Garden | 4 | 4 (not in the table) | 4 | 0 |
 | number on price, add +10% | 8 | 3 | 0 | 1 |
 | number on price, round to 1 decimal place | 7 | 3 | 1 | 1 |
 
@@ -614,7 +613,7 @@ through, the usual 0.2 stops it.
 | bookings_export blank_to unknown on channel: share changed | 30%, stopped at 0.2, applied with maxShareChanged 0.3 |
 | bookings_export set_if review where pending and nights 4 or more: share changed | 20%, within a 0.2 limit (stops only when over) |
 | bookings_export set_if phone where channel blank and status pending | 2 (BK-1006, BK-1008) |
-| price_list map_values with Decorating and Electrical mapped to themselves | 4 change, 0 flagged, 8 already fine |
+| price_list map_values with Tableware and Appliances mapped to themselves | 4 change, 0 flagged, 8 already fine |
 | price_list map_values (3-entry table): share changed | 33.3%, within a 0.4 limit |
 
 ### Other formats
