@@ -565,10 +565,10 @@ numbers into formulas.
 
 ## Fixes in this version
 
-UK phone numbers to `+44` then 10 digits, emails to lowercase with no
-spaces, status from your status rules, and blank customer IDs filled from a
-match. More fixes will follow the same pattern: a dry run, a receipt, an
-exact undo.
+The named fixes are phone, email, postcode, company_name, mark_duplicates,
+status and fill_id. The fixes for any column are trim, case, map_values,
+number, date_format, strip_currency, set_if and blank_to. Each is described
+above, and all follow the same pattern: a dry run, a receipt, an exact undo.
 
 ## Updates and feedback
 
