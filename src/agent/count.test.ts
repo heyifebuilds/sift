@@ -48,10 +48,10 @@ describe("count: missing key fields", () => {
 });
 
 describe("count: invalid values against an allowed list", () => {
-  it("9 stage values not in New, Active, Slipping or Lost", () => {
+  it("9 stage values not in New, Active, Sleeping or Lost", () => {
     const c = countFile(CRM, rules);
     const stage = c.invalid.stage;
-    expect(stage.allowed).toEqual(["New", "Active", "Slipping", "Lost"]);
+    expect(stage.allowed).toEqual(["New", "Active", "Sleeping", "Lost"]);
     expect(stage.invalid).toBe(9);
     // Blanks are counted under missing, not here, so the two never double up.
     expect(stage.blank).toBe(9);

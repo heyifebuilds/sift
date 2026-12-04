@@ -21,7 +21,7 @@
 <meta name="twitter:card" content="summary_large_image">
 <link rel="preload" href="/fonts/archivo-latin-400-normal.woff2" as="font" type="font/woff2" crossorigin>
 <link rel="stylesheet" href="/site.css">
-<script type="application/ld+json">{"@context": "https://schema.org", "@graph": [{"@type": "Article", "headline": "Find and replace many values at once with a lookup table", "description": "Replace many values in a CSV column in one pass with a lookup table and Sift. Exact matches only; anything not in the table is flagged, not guessed.", "url": "https://siftdata.app/find-and-replace-with-a-lookup-table/", "author": {"@type": "Person", "name": "Michael Ukaegbu", "url": "https://www.linkedin.com/in/michael-ukaegbu/", "sameAs": ["https://www.linkedin.com/in/michael-ukaegbu/", "https://x.com/heyife_", "https://github.com/heyifebuilds"]}, "about": {"@type": "SoftwareApplication", "name": "Sift", "url": "https://siftdata.app/", "codeRepository": "https://github.com/heyifebuilds/sift"}}, {"@type": "FAQPage", "mainEntity": [{"@type": "Question", "name": "Is the match case sensitive?", "acceptedAnswer": {"@type": "Answer", "text": "Yes. HW and hw are different values. List each spelling you want replaced."}}, {"@type": "Question", "name": "Why flag values that aren't in the table?", "acceptedAnswer": {"@type": "Answer", "text": "So you see every value the table doesn't cover. Sift leaves them as they were rather than guess."}}, {"@type": "Question", "name": "Does it work on an Excel file?", "acceptedAnswer": {"@type": "Answer", "text": "Fixes work on CSV, which is what makes the undo exact. Save the sheet as CSV first, then point your agent at the CSV."}}]}]}</script>
+<script type="application/ld+json">{"@context": "https://schema.org", "@graph": [{"@type": "Article", "headline": "Find and replace many values at once with a lookup table", "description": "Replace many values in a CSV column in one pass with a lookup table and Sift. Exact matches only; anything not in the table is flagged, not guessed.", "url": "https://siftdata.app/find-and-replace-with-a-lookup-table/", "author": {"@type": "Person", "name": "Michael Ukaegbu", "url": "https://www.linkedin.com/in/michael-ukaegbu/", "sameAs": ["https://www.linkedin.com/in/michael-ukaegbu/", "https://x.com/heyife_", "https://github.com/heyifebuilds"]}, "about": {"@type": "SoftwareApplication", "name": "Sift", "url": "https://siftdata.app/", "codeRepository": "https://github.com/heyifebuilds/sift"}}, {"@type": "FAQPage", "mainEntity": [{"@type": "Question", "name": "Is the match case sensitive?", "acceptedAnswer": {"@type": "Answer", "text": "Yes. CW and hw are different values. List each spelling you want replaced."}}, {"@type": "Question", "name": "Why flag values that aren't in the table?", "acceptedAnswer": {"@type": "Answer", "text": "So you see every value the table doesn't cover. Sift leaves them as they were rather than guess."}}, {"@type": "Question", "name": "Does it work on an Excel file?", "acceptedAnswer": {"@type": "Answer", "text": "Fixes work on CSV, which is what makes the undo exact. Save the sheet as CSV first, then point your agent at the CSV."}}]}]}</script>
 </head>
 <body>
 <header class="hdr wrap">
@@ -38,29 +38,29 @@
 <h2>Ask your agent</h2>
 <p class="quiet">With Sift connected (<a href="/docs/">setup takes three steps</a>), paste this and swap in your own paths.</p>
 <div class="code-head"><button type="button" class="ghost small" data-copy="prompt">Copy prompt</button></div>
-<p class="quote" id="prompt">Use Sift with /path/to/rules.prices.json on /path/to/price_list.csv. Dry run map_values on the category column with this table: HW to Hardware, hardware dept to Hardware, Gardening Stuff to Garden. Tell me what would change and what was flagged, then apply it if I say yes.</p>
+<p class="quote" id="prompt">Use Sift with /path/to/rules.prices.json on /path/to/price_list.csv. Dry run map_values on the category column with this table: CW to Cookware, cookware dept to Cookware, Gardening Stuff to Garden. Tell me what would change and what was flagged, then apply it if I say yes.</p>
 <p class="quiet">A third of the rows change, so the rules file's share-of-rows limit has to allow it. This one allows up to 40%: <code style="overflow-wrap: anywhere">{"guardrails": {"stop_if_share_of_rows_changed_over": 0.4}}</code>. With the usual 0.2, Sift stops before writing anything.</p>
 
 <h2>What Sift sends back</h2>
 <div class="panel">
-<div class="row"><span class="k wide">Values that would change</span><span class="v">4 of 12 (33.3%): HW to Hardware on 2 rows, hardware dept to Hardware on 1, Gardening Stuff to Garden on 1</span></div>
-<div class="row"><span class="k wide">Already a value the table writes</span><span class="v">4 (Hardware and Garden)</span></div>
-<div class="row"><span class="k wide">Flagged, not in the table</span><span class="v">4 (Decorating and Electrical), left as they were</span></div>
+<div class="row"><span class="k wide">Values that would change</span><span class="v">4 of 12 (33.3%): CW to Cookware on 2 rows, cookware dept to Cookware on 1, Gardening Stuff to Garden on 1</span></div>
+<div class="row"><span class="k wide">Already a value the table writes</span><span class="v">4 (Cookware and Garden)</span></div>
+<div class="row"><span class="k wide">Flagged, not in the table</span><span class="v">4 (Tableware and Appliances), left as they were</span></div>
 <div class="row"><span class="k wide">After apply</span><span class="v">A new file, a receipt and a changes-only file. The original is not touched.</span></div>
 <div class="row"><span class="k wide">After undo</span><span class="v">The original rebuilt, matching byte for byte</span></div>
 </div>
-<p class="quiet" style="margin-top: 12px">Matching is exact. hw, HW with a space after it, or H.W. would not match HW. There are no near matches and no case folding, so nothing is replaced by accident.</p>
+<p class="quiet" style="margin-top: 12px">Matching is exact. hw, CW with a space after it, or H.W. would not match CW. There are no near matches and no case folding, so nothing is replaced by accident.</p>
 
 <h2>What to do next</h2>
 <ul class="plain">
-<li>Add the good values to the table as themselves (Decorating to Decorating, Electrical to Electrical). The same run then flags 0 and counts 8 as already fine.</li>
+<li>Add the good values to the table as themselves (Tableware to Tableware, Appliances to Appliances). The same run then flags 0 and counts 8 as already fine.</li>
 <li>Keep the table for next time in the rules file's <code>value_maps</code>, and ask for it by name with <code>mapName</code>.</li>
 <li>If values carry stray spaces, run the trim fix first so they match the table.</li>
 </ul>
 
 <h2>Questions</h2>
 <div class="panel">
-<div class="row"><span class="v"><strong>Is the match case sensitive?</strong><br>Yes. HW and hw are different values. List each spelling you want replaced.</span></div>
+<div class="row"><span class="v"><strong>Is the match case sensitive?</strong><br>Yes. CW and hw are different values. List each spelling you want replaced.</span></div>
 <div class="row"><span class="v"><strong>Why flag values that aren't in the table?</strong><br>So you see every value the table doesn't cover. Sift leaves them as they were rather than guess.</span></div>
 <div class="row"><span class="v"><strong>Does it work on an Excel file?</strong><br>Fixes work on CSV, which is what makes the undo exact. Save the sheet as CSV first, then point your agent at the CSV.</span></div>
 </div>

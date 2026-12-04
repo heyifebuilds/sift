@@ -4,7 +4,7 @@
   "row_id_field": "record_id",
   "customer_id_field": "customer_id",
   "key_fields": ["customer_id", "owner", "stage", "email"],
-  "allowed_stages": ["New", "Active", "Slipping", "Lost"],
+  "allowed_stages": ["New", "Active", "Sleeping", "Lost"],
   "duplicates": {
     "match_on": ["email"],
     "normalise": ["trim", "lowercase"],

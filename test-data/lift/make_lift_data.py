@@ -57,7 +57,7 @@ def main():
             place(cid, START, END, rng.randint(1, 3))
         if not h:
             for _ in range(rng.randint(1, 3)):
-                sends.append([cid, rng.choice(["Reorder nudge", "Win-back", "Newsletter"]), day_between(rng, START, END).isoformat()])
+                sends.append([cid, rng.choice(["Reorder alert", "Win-back", "Newsletter"]), day_between(rng, START, END).isoformat()])
         elif leaks < 7:
             sends.append([cid, "Newsletter", day_between(rng, START, END).isoformat()])
             leaks += 1

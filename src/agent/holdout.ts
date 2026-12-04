@@ -160,7 +160,7 @@ export type LiftRequest = {
   start: string;
   end: string;
   outcome: Outcome;
-  /** A name for the hold-out, such as the register's H-001. Kept in the history. */
+  /** A name for the hold-out, such as the register's T-001. Kept in the history. */
   label?: string;
   /** A JSON Lines file each read is added to, once. */
   history?: string;

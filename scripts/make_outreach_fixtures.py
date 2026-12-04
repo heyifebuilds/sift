@@ -21,7 +21,7 @@ bishop carr doyle french gill haynes irwin jarvis kemp lowe marsh nash owens pik
 sutton tate vaughan webb yates ashby bray coles dunn ellis frost""".split()
 WORDS = """north south east west bridge mill stone river oak ash elm harbour castle vale moor
 park field brook lane cross""".split()
-KINDS = """freight logistics haulage foods packaging print fixings plastics joinery coatings
+KINDS = """biotech cosmetics apparel foods packaging print candles plastics hosiery textiles
 supplies engineering""".split()
 
 companies = []
@@ -153,8 +153,8 @@ for f, l in rng.sample(others, 345):
     tool.append({"email": e, "campaign": rng.choice(["Q3 new business", "Autumn follow-up"]),
                  "lead_status": rng.choice(["Contacted", "Replied", "Bounced", "Not contacted"])})
 rng.shuffle(tool)
-with open(HERE / "smartlead_existing.csv", "w", newline="", encoding="utf-8") as fh:
+with open(HERE / "sending_tool_existing.csv", "w", newline="", encoding="utf-8") as fh:
     w = csv.DictWriter(fh, fieldnames=["email", "campaign", "lead_status"], lineterminator="\n")
     w.writeheader()
     w.writerows(tool)
-print("wrote outreach_prospects.csv (800 rows) and smartlead_existing.csv", len(tool), "rows")
+print("wrote outreach_prospects.csv (800 rows) and sending_tool_existing.csv", len(tool), "rows")
