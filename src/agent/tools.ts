@@ -362,7 +362,7 @@ export const TOOLS: ToolDef[] = [
     title: "Sift: hold rows back before an import",
     description:
       "Before importing a list into a sending tool or CRM, find the rows that should not go in: blank key, a key Sift would flag (an email that is not usable), the same key as an earlier row, and rows already in other files or tables. " +
-      "Pass each thing to check against with a label, which becomes the reason: the sending tool's export (\"already in Smartlead\"), the CRM with a where condition such as {\"field\":\"right.stage\",\"op\":\"eq\",\"value\":\"Lost\"}, an unsubscribe list. In where, right.<column> is that file and left.<column> is the list; the grammar is sift_match's. " +
+      "Pass each thing to check against with a label, which becomes the reason: the sending tool's export (\"already in the sending tool\"), the CRM with a where condition such as {\"field\":\"right.stage\",\"op\":\"eq\",\"value\":\"Lost\"}, an unsubscribe list. In where, right.<column> is that file and left.<column> is the list; the grammar is sift_match's. " +
       "Keys are compared trimmed and lowercased by default. Returns rows per reason, ready and held counts, and held row IDs (never values). " +
       "With write true (CSV lists only), writes two new files next to the list: ready (rows to import, each exactly as it was) and held (the rest, with a sift_reason column). Together they hold every row once; the list itself is never changed. " +
       "Run the email fix first when it warns that keys can be fixed, then prepare the fixed file. " +
@@ -381,7 +381,7 @@ export const TOOLS: ToolDef[] = [
           items: {
             type: "object",
             properties: {
-              label: { type: "string", description: "The reason shown for rows this holds back, e.g. already in Smartlead." },
+              label: { type: "string", description: "The reason shown for rows this holds back, e.g. already in the sending tool." },
               file: fileProp("the file"),
               source: sourceProp,
               key: { type: "string", description: "The matching column in this file." },
@@ -780,7 +780,7 @@ export const TOOLS: ToolDef[] = [
         start: { type: "string", description: "The day the hold-out started, or the window's first day. YYYY-MM-DD." },
         end: { type: "string", description: "The day after the window's last day. YYYY-MM-DD." },
         outcome: { type: "string", enum: ["ordered", "revenue", "orders"] },
-        label: { type: "string", description: "Optional. The hold-out's name, such as the register's H-001. Kept in the history." },
+        label: { type: "string", description: "Optional. The hold-out's name, such as the register's T-001. Kept in the history." },
         history: { type: "string", description: "Optional. A JSON Lines file to add this read to. Use an absolute path." },
       },
       required: ["holdout", "customers", "orders", "start", "end", "outcome"],

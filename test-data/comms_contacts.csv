@@ -1,976 +1,976 @@
 contact_email,customer_id,subscribed,journey,last_sent_date
-info@orwellelectricalgroup.example,CUS-00015,yes,Win-back,2026-08-17
-info@morlandbuilderssons.example,CUS-00603,yes,Onboarding,2026-07-16
-info@harlowplasteringservices.example,CUS-00159,yes,Onboarding,2026-09-06
+info@orwellchocolatesgroup.example,CUS-00015,yes,Win-back,2026-08-17
+info@morlandbakeriessons.example,CUS-00603,yes,Onboarding,2026-07-16
+info@harlownewsagentsservices.example,CUS-00159,yes,Onboarding,2026-09-06
 hello@unknown065.example,CUS-80065,yes,Onboarding,2026-06-06
-info@thorneelectricalgroup.example,CUS-00982,yes,Onboarding,2026-06-26
-info@newbyelectricalsons.example,CUS-01119,yes,Newsletter,2026-08-14
-info@harlowelectricalservices.example,CUS-00154,yes,Onboarding,2026-06-16
-info@selbyelectricalgroup.example,CUS-00226,yes,Win-back,2026-10-22
-info@morlandscaffoldingservices.example,CUS-01069,yes,Win-back,2026-07-28
-info@thorneflooringltd.example,CUS-00877,yes,Win-back,2026-09-27
-info@abbottglazinggroup.example,CUS-00635,yes,Reorder nudge,2026-08-26
-info@calderplasteringsons.example,CUS-00709,yes,Win-back,2026-07-21
-info@penroseplumbingservices.example,CUS-00944,yes,Onboarding,2026-07-17
-info@varleyglazingsons.example,CUS-00452,yes,Newsletter,2026-10-31
-info@elstonelectricalservices.example,CUS-00510,yes,Onboarding,2026-10-16
-info@ingramelectricalgroup.example,CUS-00571,yes,Onboarding,2026-08-19
-info@iversbuilderssons.example,CUS-00755,yes,Win-back,2026-07-17
-info@calderplasteringgroup.example,CUS-00584,yes,Newsletter,2026-10-29
-info@fenwickroofingservices.example,CUS-00416,yes,Onboarding,2026-08-26
-info@varleyflooringservices.example,CUS-00265,yes,Newsletter,2026-07-29
-info@quintonbuildersgroup.example,CUS-00389,yes,Win-back,2026-07-17
-info@ingramflooringsons.example,CUS-00500,yes,Reorder nudge,2026-08-09
-info@penrosebuildersltd.example,CUS-00542,yes,Newsletter,2025-10-13
-info@morlandelectricalltd.example,CUS-00090,yes,Win-back,2026-10-17
-info@corbettbuilderssons.example,CUS-00012,yes,Reorder nudge,2026-08-14
-info@kirkbyplumbingsons.example,CUS-00482,yes,Reorder nudge,2026-10-21
-info@uptonglazingservices.example,CUS-00560,yes,Win-back,2026-08-07
-info@uptonjoineryltd.example,CUS-00046,yes,Win-back,2025-11-10
-info@oakhamjoinerygroup.example,CUS-00374,yes,Win-back,2026-04-13
-info@eastwoodscaffoldingltd.example,CUS-00749,yes,Reorder nudge,2026-07-28
-hello@unknown035.example,CUS-80035,yes,Reorder nudge,2026-06-06
-info@hadleyflooringgroup.example,CUS-01048,yes,Reorder nudge,2026-06-23
-info@dunmoreplumbingservices.example,CUS-00053,yes,Reorder nudge,2026-09-10
-info@kirkbyroofingltd.example,CUS-00455,yes,Reorder nudge,2026-10-14
-info@varleybuilderssons.example,CUS-01039,yes,Onboarding,2026-07-11
-info@abbottroofingsons.example,CUS-00798,yes,Onboarding,2026-06-13
-info@corbettplumbingsons.example,CUS-00858,yes,Reorder nudge,2026-09-06
+info@thornechocolatesgroup.example,CUS-00982,yes,Onboarding,2026-06-26
+info@newbychocolatessons.example,CUS-01119,yes,Newsletter,2026-08-14
+info@harlowchocolatesservices.example,CUS-00154,yes,Onboarding,2026-06-16
+info@selbychocolatesgroup.example,CUS-00226,yes,Win-back,2026-10-22
+info@morlandrestaurantsservices.example,CUS-01069,yes,Win-back,2026-07-28
+info@thornefloristsltd.example,CUS-00877,yes,Win-back,2026-09-27
+info@abbottframinggroup.example,CUS-00635,yes,Reorder alert,2026-08-26
+info@caldernewsagentssons.example,CUS-00709,yes,Win-back,2026-07-21
+info@penrosepharmacyservices.example,CUS-00944,yes,Onboarding,2026-07-17
+info@varleyframingsons.example,CUS-00452,yes,Newsletter,2026-10-31
+info@elstonchocolatesservices.example,CUS-00510,yes,Onboarding,2026-10-16
+info@ingramchocolatesgroup.example,CUS-00571,yes,Onboarding,2026-08-19
+info@iversbakeriessons.example,CUS-00755,yes,Win-back,2026-07-17
+info@caldernewsagentsgroup.example,CUS-00584,yes,Newsletter,2026-10-29
+info@fenwickpotteryservices.example,CUS-00416,yes,Onboarding,2026-08-26
+info@varleyfloristsservices.example,CUS-00265,yes,Newsletter,2026-07-29
+info@quintonbakeriesgroup.example,CUS-00389,yes,Win-back,2026-07-17
+info@ingramfloristssons.example,CUS-00500,yes,Reorder alert,2026-08-09
+info@penrosebakeriesltd.example,CUS-00542,yes,Newsletter,2025-10-13
+info@morlandchocolatesltd.example,CUS-00090,yes,Win-back,2026-10-17
+info@corbettbakeriessons.example,CUS-00012,yes,Reorder alert,2026-08-14
+info@kirkbypharmacysons.example,CUS-00482,yes,Reorder alert,2026-10-21
+info@uptonframingservices.example,CUS-00560,yes,Win-back,2026-08-07
+info@uptonhosieryltd.example,CUS-00046,yes,Win-back,2025-11-10
+info@oakhamhosierygroup.example,CUS-00374,yes,Win-back,2026-04-13
+info@eastwoodrestaurantsltd.example,CUS-00749,yes,Reorder alert,2026-07-28
+hello@unknown035.example,CUS-80035,yes,Reorder alert,2026-06-06
+info@hadleyfloristsgroup.example,CUS-01048,yes,Reorder alert,2026-06-23
+info@dunmorepharmacyservices.example,CUS-00053,yes,Reorder alert,2026-09-10
+info@kirkbypotteryltd.example,CUS-00455,yes,Reorder alert,2026-10-14
+info@varleybakeriessons.example,CUS-01039,yes,Onboarding,2026-07-11
+info@abbottpotterysons.example,CUS-00798,yes,Onboarding,2026-06-13
+info@corbettpharmacysons.example,CUS-00858,yes,Reorder alert,2026-09-06
 hello@unknown024.example,CUS-80024,yes,Newsletter,2026-09-11
-info@uptonplasteringgroup.example,CUS-00034,yes,Onboarding,2026-09-21
-info@orwellplumbingservices.example,CUS-00454,no,Reorder nudge,2026-08-15
-info@radleyelectricalservices.example,CUS-00280,yes,Onboarding,2026-09-18
-info@morlandbuildersgroup.example,CUS-00541,no,Reorder nudge,2025-08-07
-info@marlowgroundworksgroup.example,CUS-00694,yes,Win-back,2026-09-18
-info@farrowbuildersgroup.example,CUS-00383,yes,Reorder nudge,2026-07-22
-info@radleyroofingservices.example,CUS-00359,yes,Onboarding,2026-09-27
-info@penrosegroundworksltd.example,CUS-00882,yes,Reorder nudge,2026-09-13
-info@grangerroofingsons.example,CUS-00736,yes,Reorder nudge,2026-10-23
-info@uptonelectricalltd.example,CUS-00009,yes,Newsletter,2026-06-12
-info@quintongroundworksservices.example,CUS-00320,yes,Onboarding,2026-10-07
-info@keswickglazingsons.example,CUS-00125,yes,Reorder nudge,2025-05-08
+info@uptonnewsagentsgroup.example,CUS-00034,yes,Onboarding,2026-09-21
+info@orwellpharmacyservices.example,CUS-00454,no,Reorder alert,2026-08-15
+info@radleychocolatesservices.example,CUS-00280,yes,Onboarding,2026-09-18
+info@morlandbakeriesgroup.example,CUS-00541,no,Reorder alert,2025-08-07
+info@marlowgreengrocergroup.example,CUS-00694,yes,Win-back,2026-09-18
+info@farrowbakeriesgroup.example,CUS-00383,yes,Reorder alert,2026-07-22
+info@radleypotteryservices.example,CUS-00359,yes,Onboarding,2026-09-27
+info@penrosegreengrocerltd.example,CUS-00882,yes,Reorder alert,2026-09-13
+info@grangerpotterysons.example,CUS-00736,yes,Reorder alert,2026-10-23
+info@uptonchocolatesltd.example,CUS-00009,yes,Newsletter,2026-06-12
+info@quintongreengrocerservices.example,CUS-00320,yes,Onboarding,2026-10-07
+info@keswickframingsons.example,CUS-00125,yes,Reorder alert,2025-05-08
 hello@unknown051.example,CUS-80051,yes,Onboarding,2026-06-29
-info@dunmoreflooringltd.example,CUS-01013,yes,Newsletter,2026-09-01
-info@ashbybuildersltd.example,CUS-00281,yes,Newsletter,2026-10-22
+info@dunmorefloristsltd.example,CUS-01013,yes,Newsletter,2026-09-01
+info@ashbybakeriesltd.example,CUS-00281,yes,Newsletter,2026-10-22
 hello@unknown023.example,CUS-80023,yes,Onboarding,2026-09-16
-info@loxleyjoinerysons.example,CUS-00580,yes,Onboarding,2026-10-05
-info@marlowelectricalsons.example,CUS-01030,yes,Newsletter,2026-07-09
-info@harlowelectricalgroup.example,CUS-00706,yes,Newsletter,2026-06-10
-info@quintonscaffoldingltd.example,CUS-00548,yes,Newsletter,2026-07-19
-info@newbygroundworksltd.example,CUS-00104,yes,Onboarding,2026-10-06
-info@harlowroofingservices.example,CUS-00786,yes,Onboarding,2026-06-04
-info@dunmorebuilderssons.example,CUS-00415,yes,Newsletter,2026-08-15
-info@jessopflooringltd.example,CUS-00319,yes,Newsletter,2026-07-23
-info@langleyscaffoldingltd.example,CUS-01145,yes,Reorder nudge,2026-08-16
-info@thornebuilderssons.example,CUS-00818,yes,Newsletter,2026-07-18
+info@loxleyhosierysons.example,CUS-00580,yes,Onboarding,2026-10-05
+info@marlowchocolatessons.example,CUS-01030,yes,Newsletter,2026-07-09
+info@harlowchocolatesgroup.example,CUS-00706,yes,Newsletter,2026-06-10
+info@quintonrestaurantsltd.example,CUS-00548,yes,Newsletter,2026-07-19
+info@newbygreengrocerltd.example,CUS-00104,yes,Onboarding,2026-10-06
+info@harlowpotteryservices.example,CUS-00786,yes,Onboarding,2026-06-04
+info@dunmorebakeriessons.example,CUS-00415,yes,Newsletter,2026-08-15
+info@jessopfloristsltd.example,CUS-00319,yes,Newsletter,2026-07-23
+info@langleyrestaurantsltd.example,CUS-01145,yes,Reorder alert,2026-08-16
+info@thornebakeriessons.example,CUS-00818,yes,Newsletter,2026-07-18
 hello@unknown004.example,CUS-80004,yes,Win-back,2026-07-23
-info@eastwoodflooringservices.example,CUS-00066,yes,Newsletter,2025-10-02
-info@jessopglazingservices.example,CUS-00508,yes,Win-back,2026-07-22
-info@radleybuildersltd.example,CUS-00994,no,Onboarding,2025-04-28
-info@norcottbuilderssons.example,CUS-01020,yes,Newsletter,2026-10-14
-info@jessopflooringsons.example,CUS-00494,yes,Newsletter,2026-07-11
-info@kirkbyjoineryltd.example,CUS-00618,yes,Newsletter,2026-09-23
-info@caldergroundworkssons.example,CUS-00664,yes,Win-back,2026-08-02
-info@garrickroofingltd.example,CUS-00456,yes,Reorder nudge,2026-06-23
-info@pickfordscaffoldingservices.example,CUS-00106,yes,Onboarding,2026-08-28
-info@morlandplumbingservices.example,CUS-00386,yes,Win-back,2026-09-24
-info@pickfordroofingservices.example,CUS-00785,yes,Reorder nudge,2025-07-02
+info@eastwoodfloristsservices.example,CUS-00066,yes,Newsletter,2025-10-02
+info@jessopframingservices.example,CUS-00508,yes,Win-back,2026-07-22
+info@radleybakeriesltd.example,CUS-00994,no,Onboarding,2025-04-28
+info@norcottbakeriessons.example,CUS-01020,yes,Newsletter,2026-10-14
+info@jessopfloristssons.example,CUS-00494,yes,Newsletter,2026-07-11
+info@kirkbyhosieryltd.example,CUS-00618,yes,Newsletter,2026-09-23
+info@caldergreengrocersons.example,CUS-00664,yes,Win-back,2026-08-02
+info@garrickpotteryltd.example,CUS-00456,yes,Reorder alert,2026-06-23
+info@pickfordrestaurantsservices.example,CUS-00106,yes,Onboarding,2026-08-28
+info@morlandpharmacyservices.example,CUS-00386,yes,Win-back,2026-09-24
+info@pickfordpotteryservices.example,CUS-00785,yes,Reorder alert,2025-07-02
 hello@unknown061.example,CUS-80061,yes,Onboarding,2026-08-31
-info@rowanscaffoldingltd.example,CUS-00690,yes,Onboarding,2026-08-29
-info@uptonplumbinggroup.example,CUS-00300,yes,Win-back,2026-08-28
-info@fenwickjoinerysons.example,CUS-00865,yes,Onboarding,2026-06-11
-info@oakhamplumbingltd.example,CUS-00036,yes,Reorder nudge,2026-09-10
-info@selbybuildersservices.example,CUS-00205,no,Win-back,2025-11-25
-info@brentjoinerygroup.example,CUS-00715,yes,Onboarding,2026-08-30
-info@oakhamjoineryltd.example,CUS-00298,yes,Onboarding,2026-06-13
-info@harlowglazinggroup.example,CUS-00686,yes,Newsletter,2026-06-30
-info@newbyflooringltd.example,CUS-00417,yes,Win-back,2026-07-08
-info@bexleyplumbinggroup.example,CUS-00544,yes,Onboarding,2026-07-26
-info@keswickplasteringltd.example,CUS-00963,yes,Reorder nudge,2026-07-03
-info@oakhamplumbinggroup.example,CUS-01032,yes,Newsletter,2026-07-03
+info@rowanrestaurantsltd.example,CUS-00690,yes,Onboarding,2026-08-29
+info@uptonpharmacygroup.example,CUS-00300,yes,Win-back,2026-08-28
+info@fenwickhosierysons.example,CUS-00865,yes,Onboarding,2026-06-11
+info@oakhampharmacyltd.example,CUS-00036,yes,Reorder alert,2026-09-10
+info@selbybakeriesservices.example,CUS-00205,no,Win-back,2025-11-25
+info@brenthosierygroup.example,CUS-00715,yes,Onboarding,2026-08-30
+info@oakhamhosieryltd.example,CUS-00298,yes,Onboarding,2026-06-13
+info@harlowframinggroup.example,CUS-00686,yes,Newsletter,2026-06-30
+info@newbyfloristsltd.example,CUS-00417,yes,Win-back,2026-07-08
+info@bexleypharmacygroup.example,CUS-00544,yes,Onboarding,2026-07-26
+info@keswicknewsagentsltd.example,CUS-00963,yes,Reorder alert,2026-07-03
+info@oakhampharmacygroup.example,CUS-01032,yes,Newsletter,2026-07-03
 hello@unknown032.example,CUS-80032,yes,Newsletter,2026-07-05
-info@brentbuildersservices.example,CUS-00405,yes,Win-back,2026-06-21
-info@norcottjoineryltd.example,CUS-00032,yes,Win-back,2026-06-16
-info@keswickbuildersgroup.example,CUS-00630,yes,Newsletter,2026-07-21
-info@morlandplasteringservices.example,CUS-01129,yes,Onboarding,2026-07-13
-info@denhamjoineryltd.example,CUS-00588,yes,Onboarding,2026-09-24
-info@loxleyelectricalltd.example,CUS-00291,yes,Win-back,2026-07-24
-info@loxleyplumbingservices.example,CUS-00460,yes,Onboarding,2026-09-08
-info@pickfordglazingltd.example,CUS-00678,yes,Reorder nudge,2026-06-14
+info@brentbakeriesservices.example,CUS-00405,yes,Win-back,2026-06-21
+info@norcotthosieryltd.example,CUS-00032,yes,Win-back,2026-06-16
+info@keswickbakeriesgroup.example,CUS-00630,yes,Newsletter,2026-07-21
+info@morlandnewsagentsservices.example,CUS-01129,yes,Onboarding,2026-07-13
+info@denhamhosieryltd.example,CUS-00588,yes,Onboarding,2026-09-24
+info@loxleychocolatesltd.example,CUS-00291,yes,Win-back,2026-07-24
+info@loxleypharmacyservices.example,CUS-00460,yes,Onboarding,2026-09-08
+info@pickfordframingltd.example,CUS-00678,yes,Reorder alert,2026-06-14
 hello@unknown029.example,CUS-80029,yes,Win-back,2026-08-29
-info@dunmoreplasteringgroup.example,CUS-00428,yes,Newsletter,2026-06-10
-info@varleyplumbingltd.example,CUS-01163,yes,Reorder nudge,2026-06-20
-info@fenwickglazinggroup.example,CUS-00823,yes,Onboarding,2026-08-27
+info@dunmorenewsagentsgroup.example,CUS-00428,yes,Newsletter,2026-06-10
+info@varleypharmacyltd.example,CUS-01163,yes,Reorder alert,2026-06-20
+info@fenwickframinggroup.example,CUS-00823,yes,Onboarding,2026-08-27
 hello@unknown043.example,CUS-80043,yes,Newsletter,2026-09-22
-info@fenwickplasteringgroup.example,CUS-00909,yes,Win-back,2026-08-20
-info@dunmorescaffoldingltd.example,CUS-00022,yes,Onboarding,2026-08-20
-info@uptonflooringgroup.example,CUS-00334,yes,Reorder nudge,2026-09-13
-info@loxleyglazingsons.example,CUS-00111,yes,Onboarding,2025-03-27
-info@loxleyglazingservices.example,CUS-01007,yes,Newsletter,2026-07-10
-info@iverselectricalservices.example,CUS-00255,yes,Newsletter,2026-09-27
-info@eastwoodplumbingltd.example,CUS-00356,yes,Onboarding,2026-07-16
-info@grangerroofingservices.example,CUS-00857,yes,Onboarding,2026-07-27
-info@fenwickelectricalservices.example,CUS-00493,yes,Reorder nudge,2026-08-15
-info@oakhamflooringgroup.example,CUS-00253,no,Newsletter,2026-10-05
-info@uptonflooringsons.example,CUS-00363,no,Reorder nudge,2025-07-01
-info@loxleyplasteringgroup.example,CUS-00528,yes,Win-back,2026-09-14
-info@bexleygroundworkssons.example,CUS-00369,yes,Onboarding,2026-08-07
-info@harlowbuildersservices.example,CUS-00626,yes,Onboarding,2026-10-19
+info@fenwicknewsagentsgroup.example,CUS-00909,yes,Win-back,2026-08-20
+info@dunmorerestaurantsltd.example,CUS-00022,yes,Onboarding,2026-08-20
+info@uptonfloristsgroup.example,CUS-00334,yes,Reorder alert,2026-09-13
+info@loxleyframingsons.example,CUS-00111,yes,Onboarding,2025-03-27
+info@loxleyframingservices.example,CUS-01007,yes,Newsletter,2026-07-10
+info@iverschocolatesservices.example,CUS-00255,yes,Newsletter,2026-09-27
+info@eastwoodpharmacyltd.example,CUS-00356,yes,Onboarding,2026-07-16
+info@grangerpotteryservices.example,CUS-00857,yes,Onboarding,2026-07-27
+info@fenwickchocolatesservices.example,CUS-00493,yes,Reorder alert,2026-08-15
+info@oakhamfloristsgroup.example,CUS-00253,no,Newsletter,2026-10-05
+info@uptonfloristssons.example,CUS-00363,no,Reorder alert,2025-07-01
+info@loxleynewsagentsgroup.example,CUS-00528,yes,Win-back,2026-09-14
+info@bexleygreengrocersons.example,CUS-00369,yes,Onboarding,2026-08-07
+info@harlowbakeriesservices.example,CUS-00626,yes,Onboarding,2026-10-19
 hello@unknown006.example,CUS-80006,yes,Win-back,2026-09-13
-info@langleyjoinerygroup.example,CUS-01151,yes,Win-back,2026-06-04
-info@rowanflooringsons.example,CUS-00933,yes,Newsletter,2026-09-26
-info@keswickelectricalgroup.example,CUS-00225,yes,Newsletter,2026-10-02
-info@keswickplumbingsons.example,CUS-01096,yes,Reorder nudge,2026-10-15
-info@eastwoodbuildersltd.example,CUS-00458,yes,Onboarding,2026-10-19
-info@hadleybuilderssons.example,CUS-00697,yes,Reorder nudge,2026-10-24
-info@varleygroundworksgroup.example,CUS-00450,yes,Onboarding,2026-07-31
-info@newbyplumbingservices.example,CUS-00801,yes,Newsletter,2026-07-11
-info@bexleyjoineryservices.example,CUS-00527,yes,Reorder nudge,2026-06-28
-hello@unknown074.example,CUS-80074,yes,Reorder nudge,2026-08-10
-info@brentroofingservices.example,CUS-00846,yes,Reorder nudge,2026-10-14
-info@newbyglazinggroup.example,CUS-00213,yes,Newsletter,2026-06-27
-info@denhamgroundworksservices.example,CUS-01112,yes,Win-back,2026-10-07
-info@langleyplasteringgroup.example,CUS-00529,no,Newsletter,2026-02-12
-info@kirkbyelectricalltd.example,CUS-01150,no,Onboarding,2025-11-18
+info@langleyhosierygroup.example,CUS-01151,yes,Win-back,2026-06-04
+info@rowanfloristssons.example,CUS-00933,yes,Newsletter,2026-09-26
+info@keswickchocolatesgroup.example,CUS-00225,yes,Newsletter,2026-10-02
+info@keswickpharmacysons.example,CUS-01096,yes,Reorder alert,2026-10-15
+info@eastwoodbakeriesltd.example,CUS-00458,yes,Onboarding,2026-10-19
+info@hadleybakeriessons.example,CUS-00697,yes,Reorder alert,2026-10-24
+info@varleygreengrocergroup.example,CUS-00450,yes,Onboarding,2026-07-31
+info@newbypharmacyservices.example,CUS-00801,yes,Newsletter,2026-07-11
+info@bexleyhosieryservices.example,CUS-00527,yes,Reorder alert,2026-06-28
+hello@unknown074.example,CUS-80074,yes,Reorder alert,2026-08-10
+info@brentpotteryservices.example,CUS-00846,yes,Reorder alert,2026-10-14
+info@newbyframinggroup.example,CUS-00213,yes,Newsletter,2026-06-27
+info@denhamgreengrocerservices.example,CUS-01112,yes,Win-back,2026-10-07
+info@langleynewsagentsgroup.example,CUS-00529,no,Newsletter,2026-02-12
+info@kirkbychocolatesltd.example,CUS-01150,no,Onboarding,2025-11-18
 hello@unknown048.example,CUS-80048,yes,Newsletter,2026-06-04
-info@garrickscaffoldingservices.example,CUS-00918,yes,Onboarding,2026-10-23
-info@denhamflooringgroup.example,CUS-01016,yes,Win-back,2026-06-18
-info@hadleyroofingltd.example,CUS-00148,no,Reorder nudge,2026-06-30
-info@radleyjoinerysons.example,CUS-00868,yes,Reorder nudge,2026-06-06
-info@langleyplumbingservices.example,CUS-00964,yes,Newsletter,2025-07-01
-info@harlowglazingservices.example,CUS-00345,yes,Reorder nudge,2026-06-15
+info@garrickrestaurantsservices.example,CUS-00918,yes,Onboarding,2026-10-23
+info@denhamfloristsgroup.example,CUS-01016,yes,Win-back,2026-06-18
+info@hadleypotteryltd.example,CUS-00148,no,Reorder alert,2026-06-30
+info@radleyhosierysons.example,CUS-00868,yes,Reorder alert,2026-06-06
+info@langleypharmacyservices.example,CUS-00964,yes,Newsletter,2025-07-01
+info@harlowframingservices.example,CUS-00345,yes,Reorder alert,2026-06-15
 hello@unknown037.example,CUS-80037,yes,Onboarding,2026-06-28
-info@rowanroofinggroup.example,CUS-00461,yes,Reorder nudge,2026-09-20
-info@radleyflooringservices.example,CUS-00787,no,Reorder nudge,2025-11-25
-info@dunmoreplumbingsons.example,CUS-00404,yes,Reorder nudge,2026-08-23
-info@morlandgroundworksltd.example,CUS-00561,yes,Newsletter,2026-10-24
-info@iversgroundworksservices.example,CUS-01081,no,Reorder nudge,2025-11-17
-info@morlandplumbingltd.example,CUS-00704,yes,Win-back,2026-06-01
-info@quintonbuildersltd.example,CUS-01141,yes,Onboarding,2026-08-19
-info@varleyplumbingservices.example,CUS-00665,yes,Newsletter,2026-09-28
-info@brentplumbingservices.example,CUS-00716,yes,Onboarding,2026-06-30
-info@bexleyelectricalsons.example,CUS-00018,yes,Reorder nudge,2026-07-29
-info@garrickelectricalltd.example,CUS-01046,yes,Newsletter,2026-08-30
-info@quintonscaffoldingsons.example,CUS-00653,yes,Reorder nudge,2025-11-05
-info@brentbuildersgroup.example,CUS-00693,yes,Newsletter,2026-09-08
+info@rowanpotterygroup.example,CUS-00461,yes,Reorder alert,2026-09-20
+info@radleyfloristsservices.example,CUS-00787,no,Reorder alert,2025-11-25
+info@dunmorepharmacysons.example,CUS-00404,yes,Reorder alert,2026-08-23
+info@morlandgreengrocerltd.example,CUS-00561,yes,Newsletter,2026-10-24
+info@iversgreengrocerservices.example,CUS-01081,no,Reorder alert,2025-11-17
+info@morlandpharmacyltd.example,CUS-00704,yes,Win-back,2026-06-01
+info@quintonbakeriesltd.example,CUS-01141,yes,Onboarding,2026-08-19
+info@varleypharmacyservices.example,CUS-00665,yes,Newsletter,2026-09-28
+info@brentpharmacyservices.example,CUS-00716,yes,Onboarding,2026-06-30
+info@bexleychocolatessons.example,CUS-00018,yes,Reorder alert,2026-07-29
+info@garrickchocolatesltd.example,CUS-01046,yes,Newsletter,2026-08-30
+info@quintonrestaurantssons.example,CUS-00653,yes,Reorder alert,2025-11-05
+info@brentbakeriesgroup.example,CUS-00693,yes,Newsletter,2026-09-08
 hello@unknown010.example,CUS-80010,yes,Onboarding,2026-07-05
-info@abbottflooringservices.example,CUS-00961,yes,Win-back,2026-10-08
-info@yarrowglazingsons.example,CUS-00384,yes,Win-back,2026-08-04
+info@abbottfloristsservices.example,CUS-00961,yes,Win-back,2026-10-08
+info@yarrowframingsons.example,CUS-00384,yes,Win-back,2026-08-04
 hello@unknown031.example,CUS-80031,yes,Win-back,2026-10-16
-info@farrowplumbinggroup.example,CUS-00086,yes,Onboarding,2026-07-02
-info@langleyflooringgroup.example,CUS-00620,yes,Win-back,2026-07-27
-info@hadleybuildersgroup.example,CUS-00707,yes,Win-back,2026-09-04
-info@thornejoineryservices.example,CUS-00309,yes,Reorder nudge,2026-06-22
-info@garrickflooringgroup.example,CUS-00965,yes,Reorder nudge,2026-10-17
-info@yarrowbuilderssons.example,CUS-00627,yes,Reorder nudge,2026-06-17
-info@morlandglazingservices.example,CUS-00459,yes,Win-back,2026-09-23
-info@brentjoinerysons.example,CUS-00911,no,Newsletter,2025-09-13
-info@pickfordplasteringltd.example,CUS-00174,no,Newsletter,2025-06-05
-info@langleyplasteringsons.example,CUS-00928,yes,Reorder nudge,2026-06-25
-info@elstonjoineryltd.example,CUS-00137,yes,Onboarding,2026-08-26
-info@pickfordglazingservices.example,CUS-00879,yes,Newsletter,2026-08-13
-info@wexfordgroundworkssons.example,CUS-00991,no,Onboarding,2025-12-11
-info@dunmoreflooringsons.example,CUS-00538,yes,Win-back,2026-10-21
-info@morlandflooringgroup.example,CUS-00248,yes,Newsletter,2026-10-23
-info@farrowbuilderssons.example,CUS-00505,yes,Onboarding,2026-07-04
-info@dunmoreroofingservices.example,CUS-00739,no,Onboarding,2026-06-24
-info@uptongroundworksltd.example,CUS-00316,yes,Onboarding,2026-07-12
-info@jessopjoineryltd.example,CUS-00051,yes,Onboarding,2026-07-01
-info@radleyglazinggroup.example,CUS-00143,yes,Reorder nudge,2026-10-08
-info@calderelectricalgroup.example,CUS-00242,yes,Onboarding,2026-07-14
-info@newbyglazingsons.example,CUS-00431,yes,Reorder nudge,2026-07-08
-info@selbyscaffoldingsons.example,CUS-00779,yes,Reorder nudge,2025-10-13
-info@loxleyelectricalservices.example,CUS-00145,yes,Reorder nudge,2026-07-27
-info@elstonscaffoldinggroup.example,CUS-00598,yes,Onboarding,2026-10-28
-info@langleybuildersgroup.example,CUS-00804,yes,Reorder nudge,2026-07-19
-info@abbottplumbingsons.example,CUS-00985,yes,Reorder nudge,2026-06-11
-info@farrowscaffoldingservices.example,CUS-01053,yes,Newsletter,2026-10-18
-info@selbyjoinerysons.example,CUS-00184,yes,Newsletter,2026-07-09
-info@ashbyflooringservices.example,CUS-00457,yes,Onboarding,2026-07-05
-info@morlandbuildersservices.example,CUS-00105,yes,Newsletter,2026-08-08
-info@bexleyplumbingltd.example,CUS-00504,yes,Reorder nudge,2026-07-28
-info@iversscaffoldingltd.example,CUS-00906,yes,Onboarding,2026-06-01
-info@morlandgroundworkssons.example,CUS-01073,yes,Onboarding,2026-08-02
-info@pickfordroofingltd.example,CUS-00098,yes,Newsletter,2026-09-14
-info@quintonglazingsons.example,CUS-00443,yes,Reorder nudge,2026-10-03
-info@thorneplasteringltd.example,CUS-00387,yes,Onboarding,2026-09-26
-info@ashbyplasteringltd.example,CUS-00130,yes,Newsletter,2026-06-13
-info@fenwickscaffoldingservices.example,CUS-00217,no,Newsletter,2025-06-20
-info@calderjoineryservices.example,CUS-01066,yes,Reorder nudge,2025-06-24
-info@fenwickscaffoldingsons.example,CUS-00940,no,Newsletter,2026-06-19
-info@abbottplumbinggroup.example,CUS-00468,yes,Reorder nudge,2026-06-04
-info@ingramroofingsons.example,CUS-00333,yes,Newsletter,2026-05-25
-info@eastwoodroofinggroup.example,CUS-00861,yes,Reorder nudge,2026-08-31
-info@marlowflooringltd.example,CUS-00401,yes,Newsletter,2026-06-13
-info@pickfordelectricalsons.example,CUS-00250,yes,Win-back,2026-10-22
-info@penrosescaffoldingsons.example,CUS-00970,yes,Onboarding,2026-08-10
-info@varleyelectricalservices.example,CUS-00860,yes,Onboarding,2026-07-26
-info@eastwoodroofingservices.example,CUS-01106,yes,Onboarding,2026-09-24
-info@uptonscaffoldinggroup.example,CUS-00971,yes,Win-back,2026-09-30
-info@thornegroundworksltd.example,CUS-00685,no,Onboarding,2025-04-30
-info@wexfordplumbinggroup.example,CUS-00936,yes,Win-back,2025-03-15
-info@harlowgroundworksservices.example,CUS-01055,no,Newsletter,2026-10-04
-info@bexleyplasteringservices.example,CUS-00329,yes,Win-back,2026-10-15
-info@varleyjoineryservices.example,CUS-00917,yes,Onboarding,2025-04-08
-info@elstonroofingservices.example,CUS-00547,yes,Win-back,2026-02-13
-info@calderscaffoldinggroup.example,CUS-00096,yes,Newsletter,2026-09-19
-info@selbyelectricalservices.example,CUS-00638,yes,Win-back,2026-07-26
-info@yarrowjoinerysons.example,CUS-00795,yes,Win-back,2026-08-27
-info@norcottplumbingsons.example,CUS-00485,no,Onboarding,2026-05-19
-info@denhamplumbingsons.example,CUS-00301,yes,Onboarding,2026-10-26
-info@jessopplumbingltd.example,CUS-00144,no,Reorder nudge,2025-12-23
-info@dunmoreelectricalltd.example,CUS-00366,yes,Win-back,2026-09-26
+info@farrowpharmacygroup.example,CUS-00086,yes,Onboarding,2026-07-02
+info@langleyfloristsgroup.example,CUS-00620,yes,Win-back,2026-07-27
+info@hadleybakeriesgroup.example,CUS-00707,yes,Win-back,2026-09-04
+info@thornehosieryservices.example,CUS-00309,yes,Reorder alert,2026-06-22
+info@garrickfloristsgroup.example,CUS-00965,yes,Reorder alert,2026-10-17
+info@yarrowbakeriessons.example,CUS-00627,yes,Reorder alert,2026-06-17
+info@morlandframingservices.example,CUS-00459,yes,Win-back,2026-09-23
+info@brenthosierysons.example,CUS-00911,no,Newsletter,2025-09-13
+info@pickfordnewsagentsltd.example,CUS-00174,no,Newsletter,2025-06-05
+info@langleynewsagentssons.example,CUS-00928,yes,Reorder alert,2026-06-25
+info@elstonhosieryltd.example,CUS-00137,yes,Onboarding,2026-08-26
+info@pickfordframingservices.example,CUS-00879,yes,Newsletter,2026-08-13
+info@wexfordgreengrocersons.example,CUS-00991,no,Onboarding,2025-12-11
+info@dunmorefloristssons.example,CUS-00538,yes,Win-back,2026-10-21
+info@morlandfloristsgroup.example,CUS-00248,yes,Newsletter,2026-10-23
+info@farrowbakeriessons.example,CUS-00505,yes,Onboarding,2026-07-04
+info@dunmorepotteryservices.example,CUS-00739,no,Onboarding,2026-06-24
+info@uptongreengrocerltd.example,CUS-00316,yes,Onboarding,2026-07-12
+info@jessophosieryltd.example,CUS-00051,yes,Onboarding,2026-07-01
+info@radleyframinggroup.example,CUS-00143,yes,Reorder alert,2026-10-08
+info@calderchocolatesgroup.example,CUS-00242,yes,Onboarding,2026-07-14
+info@newbyframingsons.example,CUS-00431,yes,Reorder alert,2026-07-08
+info@selbyrestaurantssons.example,CUS-00779,yes,Reorder alert,2025-10-13
+info@loxleychocolatesservices.example,CUS-00145,yes,Reorder alert,2026-07-27
+info@elstonrestaurantsgroup.example,CUS-00598,yes,Onboarding,2026-10-28
+info@langleybakeriesgroup.example,CUS-00804,yes,Reorder alert,2026-07-19
+info@abbottpharmacysons.example,CUS-00985,yes,Reorder alert,2026-06-11
+info@farrowrestaurantsservices.example,CUS-01053,yes,Newsletter,2026-10-18
+info@selbyhosierysons.example,CUS-00184,yes,Newsletter,2026-07-09
+info@ashbyfloristsservices.example,CUS-00457,yes,Onboarding,2026-07-05
+info@morlandbakeriesservices.example,CUS-00105,yes,Newsletter,2026-08-08
+info@bexleypharmacyltd.example,CUS-00504,yes,Reorder alert,2026-07-28
+info@iversrestaurantsltd.example,CUS-00906,yes,Onboarding,2026-06-01
+info@morlandgreengrocersons.example,CUS-01073,yes,Onboarding,2026-08-02
+info@pickfordpotteryltd.example,CUS-00098,yes,Newsletter,2026-09-14
+info@quintonframingsons.example,CUS-00443,yes,Reorder alert,2026-10-03
+info@thornenewsagentsltd.example,CUS-00387,yes,Onboarding,2026-09-26
+info@ashbynewsagentsltd.example,CUS-00130,yes,Newsletter,2026-06-13
+info@fenwickrestaurantsservices.example,CUS-00217,no,Newsletter,2025-06-20
+info@calderhosieryservices.example,CUS-01066,yes,Reorder alert,2025-06-24
+info@fenwickrestaurantssons.example,CUS-00940,no,Newsletter,2026-06-19
+info@abbottpharmacygroup.example,CUS-00468,yes,Reorder alert,2026-06-04
+info@ingrampotterysons.example,CUS-00333,yes,Newsletter,2026-05-25
+info@eastwoodpotterygroup.example,CUS-00861,yes,Reorder alert,2026-08-31
+info@marlowfloristsltd.example,CUS-00401,yes,Newsletter,2026-06-13
+info@pickfordchocolatessons.example,CUS-00250,yes,Win-back,2026-10-22
+info@penroserestaurantssons.example,CUS-00970,yes,Onboarding,2026-08-10
+info@varleychocolatesservices.example,CUS-00860,yes,Onboarding,2026-07-26
+info@eastwoodpotteryservices.example,CUS-01106,yes,Onboarding,2026-09-24
+info@uptonrestaurantsgroup.example,CUS-00971,yes,Win-back,2026-09-30
+info@thornegreengrocerltd.example,CUS-00685,no,Onboarding,2025-04-30
+info@wexfordpharmacygroup.example,CUS-00936,yes,Win-back,2025-03-15
+info@harlowgreengrocerservices.example,CUS-01055,no,Newsletter,2026-10-04
+info@bexleynewsagentsservices.example,CUS-00329,yes,Win-back,2026-10-15
+info@varleyhosieryservices.example,CUS-00917,yes,Onboarding,2025-04-08
+info@elstonpotteryservices.example,CUS-00547,yes,Win-back,2026-02-13
+info@calderrestaurantsgroup.example,CUS-00096,yes,Newsletter,2026-09-19
+info@selbychocolatesservices.example,CUS-00638,yes,Win-back,2026-07-26
+info@yarrowhosierysons.example,CUS-00795,yes,Win-back,2026-08-27
+info@norcottpharmacysons.example,CUS-00485,no,Onboarding,2026-05-19
+info@denhampharmacysons.example,CUS-00301,yes,Onboarding,2026-10-26
+info@jessoppharmacyltd.example,CUS-00144,no,Reorder alert,2025-12-23
+info@dunmorechocolatesltd.example,CUS-00366,yes,Win-back,2026-09-26
 hello@unknown030.example,CUS-80030,yes,Onboarding,2026-07-31
-info@brentglazinggroup.example,CUS-00523,yes,Win-back,2026-10-17
-info@garrickgroundworksltd.example,CUS-01097,yes,Reorder nudge,2026-09-11
-info@langleyflooringservices.example,CUS-00952,yes,Onboarding,2026-07-06
+info@brentframinggroup.example,CUS-00523,yes,Win-back,2026-10-17
+info@garrickgreengrocerltd.example,CUS-01097,yes,Reorder alert,2026-09-11
+info@langleyfloristsservices.example,CUS-00952,yes,Onboarding,2026-07-06
 hello@unknown012.example,CUS-80012,yes,Onboarding,2026-08-07
-info@harlowelectricalltd.example,CUS-00216,yes,Win-back,2026-06-28
-info@ingramplumbingltd.example,CUS-00421,yes,Onboarding,2026-10-27
-info@kirkbyplumbingltd.example,CUS-00025,yes,Win-back,2026-10-04
-info@iversbuildersservices.example,CUS-00628,yes,Reorder nudge,2026-08-28
-info@denhambuilderssons.example,CUS-00193,yes,Reorder nudge,2026-10-10
-info@keswickplumbingservices.example,CUS-00008,yes,Reorder nudge,2026-07-12
-info@ashbyscaffoldingservices.example,CUS-00477,yes,Newsletter,2026-10-05
-hello@unknown056.example,CUS-80056,yes,Reorder nudge,2026-08-29
-info@radleyglazingltd.example,CUS-00763,yes,Reorder nudge,2026-09-03
-info@rowanscaffoldingsons.example,CUS-00403,yes,Win-back,2026-09-10
+info@harlowchocolatesltd.example,CUS-00216,yes,Win-back,2026-06-28
+info@ingrampharmacyltd.example,CUS-00421,yes,Onboarding,2026-10-27
+info@kirkbypharmacyltd.example,CUS-00025,yes,Win-back,2026-10-04
+info@iversbakeriesservices.example,CUS-00628,yes,Reorder alert,2026-08-28
+info@denhambakeriessons.example,CUS-00193,yes,Reorder alert,2026-10-10
+info@keswickpharmacyservices.example,CUS-00008,yes,Reorder alert,2026-07-12
+info@ashbyrestaurantsservices.example,CUS-00477,yes,Newsletter,2026-10-05
+hello@unknown056.example,CUS-80056,yes,Reorder alert,2026-08-29
+info@radleyframingltd.example,CUS-00763,yes,Reorder alert,2026-09-03
+info@rowanrestaurantssons.example,CUS-00403,yes,Win-back,2026-09-10
 hello@unknown021.example,CUS-80021,yes,Onboarding,2026-10-26
-info@brentscaffoldingservices.example,CUS-00306,yes,Newsletter,2026-08-26
-info@kirkbyflooringgroup.example,CUS-00670,yes,Win-back,2026-10-30
-info@varleyelectricalgroup.example,CUS-00920,yes,Newsletter,2026-07-18
-info@brentelectricalsons.example,CUS-00332,yes,Reorder nudge,2026-10-25
-info@orwellgroundworkssons.example,CUS-00941,yes,Onboarding,2025-04-17
-info@morlandplasteringgroup.example,CUS-00381,yes,Onboarding,2026-07-18
-info@orwellglazingservices.example,CUS-00889,yes,Newsletter,2026-06-22
-info@abbottplasteringservices.example,CUS-00024,yes,Onboarding,2026-09-27
-info@kirkbyjoinerygroup.example,CUS-00486,yes,Onboarding,2026-09-10
-info@eastwoodelectricalltd.example,CUS-00335,yes,Win-back,2026-08-28
-info@bexleyjoinerygroup.example,CUS-00744,yes,Onboarding,2026-09-14
-info@grangerjoinerygroup.example,CUS-01131,yes,Newsletter,2025-07-31
-info@uptonbuildersservices.example,CUS-00269,yes,Newsletter,2026-07-12
-info@abbottplumbingservices.example,CUS-00794,yes,Reorder nudge,2026-08-14
-info@thornegroundworksgroup.example,CUS-01154,yes,Onboarding,2026-07-26
-info@marlowscaffoldingservices.example,CUS-00162,no,Win-back,2026-04-03
-info@quintonplasteringgroup.example,CUS-00905,yes,Onboarding,2026-10-23
-info@corbettelectricalltd.example,CUS-01043,yes,Onboarding,2026-07-03
-info@farrowflooringgroup.example,CUS-00640,yes,Win-back,2026-10-11
-info@yarrowjoinerygroup.example,CUS-00816,yes,Newsletter,2026-07-20
-info@oakhamgroundworkssons.example,CUS-01076,yes,Newsletter,2026-10-11
-info@garrickflooringltd.example,CUS-00821,yes,Win-back,2026-08-30
-info@ingramscaffoldingltd.example,CUS-00147,no,Win-back,2026-09-02
-info@morlandjoinerysons.example,CUS-01000,yes,Reorder nudge,2026-08-21
-info@farrowglazinggroup.example,CUS-00677,yes,Onboarding,2026-06-25
-info@langleyelectricalltd.example,CUS-01051,yes,Win-back,2026-07-15
-info@iversplumbingservices.example,CUS-00826,yes,Onboarding,2026-07-24
-info@penrosegroundworksgroup.example,CUS-00503,no,Newsletter,2025-06-22
+info@brentrestaurantsservices.example,CUS-00306,yes,Newsletter,2026-08-26
+info@kirkbyfloristsgroup.example,CUS-00670,yes,Win-back,2026-10-30
+info@varleychocolatesgroup.example,CUS-00920,yes,Newsletter,2026-07-18
+info@brentchocolatessons.example,CUS-00332,yes,Reorder alert,2026-10-25
+info@orwellgreengrocersons.example,CUS-00941,yes,Onboarding,2025-04-17
+info@morlandnewsagentsgroup.example,CUS-00381,yes,Onboarding,2026-07-18
+info@orwellframingservices.example,CUS-00889,yes,Newsletter,2026-06-22
+info@abbottnewsagentsservices.example,CUS-00024,yes,Onboarding,2026-09-27
+info@kirkbyhosierygroup.example,CUS-00486,yes,Onboarding,2026-09-10
+info@eastwoodchocolatesltd.example,CUS-00335,yes,Win-back,2026-08-28
+info@bexleyhosierygroup.example,CUS-00744,yes,Onboarding,2026-09-14
+info@grangerhosierygroup.example,CUS-01131,yes,Newsletter,2025-07-31
+info@uptonbakeriesservices.example,CUS-00269,yes,Newsletter,2026-07-12
+info@abbottpharmacyservices.example,CUS-00794,yes,Reorder alert,2026-08-14
+info@thornegreengrocergroup.example,CUS-01154,yes,Onboarding,2026-07-26
+info@marlowrestaurantsservices.example,CUS-00162,no,Win-back,2026-04-03
+info@quintonnewsagentsgroup.example,CUS-00905,yes,Onboarding,2026-10-23
+info@corbettchocolatesltd.example,CUS-01043,yes,Onboarding,2026-07-03
+info@farrowfloristsgroup.example,CUS-00640,yes,Win-back,2026-10-11
+info@yarrowhosierygroup.example,CUS-00816,yes,Newsletter,2026-07-20
+info@oakhamgreengrocersons.example,CUS-01076,yes,Newsletter,2026-10-11
+info@garrickfloristsltd.example,CUS-00821,yes,Win-back,2026-08-30
+info@ingramrestaurantsltd.example,CUS-00147,no,Win-back,2026-09-02
+info@morlandhosierysons.example,CUS-01000,yes,Reorder alert,2026-08-21
+info@farrowframinggroup.example,CUS-00677,yes,Onboarding,2026-06-25
+info@langleychocolatesltd.example,CUS-01051,yes,Win-back,2026-07-15
+info@iverspharmacyservices.example,CUS-00826,yes,Onboarding,2026-07-24
+info@penrosegreengrocergroup.example,CUS-00503,no,Newsletter,2025-06-22
 hello@unknown041.example,CUS-80041,yes,Onboarding,2026-10-08
-info@elstongroundworkssons.example,CUS-00103,yes,Reorder nudge,2026-08-08
-info@penroseplasteringsons.example,CUS-01147,yes,Onboarding,2026-09-27
-info@uptonplumbingservices.example,CUS-00674,yes,Onboarding,2026-07-24
-info@loxleybuildersgroup.example,CUS-00745,yes,Newsletter,2026-10-31
-info@ashbyjoineryltd.example,CUS-00836,yes,Newsletter,2026-08-16
-info@ashbybuilderssons.example,CUS-00646,yes,Onboarding,2026-10-10
-info@jessopscaffoldingsons.example,CUS-00884,yes,Win-back,2026-09-14
-info@marlowflooringservices.example,CUS-00839,no,Win-back,2025-02-28
-info@varleyflooringgroup.example,CUS-00173,yes,Win-back,2025-07-27
-info@ingramgroundworksgroup.example,CUS-01023,yes,Win-back,2026-09-22
-info@radleyroofingltd.example,CUS-01160,yes,Newsletter,2026-09-27
-info@oakhamglazinggroup.example,CUS-00445,yes,Win-back,2026-08-01
-info@iversroofinggroup.example,CUS-00945,yes,Onboarding,2026-06-13
-info@selbyroofingsons.example,CUS-00408,yes,Newsletter,2026-07-07
-hello@unknown045.example,CUS-80045,yes,Reorder nudge,2026-07-30
-info@grangerflooringservices.example,CUS-00900,yes,Onboarding,2026-10-29
-info@jessopbuildersservices.example,CUS-00180,yes,Win-back,2026-10-13
-info@norcottbuildersgroup.example,CUS-01006,yes,Onboarding,2026-06-16
-info@keswickjoineryltd.example,CUS-01134,yes,Win-back,2026-10-26
-info@morlandelectricalservices.example,CUS-00838,yes,Win-back,2026-08-11
-info@penrosejoinerygroup.example,CUS-01104,yes,Onboarding,2026-06-12
-info@elstonflooringgroup.example,CUS-00113,yes,Reorder nudge,2026-10-12
+info@elstongreengrocersons.example,CUS-00103,yes,Reorder alert,2026-08-08
+info@penrosenewsagentssons.example,CUS-01147,yes,Onboarding,2026-09-27
+info@uptonpharmacyservices.example,CUS-00674,yes,Onboarding,2026-07-24
+info@loxleybakeriesgroup.example,CUS-00745,yes,Newsletter,2026-10-31
+info@ashbyhosieryltd.example,CUS-00836,yes,Newsletter,2026-08-16
+info@ashbybakeriessons.example,CUS-00646,yes,Onboarding,2026-10-10
+info@jessoprestaurantssons.example,CUS-00884,yes,Win-back,2026-09-14
+info@marlowfloristsservices.example,CUS-00839,no,Win-back,2025-02-28
+info@varleyfloristsgroup.example,CUS-00173,yes,Win-back,2025-07-27
+info@ingramgreengrocergroup.example,CUS-01023,yes,Win-back,2026-09-22
+info@radleypotteryltd.example,CUS-01160,yes,Newsletter,2026-09-27
+info@oakhamframinggroup.example,CUS-00445,yes,Win-back,2026-08-01
+info@iverspotterygroup.example,CUS-00945,yes,Onboarding,2026-06-13
+info@selbypotterysons.example,CUS-00408,yes,Newsletter,2026-07-07
+hello@unknown045.example,CUS-80045,yes,Reorder alert,2026-07-30
+info@grangerfloristsservices.example,CUS-00900,yes,Onboarding,2026-10-29
+info@jessopbakeriesservices.example,CUS-00180,yes,Win-back,2026-10-13
+info@norcottbakeriesgroup.example,CUS-01006,yes,Onboarding,2026-06-16
+info@keswickhosieryltd.example,CUS-01134,yes,Win-back,2026-10-26
+info@morlandchocolatesservices.example,CUS-00838,yes,Win-back,2026-08-11
+info@penrosehosierygroup.example,CUS-01104,yes,Onboarding,2026-06-12
+info@elstonfloristsgroup.example,CUS-00113,yes,Reorder alert,2026-10-12
 hello@unknown022.example,CUS-80022,yes,Newsletter,2026-10-26
-info@quintonroofingsons.example,CUS-00365,yes,Reorder nudge,2026-08-15
-info@wexfordjoineryltd.example,CUS-00757,no,Win-back,2026-01-12
+info@quintonpotterysons.example,CUS-00365,yes,Reorder alert,2026-08-15
+info@wexfordhosieryltd.example,CUS-00757,no,Win-back,2026-01-12
 hello@unknown003.example,CUS-80003,yes,Onboarding,2026-09-27
-info@loxleygroundworksltd.example,CUS-00361,yes,Win-back,2026-07-26
-info@elstonplumbingsons.example,CUS-00243,yes,Onboarding,2026-09-10
-info@wexfordglazinggroup.example,CUS-00615,yes,Reorder nudge,2026-09-05
-info@elstonplasteringltd.example,CUS-00088,no,Newsletter,2026-03-16
-info@denhamscaffoldingsons.example,CUS-00590,yes,Reorder nudge,2026-06-22
-info@ingramflooringltd.example,CUS-01093,yes,Win-back,2026-10-25
-info@radleyglazingservices.example,CUS-01014,yes,Win-back,2026-08-02
-info@oakhamscaffoldingltd.example,CUS-00687,yes,Onboarding,2026-10-22
-info@ashbyscaffoldingsons.example,CUS-00768,yes,Onboarding,2026-07-02
-info@corbettplumbinggroup.example,CUS-01121,yes,Win-back,2026-06-05
+info@loxleygreengrocerltd.example,CUS-00361,yes,Win-back,2026-07-26
+info@elstonpharmacysons.example,CUS-00243,yes,Onboarding,2026-09-10
+info@wexfordframinggroup.example,CUS-00615,yes,Reorder alert,2026-09-05
+info@elstonnewsagentsltd.example,CUS-00088,no,Newsletter,2026-03-16
+info@denhamrestaurantssons.example,CUS-00590,yes,Reorder alert,2026-06-22
+info@ingramfloristsltd.example,CUS-01093,yes,Win-back,2026-10-25
+info@radleyframingservices.example,CUS-01014,yes,Win-back,2026-08-02
+info@oakhamrestaurantsltd.example,CUS-00687,yes,Onboarding,2026-10-22
+info@ashbyrestaurantssons.example,CUS-00768,yes,Onboarding,2026-07-02
+info@corbettpharmacygroup.example,CUS-01121,yes,Win-back,2026-06-05
 hello@unknown025.example,CUS-80025,yes,Win-back,2026-06-01
-info@jessopelectricalsons.example,CUS-00723,yes,Reorder nudge,2026-06-19
-info@newbyelectricalltd.example,CUS-00526,yes,Onboarding,2026-10-03
-info@pickfordbuildersgroup.example,CUS-00360,yes,Reorder nudge,2025-06-10
-info@hadleyelectricalsons.example,CUS-00987,yes,Newsletter,2026-10-04
-info@pickfordjoineryservices.example,CUS-00394,yes,Newsletter,2026-08-15
-info@radleyelectricalltd.example,CUS-00273,yes,Onboarding,2026-10-24
-info@rowanflooringgroup.example,CUS-00026,yes,Onboarding,2026-07-22
-info@garrickgroundworksgroup.example,CUS-00138,yes,Newsletter,2026-06-24
-info@quintonplasteringsons.example,CUS-00908,yes,Reorder nudge,2026-06-22
-info@langleybuildersservices.example,CUS-00133,yes,Newsletter,2025-02-03
-info@kirkbyplasteringltd.example,CUS-01009,yes,Win-back,2026-10-28
-info@thorneplasteringservices.example,CUS-01059,yes,Onboarding,2026-06-16
-info@hadleyglazingservices.example,CUS-00166,yes,Reorder nudge,2026-09-09
-info@farrowscaffoldingltd.example,CUS-00929,yes,Onboarding,2026-10-16
-info@varleybuildersservices.example,CUS-00321,yes,Win-back,2026-09-20
+info@jessopchocolatessons.example,CUS-00723,yes,Reorder alert,2026-06-19
+info@newbychocolatesltd.example,CUS-00526,yes,Onboarding,2026-10-03
+info@pickfordbakeriesgroup.example,CUS-00360,yes,Reorder alert,2025-06-10
+info@hadleychocolatessons.example,CUS-00987,yes,Newsletter,2026-10-04
+info@pickfordhosieryservices.example,CUS-00394,yes,Newsletter,2026-08-15
+info@radleychocolatesltd.example,CUS-00273,yes,Onboarding,2026-10-24
+info@rowanfloristsgroup.example,CUS-00026,yes,Onboarding,2026-07-22
+info@garrickgreengrocergroup.example,CUS-00138,yes,Newsletter,2026-06-24
+info@quintonnewsagentssons.example,CUS-00908,yes,Reorder alert,2026-06-22
+info@langleybakeriesservices.example,CUS-00133,yes,Newsletter,2025-02-03
+info@kirkbynewsagentsltd.example,CUS-01009,yes,Win-back,2026-10-28
+info@thornenewsagentsservices.example,CUS-01059,yes,Onboarding,2026-06-16
+info@hadleyframingservices.example,CUS-00166,yes,Reorder alert,2026-09-09
+info@farrowrestaurantsltd.example,CUS-00929,yes,Onboarding,2026-10-16
+info@varleybakeriesservices.example,CUS-00321,yes,Win-back,2026-09-20
 hello@unknown066.example,CUS-80066,yes,Onboarding,2026-10-05
-info@abbottglazingltd.example,CUS-00869,yes,Reorder nudge,2026-10-01
-info@rowanplumbinggroup.example,CUS-00969,yes,Reorder nudge,2026-09-29
-info@iversplasteringservices.example,CUS-00209,yes,Onboarding,2026-10-14
-info@fenwickplumbingltd.example,CUS-00796,yes,Reorder nudge,2025-10-02
-info@hadleyplumbingsons.example,CUS-00852,yes,Win-back,2026-06-09
-info@grangerplasteringsons.example,CUS-00330,yes,Win-back,2026-06-17
-info@fenwickplumbingsons.example,CUS-00893,no,Reorder nudge,2025-09-17
+info@abbottframingltd.example,CUS-00869,yes,Reorder alert,2026-10-01
+info@rowanpharmacygroup.example,CUS-00969,yes,Reorder alert,2026-09-29
+info@iversnewsagentsservices.example,CUS-00209,yes,Onboarding,2026-10-14
+info@fenwickpharmacyltd.example,CUS-00796,yes,Reorder alert,2025-10-02
+info@hadleypharmacysons.example,CUS-00852,yes,Win-back,2026-06-09
+info@grangernewsagentssons.example,CUS-00330,yes,Win-back,2026-06-17
+info@fenwickpharmacysons.example,CUS-00893,no,Reorder alert,2025-09-17
 hello@unknown016.example,CUS-80016,yes,Onboarding,2026-08-07
-info@penrosescaffoldingltd.example,CUS-01092,yes,Newsletter,2026-07-05
+info@penroserestaurantsltd.example,CUS-01092,yes,Newsletter,2026-07-05
 hello@unknown052.example,CUS-80052,yes,Win-back,2026-07-20
-info@ashbyplumbingsons.example,CUS-00227,yes,Reorder nudge,2026-07-05
-info@uptonroofinggroup.example,CUS-00199,yes,Win-back,2026-08-15
-info@kirkbyroofingsons.example,CUS-00235,no,Newsletter,2025-05-06
+info@ashbypharmacysons.example,CUS-00227,yes,Reorder alert,2026-07-05
+info@uptonpotterygroup.example,CUS-00199,yes,Win-back,2026-08-15
+info@kirkbypotterysons.example,CUS-00235,no,Newsletter,2025-05-06
 hello@unknown047.example,CUS-80047,yes,Win-back,2026-09-30
-info@bexleybuilderssons.example,CUS-01040,yes,Reorder nudge,2026-09-27
-info@elstonflooringsons.example,CUS-00741,yes,Reorder nudge,2026-10-17
-info@pickfordjoinerysons.example,CUS-00358,yes,Newsletter,2026-08-31
+info@bexleybakeriessons.example,CUS-01040,yes,Reorder alert,2026-09-27
+info@elstonfloristssons.example,CUS-00741,yes,Reorder alert,2026-10-17
+info@pickfordhosierysons.example,CUS-00358,yes,Newsletter,2026-08-31
 hello@unknown001.example,CUS-80001,yes,Onboarding,2026-09-14
-info@morlandelectricalgroup.example,CUS-00740,yes,Win-back,2026-06-13
-info@iversplumbingltd.example,CUS-01017,yes,Win-back,2026-10-17
-info@abbottbuilderssons.example,CUS-00013,yes,Newsletter,2026-10-18
-info@grangerjoineryltd.example,CUS-00874,yes,Win-back,2026-09-26
-info@marlowbuildersgroup.example,CUS-00136,yes,Win-back,2026-08-22
-info@elstonjoineryservices.example,CUS-00107,yes,Win-back,2026-10-20
-info@iversjoinerysons.example,CUS-00085,yes,Reorder nudge,2026-06-18
-info@hadleygroundworksgroup.example,CUS-00433,no,Onboarding,2026-04-01
-info@corbettplasteringservices.example,CUS-00423,yes,Newsletter,2026-08-28
-info@iversglazinggroup.example,CUS-00108,yes,Win-back,2026-06-20
-info@keswickplumbingltd.example,CUS-01118,yes,Win-back,2026-10-25
-info@norcottroofingltd.example,CUS-00525,yes,Newsletter,2026-06-19
-info@radleyscaffoldinggroup.example,CUS-00557,yes,Onboarding,2026-07-04
-info@calderscaffoldingservices.example,CUS-00028,yes,Reorder nudge,2026-06-29
-info@keswickscaffoldingservices.example,CUS-00048,yes,Win-back,2026-07-27
-info@orwellflooringsons.example,CUS-00283,yes,Reorder nudge,2026-06-03
-info@penroseflooringltd.example,CUS-00897,yes,Newsletter,2026-08-23
-info@dunmorebuildersltd.example,CUS-00688,yes,Reorder nudge,2026-05-21
-info@rowanglazingltd.example,CUS-00643,yes,Win-back,2026-10-06
-info@radleyflooringgroup.example,CUS-01137,yes,Newsletter,2026-09-21
-info@penroseplumbingsons.example,CUS-01098,yes,Onboarding,2026-10-13
-info@varleyroofinggroup.example,CUS-01159,yes,Newsletter,2026-08-03
-info@penroseroofingservices.example,CUS-00671,no,Win-back,2026-10-20
-info@corbettgroundworksservices.example,CUS-00069,yes,Reorder nudge,2026-09-26
-info@oakhamglazingltd.example,CUS-00206,yes,Reorder nudge,2026-08-26
-info@calderplumbinggroup.example,CUS-00781,yes,Onboarding,2026-08-08
+info@morlandchocolatesgroup.example,CUS-00740,yes,Win-back,2026-06-13
+info@iverspharmacyltd.example,CUS-01017,yes,Win-back,2026-10-17
+info@abbottbakeriessons.example,CUS-00013,yes,Newsletter,2026-10-18
+info@grangerhosieryltd.example,CUS-00874,yes,Win-back,2026-09-26
+info@marlowbakeriesgroup.example,CUS-00136,yes,Win-back,2026-08-22
+info@elstonhosieryservices.example,CUS-00107,yes,Win-back,2026-10-20
+info@ivershosierysons.example,CUS-00085,yes,Reorder alert,2026-06-18
+info@hadleygreengrocergroup.example,CUS-00433,no,Onboarding,2026-04-01
+info@corbettnewsagentsservices.example,CUS-00423,yes,Newsletter,2026-08-28
+info@iversframinggroup.example,CUS-00108,yes,Win-back,2026-06-20
+info@keswickpharmacyltd.example,CUS-01118,yes,Win-back,2026-10-25
+info@norcottpotteryltd.example,CUS-00525,yes,Newsletter,2026-06-19
+info@radleyrestaurantsgroup.example,CUS-00557,yes,Onboarding,2026-07-04
+info@calderrestaurantsservices.example,CUS-00028,yes,Reorder alert,2026-06-29
+info@keswickrestaurantsservices.example,CUS-00048,yes,Win-back,2026-07-27
+info@orwellfloristssons.example,CUS-00283,yes,Reorder alert,2026-06-03
+info@penrosefloristsltd.example,CUS-00897,yes,Newsletter,2026-08-23
+info@dunmorebakeriesltd.example,CUS-00688,yes,Reorder alert,2026-05-21
+info@rowanframingltd.example,CUS-00643,yes,Win-back,2026-10-06
+info@radleyfloristsgroup.example,CUS-01137,yes,Newsletter,2026-09-21
+info@penrosepharmacysons.example,CUS-01098,yes,Onboarding,2026-10-13
+info@varleypotterygroup.example,CUS-01159,yes,Newsletter,2026-08-03
+info@penrosepotteryservices.example,CUS-00671,no,Win-back,2026-10-20
+info@corbettgreengrocerservices.example,CUS-00069,yes,Reorder alert,2026-09-26
+info@oakhamframingltd.example,CUS-00206,yes,Reorder alert,2026-08-26
+info@calderpharmacygroup.example,CUS-00781,yes,Onboarding,2026-08-08
 hello@unknown062.example,CUS-80062,yes,Newsletter,2026-09-27
-info@quintonjoinerygroup.example,CUS-00043,yes,Win-back,2026-10-26
-info@iversroofingservices.example,CUS-00550,no,Win-back,2025-04-24
-info@rowanelectricalgroup.example,CUS-00194,yes,Newsletter,2026-09-02
-info@bexleygroundworksgroup.example,CUS-00219,no,Reorder nudge,2026-02-13
-info@ashbyroofingltd.example,CUS-01090,yes,Onboarding,2026-08-13
-info@brentflooringgroup.example,CUS-01153,yes,Win-back,2026-10-27
-info@harlowroofingltd.example,CUS-00717,yes,Win-back,2026-10-05
-info@thorneplumbingservices.example,CUS-00543,yes,Onboarding,2025-12-03
-info@farrowbuildersltd.example,CUS-00724,yes,Newsletter,2026-08-25
-info@wexfordjoinerysons.example,CUS-01122,yes,Win-back,2026-08-16
-info@keswickelectricalsons.example,CUS-01099,yes,Onboarding,2026-06-05
-info@brentbuildersltd.example,CUS-00641,yes,Newsletter,2026-08-16
+info@quintonhosierygroup.example,CUS-00043,yes,Win-back,2026-10-26
+info@iverspotteryservices.example,CUS-00550,no,Win-back,2025-04-24
+info@rowanchocolatesgroup.example,CUS-00194,yes,Newsletter,2026-09-02
+info@bexleygreengrocergroup.example,CUS-00219,no,Reorder alert,2026-02-13
+info@ashbypotteryltd.example,CUS-01090,yes,Onboarding,2026-08-13
+info@brentfloristsgroup.example,CUS-01153,yes,Win-back,2026-10-27
+info@harlowpotteryltd.example,CUS-00717,yes,Win-back,2026-10-05
+info@thornepharmacyservices.example,CUS-00543,yes,Onboarding,2025-12-03
+info@farrowbakeriesltd.example,CUS-00724,yes,Newsletter,2026-08-25
+info@wexfordhosierysons.example,CUS-01122,yes,Win-back,2026-08-16
+info@keswickchocolatessons.example,CUS-01099,yes,Onboarding,2026-06-05
+info@brentbakeriesltd.example,CUS-00641,yes,Newsletter,2026-08-16
 hello@unknown015.example,CUS-80015,yes,Newsletter,2026-07-05
-info@wexfordgroundworksgroup.example,CUS-00599,yes,Onboarding,2026-10-29
-info@eastwoodflooringgroup.example,CUS-00234,yes,Onboarding,2026-07-10
-info@jessopjoineryservices.example,CUS-00129,yes,Reorder nudge,2026-06-22
-info@newbygroundworksservices.example,CUS-00732,yes,Win-back,2026-10-04
-info@elstonbuildersltd.example,CUS-00562,yes,Win-back,2026-06-12
-info@pickfordelectricalservices.example,CUS-00606,yes,Newsletter,2026-10-09
-info@loxleyroofinggroup.example,CUS-00720,yes,Newsletter,2026-07-09
-info@yarrowroofingsons.example,CUS-01035,yes,Onboarding,2026-07-20
-info@ashbyflooringsons.example,CUS-00576,yes,Onboarding,2026-10-07
-info@pickfordplumbinggroup.example,CUS-00872,yes,Win-back,2026-09-20
-info@uptonglazingsons.example,CUS-00587,no,Onboarding,2026-01-22
-info@elstonglazingltd.example,CUS-00701,yes,Onboarding,2026-09-18
-info@selbyglazinggroup.example,CUS-00824,no,Newsletter,2026-10-24
-info@rowanelectricalsons.example,CUS-00899,no,Win-back,2025-12-17
-info@penrosebuilderssons.example,CUS-01102,no,Win-back,2025-10-02
-info@ingramscaffoldinggroup.example,CUS-00483,yes,Newsletter,2026-08-28
-info@varleyscaffoldingltd.example,CUS-00001,yes,Onboarding,2026-07-19
-info@yarrowroofingltd.example,CUS-00189,yes,Newsletter,2025-01-03
-info@corbettroofingsons.example,CUS-00388,yes,Reorder nudge,2026-08-03
-info@wexfordscaffoldingservices.example,CUS-00340,yes,Reorder nudge,2026-08-11
-info@grangerplasteringgroup.example,CUS-00803,yes,Newsletter,2026-08-29
-info@morlandgroundworksservices.example,CUS-00729,yes,Newsletter,2026-09-27
-info@langleyflooringsons.example,CUS-01005,yes,Reorder nudge,2026-10-31
-info@eastwoodplasteringsons.example,CUS-00419,yes,Reorder nudge,2026-10-01
-info@rowanplasteringservices.example,CUS-00084,no,Onboarding,2025-11-08
-info@kirkbyscaffoldinggroup.example,CUS-00141,no,Win-back,2025-09-13
-info@hadleyjoinerygroup.example,CUS-00075,yes,Win-back,2026-08-20
-info@orwellglazingsons.example,CUS-00343,yes,Onboarding,2026-06-13
-info@pickfordelectricalltd.example,CUS-01146,yes,Win-back,2026-06-03
-info@dunmoreelectricalsons.example,CUS-00894,yes,Reorder nudge,2026-09-04
-info@corbettbuildersltd.example,CUS-00407,yes,Reorder nudge,2026-10-28
-info@denhamgroundworksltd.example,CUS-00400,yes,Reorder nudge,2026-10-19
-info@rowanroofingservices.example,CUS-01156,yes,Newsletter,2026-09-29
-info@wexfordjoinerygroup.example,CUS-00827,yes,Reorder nudge,2026-08-29
-info@ingramglazingltd.example,CUS-00790,yes,Onboarding,2026-06-16
-info@selbyplasteringsons.example,CUS-01110,yes,Onboarding,2026-09-12
-info@wexfordflooringltd.example,CUS-00279,yes,Newsletter,2026-06-12
-info@brentflooringsons.example,CUS-00863,yes,Onboarding,2026-09-06
-info@newbyjoinerygroup.example,CUS-00496,yes,Newsletter,2026-07-07
-info@fenwickglazingservices.example,CUS-00442,yes,Newsletter,2026-10-25
-info@oakhamplasteringgroup.example,CUS-01088,yes,Reorder nudge,2026-06-01
-info@newbyflooringgroup.example,CUS-00212,yes,Reorder nudge,2026-06-25
-info@oakhambuildersservices.example,CUS-00558,yes,Win-back,2026-06-16
-info@farrowplasteringgroup.example,CUS-00418,yes,Win-back,2026-06-29
-info@keswickelectricalltd.example,CUS-00578,no,Reorder nudge,2025-07-02
-info@dunmorescaffoldingsons.example,CUS-00030,yes,Newsletter,2026-06-23
-info@corbettplasteringsons.example,CUS-00246,yes,Reorder nudge,2026-10-03
-info@marlowplasteringservices.example,CUS-01033,yes,Onboarding,2026-09-07
-info@eastwoodbuildersservices.example,CUS-00734,no,Win-back,2026-02-14
-info@harlowbuildersgroup.example,CUS-00271,yes,Onboarding,2026-08-17
-info@denhamroofingsons.example,CUS-00437,yes,Newsletter,2026-09-12
-info@garrickelectricalgroup.example,CUS-00810,yes,Reorder nudge,2026-06-25
-info@uptonglazinggroup.example,CUS-01091,yes,Newsletter,2026-06-12
-info@ashbygroundworksservices.example,CUS-00492,no,Newsletter,2026-03-22
-info@wexfordgroundworksservices.example,CUS-00082,yes,Reorder nudge,2026-06-03
-info@ingramplasteringsons.example,CUS-00926,yes,Reorder nudge,2026-06-07
-info@jessopplumbingservices.example,CUS-00353,yes,Win-back,2026-07-05
-info@wexfordplasteringservices.example,CUS-01041,yes,Reorder nudge,2026-08-23
+info@wexfordgreengrocergroup.example,CUS-00599,yes,Onboarding,2026-10-29
+info@eastwoodfloristsgroup.example,CUS-00234,yes,Onboarding,2026-07-10
+info@jessophosieryservices.example,CUS-00129,yes,Reorder alert,2026-06-22
+info@newbygreengrocerservices.example,CUS-00732,yes,Win-back,2026-10-04
+info@elstonbakeriesltd.example,CUS-00562,yes,Win-back,2026-06-12
+info@pickfordchocolatesservices.example,CUS-00606,yes,Newsletter,2026-10-09
+info@loxleypotterygroup.example,CUS-00720,yes,Newsletter,2026-07-09
+info@yarrowpotterysons.example,CUS-01035,yes,Onboarding,2026-07-20
+info@ashbyfloristssons.example,CUS-00576,yes,Onboarding,2026-10-07
+info@pickfordpharmacygroup.example,CUS-00872,yes,Win-back,2026-09-20
+info@uptonframingsons.example,CUS-00587,no,Onboarding,2026-01-22
+info@elstonframingltd.example,CUS-00701,yes,Onboarding,2026-09-18
+info@selbyframinggroup.example,CUS-00824,no,Newsletter,2026-10-24
+info@rowanchocolatessons.example,CUS-00899,no,Win-back,2025-12-17
+info@penrosebakeriessons.example,CUS-01102,no,Win-back,2025-10-02
+info@ingramrestaurantsgroup.example,CUS-00483,yes,Newsletter,2026-08-28
+info@varleyrestaurantsltd.example,CUS-00001,yes,Onboarding,2026-07-19
+info@yarrowpotteryltd.example,CUS-00189,yes,Newsletter,2025-01-03
+info@corbettpotterysons.example,CUS-00388,yes,Reorder alert,2026-08-03
+info@wexfordrestaurantsservices.example,CUS-00340,yes,Reorder alert,2026-08-11
+info@grangernewsagentsgroup.example,CUS-00803,yes,Newsletter,2026-08-29
+info@morlandgreengrocerservices.example,CUS-00729,yes,Newsletter,2026-09-27
+info@langleyfloristssons.example,CUS-01005,yes,Reorder alert,2026-10-31
+info@eastwoodnewsagentssons.example,CUS-00419,yes,Reorder alert,2026-10-01
+info@rowannewsagentsservices.example,CUS-00084,no,Onboarding,2025-11-08
+info@kirkbyrestaurantsgroup.example,CUS-00141,no,Win-back,2025-09-13
+info@hadleyhosierygroup.example,CUS-00075,yes,Win-back,2026-08-20
+info@orwellframingsons.example,CUS-00343,yes,Onboarding,2026-06-13
+info@pickfordchocolatesltd.example,CUS-01146,yes,Win-back,2026-06-03
+info@dunmorechocolatessons.example,CUS-00894,yes,Reorder alert,2026-09-04
+info@corbettbakeriesltd.example,CUS-00407,yes,Reorder alert,2026-10-28
+info@denhamgreengrocerltd.example,CUS-00400,yes,Reorder alert,2026-10-19
+info@rowanpotteryservices.example,CUS-01156,yes,Newsletter,2026-09-29
+info@wexfordhosierygroup.example,CUS-00827,yes,Reorder alert,2026-08-29
+info@ingramframingltd.example,CUS-00790,yes,Onboarding,2026-06-16
+info@selbynewsagentssons.example,CUS-01110,yes,Onboarding,2026-09-12
+info@wexfordfloristsltd.example,CUS-00279,yes,Newsletter,2026-06-12
+info@brentfloristssons.example,CUS-00863,yes,Onboarding,2026-09-06
+info@newbyhosierygroup.example,CUS-00496,yes,Newsletter,2026-07-07
+info@fenwickframingservices.example,CUS-00442,yes,Newsletter,2026-10-25
+info@oakhamnewsagentsgroup.example,CUS-01088,yes,Reorder alert,2026-06-01
+info@newbyfloristsgroup.example,CUS-00212,yes,Reorder alert,2026-06-25
+info@oakhambakeriesservices.example,CUS-00558,yes,Win-back,2026-06-16
+info@farrownewsagentsgroup.example,CUS-00418,yes,Win-back,2026-06-29
+info@keswickchocolatesltd.example,CUS-00578,no,Reorder alert,2025-07-02
+info@dunmorerestaurantssons.example,CUS-00030,yes,Newsletter,2026-06-23
+info@corbettnewsagentssons.example,CUS-00246,yes,Reorder alert,2026-10-03
+info@marlownewsagentsservices.example,CUS-01033,yes,Onboarding,2026-09-07
+info@eastwoodbakeriesservices.example,CUS-00734,no,Win-back,2026-02-14
+info@harlowbakeriesgroup.example,CUS-00271,yes,Onboarding,2026-08-17
+info@denhampotterysons.example,CUS-00437,yes,Newsletter,2026-09-12
+info@garrickchocolatesgroup.example,CUS-00810,yes,Reorder alert,2026-06-25
+info@uptonframinggroup.example,CUS-01091,yes,Newsletter,2026-06-12
+info@ashbygreengrocerservices.example,CUS-00492,no,Newsletter,2026-03-22
+info@wexfordgreengrocerservices.example,CUS-00082,yes,Reorder alert,2026-06-03
+info@ingramnewsagentssons.example,CUS-00926,yes,Reorder alert,2026-06-07
+info@jessoppharmacyservices.example,CUS-00353,yes,Win-back,2026-07-05
+info@wexfordnewsagentsservices.example,CUS-01041,yes,Reorder alert,2026-08-23
 hello@unknown036.example,CUS-80036,yes,Newsletter,2026-10-20
-info@denhamplumbingltd.example,CUS-00639,yes,Win-back,2026-07-05
-info@fenwickjoineryltd.example,CUS-01087,yes,Reorder nudge,2026-07-19
-info@ashbyplasteringservices.example,CUS-00871,yes,Reorder nudge,2026-07-02
-info@calderbuildersltd.example,CUS-00339,yes,Onboarding,2025-10-27
-info@grangerelectricalltd.example,CUS-00262,yes,Win-back,2026-10-29
-info@kirkbygroundworkssons.example,CUS-00581,yes,Win-back,2026-09-30
-info@norcottplasteringgroup.example,CUS-00110,yes,Newsletter,2026-06-29
-info@grangerflooringgroup.example,CUS-00990,yes,Newsletter,2026-10-30
-info@bexleyroofingservices.example,CUS-00293,yes,Reorder nudge,2026-10-31
-info@pickfordplumbingsons.example,CUS-00888,no,Reorder nudge,2026-02-25
-info@langleyplasteringltd.example,CUS-00748,yes,Newsletter,2026-10-10
-info@ashbyelectricalsons.example,CUS-00060,yes,Win-back,2026-06-02
-info@norcottplasteringltd.example,CUS-00414,yes,Win-back,2026-09-09
-info@newbygroundworksgroup.example,CUS-00622,yes,Win-back,2026-06-24
-info@orwellroofinggroup.example,CUS-00263,no,Reorder nudge,2025-10-24
-info@langleyroofinggroup.example,CUS-00832,yes,Win-back,2026-10-08
-info@eastwoodplumbingservices.example,CUS-00072,yes,Newsletter,2026-10-30
-info@uptonjoineryservices.example,CUS-00592,no,Reorder nudge,2025-11-07
+info@denhampharmacyltd.example,CUS-00639,yes,Win-back,2026-07-05
+info@fenwickhosieryltd.example,CUS-01087,yes,Reorder alert,2026-07-19
+info@ashbynewsagentsservices.example,CUS-00871,yes,Reorder alert,2026-07-02
+info@calderbakeriesltd.example,CUS-00339,yes,Onboarding,2025-10-27
+info@grangerchocolatesltd.example,CUS-00262,yes,Win-back,2026-10-29
+info@kirkbygreengrocersons.example,CUS-00581,yes,Win-back,2026-09-30
+info@norcottnewsagentsgroup.example,CUS-00110,yes,Newsletter,2026-06-29
+info@grangerfloristsgroup.example,CUS-00990,yes,Newsletter,2026-10-30
+info@bexleypotteryservices.example,CUS-00293,yes,Reorder alert,2026-10-31
+info@pickfordpharmacysons.example,CUS-00888,no,Reorder alert,2026-02-25
+info@langleynewsagentsltd.example,CUS-00748,yes,Newsletter,2026-10-10
+info@ashbychocolatessons.example,CUS-00060,yes,Win-back,2026-06-02
+info@norcottnewsagentsltd.example,CUS-00414,yes,Win-back,2026-09-09
+info@newbygreengrocergroup.example,CUS-00622,yes,Win-back,2026-06-24
+info@orwellpotterygroup.example,CUS-00263,no,Reorder alert,2025-10-24
+info@langleypotterygroup.example,CUS-00832,yes,Win-back,2026-10-08
+info@eastwoodpharmacyservices.example,CUS-00072,yes,Newsletter,2026-10-30
+info@uptonhosieryservices.example,CUS-00592,no,Reorder alert,2025-11-07
 hello@unknown072.example,CUS-80072,yes,Newsletter,2026-08-19
-info@rowanplumbingltd.example,CUS-00185,yes,Onboarding,2026-09-13
-info@iversflooringgroup.example,CUS-00021,yes,Newsletter,2025-02-24
-info@radleyscaffoldingservices.example,CUS-00572,yes,Onboarding,2026-07-15
-info@thorneflooringsons.example,CUS-00549,yes,Newsletter,2026-09-27
-info@radleyplasteringservices.example,CUS-00737,yes,Win-back,2026-06-23
-info@radleyjoinerygroup.example,CUS-00958,yes,Win-back,2026-06-29
+info@rowanpharmacyltd.example,CUS-00185,yes,Onboarding,2026-09-13
+info@iversfloristsgroup.example,CUS-00021,yes,Newsletter,2025-02-24
+info@radleyrestaurantsservices.example,CUS-00572,yes,Onboarding,2026-07-15
+info@thornefloristssons.example,CUS-00549,yes,Newsletter,2026-09-27
+info@radleynewsagentsservices.example,CUS-00737,yes,Win-back,2026-06-23
+info@radleyhosierygroup.example,CUS-00958,yes,Win-back,2026-06-29
 hello@unknown042.example,CUS-80042,yes,Newsletter,2026-07-23
-info@loxleyroofingsons.example,CUS-00218,yes,Onboarding,2026-09-25
-info@harlowplumbingltd.example,CUS-00922,yes,Win-back,2026-09-26
-info@oakhamroofingltd.example,CUS-00187,yes,Win-back,2026-06-11
-info@hadleyplasteringltd.example,CUS-00657,yes,Reorder nudge,2026-10-02
-info@morlandscaffoldinggroup.example,CUS-00609,yes,Onboarding,2026-07-25
-info@wexfordbuilderssons.example,CUS-01038,yes,Win-back,2026-08-25
-info@oakhamelectricalltd.example,CUS-00776,yes,Reorder nudge,2025-01-02
-info@radleyflooringsons.example,CUS-00712,yes,Win-back,2026-08-05
-info@ashbygroundworksltd.example,CUS-00993,yes,Win-back,2026-06-03
-info@varleyglazinggroup.example,CUS-00042,yes,Reorder nudge,2026-03-30
-info@radleyplumbinggroup.example,CUS-00632,no,Win-back,2025-01-09
-info@thorneroofinggroup.example,CUS-00370,yes,Reorder nudge,2026-08-28
-info@oakhamjoinerysons.example,CUS-00031,yes,Newsletter,2026-08-31
-info@marlowbuildersltd.example,CUS-00616,yes,Newsletter,2026-08-09
-info@jessopscaffoldinggroup.example,CUS-00841,yes,Win-back,2026-09-03
-info@marlowglazingltd.example,CUS-01158,yes,Onboarding,2026-07-05
-info@rowanroofingsons.example,CUS-00986,yes,Newsletter,2026-10-08
-info@calderbuildersgroup.example,CUS-00302,yes,Reorder nudge,2026-08-17
-info@farrowjoinerygroup.example,CUS-00100,yes,Newsletter,2026-09-16
-info@langleyscaffoldinggroup.example,CUS-00117,yes,Onboarding,2026-09-02
-info@thorneglazinggroup.example,CUS-00855,yes,Win-back,2026-10-30
-info@corbettflooringgroup.example,CUS-00559,yes,Win-back,2026-10-28
-info@orwellscaffoldinggroup.example,CUS-00912,no,Win-back,2025-02-27
-info@grangerjoinerysons.example,CUS-00851,yes,Win-back,2026-09-01
+info@loxleypotterysons.example,CUS-00218,yes,Onboarding,2026-09-25
+info@harlowpharmacyltd.example,CUS-00922,yes,Win-back,2026-09-26
+info@oakhampotteryltd.example,CUS-00187,yes,Win-back,2026-06-11
+info@hadleynewsagentsltd.example,CUS-00657,yes,Reorder alert,2026-10-02
+info@morlandrestaurantsgroup.example,CUS-00609,yes,Onboarding,2026-07-25
+info@wexfordbakeriessons.example,CUS-01038,yes,Win-back,2026-08-25
+info@oakhamchocolatesltd.example,CUS-00776,yes,Reorder alert,2025-01-02
+info@radleyfloristssons.example,CUS-00712,yes,Win-back,2026-08-05
+info@ashbygreengrocerltd.example,CUS-00993,yes,Win-back,2026-06-03
+info@varleyframinggroup.example,CUS-00042,yes,Reorder alert,2026-03-30
+info@radleypharmacygroup.example,CUS-00632,no,Win-back,2025-01-09
+info@thornepotterygroup.example,CUS-00370,yes,Reorder alert,2026-08-28
+info@oakhamhosierysons.example,CUS-00031,yes,Newsletter,2026-08-31
+info@marlowbakeriesltd.example,CUS-00616,yes,Newsletter,2026-08-09
+info@jessoprestaurantsgroup.example,CUS-00841,yes,Win-back,2026-09-03
+info@marlowframingltd.example,CUS-01158,yes,Onboarding,2026-07-05
+info@rowanpotterysons.example,CUS-00986,yes,Newsletter,2026-10-08
+info@calderbakeriesgroup.example,CUS-00302,yes,Reorder alert,2026-08-17
+info@farrowhosierygroup.example,CUS-00100,yes,Newsletter,2026-09-16
+info@langleyrestaurantsgroup.example,CUS-00117,yes,Onboarding,2026-09-02
+info@thorneframinggroup.example,CUS-00855,yes,Win-back,2026-10-30
+info@corbettfloristsgroup.example,CUS-00559,yes,Win-back,2026-10-28
+info@orwellrestaurantsgroup.example,CUS-00912,no,Win-back,2025-02-27
+info@grangerhosierysons.example,CUS-00851,yes,Win-back,2026-09-01
 hello@unknown044.example,CUS-80044,yes,Win-back,2026-10-10
-info@grangerscaffoldinggroup.example,CUS-00049,yes,Newsletter,2026-10-05
-info@brentscaffoldingsons.example,CUS-00035,yes,Onboarding,2026-09-29
-info@abbottgroundworksgroup.example,CUS-00750,yes,Newsletter,2026-09-25
-info@orwellroofingsons.example,CUS-00753,yes,Win-back,2026-09-14
-info@farrowgroundworkssons.example,CUS-01155,yes,Onboarding,2026-07-10
-info@grangerglazingservices.example,CUS-00349,yes,Newsletter,2026-10-08
-info@selbyscaffoldingservices.example,CUS-00742,yes,Onboarding,2026-08-06
-info@loxleyglazingltd.example,CUS-00236,yes,Reorder nudge,2026-09-24
-info@newbyglazingltd.example,CUS-00464,yes,Onboarding,2026-10-04
+info@grangerrestaurantsgroup.example,CUS-00049,yes,Newsletter,2026-10-05
+info@brentrestaurantssons.example,CUS-00035,yes,Onboarding,2026-09-29
+info@abbottgreengrocergroup.example,CUS-00750,yes,Newsletter,2026-09-25
+info@orwellpotterysons.example,CUS-00753,yes,Win-back,2026-09-14
+info@farrowgreengrocersons.example,CUS-01155,yes,Onboarding,2026-07-10
+info@grangerframingservices.example,CUS-00349,yes,Newsletter,2026-10-08
+info@selbyrestaurantsservices.example,CUS-00742,yes,Onboarding,2026-08-06
+info@loxleyframingltd.example,CUS-00236,yes,Reorder alert,2026-09-24
+info@newbyframingltd.example,CUS-00464,yes,Onboarding,2026-10-04
 hello@unknown038.example,CUS-80038,yes,Newsletter,2026-08-09
-info@calderroofingservices.example,CUS-01019,no,Reorder nudge,2026-10-05
-info@ashbyglazingltd.example,CUS-00410,no,Reorder nudge,2026-10-17
-hello@unknown019.example,CUS-80019,yes,Reorder nudge,2026-10-30
-info@fenwickglazingltd.example,CUS-00914,yes,Reorder nudge,2026-10-08
-info@kirkbybuildersservices.example,CUS-00055,yes,Win-back,2026-08-20
-info@elstonelectricalltd.example,CUS-00446,yes,Newsletter,2026-06-02
-hello@unknown068.example,CUS-80068,yes,Reorder nudge,2026-07-11
-info@elstonjoinerysons.example,CUS-01077,yes,Onboarding,2026-07-15
-info@ashbyjoinerygroup.example,CUS-00241,yes,Reorder nudge,2026-09-23
-info@penroseplasteringltd.example,CUS-00802,yes,Reorder nudge,2026-08-27
-info@quintonglazingservices.example,CUS-00044,yes,Win-back,2026-09-05
-info@ingramjoinerygroup.example,CUS-00930,yes,Reorder nudge,2026-07-18
-info@pickfordelectricalgroup.example,CUS-01139,yes,Win-back,2026-08-05
-info@loxleygroundworksgroup.example,CUS-00054,yes,Onboarding,2026-10-11
-info@yarrowflooringsons.example,CUS-00014,no,Onboarding,2025-12-02
-info@langleyglazingservices.example,CUS-00829,yes,Onboarding,2026-08-01
-info@jessopscaffoldingltd.example,CUS-00182,yes,Newsletter,2026-09-21
-info@iversroofingsons.example,CUS-01123,yes,Reorder nudge,2026-06-30
-info@elstonplumbingservices.example,CUS-00412,yes,Onboarding,2026-09-25
-hello@unknown013.example,CUS-80013,yes,Reorder nudge,2026-10-03
-info@loxleygroundworksservices.example,CUS-00210,yes,Newsletter,2026-06-07
-info@hadleyglazinggroup.example,CUS-00583,yes,Onboarding,2026-06-26
-info@abbottflooringsons.example,CUS-00172,no,Onboarding,2026-01-18
+info@calderpotteryservices.example,CUS-01019,no,Reorder alert,2026-10-05
+info@ashbyframingltd.example,CUS-00410,no,Reorder alert,2026-10-17
+hello@unknown019.example,CUS-80019,yes,Reorder alert,2026-10-30
+info@fenwickframingltd.example,CUS-00914,yes,Reorder alert,2026-10-08
+info@kirkbybakeriesservices.example,CUS-00055,yes,Win-back,2026-08-20
+info@elstonchocolatesltd.example,CUS-00446,yes,Newsletter,2026-06-02
+hello@unknown068.example,CUS-80068,yes,Reorder alert,2026-07-11
+info@elstonhosierysons.example,CUS-01077,yes,Onboarding,2026-07-15
+info@ashbyhosierygroup.example,CUS-00241,yes,Reorder alert,2026-09-23
+info@penrosenewsagentsltd.example,CUS-00802,yes,Reorder alert,2026-08-27
+info@quintonframingservices.example,CUS-00044,yes,Win-back,2026-09-05
+info@ingramhosierygroup.example,CUS-00930,yes,Reorder alert,2026-07-18
+info@pickfordchocolatesgroup.example,CUS-01139,yes,Win-back,2026-08-05
+info@loxleygreengrocergroup.example,CUS-00054,yes,Onboarding,2026-10-11
+info@yarrowfloristssons.example,CUS-00014,no,Onboarding,2025-12-02
+info@langleyframingservices.example,CUS-00829,yes,Onboarding,2026-08-01
+info@jessoprestaurantsltd.example,CUS-00182,yes,Newsletter,2026-09-21
+info@iverspotterysons.example,CUS-01123,yes,Reorder alert,2026-06-30
+info@elstonpharmacyservices.example,CUS-00412,yes,Onboarding,2026-09-25
+hello@unknown013.example,CUS-80013,yes,Reorder alert,2026-10-03
+info@loxleygreengrocerservices.example,CUS-00210,yes,Newsletter,2026-06-07
+info@hadleyframinggroup.example,CUS-00583,yes,Onboarding,2026-06-26
+info@abbottfloristssons.example,CUS-00172,no,Onboarding,2026-01-18
 hello@unknown000.example,CUS-80000,yes,Win-back,2026-08-05
 hello@unknown017.example,CUS-80017,yes,Win-back,2026-08-09
-info@norcottbuildersservices.example,CUS-00519,yes,Newsletter,2026-10-13
-info@pickfordflooringltd.example,CUS-00093,yes,Reorder nudge,2026-07-04
+info@norcottbakeriesservices.example,CUS-00519,yes,Newsletter,2026-10-13
+info@pickfordfloristsltd.example,CUS-00093,yes,Reorder alert,2026-07-04
 hello@unknown034.example,CUS-80034,yes,Newsletter,2026-08-08
-info@eastwoodscaffoldingsons.example,CUS-00682,yes,Reorder nudge,2026-08-28
-info@selbyelectricalsons.example,CUS-00170,yes,Onboarding,2026-09-13
+info@eastwoodrestaurantssons.example,CUS-00682,yes,Reorder alert,2026-08-28
+info@selbychocolatessons.example,CUS-00170,yes,Onboarding,2026-09-13
 hello@unknown005.example,CUS-80005,yes,Win-back,2026-10-16
-info@bexleyroofinggroup.example,CUS-00533,no,Win-back,2025-07-29
-info@orwellplumbingsons.example,CUS-00469,yes,Win-back,2026-07-16
-info@corbettglazingltd.example,CUS-00411,yes,Newsletter,2026-07-17
-info@calderplasteringservices.example,CUS-00131,no,Reorder nudge,2025-06-10
-info@eastwoodgroundworksgroup.example,CUS-00238,yes,Newsletter,2026-06-19
-info@orwellplasteringgroup.example,CUS-00539,yes,Newsletter,2026-01-04
-info@yarrowplumbinggroup.example,CUS-00575,yes,Onboarding,2026-09-05
-info@marlowjoineryltd.example,CUS-00402,yes,Win-back,2026-10-17
-info@yarrowflooringgroup.example,CUS-00799,yes,Newsletter,2026-10-17
-info@selbyglazingltd.example,CUS-00814,yes,Newsletter,2026-07-01
-info@radleyplumbingltd.example,CUS-00959,yes,Reorder nudge,2026-07-02
-info@ingramplasteringservices.example,CUS-00377,yes,Win-back,2026-09-08
-info@norcottplumbinggroup.example,CUS-00057,no,Onboarding,2026-10-05
-info@corbettflooringsons.example,CUS-00188,yes,Onboarding,2026-10-24
-info@harlowglazingltd.example,CUS-00854,yes,Newsletter,2026-09-21
-info@harlowbuildersltd.example,CUS-00669,yes,Onboarding,2026-07-03
-info@jessoproofingsons.example,CUS-00488,yes,Onboarding,2026-09-03
-info@elstonscaffoldingltd.example,CUS-00511,yes,Win-back,2026-08-22
-info@ashbygroundworkssons.example,CUS-00602,yes,Win-back,2026-09-25
-info@radleyplasteringsons.example,CUS-00266,yes,Reorder nudge,2026-06-21
-info@grangergroundworksgroup.example,CUS-00239,yes,Win-back,2026-09-13
-info@elstongroundworksgroup.example,CUS-00722,yes,Win-back,2025-02-16
-info@harlowplasteringgroup.example,CUS-00175,yes,Newsletter,2026-09-09
-info@abbottscaffoldingservices.example,CUS-00274,yes,Win-back,2026-10-09
-info@oakhamflooringltd.example,CUS-00589,yes,Onboarding,2026-07-17
-info@keswickflooringservices.example,CUS-00937,no,Onboarding,2025-02-02
-info@thorneplasteringgroup.example,CUS-00679,yes,Onboarding,2026-10-14
-info@quintonglazingltd.example,CUS-01100,yes,Newsletter,2026-07-12
-info@orwellbuildersservices.example,CUS-01070,yes,Win-back,2026-08-20
-info@garrickelectricalsons.example,CUS-00806,yes,Onboarding,2026-06-01
-info@selbyflooringgroup.example,CUS-00073,yes,Reorder nudge,2026-10-23
-info@penroseplumbingltd.example,CUS-00016,yes,Win-back,2026-09-11
-info@hadleyjoineryservices.example,CUS-00667,yes,Newsletter,2026-09-22
-info@penrosegroundworkssons.example,CUS-00881,yes,Win-back,2026-10-23
-info@wexfordplumbingsons.example,CUS-00064,yes,Reorder nudge,2026-08-02
-info@garrickbuildersservices.example,CUS-00812,yes,Onboarding,2026-09-19
-info@quintonbuildersservices.example,CUS-00422,yes,Reorder nudge,2026-08-07
-info@oakhambuilderssons.example,CUS-00192,yes,Reorder nudge,2026-09-23
-info@oakhamplumbingsons.example,CUS-00655,yes,Win-back,2026-09-04
-info@brentscaffoldingltd.example,CUS-01132,yes,Reorder nudge,2026-07-14
-info@varleyglazingltd.example,CUS-00604,no,Win-back,2025-12-18
+info@bexleypotterygroup.example,CUS-00533,no,Win-back,2025-07-29
+info@orwellpharmacysons.example,CUS-00469,yes,Win-back,2026-07-16
+info@corbettframingltd.example,CUS-00411,yes,Newsletter,2026-07-17
+info@caldernewsagentsservices.example,CUS-00131,no,Reorder alert,2025-06-10
+info@eastwoodgreengrocergroup.example,CUS-00238,yes,Newsletter,2026-06-19
+info@orwellnewsagentsgroup.example,CUS-00539,yes,Newsletter,2026-01-04
+info@yarrowpharmacygroup.example,CUS-00575,yes,Onboarding,2026-09-05
+info@marlowhosieryltd.example,CUS-00402,yes,Win-back,2026-10-17
+info@yarrowfloristsgroup.example,CUS-00799,yes,Newsletter,2026-10-17
+info@selbyframingltd.example,CUS-00814,yes,Newsletter,2026-07-01
+info@radleypharmacyltd.example,CUS-00959,yes,Reorder alert,2026-07-02
+info@ingramnewsagentsservices.example,CUS-00377,yes,Win-back,2026-09-08
+info@norcottpharmacygroup.example,CUS-00057,no,Onboarding,2026-10-05
+info@corbettfloristssons.example,CUS-00188,yes,Onboarding,2026-10-24
+info@harlowframingltd.example,CUS-00854,yes,Newsletter,2026-09-21
+info@harlowbakeriesltd.example,CUS-00669,yes,Onboarding,2026-07-03
+info@jessoppotterysons.example,CUS-00488,yes,Onboarding,2026-09-03
+info@elstonrestaurantsltd.example,CUS-00511,yes,Win-back,2026-08-22
+info@ashbygreengrocersons.example,CUS-00602,yes,Win-back,2026-09-25
+info@radleynewsagentssons.example,CUS-00266,yes,Reorder alert,2026-06-21
+info@grangergreengrocergroup.example,CUS-00239,yes,Win-back,2026-09-13
+info@elstongreengrocergroup.example,CUS-00722,yes,Win-back,2025-02-16
+info@harlownewsagentsgroup.example,CUS-00175,yes,Newsletter,2026-09-09
+info@abbottrestaurantsservices.example,CUS-00274,yes,Win-back,2026-10-09
+info@oakhamfloristsltd.example,CUS-00589,yes,Onboarding,2026-07-17
+info@keswickfloristsservices.example,CUS-00937,no,Onboarding,2025-02-02
+info@thornenewsagentsgroup.example,CUS-00679,yes,Onboarding,2026-10-14
+info@quintonframingltd.example,CUS-01100,yes,Newsletter,2026-07-12
+info@orwellbakeriesservices.example,CUS-01070,yes,Win-back,2026-08-20
+info@garrickchocolatessons.example,CUS-00806,yes,Onboarding,2026-06-01
+info@selbyfloristsgroup.example,CUS-00073,yes,Reorder alert,2026-10-23
+info@penrosepharmacyltd.example,CUS-00016,yes,Win-back,2026-09-11
+info@hadleyhosieryservices.example,CUS-00667,yes,Newsletter,2026-09-22
+info@penrosegreengrocersons.example,CUS-00881,yes,Win-back,2026-10-23
+info@wexfordpharmacysons.example,CUS-00064,yes,Reorder alert,2026-08-02
+info@garrickbakeriesservices.example,CUS-00812,yes,Onboarding,2026-09-19
+info@quintonbakeriesservices.example,CUS-00422,yes,Reorder alert,2026-08-07
+info@oakhambakeriessons.example,CUS-00192,yes,Reorder alert,2026-09-23
+info@oakhampharmacysons.example,CUS-00655,yes,Win-back,2026-09-04
+info@brentrestaurantsltd.example,CUS-01132,yes,Reorder alert,2026-07-14
+info@varleyframingltd.example,CUS-00604,no,Win-back,2025-12-18
 hello@unknown040.example,CUS-80040,yes,Win-back,2026-07-24
-info@uptonglazingltd.example,CUS-00467,yes,Reorder nudge,2026-06-15
-info@bexleyflooringsons.example,CUS-00979,no,Newsletter,2025-12-18
-info@kirkbyscaffoldingsons.example,CUS-01008,no,Win-back,2026-09-06
-info@elstonplasteringsons.example,CUS-00593,yes,Newsletter,2026-06-18
-info@denhamscaffoldingltd.example,CUS-00038,yes,Onboarding,2026-08-20
-info@kirkbygroundworksltd.example,CUS-00481,yes,Onboarding,2026-10-22
-info@abbottscaffoldinggroup.example,CUS-00546,yes,Reorder nudge,2026-10-25
-info@keswickscaffoldingsons.example,CUS-00267,yes,Reorder nudge,2026-09-09
-info@denhamglazingltd.example,CUS-00758,no,Reorder nudge,2026-01-04
-info@yarrowglazinggroup.example,CUS-01049,no,Newsletter,2026-04-19
-info@hadleyplasteringsons.example,CUS-00062,yes,Newsletter,2026-09-03
-info@loxleybuildersservices.example,CUS-00886,yes,Onboarding,2026-09-10
-info@thornegroundworksservices.example,CUS-00436,no,Newsletter,2025-03-24
-info@pickfordjoineryltd.example,CUS-00413,yes,Reorder nudge,2026-07-11
-info@elstongroundworksltd.example,CUS-00825,yes,Newsletter,2026-09-08
-info@selbyflooringsons.example,CUS-00041,yes,Win-back,2026-07-25
-info@pickfordscaffoldinggroup.example,CUS-01120,yes,Win-back,2026-10-21
-info@harlowscaffoldingsons.example,CUS-00019,yes,Win-back,2026-10-15
-info@fenwickgroundworksgroup.example,CUS-00629,yes,Reorder nudge,2026-10-13
-info@dunmorejoinerysons.example,CUS-00168,yes,Onboarding,2026-10-06
-info@farrowgroundworksservices.example,CUS-01126,yes,Win-back,2026-10-10
-info@rowanplasteringsons.example,CUS-00919,yes,Reorder nudge,2026-08-27
-info@selbybuildersltd.example,CUS-00973,yes,Reorder nudge,2026-10-24
-info@radleyplasteringgroup.example,CUS-01124,yes,Reorder nudge,2026-10-09
-info@yarrowscaffoldingsons.example,CUS-00843,yes,Newsletter,2026-07-02
-info@fenwickbuildersltd.example,CUS-01083,yes,Win-back,2026-10-21
-info@harlowgroundworkssons.example,CUS-01068,no,Onboarding,2025-03-07
-info@oakhamroofingservices.example,CUS-01029,yes,Newsletter,2026-10-26
-info@keswickroofingsons.example,CUS-00119,yes,Win-back,2026-07-28
-info@kirkbyplasteringsons.example,CUS-01004,no,Win-back,2026-01-31
-info@elstonbuildersservices.example,CUS-00441,yes,Reorder nudge,2026-07-17
-info@abbottflooringgroup.example,CUS-00835,yes,Onboarding,2025-07-29
-info@grangerplumbinggroup.example,CUS-00778,yes,Win-back,2026-08-04
-info@eastwoodgroundworksservices.example,CUS-00127,yes,Reorder nudge,2026-10-08
-info@morlandroofingltd.example,CUS-00123,yes,Onboarding,2026-09-25
-info@garrickplasteringservices.example,CUS-00932,yes,Newsletter,2026-07-23
-info@yarrowglazingltd.example,CUS-00023,yes,Onboarding,2026-08-30
-info@brentglazingservices.example,CUS-00907,yes,Reorder nudge,2026-08-26
+info@uptonframingltd.example,CUS-00467,yes,Reorder alert,2026-06-15
+info@bexleyfloristssons.example,CUS-00979,no,Newsletter,2025-12-18
+info@kirkbyrestaurantssons.example,CUS-01008,no,Win-back,2026-09-06
+info@elstonnewsagentssons.example,CUS-00593,yes,Newsletter,2026-06-18
+info@denhamrestaurantsltd.example,CUS-00038,yes,Onboarding,2026-08-20
+info@kirkbygreengrocerltd.example,CUS-00481,yes,Onboarding,2026-10-22
+info@abbottrestaurantsgroup.example,CUS-00546,yes,Reorder alert,2026-10-25
+info@keswickrestaurantssons.example,CUS-00267,yes,Reorder alert,2026-09-09
+info@denhamframingltd.example,CUS-00758,no,Reorder alert,2026-01-04
+info@yarrowframinggroup.example,CUS-01049,no,Newsletter,2026-04-19
+info@hadleynewsagentssons.example,CUS-00062,yes,Newsletter,2026-09-03
+info@loxleybakeriesservices.example,CUS-00886,yes,Onboarding,2026-09-10
+info@thornegreengrocerservices.example,CUS-00436,no,Newsletter,2025-03-24
+info@pickfordhosieryltd.example,CUS-00413,yes,Reorder alert,2026-07-11
+info@elstongreengrocerltd.example,CUS-00825,yes,Newsletter,2026-09-08
+info@selbyfloristssons.example,CUS-00041,yes,Win-back,2026-07-25
+info@pickfordrestaurantsgroup.example,CUS-01120,yes,Win-back,2026-10-21
+info@harlowrestaurantssons.example,CUS-00019,yes,Win-back,2026-10-15
+info@fenwickgreengrocergroup.example,CUS-00629,yes,Reorder alert,2026-10-13
+info@dunmorehosierysons.example,CUS-00168,yes,Onboarding,2026-10-06
+info@farrowgreengrocerservices.example,CUS-01126,yes,Win-back,2026-10-10
+info@rowannewsagentssons.example,CUS-00919,yes,Reorder alert,2026-08-27
+info@selbybakeriesltd.example,CUS-00973,yes,Reorder alert,2026-10-24
+info@radleynewsagentsgroup.example,CUS-01124,yes,Reorder alert,2026-10-09
+info@yarrowrestaurantssons.example,CUS-00843,yes,Newsletter,2026-07-02
+info@fenwickbakeriesltd.example,CUS-01083,yes,Win-back,2026-10-21
+info@harlowgreengrocersons.example,CUS-01068,no,Onboarding,2025-03-07
+info@oakhampotteryservices.example,CUS-01029,yes,Newsletter,2026-10-26
+info@keswickpotterysons.example,CUS-00119,yes,Win-back,2026-07-28
+info@kirkbynewsagentssons.example,CUS-01004,no,Win-back,2026-01-31
+info@elstonbakeriesservices.example,CUS-00441,yes,Reorder alert,2026-07-17
+info@abbottfloristsgroup.example,CUS-00835,yes,Onboarding,2025-07-29
+info@grangerpharmacygroup.example,CUS-00778,yes,Win-back,2026-08-04
+info@eastwoodgreengrocerservices.example,CUS-00127,yes,Reorder alert,2026-10-08
+info@morlandpotteryltd.example,CUS-00123,yes,Onboarding,2026-09-25
+info@garricknewsagentsservices.example,CUS-00932,yes,Newsletter,2026-07-23
+info@yarrowframingltd.example,CUS-00023,yes,Onboarding,2026-08-30
+info@brentframingservices.example,CUS-00907,yes,Reorder alert,2026-08-26
 hello@unknown009.example,CUS-80009,yes,Onboarding,2026-07-19
-info@brentroofingsons.example,CUS-00904,yes,Newsletter,2026-10-27
-info@orwellplumbinggroup.example,CUS-00738,yes,Reorder nudge,2026-08-30
-info@hadleyflooringsons.example,CUS-00978,yes,Newsletter,2026-08-07
-info@selbyelectricalltd.example,CUS-00771,yes,Reorder nudge,2026-09-05
-info@orwellgroundworksgroup.example,CUS-01065,no,Onboarding,2025-02-07
-info@abbottroofingltd.example,CUS-00249,yes,Reorder nudge,2026-07-23
-info@garrickjoineryservices.example,CUS-00684,no,Reorder nudge,2025-03-15
-info@thornescaffoldinggroup.example,CUS-00925,no,Onboarding,2026-10-30
-info@norcottplumbingltd.example,CUS-00323,no,Reorder nudge,2026-10-10
-info@elstonelectricalsons.example,CUS-00954,yes,Onboarding,2026-07-17
-info@morlandflooringservices.example,CUS-00395,no,Onboarding,2025-10-14
-info@norcottelectricalsons.example,CUS-00783,yes,Newsletter,2026-08-28
-info@harlowjoinerysons.example,CUS-00233,yes,Newsletter,2026-07-03
-info@uptonplasteringsons.example,CUS-00502,yes,Reorder nudge,2025-09-27
-info@hadleyplasteringgroup.example,CUS-00524,no,Reorder nudge,2025-11-18
-info@newbyscaffoldingsons.example,CUS-00966,yes,Newsletter,2026-09-07
-info@hadleyflooringservices.example,CUS-00390,yes,Reorder nudge,2026-10-14
-info@garrickroofingsons.example,CUS-00285,yes,Win-back,2026-10-20
-info@hadleyflooringltd.example,CUS-00698,yes,Newsletter,2026-09-05
-info@pickfordplasteringservices.example,CUS-00809,yes,Reorder nudge,2026-07-24
-info@newbyelectricalgroup.example,CUS-00257,yes,Onboarding,2026-08-19
-info@farrowplasteringsons.example,CUS-00968,yes,Newsletter,2026-07-22
-info@morlandroofingsons.example,CUS-01067,yes,Reorder nudge,2026-08-20
-info@varleyplumbinggroup.example,CUS-00109,yes,Onboarding,2026-06-09
-info@iversscaffoldinggroup.example,CUS-00582,yes,Onboarding,2026-10-13
-info@jessopflooringservices.example,CUS-01060,yes,Win-back,2026-10-08
-info@abbottgroundworkssons.example,CUS-00303,yes,Newsletter,2026-06-23
-info@grangerscaffoldingltd.example,CUS-00244,no,Win-back,2025-05-16
-info@eastwoodscaffoldinggroup.example,CUS-00270,yes,Reorder nudge,2026-10-21
-info@rowanroofingltd.example,CUS-00059,yes,Onboarding,2025-06-29
-info@keswickroofingltd.example,CUS-00512,yes,Newsletter,2026-08-31
-info@harlowjoinerygroup.example,CUS-00644,yes,Win-back,2026-10-07
-info@garrickplumbingservices.example,CUS-00775,yes,Reorder nudge,2026-10-12
-info@kirkbyplasteringgroup.example,CUS-00378,yes,Onboarding,2026-10-04
-info@dunmoreroofinggroup.example,CUS-00850,yes,Reorder nudge,2026-07-02
-info@denhambuildersgroup.example,CUS-00574,yes,Onboarding,2026-08-13
-info@fenwickgroundworkssons.example,CUS-00171,yes,Onboarding,2026-08-20
-hello@unknown046.example,CUS-80046,yes,Reorder nudge,2026-09-12
-info@quintonbuilderssons.example,CUS-00650,yes,Reorder nudge,2026-08-04
-info@calderscaffoldingsons.example,CUS-00337,yes,Onboarding,2025-01-11
-info@oakhamflooringservices.example,CUS-00996,yes,Reorder nudge,2026-06-16
-info@varleyelectricalsons.example,CUS-00743,yes,Onboarding,2026-07-30
-info@langleygroundworkssons.example,CUS-00807,yes,Win-back,2026-10-09
-info@wexfordbuildersservices.example,CUS-01021,yes,Win-back,2026-07-26
-info@quintongroundworkssons.example,CUS-00772,yes,Onboarding,2026-10-27
-info@fenwickbuildersservices.example,CUS-00372,yes,Onboarding,2026-09-08
-info@fenwickflooringgroup.example,CUS-00756,yes,Win-back,2026-10-07
-info@marlowscaffoldinggroup.example,CUS-01056,yes,Newsletter,2026-07-13
-info@ashbyelectricalltd.example,CUS-00118,yes,Reorder nudge,2026-10-27
-info@denhamjoinerygroup.example,CUS-01015,yes,Onboarding,2026-10-16
-info@corbettgroundworksltd.example,CUS-00434,yes,Win-back,2025-03-06
-info@iversflooringservices.example,CUS-01140,yes,Reorder nudge,2026-07-05
-info@quintonflooringservices.example,CUS-01133,yes,Onboarding,2026-08-21
-info@radleybuilderssons.example,CUS-00856,yes,Reorder nudge,2026-09-19
-info@keswickglazingservices.example,CUS-00938,no,Reorder nudge,2025-03-26
-info@rowangroundworksservices.example,CUS-00666,yes,Onboarding,2026-09-15
-info@corbettgroundworkssons.example,CUS-00471,yes,Newsletter,2026-08-23
-info@orwellgroundworksservices.example,CUS-00927,no,Newsletter,2025-02-17
+info@brentpotterysons.example,CUS-00904,yes,Newsletter,2026-10-27
+info@orwellpharmacygroup.example,CUS-00738,yes,Reorder alert,2026-08-30
+info@hadleyfloristssons.example,CUS-00978,yes,Newsletter,2026-08-07
+info@selbychocolatesltd.example,CUS-00771,yes,Reorder alert,2026-09-05
+info@orwellgreengrocergroup.example,CUS-01065,no,Onboarding,2025-02-07
+info@abbottpotteryltd.example,CUS-00249,yes,Reorder alert,2026-07-23
+info@garrickhosieryservices.example,CUS-00684,no,Reorder alert,2025-03-15
+info@thornerestaurantsgroup.example,CUS-00925,no,Onboarding,2026-10-30
+info@norcottpharmacyltd.example,CUS-00323,no,Reorder alert,2026-10-10
+info@elstonchocolatessons.example,CUS-00954,yes,Onboarding,2026-07-17
+info@morlandfloristsservices.example,CUS-00395,no,Onboarding,2025-10-14
+info@norcottchocolatessons.example,CUS-00783,yes,Newsletter,2026-08-28
+info@harlowhosierysons.example,CUS-00233,yes,Newsletter,2026-07-03
+info@uptonnewsagentssons.example,CUS-00502,yes,Reorder alert,2025-09-27
+info@hadleynewsagentsgroup.example,CUS-00524,no,Reorder alert,2025-11-18
+info@newbyrestaurantssons.example,CUS-00966,yes,Newsletter,2026-09-07
+info@hadleyfloristsservices.example,CUS-00390,yes,Reorder alert,2026-10-14
+info@garrickpotterysons.example,CUS-00285,yes,Win-back,2026-10-20
+info@hadleyfloristsltd.example,CUS-00698,yes,Newsletter,2026-09-05
+info@pickfordnewsagentsservices.example,CUS-00809,yes,Reorder alert,2026-07-24
+info@newbychocolatesgroup.example,CUS-00257,yes,Onboarding,2026-08-19
+info@farrownewsagentssons.example,CUS-00968,yes,Newsletter,2026-07-22
+info@morlandpotterysons.example,CUS-01067,yes,Reorder alert,2026-08-20
+info@varleypharmacygroup.example,CUS-00109,yes,Onboarding,2026-06-09
+info@iversrestaurantsgroup.example,CUS-00582,yes,Onboarding,2026-10-13
+info@jessopfloristsservices.example,CUS-01060,yes,Win-back,2026-10-08
+info@abbottgreengrocersons.example,CUS-00303,yes,Newsletter,2026-06-23
+info@grangerrestaurantsltd.example,CUS-00244,no,Win-back,2025-05-16
+info@eastwoodrestaurantsgroup.example,CUS-00270,yes,Reorder alert,2026-10-21
+info@rowanpotteryltd.example,CUS-00059,yes,Onboarding,2025-06-29
+info@keswickpotteryltd.example,CUS-00512,yes,Newsletter,2026-08-31
+info@harlowhosierygroup.example,CUS-00644,yes,Win-back,2026-10-07
+info@garrickpharmacyservices.example,CUS-00775,yes,Reorder alert,2026-10-12
+info@kirkbynewsagentsgroup.example,CUS-00378,yes,Onboarding,2026-10-04
+info@dunmorepotterygroup.example,CUS-00850,yes,Reorder alert,2026-07-02
+info@denhambakeriesgroup.example,CUS-00574,yes,Onboarding,2026-08-13
+info@fenwickgreengrocersons.example,CUS-00171,yes,Onboarding,2026-08-20
+hello@unknown046.example,CUS-80046,yes,Reorder alert,2026-09-12
+info@quintonbakeriessons.example,CUS-00650,yes,Reorder alert,2026-08-04
+info@calderrestaurantssons.example,CUS-00337,yes,Onboarding,2025-01-11
+info@oakhamfloristsservices.example,CUS-00996,yes,Reorder alert,2026-06-16
+info@varleychocolatessons.example,CUS-00743,yes,Onboarding,2026-07-30
+info@langleygreengrocersons.example,CUS-00807,yes,Win-back,2026-10-09
+info@wexfordbakeriesservices.example,CUS-01021,yes,Win-back,2026-07-26
+info@quintongreengrocersons.example,CUS-00772,yes,Onboarding,2026-10-27
+info@fenwickbakeriesservices.example,CUS-00372,yes,Onboarding,2026-09-08
+info@fenwickfloristsgroup.example,CUS-00756,yes,Win-back,2026-10-07
+info@marlowrestaurantsgroup.example,CUS-01056,yes,Newsletter,2026-07-13
+info@ashbychocolatesltd.example,CUS-00118,yes,Reorder alert,2026-10-27
+info@denhamhosierygroup.example,CUS-01015,yes,Onboarding,2026-10-16
+info@corbettgreengrocerltd.example,CUS-00434,yes,Win-back,2025-03-06
+info@iversfloristsservices.example,CUS-01140,yes,Reorder alert,2026-07-05
+info@quintonfloristsservices.example,CUS-01133,yes,Onboarding,2026-08-21
+info@radleybakeriessons.example,CUS-00856,yes,Reorder alert,2026-09-19
+info@keswickframingservices.example,CUS-00938,no,Reorder alert,2025-03-26
+info@rowangreengrocerservices.example,CUS-00666,yes,Onboarding,2026-09-15
+info@corbettgreengrocersons.example,CUS-00471,yes,Newsletter,2026-08-23
+info@orwellgreengrocerservices.example,CUS-00927,no,Newsletter,2025-02-17
 hello@unknown014.example,CUS-80014,yes,Newsletter,2026-07-24
 hello@unknown069.example,CUS-80069,yes,Win-back,2026-09-04
-info@calderplumbingservices.example,CUS-00134,yes,Newsletter,2026-07-18
-info@grangerbuilderssons.example,CUS-01128,no,Reorder nudge,2025-09-12
-info@oakhamplasteringservices.example,CUS-00007,no,Newsletter,2026-10-23
-info@morlandgroundworksgroup.example,CUS-00891,yes,Newsletter,2026-07-06
-info@yarrowgroundworkssons.example,CUS-00951,yes,Newsletter,2026-06-11
-info@oakhamelectricalgroup.example,CUS-01138,yes,Win-back,2026-09-04
-info@corbettscaffoldingsons.example,CUS-00896,yes,Reorder nudge,2026-08-10
-info@jessopflooringgroup.example,CUS-00981,yes,Reorder nudge,2026-02-05
-info@oakhamscaffoldingservices.example,CUS-00164,yes,Onboarding,2026-09-20
-info@loxleyplumbinggroup.example,CUS-01057,yes,Newsletter,2026-08-06
-info@eastwoodroofingltd.example,CUS-00727,yes,Newsletter,2026-07-10
-info@hadleyelectricalservices.example,CUS-00623,yes,Win-back,2026-08-14
-info@elstonflooringltd.example,CUS-00735,yes,Win-back,2026-07-27
-info@pickfordscaffoldingltd.example,CUS-01072,yes,Onboarding,2026-07-30
-info@corbettscaffoldingltd.example,CUS-00331,yes,Newsletter,2026-08-01
-info@ingramplasteringgroup.example,CUS-01078,yes,Onboarding,2026-08-18
+info@calderpharmacyservices.example,CUS-00134,yes,Newsletter,2026-07-18
+info@grangerbakeriessons.example,CUS-01128,no,Reorder alert,2025-09-12
+info@oakhamnewsagentsservices.example,CUS-00007,no,Newsletter,2026-10-23
+info@morlandgreengrocergroup.example,CUS-00891,yes,Newsletter,2026-07-06
+info@yarrowgreengrocersons.example,CUS-00951,yes,Newsletter,2026-06-11
+info@oakhamchocolatesgroup.example,CUS-01138,yes,Win-back,2026-09-04
+info@corbettrestaurantssons.example,CUS-00896,yes,Reorder alert,2026-08-10
+info@jessopfloristsgroup.example,CUS-00981,yes,Reorder alert,2026-02-05
+info@oakhamrestaurantsservices.example,CUS-00164,yes,Onboarding,2026-09-20
+info@loxleypharmacygroup.example,CUS-01057,yes,Newsletter,2026-08-06
+info@eastwoodpotteryltd.example,CUS-00727,yes,Newsletter,2026-07-10
+info@hadleychocolatesservices.example,CUS-00623,yes,Win-back,2026-08-14
+info@elstonfloristsltd.example,CUS-00735,yes,Win-back,2026-07-27
+info@pickfordrestaurantsltd.example,CUS-01072,yes,Onboarding,2026-07-30
+info@corbettrestaurantsltd.example,CUS-00331,yes,Newsletter,2026-08-01
+info@ingramnewsagentsgroup.example,CUS-01078,yes,Onboarding,2026-08-18
 hello@unknown020.example,CUS-80020,yes,Win-back,2026-07-25
-info@denhamelectricalgroup.example,CUS-00507,yes,Onboarding,2026-06-23
-info@thorneroofingltd.example,CUS-00746,yes,Reorder nudge,2026-10-09
-info@bexleyscaffoldingservices.example,CUS-00612,yes,Win-back,2026-09-16
-info@oakhamjoineryservices.example,CUS-00029,yes,Newsletter,2026-08-27
-info@ashbyflooringltd.example,CUS-00092,yes,Win-back,2026-07-06
-info@corbettglazinggroup.example,CUS-00915,no,Onboarding,2026-04-14
-info@eastwoodroofingsons.example,CUS-01115,yes,Win-back,2026-09-04
-info@grangergroundworksservices.example,CUS-00774,yes,Reorder nudge,2026-09-14
-info@loxleyelectricalgroup.example,CUS-00310,yes,Onboarding,2026-07-03
-info@yarrowroofinggroup.example,CUS-00478,yes,Win-back,2026-10-29
-info@varleyelectricalltd.example,CUS-01061,yes,Onboarding,2026-08-30
-info@quintonflooringgroup.example,CUS-00760,yes,Win-back,2026-08-23
-info@harlowgroundworksltd.example,CUS-00371,yes,Reorder nudge,2026-06-26
-info@corbettscaffoldingservices.example,CUS-00491,yes,Reorder nudge,2026-09-29
-info@brentplumbingsons.example,CUS-00097,yes,Onboarding,2026-07-02
-info@yarrowgroundworksservices.example,CUS-01149,yes,Onboarding,2026-07-14
-info@jessopelectricalservices.example,CUS-00831,yes,Win-back,2026-07-24
-info@fenwickroofinggroup.example,CUS-00240,yes,Win-back,2026-06-21
-info@bexleyroofingsons.example,CUS-00139,yes,Reorder nudge,2026-08-14
-info@newbyscaffoldinggroup.example,CUS-00934,yes,Reorder nudge,2026-10-05
-info@fenwickjoineryservices.example,CUS-00074,yes,Win-back,2026-09-13
-info@rowanscaffoldingservices.example,CUS-00594,yes,Onboarding,2026-06-09
-info@ashbyroofinggroup.example,CUS-01114,yes,Reorder nudge,2026-09-01
-info@langleyplumbingltd.example,CUS-00056,yes,Reorder nudge,2026-10-14
-hello@unknown026.example,CUS-80026,yes,Reorder nudge,2026-07-15
-info@bexleyscaffoldingsons.example,CUS-00215,yes,Onboarding,2026-09-29
-info@penroseflooringgroup.example,CUS-00305,yes,Onboarding,2026-07-30
-info@brentflooringservices.example,CUS-01127,yes,Reorder nudge,2026-07-31
-info@fenwickelectricalgroup.example,CUS-00286,yes,Reorder nudge,2026-10-03
-info@corbettplumbingservices.example,CUS-01080,yes,Win-back,2026-06-13
-info@eastwoodjoineryltd.example,CUS-00942,yes,Win-back,2026-09-25
-info@abbottjoineryltd.example,CUS-01036,yes,Win-back,2026-09-12
-info@corbettroofingservices.example,CUS-00167,yes,Onboarding,2026-07-18
-info@thorneflooringservices.example,CUS-00341,yes,Reorder nudge,2026-07-30
-info@selbyscaffoldingltd.example,CUS-00005,yes,Newsletter,2026-10-27
-info@thorneplumbinggroup.example,CUS-00913,yes,Newsletter,2026-10-26
-info@uptonflooringservices.example,CUS-00876,no,Reorder nudge,2026-01-04
-info@iversjoineryservices.example,CUS-00208,yes,Newsletter,2026-08-09
-hello@unknown063.example,CUS-80063,yes,Reorder nudge,2026-06-02
-info@uptonelectricalgroup.example,CUS-00294,yes,Onboarding,2025-09-15
-info@oakhamgroundworksltd.example,CUS-00344,yes,Onboarding,2026-09-02
-info@pickfordplumbingservices.example,CUS-00229,yes,Newsletter,2026-08-02
-info@bexleyglazingltd.example,CUS-00287,yes,Reorder nudge,2026-07-19
-info@rowanbuildersgroup.example,CUS-00752,yes,Win-back,2026-10-06
-info@farrowjoinerysons.example,CUS-00050,yes,Reorder nudge,2026-08-22
-info@corbettplumbingltd.example,CUS-00540,yes,Win-back,2026-06-05
-info@rowanglazingsons.example,CUS-00156,yes,Newsletter,2026-09-25
-info@corbettelectricalservices.example,CUS-00613,yes,Onboarding,2026-10-27
-info@radleyelectricalgroup.example,CUS-00600,no,Reorder nudge,2026-05-13
-info@uptonjoinerysons.example,CUS-00545,no,Reorder nudge,2026-01-27
-info@loxleyscaffoldingservices.example,CUS-00373,yes,Reorder nudge,2026-09-18
-info@varleyscaffoldingsons.example,CUS-00177,yes,Onboarding,2026-08-18
-info@brentplumbingltd.example,CUS-00198,yes,Win-back,2026-09-19
-info@dunmoreplumbinggroup.example,CUS-00621,yes,Onboarding,2026-06-28
-hello@unknown060.example,CUS-80060,yes,Reorder nudge,2026-06-22
-info@abbottroofinggroup.example,CUS-01152,yes,Onboarding,2026-07-31
-info@garrickbuildersltd.example,CUS-00631,yes,Newsletter,2026-10-04
-info@farrowgroundworksltd.example,CUS-00406,yes,Reorder nudge,2026-06-18
-info@elstongroundworksservices.example,CUS-00017,no,Win-back,2025-10-13
+info@denhamchocolatesgroup.example,CUS-00507,yes,Onboarding,2026-06-23
+info@thornepotteryltd.example,CUS-00746,yes,Reorder alert,2026-10-09
+info@bexleyrestaurantsservices.example,CUS-00612,yes,Win-back,2026-09-16
+info@oakhamhosieryservices.example,CUS-00029,yes,Newsletter,2026-08-27
+info@ashbyfloristsltd.example,CUS-00092,yes,Win-back,2026-07-06
+info@corbettframinggroup.example,CUS-00915,no,Onboarding,2026-04-14
+info@eastwoodpotterysons.example,CUS-01115,yes,Win-back,2026-09-04
+info@grangergreengrocerservices.example,CUS-00774,yes,Reorder alert,2026-09-14
+info@loxleychocolatesgroup.example,CUS-00310,yes,Onboarding,2026-07-03
+info@yarrowpotterygroup.example,CUS-00478,yes,Win-back,2026-10-29
+info@varleychocolatesltd.example,CUS-01061,yes,Onboarding,2026-08-30
+info@quintonfloristsgroup.example,CUS-00760,yes,Win-back,2026-08-23
+info@harlowgreengrocerltd.example,CUS-00371,yes,Reorder alert,2026-06-26
+info@corbettrestaurantsservices.example,CUS-00491,yes,Reorder alert,2026-09-29
+info@brentpharmacysons.example,CUS-00097,yes,Onboarding,2026-07-02
+info@yarrowgreengrocerservices.example,CUS-01149,yes,Onboarding,2026-07-14
+info@jessopchocolatesservices.example,CUS-00831,yes,Win-back,2026-07-24
+info@fenwickpotterygroup.example,CUS-00240,yes,Win-back,2026-06-21
+info@bexleypotterysons.example,CUS-00139,yes,Reorder alert,2026-08-14
+info@newbyrestaurantsgroup.example,CUS-00934,yes,Reorder alert,2026-10-05
+info@fenwickhosieryservices.example,CUS-00074,yes,Win-back,2026-09-13
+info@rowanrestaurantsservices.example,CUS-00594,yes,Onboarding,2026-06-09
+info@ashbypotterygroup.example,CUS-01114,yes,Reorder alert,2026-09-01
+info@langleypharmacyltd.example,CUS-00056,yes,Reorder alert,2026-10-14
+hello@unknown026.example,CUS-80026,yes,Reorder alert,2026-07-15
+info@bexleyrestaurantssons.example,CUS-00215,yes,Onboarding,2026-09-29
+info@penrosefloristsgroup.example,CUS-00305,yes,Onboarding,2026-07-30
+info@brentfloristsservices.example,CUS-01127,yes,Reorder alert,2026-07-31
+info@fenwickchocolatesgroup.example,CUS-00286,yes,Reorder alert,2026-10-03
+info@corbettpharmacyservices.example,CUS-01080,yes,Win-back,2026-06-13
+info@eastwoodhosieryltd.example,CUS-00942,yes,Win-back,2026-09-25
+info@abbotthosieryltd.example,CUS-01036,yes,Win-back,2026-09-12
+info@corbettpotteryservices.example,CUS-00167,yes,Onboarding,2026-07-18
+info@thornefloristsservices.example,CUS-00341,yes,Reorder alert,2026-07-30
+info@selbyrestaurantsltd.example,CUS-00005,yes,Newsletter,2026-10-27
+info@thornepharmacygroup.example,CUS-00913,yes,Newsletter,2026-10-26
+info@uptonfloristsservices.example,CUS-00876,no,Reorder alert,2026-01-04
+info@ivershosieryservices.example,CUS-00208,yes,Newsletter,2026-08-09
+hello@unknown063.example,CUS-80063,yes,Reorder alert,2026-06-02
+info@uptonchocolatesgroup.example,CUS-00294,yes,Onboarding,2025-09-15
+info@oakhamgreengrocerltd.example,CUS-00344,yes,Onboarding,2026-09-02
+info@pickfordpharmacyservices.example,CUS-00229,yes,Newsletter,2026-08-02
+info@bexleyframingltd.example,CUS-00287,yes,Reorder alert,2026-07-19
+info@rowanbakeriesgroup.example,CUS-00752,yes,Win-back,2026-10-06
+info@farrowhosierysons.example,CUS-00050,yes,Reorder alert,2026-08-22
+info@corbettpharmacyltd.example,CUS-00540,yes,Win-back,2026-06-05
+info@rowanframingsons.example,CUS-00156,yes,Newsletter,2026-09-25
+info@corbettchocolatesservices.example,CUS-00613,yes,Onboarding,2026-10-27
+info@radleychocolatesgroup.example,CUS-00600,no,Reorder alert,2026-05-13
+info@uptonhosierysons.example,CUS-00545,no,Reorder alert,2026-01-27
+info@loxleyrestaurantsservices.example,CUS-00373,yes,Reorder alert,2026-09-18
+info@varleyrestaurantssons.example,CUS-00177,yes,Onboarding,2026-08-18
+info@brentpharmacyltd.example,CUS-00198,yes,Win-back,2026-09-19
+info@dunmorepharmacygroup.example,CUS-00621,yes,Onboarding,2026-06-28
+hello@unknown060.example,CUS-80060,yes,Reorder alert,2026-06-22
+info@abbottpotterygroup.example,CUS-01152,yes,Onboarding,2026-07-31
+info@garrickbakeriesltd.example,CUS-00631,yes,Newsletter,2026-10-04
+info@farrowgreengrocerltd.example,CUS-00406,yes,Reorder alert,2026-06-18
+info@elstongreengrocerservices.example,CUS-00017,no,Win-back,2025-10-13
 hello@unknown027.example,CUS-80027,yes,Win-back,2026-10-09
-info@orwellscaffoldingservices.example,CUS-00258,yes,Onboarding,2026-10-26
-info@keswickplasteringgroup.example,CUS-00828,yes,Onboarding,2026-06-01
-info@fenwickjoinerygroup.example,CUS-00435,yes,Onboarding,2026-07-26
-info@garrickscaffoldingltd.example,CUS-00608,yes,Win-back,2026-06-05
-info@langleybuilderssons.example,CUS-00565,yes,Reorder nudge,2025-11-13
-info@uptongroundworksservices.example,CUS-00509,yes,Win-back,2026-07-28
-info@hadleyplumbingltd.example,CUS-00200,yes,Reorder nudge,2026-07-20
-info@wexfordglazingsons.example,CUS-00179,yes,Win-back,2026-06-13
-info@pickfordroofingsons.example,CUS-00946,no,Newsletter,2025-11-02
-info@grangerglazingsons.example,CUS-00777,yes,Reorder nudge,2026-09-03
-info@brentgroundworksservices.example,CUS-00223,no,Newsletter,2025-01-31
-info@garrickroofingservices.example,CUS-00489,yes,Reorder nudge,2026-09-21
-info@corbettglazingsons.example,CUS-00278,yes,Reorder nudge,2026-10-17
-info@uptonplumbingltd.example,CUS-00161,yes,Win-back,2026-07-05
-info@radleyscaffoldingsons.example,CUS-00116,yes,Onboarding,2026-08-13
-info@bexleyjoinerysons.example,CUS-00091,yes,Win-back,2026-10-18
-info@marlowelectricalgroup.example,CUS-00010,yes,Reorder nudge,2026-09-10
-hello@unknown054.example,CUS-80054,yes,Reorder nudge,2026-10-18
-info@dunmorebuildersgroup.example,CUS-00689,no,Reorder nudge,2026-02-13
-info@jessoproofingltd.example,CUS-01050,yes,Win-back,2026-08-29
-info@hadleyglazingltd.example,CUS-00663,yes,Win-back,2026-08-04
-hello@unknown050.example,CUS-80050,yes,Reorder nudge,2026-06-03
-info@farrowplasteringservices.example,CUS-00765,yes,Newsletter,2026-10-04
-info@thorneroofingservices.example,CUS-00135,yes,Win-back,2026-08-14
-info@varleyjoinerysons.example,CUS-00102,yes,Reorder nudge,2026-08-31
-info@ingrambuilderssons.example,CUS-00367,yes,Reorder nudge,2026-08-18
-info@newbyroofingltd.example,CUS-00605,yes,Onboarding,2026-10-09
-info@corbettbuildersgroup.example,CUS-00351,yes,Newsletter,2026-09-24
+info@orwellrestaurantsservices.example,CUS-00258,yes,Onboarding,2026-10-26
+info@keswicknewsagentsgroup.example,CUS-00828,yes,Onboarding,2026-06-01
+info@fenwickhosierygroup.example,CUS-00435,yes,Onboarding,2026-07-26
+info@garrickrestaurantsltd.example,CUS-00608,yes,Win-back,2026-06-05
+info@langleybakeriessons.example,CUS-00565,yes,Reorder alert,2025-11-13
+info@uptongreengrocerservices.example,CUS-00509,yes,Win-back,2026-07-28
+info@hadleypharmacyltd.example,CUS-00200,yes,Reorder alert,2026-07-20
+info@wexfordframingsons.example,CUS-00179,yes,Win-back,2026-06-13
+info@pickfordpotterysons.example,CUS-00946,no,Newsletter,2025-11-02
+info@grangerframingsons.example,CUS-00777,yes,Reorder alert,2026-09-03
+info@brentgreengrocerservices.example,CUS-00223,no,Newsletter,2025-01-31
+info@garrickpotteryservices.example,CUS-00489,yes,Reorder alert,2026-09-21
+info@corbettframingsons.example,CUS-00278,yes,Reorder alert,2026-10-17
+info@uptonpharmacyltd.example,CUS-00161,yes,Win-back,2026-07-05
+info@radleyrestaurantssons.example,CUS-00116,yes,Onboarding,2026-08-13
+info@bexleyhosierysons.example,CUS-00091,yes,Win-back,2026-10-18
+info@marlowchocolatesgroup.example,CUS-00010,yes,Reorder alert,2026-09-10
+hello@unknown054.example,CUS-80054,yes,Reorder alert,2026-10-18
+info@dunmorebakeriesgroup.example,CUS-00689,no,Reorder alert,2026-02-13
+info@jessoppotteryltd.example,CUS-01050,yes,Win-back,2026-08-29
+info@hadleyframingltd.example,CUS-00663,yes,Win-back,2026-08-04
+hello@unknown050.example,CUS-80050,yes,Reorder alert,2026-06-03
+info@farrownewsagentsservices.example,CUS-00765,yes,Newsletter,2026-10-04
+info@thornepotteryservices.example,CUS-00135,yes,Win-back,2026-08-14
+info@varleyhosierysons.example,CUS-00102,yes,Reorder alert,2026-08-31
+info@ingrambakeriessons.example,CUS-00367,yes,Reorder alert,2026-08-18
+info@newbypotteryltd.example,CUS-00605,yes,Onboarding,2026-10-09
+info@corbettbakeriesgroup.example,CUS-00351,yes,Newsletter,2026-09-24
 hello@unknown057.example,CUS-80057,yes,Win-back,2026-07-13
-info@varleybuildersltd.example,CUS-00142,yes,Onboarding,2026-08-23
-info@norcottelectricalgroup.example,CUS-00596,yes,Newsletter,2026-02-07
-info@wexfordplumbingltd.example,CUS-00522,yes,Onboarding,2026-09-06
-info@abbottgroundworksservices.example,CUS-00516,no,Onboarding,2025-06-10
-info@corbettplasteringltd.example,CUS-01113,yes,Newsletter,2026-07-29
-info@harlowscaffoldinggroup.example,CUS-00713,no,Onboarding,2026-02-02
-info@garrickplumbingltd.example,CUS-00895,yes,Newsletter,2026-06-22
-info@corbettflooringltd.example,CUS-00453,yes,Win-back,2025-10-06
-info@yarrowplasteringsons.example,CUS-00661,yes,Reorder nudge,2026-08-04
+info@varleybakeriesltd.example,CUS-00142,yes,Onboarding,2026-08-23
+info@norcottchocolatesgroup.example,CUS-00596,yes,Newsletter,2026-02-07
+info@wexfordpharmacyltd.example,CUS-00522,yes,Onboarding,2026-09-06
+info@abbottgreengrocerservices.example,CUS-00516,no,Onboarding,2025-06-10
+info@corbettnewsagentsltd.example,CUS-01113,yes,Newsletter,2026-07-29
+info@harlowrestaurantsgroup.example,CUS-00713,no,Onboarding,2026-02-02
+info@garrickpharmacyltd.example,CUS-00895,yes,Newsletter,2026-06-22
+info@corbettfloristsltd.example,CUS-00453,yes,Win-back,2025-10-06
+info@yarrownewsagentssons.example,CUS-00661,yes,Reorder alert,2026-08-04
 hello@unknown028.example,CUS-80028,yes,Newsletter,2026-08-09
-info@langleyroofingservices.example,CUS-00610,no,Newsletter,2026-02-01
-info@brentglazingsons.example,CUS-00268,yes,Reorder nudge,2026-09-05
-info@kirkbygroundworksservices.example,CUS-00261,yes,Onboarding,2026-10-11
-hello@unknown070.example,CUS-80070,yes,Reorder nudge,2026-10-20
-info@yarrowbuildersgroup.example,CUS-00764,yes,Newsletter,2026-06-30
-info@varleygroundworksservices.example,CUS-00479,yes,Reorder nudge,2026-10-23
-info@fenwickbuilderssons.example,CUS-00811,yes,Win-back,2026-10-25
-info@wexfordelectricalltd.example,CUS-00126,yes,Onboarding,2026-10-26
-info@quintonscaffoldingservices.example,CUS-00939,yes,Win-back,2026-08-23
-info@thorneplasteringsons.example,CUS-00885,yes,Win-back,2026-06-08
+info@langleypotteryservices.example,CUS-00610,no,Newsletter,2026-02-01
+info@brentframingsons.example,CUS-00268,yes,Reorder alert,2026-09-05
+info@kirkbygreengrocerservices.example,CUS-00261,yes,Onboarding,2026-10-11
+hello@unknown070.example,CUS-80070,yes,Reorder alert,2026-10-20
+info@yarrowbakeriesgroup.example,CUS-00764,yes,Newsletter,2026-06-30
+info@varleygreengrocerservices.example,CUS-00479,yes,Reorder alert,2026-10-23
+info@fenwickbakeriessons.example,CUS-00811,yes,Win-back,2026-10-25
+info@wexfordchocolatesltd.example,CUS-00126,yes,Onboarding,2026-10-26
+info@quintonrestaurantsservices.example,CUS-00939,yes,Win-back,2026-08-23
+info@thornenewsagentssons.example,CUS-00885,yes,Win-back,2026-06-08
 hello@unknown071.example,CUS-80071,yes,Onboarding,2026-06-16
 hello@unknown039.example,CUS-80039,yes,Onboarding,2026-07-22
-info@penroseelectricalservices.example,CUS-00788,no,Newsletter,2026-02-22
-info@norcottflooringservices.example,CUS-00537,yes,Reorder nudge,2026-08-11
-info@keswickflooringgroup.example,CUS-00186,no,Newsletter,2025-08-25
-info@orwellplasteringltd.example,CUS-00099,yes,Newsletter,2026-10-19
-info@rowanplumbingservices.example,CUS-00427,no,Win-back,2025-07-07
-info@hadleygroundworksservices.example,CUS-00465,no,Newsletter,2026-03-19
-info@penroseflooringsons.example,CUS-00949,yes,Reorder nudge,2026-10-26
+info@penrosechocolatesservices.example,CUS-00788,no,Newsletter,2026-02-22
+info@norcottfloristsservices.example,CUS-00537,yes,Reorder alert,2026-08-11
+info@keswickfloristsgroup.example,CUS-00186,no,Newsletter,2025-08-25
+info@orwellnewsagentsltd.example,CUS-00099,yes,Newsletter,2026-10-19
+info@rowanpharmacyservices.example,CUS-00427,no,Win-back,2025-07-07
+info@hadleygreengrocerservices.example,CUS-00465,no,Newsletter,2026-03-19
+info@penrosefloristssons.example,CUS-00949,yes,Reorder alert,2026-10-26
 hello@unknown049.example,CUS-80049,yes,Win-back,2026-06-25
-info@brentjoineryltd.example,CUS-00700,yes,Reorder nudge,2026-06-11
-info@marlowflooringsons.example,CUS-00006,yes,Onboarding,2026-10-19
-info@oakhamroofingsons.example,CUS-00071,yes,Reorder nudge,2026-10-07
-info@morlandscaffoldingltd.example,CUS-00974,yes,Reorder nudge,2026-06-08
-info@kirkbyelectricalservices.example,CUS-00695,yes,Onboarding,2026-07-09
-info@brentplumbinggroup.example,CUS-00124,yes,Win-back,2026-07-18
-info@farrowjoineryservices.example,CUS-00264,yes,Win-back,2026-08-13
-info@wexfordbuildersltd.example,CUS-00327,yes,Onboarding,2026-07-14
-info@rowanflooringltd.example,CUS-00480,yes,Reorder nudge,2026-06-27
-info@garrickplasteringsons.example,CUS-00068,yes,Onboarding,2026-10-12
+info@brenthosieryltd.example,CUS-00700,yes,Reorder alert,2026-06-11
+info@marlowfloristssons.example,CUS-00006,yes,Onboarding,2026-10-19
+info@oakhampotterysons.example,CUS-00071,yes,Reorder alert,2026-10-07
+info@morlandrestaurantsltd.example,CUS-00974,yes,Reorder alert,2026-06-08
+info@kirkbychocolatesservices.example,CUS-00695,yes,Onboarding,2026-07-09
+info@brentpharmacygroup.example,CUS-00124,yes,Win-back,2026-07-18
+info@farrowhosieryservices.example,CUS-00264,yes,Win-back,2026-08-13
+info@wexfordbakeriesltd.example,CUS-00327,yes,Onboarding,2026-07-14
+info@rowanfloristsltd.example,CUS-00480,yes,Reorder alert,2026-06-27
+info@garricknewsagentssons.example,CUS-00068,yes,Onboarding,2026-10-12
 hello@unknown059.example,CUS-80059,yes,Onboarding,2026-07-14
-info@denhamelectricalsons.example,CUS-00204,yes,Reorder nudge,2026-07-29
-info@morlandroofinggroup.example,CUS-00570,no,Newsletter,2026-01-10
-info@ashbyplasteringgroup.example,CUS-00947,yes,Onboarding,2026-07-20
-info@thornejoineryltd.example,CUS-00903,yes,Win-back,2026-10-30
-info@norcottplumbingservices.example,CUS-00568,yes,Newsletter,2026-08-20
-info@abbottglazingservices.example,CUS-00237,yes,Onboarding,2026-08-05
-info@orwellplasteringsons.example,CUS-00089,no,Reorder nudge,2025-04-03
-info@keswickbuilderssons.example,CUS-00773,yes,Reorder nudge,2026-07-12
-info@bexleyscaffoldinggroup.example,CUS-00290,yes,Newsletter,2025-01-10
-info@orwellflooringgroup.example,CUS-00642,yes,Newsletter,2026-06-13
-info@calderroofinggroup.example,CUS-00916,yes,Newsletter,2026-07-07
-info@langleyroofingsons.example,CUS-00122,yes,Onboarding,2026-07-03
-info@newbyplasteringgroup.example,CUS-00992,yes,Reorder nudge,2026-10-21
+info@denhamchocolatessons.example,CUS-00204,yes,Reorder alert,2026-07-29
+info@morlandpotterygroup.example,CUS-00570,no,Newsletter,2026-01-10
+info@ashbynewsagentsgroup.example,CUS-00947,yes,Onboarding,2026-07-20
+info@thornehosieryltd.example,CUS-00903,yes,Win-back,2026-10-30
+info@norcottpharmacyservices.example,CUS-00568,yes,Newsletter,2026-08-20
+info@abbottframingservices.example,CUS-00237,yes,Onboarding,2026-08-05
+info@orwellnewsagentssons.example,CUS-00089,no,Reorder alert,2025-04-03
+info@keswickbakeriessons.example,CUS-00773,yes,Reorder alert,2026-07-12
+info@bexleyrestaurantsgroup.example,CUS-00290,yes,Newsletter,2025-01-10
+info@orwellfloristsgroup.example,CUS-00642,yes,Newsletter,2026-06-13
+info@calderpotterygroup.example,CUS-00916,yes,Newsletter,2026-07-07
+info@langleypotterysons.example,CUS-00122,yes,Onboarding,2026-07-03
+info@newbynewsagentsgroup.example,CUS-00992,yes,Reorder alert,2026-10-21
 hello@unknown002.example,CUS-80002,yes,Onboarding,2026-06-09
-info@elstonplasteringgroup.example,CUS-00315,yes,Win-back,2026-10-09
+info@elstonnewsagentsgroup.example,CUS-00315,yes,Win-back,2026-10-09
 hello@unknown033.example,CUS-80033,yes,Newsletter,2026-07-02
-info@ingrambuildersltd.example,CUS-00754,yes,Reorder nudge,2026-09-09
-info@bexleyelectricalltd.example,CUS-00521,yes,Newsletter,2026-06-22
-info@penrosebuildersservices.example,CUS-00342,yes,Onboarding,2026-08-14
-info@elstonglazingservices.example,CUS-00288,yes,Newsletter,2026-06-17
-info@keswickglazingltd.example,CUS-00660,yes,Reorder nudge,2026-07-04
-info@morlandplumbingsons.example,CUS-00039,yes,Win-back,2026-06-17
-info@marlowroofingltd.example,CUS-01025,yes,Onboarding,2026-07-02
-info@newbybuildersgroup.example,CUS-00498,no,Onboarding,2025-12-07
-info@norcottroofingservices.example,CUS-00276,yes,Reorder nudge,2026-06-12
-info@langleygroundworksgroup.example,CUS-00296,yes,Onboarding,2026-06-03
+info@ingrambakeriesltd.example,CUS-00754,yes,Reorder alert,2026-09-09
+info@bexleychocolatesltd.example,CUS-00521,yes,Newsletter,2026-06-22
+info@penrosebakeriesservices.example,CUS-00342,yes,Onboarding,2026-08-14
+info@elstonframingservices.example,CUS-00288,yes,Newsletter,2026-06-17
+info@keswickframingltd.example,CUS-00660,yes,Reorder alert,2026-07-04
+info@morlandpharmacysons.example,CUS-00039,yes,Win-back,2026-06-17
+info@marlowpotteryltd.example,CUS-01025,yes,Onboarding,2026-07-02
+info@newbybakeriesgroup.example,CUS-00498,no,Onboarding,2025-12-07
+info@norcottpotteryservices.example,CUS-00276,yes,Reorder alert,2026-06-12
+info@langleygreengrocergroup.example,CUS-00296,yes,Onboarding,2026-06-03
 hello@unknown053.example,CUS-80053,yes,Newsletter,2026-06-06
 hello@unknown064.example,CUS-80064,yes,Win-back,2026-08-11
-info@radleygroundworksltd.example,CUS-00853,yes,Newsletter,2026-04-01
-info@keswickjoinerygroup.example,CUS-00307,yes,Win-back,2026-08-07
-info@kirkbyroofinggroup.example,CUS-01111,yes,Win-back,2026-08-24
-info@dunmoreroofingsons.example,CUS-00683,yes,Reorder nudge,2026-10-07
-info@marlowflooringgroup.example,CUS-00149,yes,Newsletter,2026-08-27
-info@oakhambuildersgroup.example,CUS-00759,yes,Onboarding,2026-06-19
-info@keswickgroundworksgroup.example,CUS-00995,yes,Onboarding,2026-06-13
-info@radleyflooringltd.example,CUS-01148,yes,Onboarding,2026-10-06
-info@yarrowglazingservices.example,CUS-00396,yes,Reorder nudge,2026-10-15
-info@radleygroundworkssons.example,CUS-00520,no,Reorder nudge,2025-06-27
+info@radleygreengrocerltd.example,CUS-00853,yes,Newsletter,2026-04-01
+info@keswickhosierygroup.example,CUS-00307,yes,Win-back,2026-08-07
+info@kirkbypotterygroup.example,CUS-01111,yes,Win-back,2026-08-24
+info@dunmorepotterysons.example,CUS-00683,yes,Reorder alert,2026-10-07
+info@marlowfloristsgroup.example,CUS-00149,yes,Newsletter,2026-08-27
+info@oakhambakeriesgroup.example,CUS-00759,yes,Onboarding,2026-06-19
+info@keswickgreengrocergroup.example,CUS-00995,yes,Onboarding,2026-06-13
+info@radleyfloristsltd.example,CUS-01148,yes,Onboarding,2026-10-06
+info@yarrowframingservices.example,CUS-00396,yes,Reorder alert,2026-10-15
+info@radleygreengrocersons.example,CUS-00520,no,Reorder alert,2025-06-27
 hello@unknown058.example,CUS-80058,yes,Onboarding,2026-08-07
-info@abbottplasteringltd.example,CUS-00221,yes,Win-back,2026-06-23
-info@langleyjoineryltd.example,CUS-00595,yes,Newsletter,2026-07-05
-info@thorneroofingsons.example,CUS-00530,yes,Win-back,2026-10-29
-info@hadleyscaffoldingservices.example,CUS-00875,no,Reorder nudge,2025-12-23
-info@kirkbyglazingltd.example,CUS-00150,yes,Newsletter,2026-10-25
-info@hadleyelectricalgroup.example,CUS-00651,yes,Reorder nudge,2026-10-14
+info@abbottnewsagentsltd.example,CUS-00221,yes,Win-back,2026-06-23
+info@langleyhosieryltd.example,CUS-00595,yes,Newsletter,2026-07-05
+info@thornepotterysons.example,CUS-00530,yes,Win-back,2026-10-29
+info@hadleyrestaurantsservices.example,CUS-00875,no,Reorder alert,2025-12-23
+info@kirkbyframingltd.example,CUS-00150,yes,Newsletter,2026-10-25
+info@hadleychocolatesgroup.example,CUS-00651,yes,Reorder alert,2026-10-14
 hello@unknown007.example,CUS-80007,yes,Win-back,2026-06-11
 hello@unknown008.example,CUS-80008,yes,Win-back,2026-07-02
-info@kirkbygroundworksgroup.example,CUS-00564,yes,Newsletter,2026-08-15
-info@abbottroofingservices.example,CUS-00357,yes,Win-back,2026-08-13
-info@jessopscaffoldingservices.example,CUS-00203,yes,Win-back,2026-10-22
-info@jessopgroundworksgroup.example,CUS-00382,yes,Onboarding,2026-10-28
-info@jessopjoinerysons.example,CUS-00207,yes,Reorder nudge,2026-08-11
-info@oakhamgroundworksservices.example,CUS-00668,yes,Onboarding,2026-07-16
-info@ashbybuildersservices.example,CUS-00070,yes,Win-back,2026-06-29
-info@corbettbuildersservices.example,CUS-00967,yes,Win-back,2026-10-14
-info@ingramflooringservices.example,CUS-00910,yes,Reorder nudge,2026-08-15
+info@kirkbygreengrocergroup.example,CUS-00564,yes,Newsletter,2026-08-15
+info@abbottpotteryservices.example,CUS-00357,yes,Win-back,2026-08-13
+info@jessoprestaurantsservices.example,CUS-00203,yes,Win-back,2026-10-22
+info@jessopgreengrocergroup.example,CUS-00382,yes,Onboarding,2026-10-28
+info@jessophosierysons.example,CUS-00207,yes,Reorder alert,2026-08-11
+info@oakhamgreengrocerservices.example,CUS-00668,yes,Onboarding,2026-07-16
+info@ashbybakeriesservices.example,CUS-00070,yes,Win-back,2026-06-29
+info@corbettbakeriesservices.example,CUS-00967,yes,Win-back,2026-10-14
+info@ingramfloristsservices.example,CUS-00910,yes,Reorder alert,2026-08-15
 hello@unknown018.example,CUS-80018,yes,Newsletter,2026-06-30
-info@ingramplumbingsons.example,CUS-01037,yes,Reorder nudge,2026-10-03
-info@brentplasteringservices.example,CUS-00696,yes,Onboarding,2026-10-02
-info@newbyelectricalservices.example,CUS-00950,yes,Newsletter,2026-08-04
-info@jessoproofinggroup.example,CUS-00792,yes,Newsletter,2026-06-14
-info@dunmoreflooringservices.example,CUS-01027,yes,Reorder nudge,2026-10-16
-info@orwellbuildersgroup.example,CUS-00976,yes,Onboarding,2026-07-28
-info@keswickgroundworksltd.example,CUS-00506,no,Onboarding,2025-03-09
-info@penroseglazingltd.example,CUS-00462,no,Reorder nudge,2025-03-31
-info@varleyplumbingsons.example,CUS-00101,yes,Newsletter,2026-06-13
-info@quintonglazinggroup.example,CUS-00079,yes,Newsletter,2026-10-23
-info@garrickflooringsons.example,CUS-00747,no,Win-back,2026-08-29
-info@penroseelectricalsons.example,CUS-00625,yes,Reorder nudge,2026-10-29
+info@ingrampharmacysons.example,CUS-01037,yes,Reorder alert,2026-10-03
+info@brentnewsagentsservices.example,CUS-00696,yes,Onboarding,2026-10-02
+info@newbychocolatesservices.example,CUS-00950,yes,Newsletter,2026-08-04
+info@jessoppotterygroup.example,CUS-00792,yes,Newsletter,2026-06-14
+info@dunmorefloristsservices.example,CUS-01027,yes,Reorder alert,2026-10-16
+info@orwellbakeriesgroup.example,CUS-00976,yes,Onboarding,2026-07-28
+info@keswickgreengrocerltd.example,CUS-00506,no,Onboarding,2025-03-09
+info@penroseframingltd.example,CUS-00462,no,Reorder alert,2025-03-31
+info@varleypharmacysons.example,CUS-00101,yes,Newsletter,2026-06-13
+info@quintonframinggroup.example,CUS-00079,yes,Newsletter,2026-10-23
+info@garrickfloristssons.example,CUS-00747,no,Win-back,2026-08-29
+info@penrosechocolatessons.example,CUS-00625,yes,Reorder alert,2026-10-29
 hello@unknown073.example,CUS-80073,yes,Onboarding,2026-07-07
-info@penroseplasteringservices.example,CUS-00473,yes,Newsletter,2026-10-19
-info@orwellbuildersltd.example,CUS-01157,yes,Newsletter,2026-10-17
-info@dunmorejoineryservices.example,CUS-00554,yes,Reorder nudge,2026-10-19
-info@iverselectricalsons.example,CUS-00393,yes,Win-back,2026-08-14
-info@brentplasteringgroup.example,CUS-00324,yes,Win-back,2025-08-10
-info@jessopgroundworksservices.example,CUS-00426,yes,Win-back,2026-09-30
-info@morlandjoineryltd.example,CUS-00567,yes,Win-back,2026-08-20
-info@ingramplasteringltd.example,CUS-00960,yes,Reorder nudge,2026-08-17
-info@quintonscaffoldinggroup.example,CUS-01085,yes,Reorder nudge,2026-06-10
-info@abbottscaffoldingsons.example,CUS-00052,yes,Reorder nudge,2026-09-07
-info@oakhamflooringsons.example,CUS-00152,yes,Onboarding,2026-10-17
-info@wexfordgroundworksltd.example,CUS-01028,yes,Win-back,2026-06-11
-info@orwellroofingservices.example,CUS-00691,yes,Win-back,2025-03-10
-info@orwellelectricalservices.example,CUS-01010,yes,Newsletter,2026-10-01
-info@harlowjoineryservices.example,CUS-00553,yes,Reorder nudge,2025-08-10
-info@farrowflooringsons.example,CUS-00645,yes,Newsletter,2026-10-19
-info@pickfordglazingsons.example,CUS-00080,yes,Newsletter,2025-06-28
-info@radleygroundworksgroup.example,CUS-00440,yes,Win-back,2026-07-25
-info@jessopplasteringltd.example,CUS-00867,yes,Onboarding,2026-06-05
-info@morlandbuildersltd.example,CUS-00878,yes,Newsletter,2026-08-21
-info@orwelljoineryltd.example,CUS-00178,yes,Newsletter,2026-08-19
-info@iverselectricalgroup.example,CUS-00047,no,Newsletter,2025-01-18
-info@abbottelectricalsons.example,CUS-01079,yes,Reorder nudge,2026-04-28
-info@yarrowgroundworksgroup.example,CUS-00862,yes,Win-back,2026-09-12
-info@jessopelectricalgroup.example,CUS-00094,yes,Newsletter,2026-09-03
-info@garrickelectricalservices.example,CUS-00260,yes,Onboarding,2026-10-26
-info@orwellelectricalsons.example,CUS-00536,yes,Win-back,2026-06-01
-info@radleybuildersgroup.example,CUS-00425,yes,Win-back,2026-10-25
-info@garrickroofinggroup.example,CUS-00252,yes,Newsletter,2026-10-22
-info@norcottroofingsons.example,CUS-01117,yes,Reorder nudge,2026-10-01
-info@loxleybuildersltd.example,CUS-01064,no,Onboarding,2026-10-04
-info@uptonbuildersgroup.example,CUS-00708,yes,Win-back,2025-12-03
-info@fenwickplasteringltd.example,CUS-00988,yes,Reorder nudge,2026-07-23
+info@penrosenewsagentsservices.example,CUS-00473,yes,Newsletter,2026-10-19
+info@orwellbakeriesltd.example,CUS-01157,yes,Newsletter,2026-10-17
+info@dunmorehosieryservices.example,CUS-00554,yes,Reorder alert,2026-10-19
+info@iverschocolatessons.example,CUS-00393,yes,Win-back,2026-08-14
+info@brentnewsagentsgroup.example,CUS-00324,yes,Win-back,2025-08-10
+info@jessopgreengrocerservices.example,CUS-00426,yes,Win-back,2026-09-30
+info@morlandhosieryltd.example,CUS-00567,yes,Win-back,2026-08-20
+info@ingramnewsagentsltd.example,CUS-00960,yes,Reorder alert,2026-08-17
+info@quintonrestaurantsgroup.example,CUS-01085,yes,Reorder alert,2026-06-10
+info@abbottrestaurantssons.example,CUS-00052,yes,Reorder alert,2026-09-07
+info@oakhamfloristssons.example,CUS-00152,yes,Onboarding,2026-10-17
+info@wexfordgreengrocerltd.example,CUS-01028,yes,Win-back,2026-06-11
+info@orwellpotteryservices.example,CUS-00691,yes,Win-back,2025-03-10
+info@orwellchocolatesservices.example,CUS-01010,yes,Newsletter,2026-10-01
+info@harlowhosieryservices.example,CUS-00553,yes,Reorder alert,2025-08-10
+info@farrowfloristssons.example,CUS-00645,yes,Newsletter,2026-10-19
+info@pickfordframingsons.example,CUS-00080,yes,Newsletter,2025-06-28
+info@radleygreengrocergroup.example,CUS-00440,yes,Win-back,2026-07-25
+info@jessopnewsagentsltd.example,CUS-00867,yes,Onboarding,2026-06-05
+info@morlandbakeriesltd.example,CUS-00878,yes,Newsletter,2026-08-21
+info@orwellhosieryltd.example,CUS-00178,yes,Newsletter,2026-08-19
+info@iverschocolatesgroup.example,CUS-00047,no,Newsletter,2025-01-18
+info@abbottchocolatessons.example,CUS-01079,yes,Reorder alert,2026-04-28
+info@yarrowgreengrocergroup.example,CUS-00862,yes,Win-back,2026-09-12
+info@jessopchocolatesgroup.example,CUS-00094,yes,Newsletter,2026-09-03
+info@garrickchocolatesservices.example,CUS-00260,yes,Onboarding,2026-10-26
+info@orwellchocolatessons.example,CUS-00536,yes,Win-back,2026-06-01
+info@radleybakeriesgroup.example,CUS-00425,yes,Win-back,2026-10-25
+info@garrickpotterygroup.example,CUS-00252,yes,Newsletter,2026-10-22
+info@norcottpotterysons.example,CUS-01117,yes,Reorder alert,2026-10-01
+info@loxleybakeriesltd.example,CUS-01064,no,Onboarding,2026-10-04
+info@uptonbakeriesgroup.example,CUS-00708,yes,Win-back,2025-12-03
+info@fenwicknewsagentsltd.example,CUS-00988,yes,Reorder alert,2026-07-23
 hello@unknown067.example,CUS-80067,yes,Win-back,2026-06-26
-info@jessopplasteringservices.example,CUS-00120,yes,Win-back,2026-07-22
-info@pickfordgroundworksservices.example,CUS-01105,yes,Newsletter,2026-08-01
-info@elstonroofingltd.example,CUS-00658,yes,Reorder nudge,2026-07-11
-info@wexfordbuildersgroup.example,CUS-00659,yes,Newsletter,2026-09-11
-info@pickfordjoinerygroup.example,CUS-00484,yes,Newsletter,2026-07-16
-info@selbyroofingltd.example,CUS-00176,no,Newsletter,2026-06-20
-info@thornebuildersltd.example,CUS-00368,yes,Reorder nudge,2026-08-26
-info@bexleyplumbingservices.example,CUS-00751,yes,Onboarding,2026-06-26
-info@corbettelectricalgroup.example,CUS-00607,yes,Onboarding,2026-08-01
-info@uptonflooringltd.example,CUS-01101,yes,Reorder nudge,2026-09-05
-info@newbybuildersltd.example,CUS-00614,yes,Reorder nudge,2026-09-12
-info@dunmoregroundworksgroup.example,CUS-01108,yes,Newsletter,2026-09-05
-info@denhamflooringservices.example,CUS-00997,yes,Newsletter,2026-09-20
-info@uptonroofingservices.example,CUS-00183,yes,Win-back,2026-08-24
-info@eastwoodplasteringltd.example,CUS-00304,yes,Newsletter,2026-09-28
-info@calderroofingltd.example,CUS-00375,no,Win-back,2026-05-11
-info@abbottplasteringgroup.example,CUS-00675,yes,Onboarding,2026-06-28
-info@garrickbuilderssons.example,CUS-01044,yes,Reorder nudge,2026-09-05
-info@newbygroundworkssons.example,CUS-01136,yes,Newsletter,2025-08-08
-info@yarrowjoineryservices.example,CUS-01045,yes,Onboarding,2026-09-10
-info@newbyplasteringltd.example,CUS-00955,no,Onboarding,2026-09-07
-info@corbettjoineryservices.example,CUS-00474,yes,Reorder nudge,2026-10-10
-info@langleyjoinerysons.example,CUS-00673,yes,Newsletter,2026-06-03
+info@jessopnewsagentsservices.example,CUS-00120,yes,Win-back,2026-07-22
+info@pickfordgreengrocerservices.example,CUS-01105,yes,Newsletter,2026-08-01
+info@elstonpotteryltd.example,CUS-00658,yes,Reorder alert,2026-07-11
+info@wexfordbakeriesgroup.example,CUS-00659,yes,Newsletter,2026-09-11
+info@pickfordhosierygroup.example,CUS-00484,yes,Newsletter,2026-07-16
+info@selbypotteryltd.example,CUS-00176,no,Newsletter,2026-06-20
+info@thornebakeriesltd.example,CUS-00368,yes,Reorder alert,2026-08-26
+info@bexleypharmacyservices.example,CUS-00751,yes,Onboarding,2026-06-26
+info@corbettchocolatesgroup.example,CUS-00607,yes,Onboarding,2026-08-01
+info@uptonfloristsltd.example,CUS-01101,yes,Reorder alert,2026-09-05
+info@newbybakeriesltd.example,CUS-00614,yes,Reorder alert,2026-09-12
+info@dunmoregreengrocergroup.example,CUS-01108,yes,Newsletter,2026-09-05
+info@denhamfloristsservices.example,CUS-00997,yes,Newsletter,2026-09-20
+info@uptonpotteryservices.example,CUS-00183,yes,Win-back,2026-08-24
+info@eastwoodnewsagentsltd.example,CUS-00304,yes,Newsletter,2026-09-28
+info@calderpotteryltd.example,CUS-00375,no,Win-back,2026-05-11
+info@abbottnewsagentsgroup.example,CUS-00675,yes,Onboarding,2026-06-28
+info@garrickbakeriessons.example,CUS-01044,yes,Reorder alert,2026-09-05
+info@newbygreengrocersons.example,CUS-01136,yes,Newsletter,2025-08-08
+info@yarrowhosieryservices.example,CUS-01045,yes,Onboarding,2026-09-10
+info@newbynewsagentsltd.example,CUS-00955,no,Onboarding,2026-09-07
+info@corbetthosieryservices.example,CUS-00474,yes,Reorder alert,2026-10-10
+info@langleyhosierysons.example,CUS-00673,yes,Newsletter,2026-06-03
 hello@unknown011.example,CUS-80011,yes,Newsletter,2026-07-25
-info@loxleyplumbingltd.example,CUS-00703,yes,Onboarding,2026-06-27
-info@farrowplumbingsons.example,CUS-00153,yes,Reorder nudge,2026-06-06
-info@penrosescaffoldingservices.example,CUS-00245,yes,Reorder nudge,2026-06-27
-info@quintonjoineryservices.example,CUS-00259,yes,Onboarding,2026-09-20
-info@iversplasteringltd.example,CUS-00355,no,Newsletter,2026-02-01
-info@jessopbuildersgroup.example,CUS-01143,yes,Win-back,2026-10-05
-info@brentscaffoldinggroup.example,CUS-00277,no,Newsletter,2026-10-19
-info@quintonroofingltd.example,CUS-00662,yes,Newsletter,2026-10-25
-info@corbettgroundworksgroup.example,CUS-00880,yes,Newsletter,2026-09-17
-info@corbettelectricalsons.example,CUS-00984,yes,Win-back,2026-07-07
-info@wexfordplumbingservices.example,CUS-00222,yes,Win-back,2026-06-12
-info@jessopglazinggroup.example,CUS-00297,no,Newsletter,2026-01-08
-info@farrowroofinggroup.example,CUS-00864,yes,Win-back,2026-08-31
-info@penroseelectricalltd.example,CUS-00649,yes,Newsletter,2026-09-10
-info@varleyglazingservices.example,CUS-01052,no,Onboarding,2026-03-08
-info@keswickflooringsons.example,CUS-00476,yes,Newsletter,2026-07-15
-info@wexfordscaffoldinggroup.example,CUS-00033,yes,Reorder nudge,2026-07-15
-hello@unknown055.example,CUS-80055,yes,Reorder nudge,2026-09-10
-info@wexfordflooringsons.example,CUS-00699,yes,Onboarding,2026-09-19
-info@corbettjoinerygroup.example,CUS-01075,yes,Onboarding,2026-07-03
-info@kirkbyelectricalsons.example,CUS-00197,yes,Reorder nudge,2026-07-04
-info@orwellglazinggroup.example,CUS-00247,yes,Win-back,2026-09-11
-info@penrosebuildersgroup.example,CUS-01071,no,Reorder nudge,2025-07-01
-info@selbyroofinggroup.example,CUS-01012,yes,Onboarding,2026-09-19
-info@thorneglazingsons.example,CUS-00702,yes,Reorder nudge,2026-09-29
-info@calderplumbingltd.example,CUS-00311,yes,Onboarding,2026-10-01
-info@norcottglazingservices.example,CUS-00362,yes,Win-back,2026-10-31
-info@varleyflooringltd.example,CUS-00040,no,Onboarding,2026-04-21
-info@harlowflooringgroup.example,CUS-00870,no,Win-back,2025-08-29
-info@kirkbyplumbingservices.example,CUS-00866,yes,Reorder nudge,2026-06-29
-info@dunmoreplasteringltd.example,CUS-00220,yes,Onboarding,2026-07-04
+info@loxleypharmacyltd.example,CUS-00703,yes,Onboarding,2026-06-27
+info@farrowpharmacysons.example,CUS-00153,yes,Reorder alert,2026-06-06
+info@penroserestaurantsservices.example,CUS-00245,yes,Reorder alert,2026-06-27
+info@quintonhosieryservices.example,CUS-00259,yes,Onboarding,2026-09-20
+info@iversnewsagentsltd.example,CUS-00355,no,Newsletter,2026-02-01
+info@jessopbakeriesgroup.example,CUS-01143,yes,Win-back,2026-10-05
+info@brentrestaurantsgroup.example,CUS-00277,no,Newsletter,2026-10-19
+info@quintonpotteryltd.example,CUS-00662,yes,Newsletter,2026-10-25
+info@corbettgreengrocergroup.example,CUS-00880,yes,Newsletter,2026-09-17
+info@corbettchocolatessons.example,CUS-00984,yes,Win-back,2026-07-07
+info@wexfordpharmacyservices.example,CUS-00222,yes,Win-back,2026-06-12
+info@jessopframinggroup.example,CUS-00297,no,Newsletter,2026-01-08
+info@farrowpotterygroup.example,CUS-00864,yes,Win-back,2026-08-31
+info@penrosechocolatesltd.example,CUS-00649,yes,Newsletter,2026-09-10
+info@varleyframingservices.example,CUS-01052,no,Onboarding,2026-03-08
+info@keswickfloristssons.example,CUS-00476,yes,Newsletter,2026-07-15
+info@wexfordrestaurantsgroup.example,CUS-00033,yes,Reorder alert,2026-07-15
+hello@unknown055.example,CUS-80055,yes,Reorder alert,2026-09-10
+info@wexfordfloristssons.example,CUS-00699,yes,Onboarding,2026-09-19
+info@corbetthosierygroup.example,CUS-01075,yes,Onboarding,2026-07-03
+info@kirkbychocolatessons.example,CUS-00197,yes,Reorder alert,2026-07-04
+info@orwellframinggroup.example,CUS-00247,yes,Win-back,2026-09-11
+info@penrosebakeriesgroup.example,CUS-01071,no,Reorder alert,2025-07-01
+info@selbypotterygroup.example,CUS-01012,yes,Onboarding,2026-09-19
+info@thorneframingsons.example,CUS-00702,yes,Reorder alert,2026-09-29
+info@calderpharmacyltd.example,CUS-00311,yes,Onboarding,2026-10-01
+info@norcottframingservices.example,CUS-00362,yes,Win-back,2026-10-31
+info@varleyfloristsltd.example,CUS-00040,no,Onboarding,2026-04-21
+info@harlowfloristsgroup.example,CUS-00870,no,Win-back,2025-08-29
+info@kirkbypharmacyservices.example,CUS-00866,yes,Reorder alert,2026-06-29
+info@dunmorenewsagentsltd.example,CUS-00220,yes,Onboarding,2026-07-04

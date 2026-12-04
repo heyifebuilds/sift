@@ -159,7 +159,7 @@ describe("guide: fill only some blanks with set_if", () => {
 
 describe("guide: find and replace many values with a lookup table", () => {
   const rules = rulesFor("sku", 0.4);
-  const map = { HW: "Hardware", "hardware dept": "Hardware", "Gardening Stuff": "Garden" };
+  const map = { CW: "Cookware", "cookware dept": "Cookware", "Gardening Stuff": "Garden" };
 
   it("4 replaced, 4 already a target, 4 flagged as not in the table", () => {
     const d = dryRunFix(PRICES, "map_values", rules, { column: "category", params: { map } });
@@ -170,11 +170,11 @@ describe("guide: find and replace many values with a lookup table", () => {
 
   it("apply and undo", () => {
     applyAndUndo(PRICES, "map_values", rules, { column: "category", params: { map } },
-      ["Hardware", "Hardware", "Hardware", "Garden", "Decorating", "Decorating", "Hardware", "Electrical", "Electrical", "Garden", "Garden", "Hardware"]);
+      ["Cookware", "Cookware", "Cookware", "Garden", "Tableware", "Tableware", "Cookware", "Appliances", "Appliances", "Garden", "Garden", "Cookware"]);
   });
 
   it("listing the good values as themselves clears the flags: 4 change, 0 flagged, 8 fine", () => {
-    const full = { ...map, Decorating: "Decorating", Electrical: "Electrical" };
+    const full = { ...map, Tableware: "Tableware", Appliances: "Appliances" };
     const d = dryRunFix(PRICES, "map_values", rules, { column: "category", params: { map: full } });
     expect(d).toMatchObject({ wouldChange: 4, flagged: 0, alreadyFine: 8 });
   });

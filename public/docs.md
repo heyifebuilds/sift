@@ -196,7 +196,7 @@ For a list headed into a sending tool, one prompt does the whole run:
 
 > Use Sift with rules.contacts.json on prospects.csv. Dry run the email fix and
 > apply it if it's under the limit. Then prepare the fixed file for import,
-> holding back anyone already in smartlead_export.csv, Lost in crm.csv, or
+> holding back anyone already in sending_tool_export.csv, Lost in crm.csv, or
 > unsubscribed in comms.csv. Write the ready and held files and check the
 > ready file against the limits.
 
@@ -252,7 +252,7 @@ npx @heyife/siftdata@0.8.1 check --source '{"type":"duckdb","path":"/abs/warehou
 
 An audit follows a handful of real customers through every tool, end to end:
 did anyone get dropped at a handover, is every touch on the record, did each
-slipping customer get a task. `sift_sample` picks them and does the following.
+sleeping customer get a task. `sift_sample` picks them and does the following.
 
 > Use Sift to sample 20 customers with stage New created in the last year from
 > crm.csv, and 10 with a first order in the last 90 days from product.csv, seed
@@ -280,7 +280,7 @@ Three fixes that need no second rules file:
 - **postcode** writes a UK postcode in capitals with one space before the
   last three characters. A value that isn't a postcode shape is flagged.
 - **company_name** re-cases a name written all in capitals: "ABBOTT
-  BUILDERS LTD" becomes "Abbott Builders Ltd". It keeps "&", words with a
+  BAKERIES LTD" becomes "Abbott Bakeries Ltd". It keeps "&", words with a
   digit, words with no vowels (HSBC) and anything in the rules file's
   `keep_capitals` list in capitals. Names in mixed case are left alone.
 - **mark_duplicates** never merges or deletes. It adds a last column,
@@ -298,7 +298,7 @@ field has another name.
 - **case** sets `style` to upper, lower, title or sentence. Title keeps
   acronyms such as LED.
 - **map_values** swaps values by an exact lookup table, given as `map`
-  (`{"HW": "Hardware"}`) or as `mapName`, a table in the rules file's
+  (`{"CW": "Cookware"}`) or as `mapName`, a table in the rules file's
   `value_maps`. A value not in the table is flagged and left as it is. No
   near matches, no case folding.
 - **number** adds, multiplies or rounds: `{"op": "add", "value": "+5%"}`,
@@ -425,7 +425,7 @@ Pick the hold-out the day suppression starts, then read it each quarter:
   "orders": {"file": "/abs/orders.csv", "key": "customer_id", "date": "order_date", "value": "value"},
   "sends": {"file": "/abs/sends.csv", "key": "customer_id", "date": "sent_date"},
   "start": "2026-07-01", "end": "2026-10-01", "outcome": "ordered",
-  "label": "H-001", "history": "/abs/audit/lift-history.jsonl"}}
+  "label": "T-001", "history": "/abs/audit/lift-history.jsonl"}}
 ```
 
 A name Sift doesn't know in `holdout`, `customers`, `orders` or `sends` is

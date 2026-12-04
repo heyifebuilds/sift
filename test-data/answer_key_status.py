@@ -24,7 +24,7 @@ def status_for(p):
     if age is not None and age > 180:
         return "Lost"
     if age is not None and age > 60:
-        return "Slipping"
+        return "Sleeping"
     if age is not None and 0 <= age <= 60:
         return "Active"
     if p["order_count"].strip() != "" and int(p["order_count"]) == 0:

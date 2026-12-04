@@ -13,7 +13,7 @@ Sift must hit these numbers every time. All data is fake.
 | Blank customer_id | 112 |
 | Blank owner | 45 |
 | Blank stage | 9 |
-| Invalid stage (not New, Active, Slipping or Lost) | 9 |
+| Invalid stage (not New, Active, Sleeping or Lost) | 9 |
 | Phone not in standard form (+44 then 10 digits) | 275 |
 | Phone fixable | 260 |
 | Phone too short to fix, flag only | 15 |
@@ -131,14 +131,14 @@ Every other month is printed by the script, and the tests check all 34.
 
 ## Status fix (fix mode, from slice 1)
 
-`status.sample.json` sets `stage` on each `crm_companies.csv` row from its product record, through `customer_id` to `account_id`. Four rules, first match wins: Lost (last order more than 180 days before today), Slipping (more than 60), Active (0 to 60), New (never ordered). "Today" is 2026-11-01. Worked out by `answer_key_status.py` in plain Python, not with Sift's code, which also writes `status-key.json`.
+`status.sample.json` sets `stage` on each `crm_companies.csv` row from its product record, through `customer_id` to `account_id`. Four rules, first match wins: Lost (last order more than 180 days before today), Sleeping (more than 60), Active (0 to 60), New (never ordered). "Today" is 2026-11-01. Worked out by `answer_key_status.py` in plain Python, not with Sift's code, which also writes `status-key.json`.
 
 | Check | Answer |
 | --- | --- |
 | Rows | 1,200 |
 | Given a status | 1,047 |
 | Active | 400 |
-| Slipping | 239 |
+| Sleeping | 239 |
 | Lost | 146 |
 | New | 262 |
 | Flagged, no customer ID | 112 |
@@ -147,7 +147,7 @@ Every other month is printed by the script, and the tests check all 34.
 | Already right | 450 |
 | Share of rows that would change | 49.8%, over the 20% guardrail |
 | Marked Lost but never ordered, so New by these rules | 59 |
-| Marked Active but last ordered more than 60 days ago, so Slipping | 143 |
+| Marked Active but last ordered more than 60 days ago, so Sleeping | 143 |
 
 Flagged rows keep the stage they have. Sift never guesses a status.
 
@@ -190,7 +190,7 @@ same record ID and new phone as the receipt.
 ## An outreach list before it goes into a sending tool
 
 New files: `outreach_prospects.csv`, 800 invented prospects headed for a
-sending tool, and `smartlead_existing.csv`, 400 people already in that tool.
+sending tool, and `sending_tool_existing.csv`, 400 people already in that tool.
 Made by `scripts/make_outreach_fixtures.py`. Worked out separately in plain
 Python by `scripts/outreach_answers.py`, not with Sift's code. Rules:
 `rules.contacts.json`.
@@ -237,7 +237,7 @@ a row can have more than one reason.
 | --- | --- | --- |
 | Blank email | 14 | 14 |
 | Email not usable (for review only) | 21 | 21 |
-| Already in the sending tool (`smartlead_existing.csv`) | 56 | 56 |
+| Already in the sending tool (`sending_tool_existing.csv`) | 56 | 56 |
 | Lost in the CRM (`crm_companies.csv`, stage Lost) | 21 | 21 |
 | Unsubscribed (`comms_contacts.csv`, subscribed no) | 16 | 16 |
 | Same email as an earlier row on the list | 26 | 27 |
@@ -267,8 +267,7 @@ from 26 to 27.
 
 ## Sample and trace customers across files
 
-The audit traces 20 new and 10 won customers through every tool (SEE-3,
-ACT-3, KNOW-5). Worked out by `answer_key_sample.py` in plain Python, not with
+An audit traces 20 new and 10 won customers through every tool. Worked out by `answer_key_sample.py` in plain Python, not with
 Sift's code. "Today" is 2026-11-01, the seed is `audit-2026-11`.
 
 A sample is repeatable: each eligible customer ID is ranked by the SHA-256 of
@@ -301,7 +300,7 @@ What the trace shows for the first of each:
 
 | Customer | CRM | Product | Comms | Orders |
 | --- | --- | --- | --- | --- |
-| CUS-00479 | stage New, owner Chris Doyle, last activity 2026-08-22 | signed up 2026-07-17, first order 2026-08-26, 21 orders | subscribed, Reorder nudge, last sent 2026-10-23 | 21 rows |
+| CUS-00479 | stage New, owner Chris Doyle, last activity 2026-08-22 | signed up 2026-07-17, first order 2026-08-26, 21 orders | subscribed, Reorder alert, last sent 2026-10-23 | 21 rows |
 | CUS-00494 | stage Active, owner Pat Nolan, last activity 2026-09-16 | signed up 2026-04-21, first order 2026-10-04, 43 orders | subscribed, Newsletter, last sent 2026-07-11 | 43 rows |
 
 Two findings an audit would write down: CUS-00479 is still New in the CRM after
@@ -354,7 +353,7 @@ run, the share-of-rows limit, the receipt and a byte-for-byte undo.
 | --- | --- | --- | --- | --- |
 | trim on product | 4 | 0 | 7 | 1 |
 | case upper on supplier_status | 11 | 0 | 1 | 0 |
-| map_values on category, HW and hardware dept to Hardware, Gardening Stuff to Garden | 4 | 4 (not in the table) | 4 | 0 |
+| map_values on category, CW and cookware dept to Cookware, Gardening Stuff to Garden | 4 | 4 (not in the table) | 4 | 0 |
 | number on price, add +10% | 8 | 3 | 0 | 1 |
 | number on price, round to 1 decimal place | 7 | 3 | 1 | 1 |
 
@@ -614,7 +613,7 @@ through, the usual 0.2 stops it.
 | bookings_export blank_to unknown on channel: share changed | 30%, stopped at 0.2, applied with maxShareChanged 0.3 |
 | bookings_export set_if review where pending and nights 4 or more: share changed | 20%, within a 0.2 limit (stops only when over) |
 | bookings_export set_if phone where channel blank and status pending | 2 (BK-1006, BK-1008) |
-| price_list map_values with Decorating and Electrical mapped to themselves | 4 change, 0 flagged, 8 already fine |
+| price_list map_values with Tableware and Appliances mapped to themselves | 4 change, 0 flagged, 8 already fine |
 | price_list map_values (3-entry table): share changed | 33.3%, within a 0.4 limit |
 
 ### Other formats

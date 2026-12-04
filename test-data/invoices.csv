@@ -1,13 +1,13 @@
 invoice_no,customer,issued,due_date,amount,status
-INV-2001,Elston Scaffolding Ltd,2026-08-01,2026-08-31,1200.00,paid
-INV-2002,Kirkby Groundworks,2026-08-05,2026-09-04,"2,450.50",paid
-INV-2003,Harbour Plumbing,2026-08-12,2026-09-11,380.00,open
-INV-2004,Mill Lane Joinery,2026-09-01,2026-10-01,975.25,paid
-INV-2005,Brook Electrical,2026-09-03,2026-10-03,640.00,open
-INV-2006,Elston Scaffolding Ltd,2026-09-15,2026-10-15,1500.00,open
-INV-2007,Ridge Roofing,2026-09-20,2026-10-20,2200.00,paid
-INV-2008,Harbour Plumbing,2026-10-01,2026-10-31,415.75,open
-INV-2009,Kirkby Groundworks,2026-10-10,2026-11-09,3100.00,open
-INV-2010,Mill Lane Joinery,2026-10-18,2026-11-17,88.00,open
-INV-2011,Brook Electrical,2026-10-25,2026-11-24,,open
-INV-2012,Ridge Roofing,2026-10-28,2026-11-27,560.00,paid
+INV-2001,Elston Restaurants Ltd,2026-08-01,2026-08-31,1200.00,paid
+INV-2002,Kirkby Greengrocer,2026-08-05,2026-09-04,"2,450.50",paid
+INV-2003,Harbour Pharmacy,2026-08-12,2026-09-11,380.00,open
+INV-2004,Mill Lane Hosiery,2026-09-01,2026-10-01,975.25,paid
+INV-2005,Brook Chocolates,2026-09-03,2026-10-03,640.00,open
+INV-2006,Elston Restaurants Ltd,2026-09-15,2026-10-15,1500.00,open
+INV-2007,Ridge Pottery,2026-09-20,2026-10-20,2200.00,paid
+INV-2008,Harbour Pharmacy,2026-10-01,2026-10-31,415.75,open
+INV-2009,Kirkby Greengrocer,2026-10-10,2026-11-09,3100.00,open
+INV-2010,Mill Lane Hosiery,2026-10-18,2026-11-17,88.00,open
+INV-2011,Brook Chocolates,2026-10-25,2026-11-24,,open
+INV-2012,Ridge Pottery,2026-10-28,2026-11-27,560.00,paid

@@ -102,7 +102,7 @@
 
 <h2 id="import">Before an import</h2>
 <p>For a list headed into a sending tool, one prompt does the whole run:</p>
-<p class="quote">Use Sift with rules.contacts.json on prospects.csv. Dry run the email fix and apply it if it's under the limit. Then prepare the fixed file for import, holding back anyone already in smartlead_export.csv, Lost in crm.csv, or unsubscribed in comms.csv. Write the ready and held files and check the ready file against the limits.</p>
+<p class="quote">Use Sift with rules.contacts.json on prospects.csv. Dry run the email fix and apply it if it's under the limit. Then prepare the fixed file for import, holding back anyone already in sending_tool_export.csv, Lost in crm.csv, or unsubscribed in comms.csv. Write the ready and held files and check the ready file against the limits.</p>
 <div class="panel">
 <div class="row"><span class="k">Email fix</span><span class="v quiet">Capitals, spaces, mailto:, a name around the address. A missing @ or a typo like gmial.com is flagged, never guessed</span></div>
 <div class="row"><span class="k">Hold back</span><span class="v quiet">Blank or unusable emails, repeats, and anyone in the files you name, each with its reason</span></div>
@@ -149,7 +149,7 @@
 <pre class="code small" id="cmd-rules">{
   "as_of": "2026-11-01",
   "key_fields": ["customer_id", "owner", "stage", "email"],
-  "allowed_stages": ["New", "Active", "Slipping", "Lost"],
+  "allowed_stages": ["New", "Active", "Sleeping", "Lost"],
   "hands_off": ["record_id", "customer_id", "created_date"],
   "guardrails": {
     "stop_if_share_of_rows_changed_over": 0.2,
