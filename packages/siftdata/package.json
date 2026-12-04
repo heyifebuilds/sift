@@ -17,7 +17,7 @@
     "node": ">=18"
   },
   "optionalDependencies": {
-    "@duckdb/node-api": "^2.0.1-r.1"
+    "@duckdb/node-api": "2.0.1-r.1"
   },
   "license": "MIT",
   "author": "heyife",

@@ -131,8 +131,9 @@ it used before you quote the number.
 - **What a field holds.** `sift_profile` with `topValues` lists the most
   common values in each column, with row counts. It only shows values found
   on two or more rows, so no single record's value leaves the file, and
-  personal fields (email, phone, names, addresses) show counts only unless
-  the person allows them.
+  personal fields (email, phone, names, addresses, or any column whose
+  values are mostly emails or phone numbers) show counts only unless the
+  person allows them.
 
 ## What Sift reads
 

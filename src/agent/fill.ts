@@ -1,3 +1,4 @@
+import { FORMULA_FLAG, makesFormula } from "../lib/formula";
 import { readFileSync } from "node:fs";
 import { dirname, isAbsolute, resolve } from "node:path";
 import { isBlank } from "../lib/normalize";
@@ -116,6 +117,7 @@ function planFill(file: Loaded, fr: FillRules, rules: Rules): FillPlan {
     if (found.size > 1) return flag("matches more than one ID");
     const id = [...found][0];
     if (existing.has(id)) return flag("that ID is already on another record");
+    if (makesFormula(value, id)) return flag(FORMULA_FLAG);
     const span = file.spans[i + 1]?.[col];
     if (!span || span.value !== value) {
       throw new Error(`Row ${i + 1}: Sift could not locate the ${fr.field} cell safely. Nothing was changed.`);

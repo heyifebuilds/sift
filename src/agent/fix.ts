@@ -5,6 +5,7 @@ import Papa from "papaparse";
 import { isBlank } from "../lib/normalize";
 import { normalizeMatrix, parseCsvText } from "../lib/parse";
 import type { Dataset } from "../lib/types";
+import { FORMULA_FLAG, makesFormula } from "../lib/formula";
 import { encodeCell, scanCsv, spliceText, type CellSpan } from "./csvspans";
 import { GENERAL_FIXES, type FixParams } from "./cellfixes";
 import { companyNameCase, email, ukPhone, ukPostcode, type FormatChecker } from "./formats";
@@ -109,7 +110,35 @@ export function loadCsvExact(path: string): Loaded {
     );
   }
   const ds = normalizeMatrix(parsed.data as unknown[][]);
-  return { path: abs, bytes, sha: sha256(bytes), bom, body, ds, spans: scanCsv(body) };
+  const spans = scanCsv(body);
+  checkSpansMatch(ds, spans);
+  return { path: abs, bytes, sha: sha256(bytes), bom, body, ds, spans };
+}
+
+/**
+ * A fix reads the file one way (to decide each new value) and edits it
+ * another (by the byte position of each cell). If the two disagree on any
+ * row or cell, say a line ending mixed inside one row, the fix would stop
+ * part-way or edit the wrong cell. Refuse instead, and say where.
+ */
+export function checkSpansMatch(ds: { columns: string[]; rows: string[][] }, spans: CellSpan[][]): void {
+  let last = spans.length;
+  while (last > 1 && spans[last - 1].every((c) => c.value === "")) last--;
+  const spanRows = last - 1;
+  const refuse = (where: string) => {
+    throw new Error(
+      `Sift reads this file two ways, to decide each change and to make it in place, and the two disagree ${where}. ` +
+      "That usually means mixed line endings or a stray quote. Nothing was changed. Re-save the file as a plain CSV (one line ending throughout) and try again; profile, count and match still read it.",
+    );
+  };
+  if (spanRows !== ds.rows.length) refuse(`on the number of rows (${ds.rows.length} and ${spanRows})`);
+  for (let i = 0; i < ds.rows.length; i++) {
+    const row = ds.rows[i];
+    const cells = spans[i + 1];
+    for (let j = 0; j < row.length; j++) {
+      if ((cells[j]?.value ?? "") !== row[j]) refuse(`at row ${i + 1}`);
+    }
+  }
 }
 
 export type PlannedChange = {
@@ -210,6 +239,7 @@ function plan(file: Loaded, fix: string, rules: Rules, spec: FixSpec = {}): Plan
       return;
     }
     if (verdict.status === "flag") { flags.push({ row: i + 1, recordId, reason: verdict.reason }); return; }
+    if (makesFormula(value, verdict.fixed)) { flags.push({ row: i + 1, recordId, reason: FORMULA_FLAG }); return; }
     // Safety: the cell we will splice must hold exactly the value we checked.
     if (!span || span.value !== value) {
       throw new Error(`Row ${i + 1}: Sift could not locate the ${def.column} cell safely. Nothing was changed.`);
