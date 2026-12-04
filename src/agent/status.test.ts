@@ -63,8 +63,8 @@ describe("status dry run: rules and edge cases", () => {
   writeFileSync(join(dir, "crm.csv"), [
     "record_id,customer_id,stage",
     "R1,C1,Active", // C1 ordered 10 days ago: Active, already right
-    "R2,C2,Active", // C2 ordered 100 days ago: Slipping
-    "R3,C2,Lost", //   same customer twice: both rows get Slipping
+    "R2,C2,Active", // C2 ordered 100 days ago: Sleeping
+    "R3,C2,Lost", //   same customer twice: both rows get Sleeping
     "R4,,New", //      no customer ID: flagged
     "R5,C9,New", //    not in the source: flagged
     "R6,C3,Active", // C3 has an unreadable date: no rule fits, flagged
@@ -81,23 +81,23 @@ describe("status dry run: rules and edge cases", () => {
     return p;
   };
   const statuses = [
-    { status: "Slipping", where: { field: "right.last_order", op: "older_than_days", value: 60 } },
+    { status: "Sleeping", where: { field: "right.last_order", op: "older_than_days", value: 60 } },
     { status: "Active", where: { field: "right.last_order", op: "within_days", value: 60 } },
   ];
   const good = write("status.json", {
     as_of: "2026-11-01", field: "stage", key: "customer_id",
     source: { file: "orders.csv", key: "id" }, statuses,
   });
-  const r = { row_id_field: "record_id", allowed_stages: ["New", "Active", "Slipping", "Lost"] };
+  const r = { row_id_field: "record_id", allowed_stages: ["New", "Active", "Sleeping", "Lost"] };
 
   it("first rule wins; repeated customers get the same status; flags say why", () => {
     const d = dryRunStatus(join(dir, "crm.csv"), good, r);
-    expect(d.statuses).toEqual({ Active: 1, Slipping: 2 });
+    expect(d.statuses).toEqual({ Active: 1, Sleeping: 2 });
     expect(d.wouldChange).toBe(2);
     expect(d.alreadyRight).toBe(1);
     expect(d.flagReasons).toEqual({ "no customer ID": 1, "no record in the source file": 1, "no rule fits": 1 });
     expect(d.flaggedRows.map((f) => f.recordId)).toEqual(["R4", "R5", "R6"]);
-    expect(d.moves).toEqual([{ from: "Active", to: "Slipping", rows: 1, kind: "move" }, { from: "Lost", to: "Slipping", rows: 1, kind: "move" }]);
+    expect(d.moves).toEqual([{ from: "Active", to: "Sleeping", rows: 1, kind: "move" }, { from: "Lost", to: "Sleeping", rows: 1, kind: "move" }]);
     expect(d.warnings.join(" ")).toMatch(/1 value\(s\).*right\.last_order.*not readable dates/);
   });
 

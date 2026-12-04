@@ -60,10 +60,10 @@ describe("where on the CRM file", () => {
     expect(w.asOf).toBe("2026-11-01");
   });
 
-  it("370 rows are Slipping or Lost, or have no owner", async () => {
+  it("370 rows are Sleeping or Lost, or have no owner", async () => {
     const w = await both(CRM, {
       where: { any: [
-        { field: "stage", op: "in", value: ["Slipping", "Lost"] },
+        { field: "stage", op: "in", value: ["Sleeping", "Lost"] },
         { field: "owner", op: "blank" },
       ] },
     });

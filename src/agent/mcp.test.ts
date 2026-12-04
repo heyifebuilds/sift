@@ -194,7 +194,7 @@ describe("preparing an import and checking limits through MCP", () => {
     const r = await tool("sift_prepare_import", {
       list: { file: at("outreach_prospects.csv"), key: "email" },
       against: [
-        { label: "already in Smartlead", file: at("smartlead_existing.csv"), key: "email" },
+        { label: "already in the sending tool", file: at("sending_tool_existing.csv"), key: "email" },
         { label: "Lost in the CRM", file: at("crm_companies.csv"), key: "email", where: { field: "right.stage", op: "eq", value: "Lost" } },
         { label: "unsubscribed", file: at("comms_contacts.csv"), key: "contact_email", where: { field: "right.subscribed", op: "eq", value: "no" } },
       ],
@@ -332,7 +332,7 @@ describe("hold-out and lift through MCP", () => {
       customers: { file: lift("lift_customers.csv"), key: "customer_id", signupDate: "signup_date" },
       orders: { file: lift("lift_orders.csv"), key: "customer_id", date: "order_date", value: "value" },
       sends: { file: lift("lift_sends.csv"), key: "customer_id", date: "sent_date" },
-      start: "2026-07-01", end: "2026-10-01", outcome: "ordered", label: "H-001", history: join(dir, "lift.jsonl"),
+      start: "2026-07-01", end: "2026-10-01", outcome: "ordered", label: "T-001", history: join(dir, "lift.jsonl"),
     }).structuredContent!;
     expect(r).toMatchObject({ verdict: "higher", groups: { messaged: 3405, holdout: 595 }, leaks: { holdoutMessaged: 7 }, history: { recorded: true } });
     expect(r.words).toContain("8.7 points higher (range 4.6 to 12.6)");

@@ -5,7 +5,7 @@
   "source": { "file": "test-data/product_accounts.csv", "key": "account_id" },
   "statuses": [
     { "status": "Lost", "where": { "field": "right.last_order_date", "op": "older_than_days", "value": 180 } },
-    { "status": "Slipping", "where": { "field": "right.last_order_date", "op": "older_than_days", "value": 60 } },
+    { "status": "Sleeping", "where": { "field": "right.last_order_date", "op": "older_than_days", "value": 60 } },
     { "status": "Active", "where": { "field": "right.last_order_date", "op": "within_days", "value": 60 } },
     { "status": "New", "where": { "field": "right.order_count", "op": "eq", "value": 0 } }
   ]

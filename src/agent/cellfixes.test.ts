@@ -55,15 +55,15 @@ describe("trim", () => {
     const d = dryRunFix(PRICES, "trim", rules, { column: "product" });
     expect(d).toMatchObject({ column: "product", wouldChange: 4, flagged: 0, alreadyFine: 7, blank: 1, rowsIn: 12 });
     expect(d.changePatterns).toEqual([{ from: "extra spaces", to: "trimmed", rows: 4 }]);
-    expect(JSON.stringify(d)).not.toMatch(/Tape|Screws|hose|Sandpaper/);
+    expect(JSON.stringify(d)).not.toMatch(/Tape|Screws|hose|Placemats/);
   });
 
   it("apply and undo, byte for byte", () => {
     const want = column(PRICES, "product");
-    want[1] = "Tape Measure 5m";
-    want[2] = "Wood Screws, pack of 100";
+    want[1] = "Baking Paper 5m";
+    want[2] = "Tea Candles, pack of 100";
     want[3] = "garden hose 15m";
-    want[5] = "Sandpaper Assorted";
+    want[5] = "Placemats Assorted";
     const { receipt } = roundTrip("trim", { column: "product" }, want);
     expect(receipt.rowsChanged).toBe(4);
     expect(receipt.column).toBe("product");
@@ -99,9 +99,9 @@ describe("case", () => {
     };
     expect(run("upper", "on hold")).toBe("ON HOLD");
     expect(run("lower", "ON Hold")).toBe("on hold");
-    expect(run("title", "PAINT ROLLER SET")).toBe("Paint Roller Set");
-    expect(run("title", "LED work light")).toBe("LED Work Light"); // acronym kept
-    expect(run("sentence", "PAINT ROLLER SET")).toBe("Paint roller set");
+    expect(run("title", "TABLE RUNNER SET")).toBe("Table Runner Set");
+    expect(run("title", "LED desk light")).toBe("LED Desk Light"); // acronym kept
+    expect(run("sentence", "TABLE RUNNER SET")).toBe("Table runner set");
     expect(run("sentence", "  \"quoted\" start")).toBe("  \"Quoted\" start");
     expect(caseFix({ style: "lower" }).check("already lower")).toEqual({ status: "standard" });
   });
@@ -119,7 +119,7 @@ describe("case", () => {
 });
 
 describe("map_values", () => {
-  const map = { HW: "Hardware", "hardware dept": "Hardware", "Gardening Stuff": "Garden" };
+  const map = { CW: "Cookware", "cookware dept": "Cookware", "Gardening Stuff": "Garden" };
 
   it("dry run: 4 mapped, 4 flagged as not in the table, 4 already a target", () => {
     const d = dryRunFix(PRICES, "map_values", rules, { column: "category", params: { map } });
@@ -127,27 +127,27 @@ describe("map_values", () => {
     expect(d.flagReasons).toEqual({ "not in the lookup table, left as it is": 4 });
     expect(d.flaggedRows.map((f) => f.recordId)).toEqual(["SKU-005", "SKU-006", "SKU-008", "SKU-009"]);
     expect(d.changePatterns).toEqual([
-      { from: "HW", to: "Hardware", rows: 2 },
+      { from: "CW", to: "Cookware", rows: 2 },
+      { from: "cookware dept", to: "Cookware", rows: 1 },
       { from: "Gardening Stuff", to: "Garden", rows: 1 },
-      { from: "hardware dept", to: "Hardware", rows: 1 },
     ]);
     expect(d.params).toEqual({ map });
   });
 
   it("apply and undo; flagged values are left exactly as they were", () => {
-    const want = ["Hardware", "Hardware", "Hardware", "Garden", "Decorating", "Decorating", "Hardware", "Electrical", "Electrical", "Garden", "Garden", "Hardware"];
+    const want = ["Cookware", "Cookware", "Cookware", "Garden", "Tableware", "Tableware", "Cookware", "Appliances", "Appliances", "Garden", "Garden", "Cookware"];
     const { receipt } = roundTrip("map_values", { column: "category", params: { map } }, want);
     expect(receipt.params).toEqual({ map });
     expect(receipt.rowsFlagged).toBe(4);
   });
 
   it("matches exactly: no trimming, no case folding, no near matches", () => {
-    const f = mapValuesFix({ map: { HW: "Hardware" } }, {});
-    expect(f.check("HW")).toEqual({ status: "fixable", fixed: "Hardware" });
+    const f = mapValuesFix({ map: { CW: "Cookware" } }, {});
+    expect(f.check("CW")).toEqual({ status: "fixable", fixed: "Cookware" });
     expect(f.check("hw").status).toBe("flag");
-    expect(f.check("HW ").status).toBe("flag");
+    expect(f.check("CW ").status).toBe("flag");
     expect(f.check("H.W.").status).toBe("flag");
-    expect(f.check("Hardware")).toEqual({ status: "standard" });
+    expect(f.check("Cookware")).toEqual({ status: "standard" });
   });
 
   it("is safe with names that look like object properties", () => {
@@ -174,7 +174,7 @@ describe("map_values", () => {
 
   it("different tables on the same file get different dry run IDs", () => {
     const a = dryRunFix(PRICES, "map_values", rules, { column: "category", params: { map } });
-    const b = dryRunFix(PRICES, "map_values", rules, { column: "category", params: { map: { HW: "Tools" } } });
+    const b = dryRunFix(PRICES, "map_values", rules, { column: "category", params: { map: { CW: "Tools" } } });
     expect(a.dryRunId).not.toBe(b.dryRunId);
     // Key order in the table doesn't matter.
     const reordered = Object.fromEntries(Object.entries(map).reverse());
@@ -182,7 +182,7 @@ describe("map_values", () => {
     // An apply with another table's dryRunId is stopped.
     const file = copy();
     const d = dryRunFix(file, "map_values", rules, { column: "category", params: { map } });
-    const stopped = applyFix(file, "map_values", rules, { column: "category", params: { map: { HW: "Tools" } }, dryRunId: d.dryRunId });
+    const stopped = applyFix(file, "map_values", rules, { column: "category", params: { map: { CW: "Tools" } }, dryRunId: d.dryRunId });
     expect(stopped.status).toBe("stopped");
   });
 });

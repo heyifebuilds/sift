@@ -50,7 +50,7 @@ describe("profile: crm_companies.csv against the answer key", () => {
 
   it("hands back the file path and never the rows", () => {
     expect(p.file).toBe(CRM);
-    expect(JSON.stringify(p)).not.toContain("Elston Scaffolding");
+    expect(JSON.stringify(p)).not.toContain("Elston Restaurants");
     expect(JSON.stringify(p)).not.toContain("@");
   });
 });

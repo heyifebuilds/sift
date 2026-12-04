@@ -210,7 +210,7 @@ The gaps the audit runs found, fixed before Sift's first run on real data.
 
 ## 0.5.1, 29 Nov 2026
 
-For running Sift on real customer data at work.
+For running Sift on real customer data.
 
 - **Pinned installs.** Every install line names the version, so Sift only
   changes when you change it. One script keeps the server, the package and
