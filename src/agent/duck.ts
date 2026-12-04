@@ -1,9 +1,9 @@
 import { existsSync } from "node:fs";
 import { isBlank, isBlankToken, needsTrim } from "../lib/normalize";
 import type { Dataset } from "../lib/types";
-import { cellToDay, DATE_OPS, dateFields as conditionDates, dateOrderOf, dateWarnings, numberFields, numberWarnings, testsBlank, textTargets, isoToDay, type Condition, type GapOp, type Op, type Side } from "./conditions";
+import { cellToDay, DATE_OPS, numEq, dateFields as conditionDates, dateOrderOf, dateWarnings, numberFields, numberWarnings, testsBlank, textTargets, isoToDay, type Condition, type GapOp, type Op, type Side } from "./conditions";
 import {
-  applyNormalise, MAX_INVALID_VALUES, validateWhere, whereResult,
+  applyNormalise, shownInvalid, validateWhere, whereResult,
   type CountRequest, type CountResult, type DuplicateCount, type InvalidCount, type Normalise,
 } from "./count";
 import { checkerFor } from "./formats";
@@ -14,7 +14,7 @@ import {
 import { csvBytesKind, readTableSync, tableKind } from "./read";
 import { EMPTY_FILE, duplicateHeaderNote, TOTAL_LABEL_SQL, totalsNote } from "../lib/parse";
 import { cellNumber } from "../lib/numbers";
-import { planValues, showValue, WITHHELD } from "./profile";
+import { looksPersonal, planValues, showValue, WITHHELD } from "./profile";
 import type { ColumnValues, FormatCount, ProfileResult, Rules, ValuesRequest } from "./types";
 
 // The DuckDB engine. The same checks as the in-memory engine, run as SQL, so
@@ -121,7 +121,7 @@ function registerChecks(duck: Duck, conn: Conn): void {
   fn("sift_decimals", [VARCHAR], INTEGER, (v: string) => (toUnits(v) === null ? null : decimalsOf(v)));
   fn("sift_num", [VARCHAR], DOUBLE, (v: string) => cellNumber(v));
   fn("sift_bad_num", [VARCHAR], BOOLEAN, (v: string) => !isBlank(v) && cellNumber(v) === null);
-  fn("sift_num_eq", [VARCHAR, DOUBLE], BOOLEAN, (v: string, x: number) => v.trim() !== "" && Number(v) === x);
+  fn("sift_num_eq", [VARCHAR, DOUBLE], BOOLEAN, (v: string, x: number) => numEq(v, x));
   fn("sift_norm", [VARCHAR, VARCHAR], VARCHAR, (v: string, s: string) => applyNormalise(v, steps(s)));
   fn("sift_key", [VARCHAR, VARCHAR], VARCHAR, (v: string, s: string) =>
     isBlank(v) ? null : normaliseKey(v, steps(s) as Array<"trim" | "lowercase">));
@@ -162,6 +162,21 @@ export function sourceLabel(src: Source): string {
   return `${src.type}:${where}${src.table ? `#${src.table}` : " (query)"}`;
 }
 
+/** Is a quoted string used as a table, as in FROM 'file.csv' or FROM t, 'x'?
+ * Takes the query with every literal already blanked to ''. */
+function literalInFrom(code: string): boolean {
+  code = code.replace(/\s+/g, " ");
+  for (let i = code.indexOf("''"); i !== -1; i = code.indexOf("''", i + 2)) {
+    const before = code.slice(0, i).toLowerCase();
+    const from = Math.max(before.lastIndexOf(" from "), before.lastIndexOf("\nfrom "), before.lastIndexOf(" join "), before.startsWith("from ") ? 0 : -1);
+    if (from === -1) continue;
+    const tail = before.slice(from);
+    if (/\b(select|where|on|using|group|having|order|limit|qualify|window|values)\b/.test(tail.slice(5))) continue;
+    return true;
+  }
+  return false;
+}
+
 function checkQuery(query: string): string {
   const q = query.trim().replace(/;\s*$/, "");
   if (q.includes(";")) {
@@ -169,6 +184,16 @@ function checkQuery(query: string): string {
   }
   if (!/^(select|with|from)\b/i.test(q)) {
     throw new Error("A query must be one SELECT statement (WITH ... SELECT is fine). Sift only reads, so anything else is refused.");
+  }
+  // A query reads the database it names and nothing else. DuckDB can also
+  // read any file or URL from inside a SELECT (read_text('/etc/hosts'),
+  // FROM 'file.csv') or an environment variable (getenv), which would get
+  // round a person's rule that keeps the agent out of a folder.
+  const code = q.replace(/'(?:[^']|'')*'/g, "''").replace(/"(?:[^"]|"")*"/g, '""');
+  const reach = /\b(read_\w+|\w+_scan|glob|sniff_csv|parquet_\w+|iceberg_\w+|delta_\w+|query|query_table|postgres_query|mysql_query|\w+_execute|getenv|load_extension|copy|attach|install|load|pragma)\s*\(/i.exec(code)
+    ?? (literalInFrom(code) ? [""] : null);
+  if (reach) {
+    throw new Error("A query may only read tables in the database it names. File, URL and environment readers (read_text, read_csv, glob, getenv, FROM 'path' and the like) are refused. Nothing was read.");
   }
   return q;
 }
@@ -416,7 +441,8 @@ export async function duckProfile(src: Source, rules: Rules = {}, valuesReq?: Va
         if (p.personal) cv.withheld = WITHHELD;
         else {
           const rows = await s.run(`SELECT v, k FROM (${grouped}) WHERE k >= 2 ORDER BY k DESC, v ASC LIMIT ${valuesReq!.topValues}`);
-          cv.top = rows.map(([v, k]) => ({ value: showValue(String(v)), rows: n(k) }));
+          if (!valuesReq!.allowPersonalFields && looksPersonal(rows.map(([v]) => String(v)))) cv.withheld = WITHHELD;
+          else cv.top = rows.map(([v, k]) => ({ value: showValue(String(v)), rows: n(k) }));
         }
         values[p.name] = cv;
       }
@@ -498,8 +524,7 @@ export async function duckCount(src: Source, rules: Rules = {}, request: CountRe
         valid: n(valid),
         invalid: sorted.reduce((sum, v) => sum + v.count, 0),
         blank: n(blank),
-        values: sorted.slice(0, MAX_INVALID_VALUES),
-        truncated: sorted.length > MAX_INVALID_VALUES,
+        ...shownInvalid(field, sorted),
       };
     }
 

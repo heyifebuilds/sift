@@ -103,7 +103,8 @@ function typeOf(v: unknown): string {
  * required fields.
  * Clients are meant to check this and many don't, and without it a wrongly
  * shaped argument fails deep inside a tool with a message about code.
- * Unknown extra fields are left alone.
+ * A name the schema doesn't list is refused wherever the schema lists its
+ * fields: a misspelt "whre" would otherwise be dropped and change the answer.
  */
 export function checkShape(value: unknown, schema: unknown, path: string): void {
   if (!schema || typeof schema !== "object") return;
@@ -122,12 +123,48 @@ export function checkShape(value: unknown, schema: unknown, path: string): void 
       const sent = Object.keys(o);
       throw new Error(`${path} needs ${missing.join(", ")}.${sent.length ? ` You sent: ${sent.join(", ")}.` : ""}`);
     }
+    if (s.properties && (s as { additionalProperties?: unknown }).additionalProperties !== true) {
+      const known = Object.keys(s.properties);
+      const extra = Object.keys(o).filter((k) => !known.includes(k));
+      if (extra.length) {
+        const hints = extra.map((k) => { const near = closest(k, known); return near ? `${k} (did you mean ${near}?)` : k; });
+        throw new Error(`${path || "The call"} has ${hints.join(", ")}, which Sift doesn't know. It takes ${known.join(", ")}. Nothing was read.`);
+      }
+    }
     for (const [k, sub] of Object.entries(s.properties ?? {})) {
       if (o[k] !== undefined) checkShape(o[k], sub, path ? `${path}.${k}` : k);
     }
   } else if (got === "array" && s.items) {
     (value as unknown[]).forEach((v, i) => checkShape(v, s.items, `${path}[${i}]`));
   }
+}
+
+/** The known name a misspelling most likely meant: the same ignoring case and _ or -, the one name it begins, or within two edits. */
+function closest(word: string, known: string[]): string | undefined {
+  const flat = (w: string) => w.toLowerCase().replace(/[_-]/g, "");
+  const same = known.find((k) => flat(k) === flat(word));
+  if (same) return same;
+  const starts = word.length >= 4 ? known.filter((k) => flat(k).startsWith(flat(word))) : [];
+  if (starts.length === 1) return starts[0];
+  let best: string | undefined;
+  let bestD = 3;
+  for (const k of known) {
+    const d = editDistance(word.toLowerCase(), k.toLowerCase());
+    if (d < bestD) { best = k; bestD = d; }
+  }
+  return best;
+}
+
+function editDistance(a: string, b: string): number {
+  let prev = Array.from({ length: b.length + 1 }, (_, j) => j);
+  for (let i = 1; i <= a.length; i++) {
+    const cur = [i];
+    for (let j = 1; j <= b.length; j++) {
+      cur[j] = Math.min(prev[j] + 1, cur[j - 1] + 1, prev[j - 1] + (a[i - 1] === b[j - 1] ? 0 : 1));
+    }
+    prev = cur;
+  }
+  return prev[b.length];
 }
 
 /** Run the stdio loop. */

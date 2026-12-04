@@ -17,6 +17,36 @@ list has stayed at fourteen since 0.8.0, and the releases since are fixes
 and wording. Every install line pins a version, so nothing changes for you
 until you change it.
 
+## Unreleased
+
+Fixes from an outside audit. Some answers change: these were wrong before.
+
+- **A fix no longer stops part-way.** A file whose line endings change
+  inside it (one row ending in a bare line feed in a Windows file) was read
+  one way to decide the changes and another to make them, so a fix could
+  stop after a few rows and still say applied. Sift now checks the two
+  readings agree on every row and cell, and refuses the fix if not.
+  Nothing is changed.
+- **`eq`, `neq`, `in` and `not_in` read numbers the way `gt` and `sum` do.**
+  `eq 12` now counts a `£12` cell, and `eq 1234.5` counts `1,234.50`, in
+  both engines. Values that are not numbers get the same warning as `gt`.
+- **A misspelt argument is refused.** `whre`, `normalizeKeys` or `summ`
+  inside a check used to be dropped without a word, so the count came
+  back without the condition. Every tool now refuses a name it doesn't
+  know, and suggests the one it meant.
+- **Counts-only tools no longer return personal values.** `sift_count`'s
+  `invalid` listed up to ten raw values of any column, emails included; a
+  personal field now gets counts only. `sift_sample` refuses an email or
+  phone column as its key. Personal fields are also spotted by their
+  values (mostly emails or phone numbers) and by more names: contact,
+  notes, mail, first, last, fname, lname, addr1, WhatsApp, NHS number,
+  password, IP, salary.
+- **A database query can only read tables.** File, URL and environment
+  readers (`read_text`, `read_csv`, `glob`, `getenv`, `FROM 'path'`) are
+  refused in a `query`, so a query can't get round a rule that keeps the
+  agent out of a folder.
+- 849 tests.
+
 ## 0.8.2, 4 Dec 2026
 
 Listing, wording and clearer errors. No count, match or fix gives a

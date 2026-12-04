@@ -81,6 +81,22 @@ describe("DuckDB sources are read-only", () => {
     await expect(duckProfile({ type: "duckdb", path: dbFile, query: "DELETE FROM crm" }, rules)).rejects.toThrow(/SELECT/);
     await expect(duckProfile({ type: "duckdb", path: dbFile, query: "SELECT 1; DROP TABLE crm" }, rules)).rejects.toThrow(/one/);
   });
+  it("refuses a query that reads files, URLs or the environment", async () => {
+    for (const query of [
+      "SELECT content FROM read_text('/etc/hosts')",
+      "SELECT * FROM read_csv('/tmp/x.csv')",
+      "SELECT * FROM '/tmp/x.csv'",
+      "SELECT * FROM crm, '/tmp/x.csv'",
+      "SELECT getenv('HOME') AS stage FROM crm",
+      "SELECT * FROM glob('/*')",
+    ]) {
+      await expect(duckProfile({ type: "duckdb", path: dbFile, query }, rules), query).rejects.toThrow(/only read tables/);
+    }
+  });
+  it("still allows text literals in a query", async () => {
+    const r = await duckProfile({ type: "duckdb", path: dbFile, query: "SELECT *, '' AS note FROM crm WHERE stage <> 'read_text(x)'" }, rules);
+    expect(r.rows).toBeGreaterThan(0);
+  });
   it("names a table that does not exist", async () => {
     await expect(duckProfile({ type: "duckdb", path: dbFile, table: "nope" }, rules)).rejects.toThrow(/nope/);
   });

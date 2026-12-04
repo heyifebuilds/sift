@@ -11,7 +11,18 @@ import type { ColumnValues, FormatCount, ProfileResult, Rules, ValuesRequest } f
 // it names a person (customer, contact, member, guest...); a company, product
 // or file name doesn't.
 export const PERSONAL =
-  /(e[\s_-]?mail|phone|mobile|\bmob\b|^mob|\btel\b|^tel|telephone|cell|surname|forename|given[\s_-]?name|family[\s_-]?name|first[\s_-]?name|last[\s_-]?name|full[\s_-]?name|(customer|contact|person|member|client|guest|donor|attendee|delegate|staff|employee|tenant|patient|student|lead|owner|rep)[\s_-]?name|^name$|address|street|postcode|post[\s_-]?code|\bzip|linkedin|birth|^dob$|\bssn\b|national[\s_-]?insurance|\bni[\s_-]?(no|number)\b|passport|iban|sort[\s_-]?code|account[\s_-]?number|\bip[\s_-]?address)/i;
+  /(e[\s_-]?mail|phone|mobile|\bmob\b|^mob|\btel\b|^tel|telephone|cell|surname|forename|given[\s_-]?name|family[\s_-]?name|first[\s_-]?name|last[\s_-]?name|full[\s_-]?name|(customer|contact|person|member|client|guest|donor|attendee|delegate|staff|employee|tenant|patient|student|lead|owner|rep)[\s_-]?name|^name$|address|street|postcode|post[\s_-]?code|\bzip|linkedin|birth|^dob$|\bssn\b|national[\s_-]?insurance|\bni[\s_-]?(no|number)\b|passport|iban|sort[\s_-]?code|account[\s_-]?number|\bip[\s_-]?address|^ip$|^mail$|^(first|last|given|fore|sur)$|^f[\s_-]?name$|^l[\s_-]?name$|whats[\s_-]?app|^addr|^contact$|^notes?$|comments?$|\bnhs\b|password|passwd|salary|wage)/i;
+
+/** Do the values themselves look personal? True when at least half of a
+ * sample of non-blank values are email addresses or phone numbers, whatever
+ * the column is called. Run on the values about to be shown, so both engines
+ * apply the same rule. */
+export function looksPersonal(values: string[]): boolean {
+  const seen = values.filter((v) => !isBlank(v)).slice(0, 200);
+  if (seen.length === 0) return false;
+  const hits = seen.filter((v) => /[^\s@]+@[^\s@]+\.[^\s@]+/.test(v) || (/^[\d\s()+.-]+$/.test(v.trim()) && v.replace(/\D/g, "").length >= 9)).length;
+  return hits * 2 >= seen.length;
+}
 export const MAX_TOP_VALUES = 20;
 const SHOW_CHARS = 60;
 
@@ -34,18 +45,19 @@ export const showValue = (v: string) => (v.length > SHOW_CHARS ? `${v.slice(0, S
 export const WITHHELD = "personal field: values not shown unless the person agrees (allowPersonalFields)";
 
 /** Count each non-blank value and keep the most common ones seen on two or more rows. */
-export function columnValuesFor(values: string[], n: number, personal: boolean): ColumnValues {
+export function columnValuesFor(values: string[], n: number, personal: boolean, allowed = false): ColumnValues {
   const counts = new Map<string, number>();
   for (const v of values) if (!isBlank(v)) counts.set(v, (counts.get(v) ?? 0) + 1);
   let onlyOnce = 0;
   for (const c of counts.values()) if (c === 1) onlyOnce++;
   const out: ColumnValues = { distinct: counts.size, onlyOnce, top: [] };
   if (personal) return { ...out, withheld: WITHHELD };
-  out.top = [...counts.entries()]
+  const top = [...counts.entries()]
     .filter(([, c]) => c >= 2)
     .sort((a, b) => b[1] - a[1] || byteOrder(a[0], b[0]))
-    .slice(0, n)
-    .map(([value, rows]) => ({ value: showValue(value), rows }));
+    .slice(0, n);
+  if (!allowed && looksPersonal(top.map(([v]) => v))) return { ...out, withheld: WITHHELD };
+  out.top = top.map(([value, rows]) => ({ value: showValue(value), rows }));
   return out;
 }
 
@@ -125,7 +137,7 @@ export function profileDataset(ds: Dataset, path: string, rules: Rules = {}, val
     missingColumns,
     ...(notes.length ? { notes } : {}),
     ...(planned ? {
-      values: Object.fromEntries(planned.map((p) => [p.name, columnValuesFor(columnValues(ds, p.col), valuesReq!.topValues, p.personal)])),
+      values: Object.fromEntries(planned.map((p) => [p.name, columnValuesFor(columnValues(ds, p.col), valuesReq!.topValues, p.personal, valuesReq!.allowPersonalFields === true)])),
     } : {}),
   };
 }
