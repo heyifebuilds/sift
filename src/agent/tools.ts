@@ -780,7 +780,7 @@ export const TOOLS: ToolDef[] = [
         start: { type: "string", description: "The day the control started, or the window's first day. YYYY-MM-DD." },
         end: { type: "string", description: "The day after the window's last day. YYYY-MM-DD." },
         outcome: { type: "string", enum: ["ordered", "revenue", "orders"] },
-        label: { type: "string", description: "Optional. The control's name, such as the register's H-001. Kept in the history." },
+        label: { type: "string", description: "Optional. The control's name, such as the register's T-001. Kept in the history." },
         history: { type: "string", description: "Optional. A JSON Lines file to add this read to. Use an absolute path." },
       },
       required: ["control", "customers", "orders", "start", "end", "outcome"],

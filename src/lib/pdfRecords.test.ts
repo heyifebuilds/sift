@@ -187,7 +187,7 @@ describe("extractFromItems: a single record", () => {
     ["Job:", "Replace combi boiler"],
     ["Total:", "£2,450.00"],
   ];
-  const quote: PdfTextItem[] = [item("Hartley Plumbing & Heating", 50, 760)];
+  const quote: PdfTextItem[] = [item("Hartley Pharmacy & Binding", 50, 760)];
   pairs.forEach(([label, value], i) => {
     const y = 730 - i * 14;
     if (label) quote.push(item(label, 50, y));
@@ -203,7 +203,7 @@ describe("extractFromItems: a single record", () => {
     ]);
     expect(dataset.rows).toEqual([
       [
-        "Hartley Plumbing & Heating",
+        "Hartley Pharmacy & Binding",
         "Q-1042",
         "12/11/2026",
         "Jane Doe",

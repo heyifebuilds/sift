@@ -282,7 +282,7 @@ Three fixes that need no second rules file:
 - **postcode** writes a UK postcode in capitals with one space before the
   last three characters. A value that isn't a postcode shape is flagged.
 - **company_name** re-cases a name written all in capitals: "ABBOTT
-  BUILDERS LTD" becomes "Abbott Builders Ltd". It keeps "&", words with a
+  BAKERIES LTD" becomes "Abbott Bakeries Ltd". It keeps "&", words with a
   digit, words with no vowels (HSBC) and anything in the rules file's
   `keep_capitals` list in capitals. Names in mixed case are left alone.
 - **mark_duplicates** never merges or deletes. It adds a last column,
@@ -300,7 +300,7 @@ field has another name.
 - **case** sets `style` to upper, lower, title or sentence. Title keeps
   acronyms such as LED.
 - **map_values** swaps values by an exact lookup table, given as `map`
-  (`{"HW": "Hardware"}`) or as `mapName`, a table in the rules file's
+  (`{"CW": "Cookware"}`) or as `mapName`, a table in the rules file's
   `value_maps`. A value not in the table is flagged and left as it is. No
   near matches, no case folding.
 - **number** adds, multiplies or rounds: `{"op": "add", "value": "+5%"}`,
@@ -427,7 +427,7 @@ Pick the control the day suppression starts, then read it each quarter:
   "orders": {"file": "/abs/orders.csv", "key": "customer_id", "date": "order_date", "value": "value"},
   "sends": {"file": "/abs/sends.csv", "key": "customer_id", "date": "sent_date"},
   "start": "2026-07-01", "end": "2026-10-01", "outcome": "ordered",
-  "label": "H-001", "history": "/abs/audit/difference-history.jsonl"}}
+  "label": "T-001", "history": "/abs/audit/difference-history.jsonl"}}
 ```
 
 A name Sift doesn't know in `control`, `customers`, `orders` or `sends` is

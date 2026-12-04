@@ -332,7 +332,7 @@ describe("control and difference through MCP", () => {
       customers: { file: difference("lift_customers.csv"), key: "customer_id", signupDate: "signup_date" },
       orders: { file: difference("lift_orders.csv"), key: "customer_id", date: "order_date", value: "value" },
       sends: { file: difference("lift_sends.csv"), key: "customer_id", date: "sent_date" },
-      start: "2026-07-01", end: "2026-10-01", outcome: "ordered", label: "H-001", history: join(dir, "difference.jsonl"),
+      start: "2026-07-01", end: "2026-10-01", outcome: "ordered", label: "T-001", history: join(dir, "difference.jsonl"),
     }).structuredContent!;
     expect(r).toMatchObject({ verdict: "higher", groups: { messaged: 3405, control: 595 }, leaks: { controlMessaged: 7 }, history: { recorded: true } });
     expect(r.words).toContain("8.7 points higher (range 4.6 to 12.6)");
