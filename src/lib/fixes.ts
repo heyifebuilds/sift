@@ -1,3 +1,4 @@
+import { makesFormula } from "./formula";
 import type {
   ApplyResult,
   CellChange,
@@ -842,7 +843,10 @@ function applyCellOp(
       }
     }
 
-    if (after !== before) {
+    // Never let a fix make a cell a live spreadsheet formula (see formula.ts).
+    // The agent tool asks for the raw result (rawResult) so it can flag the
+    // row itself with a reason, where here the cell is just left alone.
+    if (after !== before && (op.params?.rawResult === true || !makesFormula(before, after))) {
       changes.push({ rowIndex, colIndex: col, before, after, fixId: op.id });
       const copy = row.slice();
       copy[col] = after;

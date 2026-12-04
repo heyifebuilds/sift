@@ -47,7 +47,17 @@ Fixes from an outside audit. Some answers change: these were wrong before.
   agent out of a folder. Sift checks DuckDB's own reading of the query, so
   quoting, comments and CTEs can't hide one: only tables in the named
   database, or ones the query defines, are read, and PIVOT is refused.
-- 850 tests.
+- **A fix never makes a cell a live spreadsheet formula.** A cell like
+  ` =HYPERLINK(...)` with a space in front is text; trimmed, a spreadsheet
+  would run it. Any fix whose new value would start like a formula (=, @,
+  or + or - before something that isn't a number) now flags the row and
+  leaves it. The browser cleaner leaves such a cell alone too. Phone
+  numbers (+44...) and negative numbers are not affected.
+- **Release pipeline.** The job that installs dependencies and runs tests
+  can no longer publish: a second job with the publishing rights only
+  stages the files the first one built. CI actions are pinned to exact
+  commits, and the package pins `@duckdb/node-api` to one version.
+- 855 tests.
 
 ## 0.8.2, 4 Dec 2026
 

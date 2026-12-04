@@ -5,6 +5,7 @@ import Papa from "papaparse";
 import { isBlank } from "../lib/normalize";
 import { normalizeMatrix, parseCsvText } from "../lib/parse";
 import type { Dataset } from "../lib/types";
+import { FORMULA_FLAG, makesFormula } from "../lib/formula";
 import { encodeCell, scanCsv, spliceText, type CellSpan } from "./csvspans";
 import { GENERAL_FIXES, type FixParams } from "./cellfixes";
 import { companyNameCase, email, ukPhone, ukPostcode, type FormatChecker } from "./formats";
@@ -238,6 +239,7 @@ function plan(file: Loaded, fix: string, rules: Rules, spec: FixSpec = {}): Plan
       return;
     }
     if (verdict.status === "flag") { flags.push({ row: i + 1, recordId, reason: verdict.reason }); return; }
+    if (makesFormula(value, verdict.fixed)) { flags.push({ row: i + 1, recordId, reason: FORMULA_FLAG }); return; }
     // Safety: the cell we will splice must hold exactly the value we checked.
     if (!span || span.value !== value) {
       throw new Error(`Row ${i + 1}: Sift could not locate the ${def.column} cell safely. Nothing was changed.`);
