@@ -13,7 +13,7 @@ def read(name):
         return list(csv.DictReader(fh))
 
 lst = read("outreach_prospects.csv")
-tool = read("smartlead_existing.csv")
+tool = read("sending_tool_existing.csv")
 crm = read("crm_companies.csv")
 comms = read("comms_contacts.csv")
 

@@ -89,8 +89,8 @@ describe("company name casing fix", () => {
       "R1,HSBC UK PLC",
       "R2,SMITH-JONES & SONS LTD",
       "R3,O'NEILL OF THE NORTH",
-      "R4,A1 FLOORING",
-      'R5,"  KIRKBY  GROUNDWORKS "',
+      "R4,A1 FLORISTS",
+      'R5,"  KIRKBY  GREENGROCER "',
       "R6,Already Fine Ltd",
       "R7,ACME UK LIMITED",
     ].join("\n") + "\n");
@@ -99,8 +99,8 @@ describe("company name casing fix", () => {
     const a = applyFix(f, "company_name", r, { dryRunId: dr.dryRunId, maxShareChanged: 1 });
     if (a.status !== "applied") throw new Error("should apply");
     expect(rows(a.outputPath).slice(1).map((x) => x[1])).toEqual([
-      "HSBC UK PLC", "Smith-Jones & Sons Ltd", "O'Neill of the North", "A1 Flooring",
-      "  Kirkby  Groundworks ", "Already Fine Ltd", "Acme UK Limited",
+      "HSBC UK PLC", "Smith-Jones & Sons Ltd", "O'Neill of the North", "A1 Florists",
+      "  Kirkby  Greengrocer ", "Already Fine Ltd", "Acme UK Limited",
     ]);
     expect(a.rowsChanged).toBe(5); // R1 and R6 were already right
     rmSync(d2, { recursive: true, force: true });

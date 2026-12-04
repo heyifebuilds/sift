@@ -135,14 +135,14 @@ describe("sift_lift reads lift against the hold-out", () => {
 
   it("adds each read to a history only once", () => {
     const history = join(dir, "lift-history.jsonl");
-    const first = measureLift(lift({ history, label: "H-001" }));
+    const first = measureLift(lift({ history, label: "T-001" }));
     expect(first.history).toMatchObject({ recorded: true });
-    const again = measureLift(lift({ history, label: "H-001" }));
+    const again = measureLift(lift({ history, label: "T-001" }));
     expect(again.history).toMatchObject({ recorded: false });
-    measureLift(lift({ history, label: "H-001", outcome: "revenue" }));
+    measureLift(lift({ history, label: "T-001", outcome: "revenue" }));
     const lines = readFileSync(history, "utf8").trim().split("\n").map((l) => JSON.parse(l));
     expect(lines.map((l) => l.outcome)).toEqual(["ordered", "revenue"]);
-    expect(lines[0]).toMatchObject({ label: "H-001", start: "2026-07-01", end: "2026-10-01", verdict: "higher", holdout_fingerprint: KEY.pick.fingerprint });
+    expect(lines[0]).toMatchObject({ label: "T-001", start: "2026-07-01", end: "2026-10-01", verdict: "higher", holdout_fingerprint: KEY.pick.fingerprint });
     expect(JSON.stringify(lines)).not.toMatch(/CUS-L/); // counts only, never IDs
   });
 
@@ -173,7 +173,7 @@ describe("found by the end-to-end run", () => {
 
   it("the history keeps the read's warnings", () => {
     const history = join(dir, "lift-history-warnings.jsonl");
-    measureLift(lift({ history, label: "H-001" }));
+    measureLift(lift({ history, label: "T-001" }));
     const line = JSON.parse(readFileSync(history, "utf8").trim());
     expect(line.warnings.some((w: string) => w.includes("7 held-out customers got a message"))).toBe(true);
   });

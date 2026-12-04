@@ -28,7 +28,7 @@ const copy = (name: string) => {
 };
 
 const AGAINST: PrepareRequest["against"] = [
-  { label: "already in Smartlead", file: at("smartlead_existing.csv"), key: "email" },
+  { label: "already in the sending tool", file: at("sending_tool_existing.csv"), key: "email" },
   { label: "Lost in the CRM", file: at("crm_companies.csv"), key: "email", where: { field: "right.stage", op: "eq", value: "Lost" } },
   { label: "unsubscribed", file: at("comms_contacts.csv"), key: "contact_email", where: { field: "right.subscribed", op: "eq", value: "no" } },
 ];
@@ -93,7 +93,7 @@ describe("holding rows back before an import", () => {
     expect(r.reasons).toEqual({
       "blank email": 14,
       "email not usable": 21,
-      "already in Smartlead": 56,
+      "already in the sending tool": 56,
       "Lost in the CRM": 21,
       unsubscribed: 16,
       "same email as an earlier row": 26,
