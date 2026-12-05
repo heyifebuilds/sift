@@ -41,8 +41,8 @@
 <h2>2. Add the server</h2>
 <p>Run this in the folder you work in:</p>
 <div class="code-head"><button type="button" class="ghost small" data-copy="cmd-add">Copy command</button></div>
-<pre class="code small" id="cmd-add" style="white-space: pre-wrap; overflow-wrap: anywhere">claude mcp add sift -- npx -y @heyife/siftdata@0.8.2</pre>
-<p class="quiet">Everything after the two dashes is the command Claude Code runs to start Sift. The first time, npx downloads the published package. The <code>@0.8.2</code> pins the version, so Sift only changes when you change that number.</p>
+<pre class="code small" id="cmd-add" style="white-space: pre-wrap; overflow-wrap: anywhere">claude mcp add sift -- npx -y @heyife/siftdata@0.9.0</pre>
+<p class="quiet">Everything after the two dashes is the command Claude Code runs to start Sift. The first time, npx downloads the published package. The <code>@0.9.0</code> pins the version, so Sift only changes when you change that number.</p>
 <div class="panel">
 <div class="row"><span class="k wide">Just you, this folder</span><span class="v">The command as it is. This is Claude Code&#x27;s default.</span></div>
 <div class="row"><span class="k wide">Just you, every folder</span><span class="v">Add <code>--scope user</code> before <code>sift</code></span></div>
@@ -56,7 +56,7 @@
   "mcpServers": {
     "sift": {
       "command": "npx",
-      "args": ["-y", "@heyife/siftdata@0.8.2"]
+      "args": ["-y", "@heyife/siftdata@0.9.0"]
     }
   }
 }</pre>
@@ -89,7 +89,7 @@
 <h2>Settings you might want</h2>
 <p>Sift reads settings from its entry in the config. To keep every file Sift writes in one folder, add <code>--env</code> when you add it:</p>
 <div class="code-head"><button type="button" class="ghost small" data-copy="cmd-env">Copy command</button></div>
-<pre class="code small" id="cmd-env" style="white-space: pre-wrap; overflow-wrap: anywhere">claude mcp add --env SIFT_OUTPUT_DIR=/Users/you/sift-output --transport stdio sift -- npx -y @heyife/siftdata@0.8.2</pre>
+<pre class="code small" id="cmd-env" style="white-space: pre-wrap; overflow-wrap: anywhere">claude mcp add --env SIFT_OUTPUT_DIR=/Users/you/sift-output --transport stdio sift -- npx -y @heyife/siftdata@0.9.0</pre>
 <p class="quiet">Keep another option, such as <code>--transport stdio</code>, between <code>--env</code> and the name, or Claude Code reads the name as another setting. To change a setting or move to a new version, run <code>claude mcp remove sift</code> and add it again. Every setting is listed in the <a href="/docs/#files">docs</a>.</p>
 
 <h2>Questions</h2>
