@@ -5,6 +5,11 @@ import type { ColumnProfile, FixSuggestion } from "./types";
 // worst, and what cleaning would do. No AI, no em dashes, just the numbers
 // turned into sentences.
 
+/** "1 row", "2 rows", "1,000 rows": a count with the right word after it. */
+export function count(n: number, one: string, many = `${one}s`): string {
+  return `${n.toLocaleString()} ${n === 1 ? one : many}`;
+}
+
 export function buildAuditSummary(
   scorecard: Scorecard,
   profiles: ColumnProfile[],
@@ -20,7 +25,7 @@ export function buildAuditSummary(
     D: "quite messy",
   };
   sentences.push(
-    `This file has ${scorecard.rows.toLocaleString()} rows across ${scorecard.columns} columns and is ${
+    `This file has ${count(scorecard.rows, "row")} across ${count(scorecard.columns, "column")} and is ${
       grades[scorecard.grade] ?? "messy"
     }, scoring ${scorecard.score} out of 100 for hygiene.`,
   );
@@ -29,9 +34,7 @@ export function buildAuditSummary(
   if (top.length > 0) {
     const phrases = top.map((s) => {
       const clean = s.title.replace(/[“”]/g, "");
-      return `${clean.charAt(0).toLowerCase()}${clean.slice(1)} (${s.affected} ${
-        s.scope === "row" ? "rows" : "cells"
-      })`;
+      return `${clean.charAt(0).toLowerCase()}${clean.slice(1)} (${count(s.affected, s.scope === "row" ? "row" : "cell")})`;
     });
     sentences.push(`The main things to fix: ${phrases.join("; ")}.`);
   }
@@ -64,8 +67,8 @@ export function buildAuditSummary(
     .reduce((n, s) => Math.max(n, s.affected), 0);
   if (cellWork > 0 || rowWork > 0) {
     const bits: string[] = [];
-    if (cellWork > 0) bits.push(`tidy up to ${cellWork.toLocaleString()} cells`);
-    if (rowWork > 0) bits.push(`drop around ${rowWork.toLocaleString()} rows`);
+    if (cellWork > 0) bits.push(`tidy up to ${count(cellWork, "cell")}`);
+    if (rowWork > 0) bits.push(`drop around ${count(rowWork, "row")}`);
     sentences.push(`Approving every suggested fix would ${bits.join(" and ")}.`);
   } else if (outliersCount > 0) {
     // Never say "tidy" while the outliers log lists known-bad values: an

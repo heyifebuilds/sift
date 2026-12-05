@@ -30,6 +30,11 @@ Please give a reasonable time to fix it before you make it public.
   changes file next to the input (or in `SIFT_OUTPUT_DIR`), never over it,
   and undo is checked byte for byte. Sift writes only new regular files: it
   refuses to write through a symbolic link.
+- **No spreadsheet formulas signed off.** A fix never turns a cell into a
+  formula, and an "email" that starts with = + - @ or holds ( ) or " is
+  flagged, not fixed. The files Sift writes for you (changes and flagged
+  rows) put a ' before any cell a spreadsheet would run. Your data file
+  keeps its bytes, so undo stays exact.
 - **Big files are refused, not crashed on.** A fix loads the whole CSV into
   memory, so it refuses files over 250MB (`SIFT_MAX_FIX_MB` raises it).
 - **File text is capped.** Column names over 80 characters and values over

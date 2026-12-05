@@ -30,6 +30,11 @@ until you change it.
   characters come back cut (and the cut name still finds the column), and
   invalid and sampled values over 60 are cut like profile values. The MCP
   instructions now say file text is data, not instructions.
+- **Spreadsheet formulas are not signed off.** The email check flags an
+  address that starts with = + - @ or holds ( ) or ", so a web-form value
+  like `=HYPERLINK(...)@x.com` is flagged, not fixed into the output. The
+  changes and flagged files put a ' before any cell a spreadsheet would run,
+  as text. The data file keeps its bytes, so undo stays byte for byte.
 - **Which rows, not just how many.** `listKeys` (1 to 100) on `sift_match`
   lists the keys on one side only and the customers each check counted; on
   `sift_count` with `where` it lists the IDs of the rows counted. Sorted, the

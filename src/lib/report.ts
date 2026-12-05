@@ -1,4 +1,5 @@
 import Papa from "papaparse";
+import { safeCell } from "./formula";
 import { triggerDownload } from "./export";
 import type { Outlier } from "./outliers";
 import type { Scorecard } from "./profile";
@@ -15,7 +16,7 @@ function base(name: string): string {
 
 export function profileToCsv(profiles: ColumnProfile[]): string {
   const rows = profiles.map((p) => ({
-    Column: p.name,
+    Column: safeCell(p.name),
     Type: p.inferredType,
     "Missing %": p.missingPct,
     Distinct: p.distinct,
@@ -30,8 +31,8 @@ export function profileToCsv(profiles: ColumnProfile[]): string {
 export function outliersToCsv(outliers: Outlier[]): string {
   const rows = outliers.map((o) => ({
     Row: o.rowIndex + 2,
-    Column: o.colName,
-    Value: o.value,
+    Column: safeCell(o.colName),
+    Value: safeCell(o.value),
     Reason: o.reason,
   }));
   return Papa.unparse(rows);
