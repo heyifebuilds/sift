@@ -600,6 +600,7 @@ export default function App() {
     void scoreViaWorker(loaded, approvedOps).then((sc) => {
       if (!live || sc === undefined) return;
       // Worker failed: score here so the number is still right, if slower.
+      if (sc === null) reportProblem("score_failed", undefined, { rows: loaded.dataset.rows.length, stage: "apply" });
       setWorkerAfter({ loaded, ops: approvedOps, scorecard: sc ?? scoreAfterSync(applied.dataset) });
     });
     return () => {

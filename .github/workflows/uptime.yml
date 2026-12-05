@@ -1,0 +1,66 @@
+# Every 15 minutes, check siftdata.app is up and serving the real app
+# (scripts/uptime.mjs). When it is down, open one issue labelled site-down
+# that mentions the repo owner, so GitHub emails them. When it is back up, close
+# that issue with a note. A failed run also shows in the Actions tab.
+#
+# GitHub may run a scheduled job a few minutes late, and turns schedules off
+# in a repo with no activity for 60 days (it emails first; one click turns
+# it back on).
+name: Uptime
+
+on:
+  schedule:
+    - cron: "*/15 * * * *"
+  workflow_dispatch:
+
+permissions:
+  contents: read
+  issues: write
+
+concurrency:
+  group: uptime
+  cancel-in-progress: false
+
+jobs:
+  check:
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          sparse-checkout: scripts/uptime.mjs
+          sparse-checkout-cone-mode: false
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+      - name: Check the site
+        id: check
+        run: |
+          set +e
+          node scripts/uptime.mjs > uptime.txt
+          code=$?
+          cat uptime.txt
+          echo "down=$([ $code -ne 0 ] && echo yes || echo no)" >> "$GITHUB_OUTPUT"
+      - name: Open the site-down issue
+        if: steps.check.outputs.down == 'yes'
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          gh label create site-down --color B60205 --description "siftdata.app failed the uptime check" 2>/dev/null || true
+          open=$(gh issue list --label site-down --state open --json number --jq '.[0].number')
+          run="${{ github.server_url }}/${{ github.repository }}/actions/runs/${{ github.run_id }}"
+          # One issue per outage, not a comment every 15 minutes: the open
+          # issue and the red runs in Actions say it is still down.
+          if [ -z "$open" ]; then
+            { echo "@${{ github.repository_owner }} the uptime check failed three times in a row:"; echo; cat uptime.txt; echo; echo "Run: $run"; } > body.md
+            gh issue create --title "siftdata.app is down" --label site-down --body-file body.md
+          fi
+          exit 1
+      - name: Close the site-down issue when it is back
+        if: steps.check.outputs.down == 'no'
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          for n in $(gh issue list --label site-down --state open --json number --jq '.[].number'); do
+            gh issue close "$n" --comment "Back up: the uptime check passed at $(date -u +%H:%MZ)."
+          done

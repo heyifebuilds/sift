@@ -18,6 +18,7 @@ export type ProblemKind =
   | "file_empty" // a header but no rows
   | "worker_crashed" // the background worker died while loading a file
   | "recompute_failed" // re-profiling after a change failed (falls back to the main thread)
+  | "score_failed" // the after-score worker failed (falls back to the main thread)
   | "pdf_failed" // a PDF could not be turned into a table
   | "large_file_failed"; // DuckDB large-file mode failed
 
