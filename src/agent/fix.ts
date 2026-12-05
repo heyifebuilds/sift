@@ -13,6 +13,7 @@ import { maskReceipts, maskValue, newSalt, outputDir } from "./output";
 import { columnIndex, tableKind } from "./read";
 import type { Rules } from "./types";
 import { looksPersonal, PERSONAL, showValue } from "./profile";
+import { showName } from "./shown";
 
 // Slices 4 and 5: one fix, run as a dry run, then applied to a new file with a
 // receipt, and undone from that receipt. Fixes in this build: UK phone,
@@ -208,7 +209,7 @@ type Plan = {
  * every change and flag without an ID, so the landed check can't run. */
 export function missingIdNote(rules: Rules, columns: string[], idCol: number): string[] {
   if (!rules.row_id_field || idCol !== -1) return [];
-  return [`The rules file names ${rules.row_id_field} as row_id_field, but this file has no such column (columns: ${columns.join(", ")}). Changes and flags carry no record ID, so the landed check can't run on this fix. Set row_id_field to this file's ID column in a rules file for it.`];
+  return [`The rules file names ${rules.row_id_field} as row_id_field, but this file has no such column (columns: ${columns.map(showName).join(", ")}). Changes and flags carry no record ID, so the landed check can't run on this fix. Set row_id_field to this file's ID column in a rules file for it.`];
 }
 
 function resolveFix(fix: string, rules: Rules, spec: FixSpec): FixDef {
