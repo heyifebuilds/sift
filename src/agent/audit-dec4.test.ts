@@ -223,3 +223,41 @@ describe("personal values that slipped past the first fix", () => {
     expect(r.content[0].text).not.toMatch(/jane@|07911/);
   });
 });
+
+describe("smaller defects from the same audit", () => {
+  it("reads UK numbers written for dialling from abroad, and freephone shapes", async () => {
+    const { ukPhone } = await import("./formats");
+    const fixed = (v: string) => { const r = ukPhone.check(v); return r.status === "fixable" ? r.fixed : r.status; };
+    expect(fixed("+44 (0)7911 123456")).toBe("+447911123456");
+    expect(fixed("0044 7911 123456")).toBe("+447911123456");
+    expect(fixed("+44 07911 123456")).toBe("+447911123456");
+    expect(fixed("0044 (0) 20 7946 0338")).toBe("+442079460338");
+    expect(fixed("0800 1111")).toBe("+448001111");
+    expect(fixed("0800 123456")).toBe("+44800123456");
+    expect(fixed("+448001111")).toBe("standard");
+    expect(fixed("07911 12345")).toBe("flag");
+    expect(fixed("0801 1111")).toBe("flag");
+    expect(fixed("+1 415 555 0100")).toBe("flag");
+  });
+  it("profile's company_name fixable count is what the fix would change, on both engines", async () => {
+    const p = file("co.csv", "id,company_name\n1,ACME TRADING LTD\n2,IBM\n3,Bright Co\n4,NORTH & SOUTH PLC\n5,BBC 3\n");
+    const r = { formats: { company_name: "title case" }, keep_capitals: ["ACME"], guardrails: { stop_if_share_of_rows_changed_over: 1 } };
+    const rp = file("co-rules.json", JSON.stringify(r));
+    const { loadRules } = await import("./rules");
+    const rulesObj = loadRules(rp);
+    const m = profileFile(p, rulesObj).formats.company_name;
+    const dry = call("sift_fix_dry_run", { file: p, fix: "company_name", rules: rp });
+    expect(dry.isError).toBe(false);
+    expect(m.fixable).toBe(dry.structuredContent.wouldChange);
+    expect(m.fixable).toBeGreaterThan(0);
+    expect(m.notStandard).toBe(m.fixable + m.flagOnly);
+    const { duckProfile } = await import("./duck");
+    expect((await duckProfile({ type: "file", path: p }, rulesObj)).formats.company_name).toEqual(m);
+  });
+  it("profile says when rows are wider or narrower than the header", () => {
+    const p = file("ragged.csv", "id,name,v\n1,a,10,extra\n2,b\n3,c,30\n\n4,d,40\n");
+    const notes = (profileFile(p).notes ?? []).join(" ");
+    expect(notes).toMatch(/1 row\(s\) have more cells than the header and 1 row\(s\) have fewer/);
+    expect(profileFile(file("even.csv", "id,name\n1,a\n\n2,b\n")).notes ?? []).toEqual([]);
+  });
+});

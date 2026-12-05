@@ -107,7 +107,7 @@ export function profileDataset(ds: Dataset, path: string, rules: Rules = {}, val
       missingColumns.push(column);
       continue;
     }
-    const checker = checkerFor(column);
+    const checker = checkerFor(column, rules.keep_capitals ?? []);
     if (!checker) continue; // no checker for this column: nothing to count
     const count: FormatCount = {
       standardForm: checker.name,
