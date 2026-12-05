@@ -35,14 +35,14 @@
 </nav>
 <main>
 <h1>Add Sift to your agent.</h1>
-<div class="byline mono"><span>Three steps</span><span>About two minutes</span><span>Node 18 or newer</span><span><a href="https://github.com/heyifebuilds/sift/blob/main/CHANGELOG.md">Release 0.10.0</a></span><span>MIT licence</span></div>
+<div class="byline mono"><span>Three steps</span><span>About two minutes</span><span>Node 18 or newer</span><span><a href="https://github.com/heyifebuilds/sift/blob/main/CHANGELOG.md">Release 0.11.0</a></span><span>MIT licence</span></div>
 <p class="lead">Sift runs on your own machine as an MCP server. Nothing is hosted, and no file leaves your computer.</p>
 <p class="quiet">Built and tested with Claude Code. Other MCP clients should work. Plain-text version: <a href="/docs.md">/docs.md</a>.</p>
 <p class="quiet">Sift is new. The first release was on 28 November 2026 and one person maintains it. Check it against the answer key in step 3, and cross-check any number that matters.</p>
 
 <h2 id="install">1. Install</h2>
 <p>Needs Node 18 or newer. Nothing else: Claude starts Sift with npx, which fetches the published package (<a href="https://www.npmjs.com/package/@heyife/siftdata">@heyife/siftdata</a>) the first time.</p>
-<p>The config pins a version (@0.10.0), so Sift only changes when you change that number. Read the <a href="https://github.com/heyifebuilds/sift/blob/main/CHANGELOG.md">changelog</a> first. Leave the version off and npx fetches the newest release on any start.</p>
+<p>The config pins a version (@0.11.0), so Sift only changes when you change that number. Read the <a href="https://github.com/heyifebuilds/sift/blob/main/CHANGELOG.md">changelog</a> first. Leave the version off and npx fetches the newest release on any start.</p>
 
 <h2 id="connect">2. Connect Claude</h2>
 <p><strong>Claude Code.</strong> Add .mcp.json to the folder you work in, then approve sift in a new session.</p>
@@ -51,7 +51,7 @@
   "mcpServers": {
     "sift": {
       "command": "npx",
-      "args": ["-y", "@heyife/siftdata@0.10.0"]
+      "args": ["-y", "@heyife/siftdata@0.11.0"]
     }
   }
 }</pre>
@@ -86,7 +86,7 @@
 <p class="quiet">A fix needs a rules file with a share-of-rows limit, or it refuses. A match check counts rows and customers, says how keys were compared, and warns when a customer is on several rows of the other file. topValues on sift_profile lists a column's common values, never a one-row value, and never a personal field unless allowed.</p>
 <p class="quiet">Most work uses profile, count, match, prepare, check and the fixes. sift_measures, sift_holdout and sift_lift are for one narrower job, measuring a lifecycle programme. They are off unless you set SIFT_LIFECYCLE_TOOLS=1 in the env of Sift's entry in your MCP config, so a normal install lists eleven tools and your agent loads less. sift_verify checks a report against the ledger, so it is listed only when the ledger is on (SIFT_LEDGER).</p>
 <p class="quiet"><strong>Your own definitions.</strong> Write what "active" means once, in the rules file's definitions, and ask for it by name: {"definition": "active"}. Every count then says which definitions it used and whether any part of the condition was written for that call. An agent can propose definitions and rules in a proposals file, which Sift never enforces; you read them with siftdata review and accept them one at a time with siftdata approve, which only runs in a terminal someone is typing into. Or approve them on <a href="/app/rules/">the rules page</a>, which shows each one against what the rules file says now, with its count on your file, and uploads nothing. Full detail in <a href="/docs.md">docs.md</a>.</p>
-<p class="quiet"><strong>Checking a report.</strong> Set SIFT_LEDGER to a file and every result with numbers carries a resultId and is recorded: figures, file fingerprints and definitions, never a value from a cell. Put the ID after each figure in a report, like 534 [sift:r_3f9a2c81d0], and sift_verify (or siftdata verify in CI) says which figures match, which don't, and which are stale because the file changed. <strong>One step.</strong> npx @heyife/siftdata@0.10.0 init adds Sift to a project's .mcp.json and CLAUDE.md.</p>
+<p class="quiet"><strong>Checking a report.</strong> Set SIFT_LEDGER to a file and every result with numbers carries a resultId and is recorded: figures, file fingerprints and definitions, never a value from a cell. Put the ID after each figure in a report, like 534 [sift:r_3f9a2c81d0], and sift_verify (or siftdata verify in CI) says which figures match, which don't, and which are stale because the file changed. <strong>One step.</strong> npx @heyife/siftdata@0.11.0 init adds Sift to a project's .mcp.json and CLAUDE.md.</p>
 
 <h2 id="when">When to use it, and when not</h2>
 <p>Use it for a file over a few hundred rows, a count you will quote to someone, and any change to customer data. You don't need it for:</p>
@@ -125,7 +125,7 @@
 }</pre>
 <p>The same check runs without an agent, for n8n, cron or CI. Exit code 1 on a fail, so a pipeline can stop the import:</p>
 <div class="code-head"><button type="button" class="ghost small" data-copy="cmd-check">Copy command</button></div>
-<pre class="code small" id="cmd-check">npx @heyife/siftdata@0.10.0 check prospects.csv --rules rules.contacts.json --history runs.jsonl</pre>
+<pre class="code small" id="cmd-check">npx @heyife/siftdata@0.11.0 check prospects.csv --rules rules.contacts.json --history runs.jsonl</pre>
 <p class="quiet">Point it at a warehouse table with --source and run it on a schedule to watch the source, not just one export.</p>
 
 <h2 id="reads">What Sift reads</h2>
@@ -139,7 +139,7 @@
 <div class="code-head"><button type="button" class="ghost small" data-copy="cmd-db">Copy config</button></div>
 <pre class="code small" id="cmd-db">"sift": {
   "command": "npx",
-  "args": ["-y", "@heyife/siftdata@0.10.0"],
+  "args": ["-y", "@heyife/siftdata@0.11.0"],
   "env": {
     "SIFT_ALLOW_DATABASES": "1",
     "CRM_DB": "postgres://readonly_user:password@host:5432/crm"
@@ -179,13 +179,13 @@
 <div class="code-head"><button type="button" class="ghost small" data-copy="cmd-env">Copy</button></div>
 <pre class="code small" id="cmd-env">"sift": {
   "command": "npx",
-  "args": ["-y", "@heyife/siftdata@0.10.0"],
+  "args": ["-y", "@heyife/siftdata@0.11.0"],
   "env": { "SIFT_OUTPUT_DIR": "/Users/you/sift-output", "SIFT_MASK_RECEIPTS": "1" }
 }</pre>
 <p><strong>Cleared after.</strong> The first command lists the files Sift wrote; --yes deletes them. Your own files and any folders inside are left alone. --older-than 7 keeps anything newer, for a cron job.</p>
 <div class="code-head"><button type="button" class="ghost small" data-copy="cmd-clean">Copy</button></div>
-<pre class="code small" id="cmd-clean">npx @heyife/siftdata@0.10.0 clean /Users/you/sift-output
-npx @heyife/siftdata@0.10.0 clean /Users/you/sift-output --yes</pre>
+<pre class="code small" id="cmd-clean">npx @heyife/siftdata@0.11.0 clean /Users/you/sift-output
+npx @heyife/siftdata@0.11.0 clean /Users/you/sift-output --yes</pre>
 
 <h2 id="privacy">What leaves your machine</h2>
 <div class="panel">
