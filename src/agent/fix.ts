@@ -734,6 +734,9 @@ export function undoFix(receiptPath: string): UndoResult {
   });
   const restored = Buffer.from(fixed.bom + spliceText(fixed.body, splices), "utf8");
   const restoredSha = sha256(restored);
+  if (restoredSha !== receipt.input.sha256) {
+    throw new Error(`Undoing this receipt would not give back the original file (sha256 ${restoredSha}, the original was ${receipt.input.sha256}). Sift never changes the input: the original is ${receipt.input.path}. Nothing was written.`);
+  }
   const paths = outputPaths(receipt.input.path, receipt.fix, receipt.receiptId, dirname(receipt.output.path));
   writeNew(paths.restored, restored, [resolve(receipt.input.path), fixed.path]);
   return {

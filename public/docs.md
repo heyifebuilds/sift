@@ -512,10 +512,12 @@ apart. Seven held-out customers were messaged anyway.
   over 20% of rows. An agent can raise the limit for one job with
   `maxShareChanged`; the rules file is not changed.
 - **Never delete rows, never edit hands-off fields, never overwrite the
-  input.** Each is checked before anything is written.
+  input.** Each is checked before anything is written. One exception, by
+  design: fill_id may fill a blank cell in a hands-off ID field. It never
+  changes a value that is already there.
 - **Undo is exact.** Fixes replace only the changed cells in the original text,
   so undo puts back the original bytes and checks them against the original's
-  fingerprint.
+  fingerprint. If they differ, undo stops and writes nothing.
 
 ## Files Sift writes
 
@@ -554,6 +556,11 @@ salted hash, and the changes file leaves the old values out. The landed check
 still works. Undo doesn't, so keep the original export until you are done;
 Sift never changes it. A hash hides a value from someone reading the receipt,
 but anyone who already knows a value can test for it, so it is not encryption.
+
+To stop an agent loosening a guardrail, set `SIFT_STRICT=1` in the same
+`env`. Sift then refuses `maxShareChanged`, `allowPersonalFields`, `outputDir`
+and `saveAs` on any call. `SIFT_RULES_FILE` (an absolute path) pins one rules
+file: every call uses it, and a call that names another is refused.
 
 When a job is finished, clear the folder:
 

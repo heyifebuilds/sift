@@ -50,6 +50,9 @@ Please give a reasonable time to fix it before you make it public.
   job is done (`siftdata clean <folder> --yes`).
 - Sift never sends rows to your agent, but the agent's own file tools can open
   an export. In Claude Code, deny `Read` on your exports folder.
+- An agent can ask to raise a limit or show personal values. To make that
+  your call only, set `SIFT_STRICT=1`, and pin your rules file with
+  `SIFT_RULES_FILE`.
 - Pin the version, and read the changelog before you change it.
 - For a live database, use a read-only database user. Its connection string
   sits in your MCP config file on your machine.
