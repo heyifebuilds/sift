@@ -268,9 +268,9 @@ describe("fixture: scanned.pdf", () => {
 // … Page N" footer on every page, and wrapped org/email/title cells). This is
 // the ground-truth fixture the spec asked for; it locks in the fixes those
 // real-world artifacts required.
-describe("fixture: real-delegate-list.pdf", () => {
+describe("fixture: sample-delegate-list.pdf", () => {
   it("recovers the 7-column table, detecting the two-line header", async () => {
-    const { pages, numPages } = await extractFixture("real-delegate-list");
+    const { pages, numPages } = await extractFixture("sample-delegate-list");
     expect(numPages).toBe(5);
     const { matrix, headerDetected, droppedHeaderRows } = reconstruct(pages);
     const dataset = normalizeMatrix(matrix);
@@ -290,7 +290,7 @@ describe("fixture: real-delegate-list.pdf", () => {
   });
 
   it("strips the cover/intro block and the running footer from the data", async () => {
-    const { pages } = await extractFixture("real-delegate-list");
+    const { pages } = await extractFixture("sample-delegate-list");
     const dataset = normalizeMatrix(reconstruct(pages).matrix);
     const flat = dataset.rows.flat();
     // No intro prose or running title/footer leaked into a cell.
@@ -301,14 +301,14 @@ describe("fixture: real-delegate-list.pdf", () => {
   it("keeps the wrapped end of a phone number instead of dropping it as a page number", async () => {
     // "+44 7169 132" wraps, leaving a lone "980" mid-page. It used to be read
     // as a bare page number and lost.
-    const { pages } = await extractFixture("real-delegate-list");
+    const { pages } = await extractFixture("sample-delegate-list");
     const rows = normalizeMatrix(reconstruct(pages).matrix).rows;
     const lucy = rows.find((r) => r[4] === "lucy.roberts@northbridgecou.co.uk");
     expect(lucy?.[5]).toBe("+44 7169 132 980");
   });
 
   it("joins wrapped emails without inserting a space", async () => {
-    const { pages } = await extractFixture("real-delegate-list");
+    const { pages } = await extractFixture("sample-delegate-list");
     const emails = normalizeMatrix(reconstruct(pages).matrix).rows.map((r) => r[4]);
     // Wrapped addresses like "…caldervalleynh.co" + ".uk" must rejoin cleanly.
     expect(emails).toContain("daniel.robinson@caldervalleynh.co.uk");

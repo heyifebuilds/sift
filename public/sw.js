@@ -7,7 +7,21 @@
  *  - hashed /assets/: cache first (immutable by construction)
  *  - other same-origin GETs (icons, content pages): stale-while-revalidate
  */
-const VERSION = "sift-sw-v3";
+const VERSION = "sift-sw-v4";
+
+// Only a good, same-origin response is kept, under the page's path alone: an
+// error page is never cached as the page, and a query string (a campaign tag,
+// say) is never written to the cache.
+const keep = (req, res) => {
+  if (!res || !res.ok || res.type !== "basic") return;
+  const url = new URL(req.url);
+  const copy = res.clone();
+  caches.open(VERSION).then((c) => c.put(url.origin + url.pathname, copy));
+};
+const cached = (req) => {
+  const url = new URL(req.url);
+  return caches.match(url.origin + url.pathname);
+};
 
 self.addEventListener("install", (event) => {
   event.waitUntil(
@@ -34,25 +48,23 @@ self.addEventListener("fetch", (event) => {
     event.respondWith(
       fetch(req)
         .then((res) => {
-          // Cache each page under its own URL, never clobber the "/" shell, so
+          // Cache each page under its own path, never clobber the "/" shell, so
           // a later offline load of one page can't serve a different one.
-          const copy = res.clone();
-          caches.open(VERSION).then((c) => c.put(req, copy));
+          keep(req, res);
           return res;
         })
-        .catch(() => caches.match(req).then((hit) => hit || caches.match(url.pathname.startsWith("/app") ? "/app/" : "/"))),
+        .catch(() => cached(req).then((hit) => hit || caches.match(url.pathname.startsWith("/app") ? "/app/" : "/"))),
     );
     return;
   }
 
   if (url.pathname.startsWith("/assets/")) {
     event.respondWith(
-      caches.match(req).then(
+      cached(req).then(
         (hit) =>
           hit ||
           fetch(req).then((res) => {
-            const copy = res.clone();
-            caches.open(VERSION).then((c) => c.put(req, copy));
+            keep(req, res);
             return res;
           }),
       ),
@@ -61,11 +73,10 @@ self.addEventListener("fetch", (event) => {
   }
 
   event.respondWith(
-    caches.match(req).then((hit) => {
+    cached(req).then((hit) => {
       const refresh = fetch(req)
         .then((res) => {
-          const copy = res.clone();
-          caches.open(VERSION).then((c) => c.put(req, copy));
+          keep(req, res);
           return res;
         })
         .catch(() => hit);
