@@ -194,7 +194,7 @@ describe("round 3: dates that could be day first or month first", () => {
   it("both engines warn, and say the column looks month first", async () => {
     const w = await bothCount(p, { where: { field: "d", op: "within_days", value: 30 }, asOf: "2026-11-01" });
     expect(w.warnings).toEqual([
-      "d: 2 value(s) could be day first or month first (such as 03/04/2026), and Sift read them day first. The same column has 1 value(s) that only work month first (such as 10/25/2026), so the column is probably month first and those 2 may be read wrong. To be sure, fix the column with date_format and the order the person confirms, then count again.",
+      "d: 2 value(s) could be day first or month first (written like 03/04/2026, which is 3 April or 4 March), and Sift read them day first. The same column has 1 value(s) that only work month first (written like 10/25/2026), so the column is probably month first and those 2 may be read wrong. To be sure, fix the column with date_format and the order the person confirms, then count again.",
     ]);
   });
   it("ISO dates: no warning", async () => {

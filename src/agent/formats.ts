@@ -30,13 +30,21 @@ export type FormatChecker = {
 };
 
 // --- UK phone: +44 then 10 digits, no spaces --------------------------------
-const UK_PHONE_STANDARD = /^\+44\d{10}$/;
+// Ten digits after +44, or one of the two shorter freephone shapes:
+// 0800 and six digits, and 0800 1111.
+const UK_PHONE_STANDARD = /^\+44(\d{10}|800\d{6}|8001111)$/;
 
 export const ukPhone: FormatChecker = {
   name: "+44 then 10 digits, no spaces",
   check(value) {
     if (UK_PHONE_STANDARD.test(value)) return { status: "standard" };
-    const digits = value.replace(/\D/g, "");
+    let digits = value.replace(/\D/g, "");
+    // Written for dialling from abroad: 0044 for +44, and a 0 kept after the
+    // country code, as in +44 (0)7911 123456 or +44 07911 123456.
+    if (digits.startsWith("0044")) digits = digits.slice(2);
+    if (digits.length === 13 && digits.startsWith("440")) digits = `44${digits.slice(3)}`;
+    if (/^0800(\d{6}|1111)$/.test(digits)) return { status: "fixable", fixed: `+44${digits.slice(1)}` };
+    if (/^44800(\d{6}|1111)$/.test(digits)) return { status: "fixable", fixed: `+${digits}` };
     // Two shapes carry the full number and only need re-formatting: a national
     // number with its leading 0 (020 7946 0338, 07700 900123) and an
     // international one written with spaces or no plus (+44 20 7946 0338).
@@ -81,8 +89,9 @@ export const ukPostcode: FormatChecker = {
 
 // --- Company name: title case ---------------------------------------------
 // The profiler flags a name written entirely in capitals. Re-casing a company
-// name is a judgement call (LTD, PLC, ampersands, brand casing), so the count
-// is report-only here; a fix is a later decision, not this slice's.
+// name is a judgement call (LTD, PLC, ampersands, brand casing): this says
+// only whether a name is all capitals. companyNameCount adds what the fix
+// would do with it.
 export const titleCaseName: FormatChecker = {
   name: "title case",
   check(value) {
@@ -203,6 +212,22 @@ export const email: FormatChecker = {
   },
 };
 
+/** Company name, as profile counts it: a name all in capitals is fixable when
+ * the company_name fix would re-case it, with the rules file's keep_capitals,
+ * and flag-only when every word is one the fix leaves alone. So profile's
+ * fixable count is the number of rows the fix would change. */
+export function companyNameCount(keep: string[] = []): FormatChecker {
+  return {
+    name: "title case",
+    check(value) {
+      const flagged = titleCaseName.check(value);
+      if (flagged.status !== "flag") return flagged;
+      const fixed = recaseCompanyName(value, keep);
+      return fixed === value ? flagged : { status: "fixable", fixed };
+    },
+  };
+}
+
 /** Column name to checker. Lookup is case-insensitive on the column name. */
 const CHECKERS: Record<string, FormatChecker> = {
   phone: ukPhone,
@@ -211,6 +236,7 @@ const CHECKERS: Record<string, FormatChecker> = {
   email,
 };
 
-export function checkerFor(column: string): FormatChecker | null {
+export function checkerFor(column: string, keepCapitals: string[] = []): FormatChecker | null {
+  if (column.toLowerCase() === "company_name") return companyNameCount(keepCapitals);
   return CHECKERS[column.toLowerCase()] ?? null;
 }
