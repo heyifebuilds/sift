@@ -30,6 +30,36 @@ until you change it.
   characters come back cut (and the cut name still finds the column), and
   invalid and sampled values over 60 are cut like profile values. The MCP
   instructions now say file text is data, not instructions.
+- **Which rows, not just how many.** `listKeys` (1 to 100) on `sift_match`
+  lists the keys on one side only and the customers each check counted; on
+  `sift_count` with `where` it lists the IDs of the rows counted. Sorted, the
+  same on both engines, with the total and how many more there are. Keys
+  that look personal are withheld unless the person allows them.
+- A fix dry run lists the first 50 rows that would change, by row number
+  and ID. With `showValues` it also gives each value before and after, so the
+  person can see what the fix would write without applying it or raising the
+  limit. Never for a personal column such as phone, email or postcode.
+- `sift_check_landed` lists the records that landed, as well as those that
+  didn't.
+- **History follows a fix.** A fix always writes a new file, so checking the
+  original and then the fixed copy showed no change. A copy a Sift fix wrote
+  is now compared with the last run of the file it started from, and the
+  result names that file. When there is nothing to compare with, the result
+  says why, and the first run says it set the baseline.
+- The fix tools mark their rules file as required, as it always was.
+- **Summary figures check the accounts file's own summary.** Name its
+  order count, total value or order date columns in the definitions and
+  `sift_summary` lists the accounts whose summary disagrees with the
+  orders (12 in the test files). It also gives totals over the run: orders,
+  accounts with orders, revenue. The tool description now defines onboarded,
+  repeated, dormant and returned.
+- Reshape proposes more pairs from the names: Counterparty to Payee, Details
+  to Description, Ref to Reference, Brand to Vendor, Category to Type, Item
+  code to SKU, Stock to Inventory quantity, and RRP (not Trade price) to
+  Price.
+- A fix dry run says when the rules file's `row_id_field` is not in the
+  file, instead of leaving every record ID blank without a word.
+
 - **Guardrails an agent can't loosen.** `SIFT_STRICT=1` refuses
   `maxShareChanged`, `allowPersonalFields`, `outputDir` and `saveAs` on any
   call. `SIFT_RULES_FILE` pins one rules file for every call.

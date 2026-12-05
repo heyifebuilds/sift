@@ -3,12 +3,12 @@ import { isBlank, isBlankToken, needsTrim } from "../lib/normalize";
 import type { Dataset } from "../lib/types";
 import { cellToDay, DATE_OPS, numEq, dateFields as conditionDates, dateOrderOf, dateWarnings, numberFields, numberWarnings, testsBlank, textTargets, isoToDay, type Condition, type GapOp, type Op, type Side } from "./conditions";
 import {
-  applyNormalise, shownInvalid, validateWhere, whereResult,
+  applyNormalise, listKeyField, shownInvalid, validateWhere, whereKeys, whereResult,
   type CountRequest, type CountResult, type DuplicateCount, type InvalidCount, type Normalise,
 } from "./count";
 import { checkerFor } from "./formats";
 import {
-  checkWarnings, currencyOf, decimalsOf, matchNotes, mixedCurrencyWarning, normaliseKey, pct, roundHalfUp, sidesRead, sumFigures, sumWarnings, toUnits, validateChecks,
+  checkWarnings, currencyOf, decimalsOf, listedKeys, matchNotes, mixedCurrencyWarning, normaliseKey, pct, roundHalfUp, sidesRead, sumFigures, sumWarnings, toUnits, validateChecks,
   type MatchCheck, type MatchCheckResult, type MatchResult,
 } from "./match";
 import { checkHeader, csvBytesKind, readTableSync, tableKind } from "./read";
@@ -17,6 +17,7 @@ import { cellNumber } from "../lib/numbers";
 import { looksPersonal, PERSONAL, planValues, showValue, WITHHELD } from "./profile";
 import { isShownFormOf } from "./shown";
 import type { ColumnValues, FormatCount, ProfileResult, Rules, ValuesRequest } from "./types";
+import { checkListKeys } from "./keys";
 
 // The DuckDB engine. The same checks as the in-memory engine, run as SQL, so
 // they work on files too big to hold in memory and on databases.
@@ -712,6 +713,14 @@ export async function duckCount(src: Source, rules: Rules = {}, request: CountRe
         near.push([f, n(k), targets]);
       }
       result.where = whereResult(request, asOf, n(count), t.rows, sum, badDates, badNumbers, near);
+      const list = listKeyField(request, (c) => colIndex(t, c) !== -1, rules);
+      if (list) {
+        const k = `CAST(${col(list.field)} AS VARCHAR)`;
+        const keep = `(${tree}) AND ${k} IS NOT NULL AND trim(${k}) <> ''`;
+        const [[total]] = await s.run(`SELECT count(DISTINCT ${k}) FROM ${t.name} WHERE ${keep}`);
+        const shown = await s.run(`SELECT DISTINCT ${k} FROM ${t.name} WHERE ${keep} ORDER BY 1 LIMIT ${list.n}`);
+        result.where.keys = whereKeys(request, list.field, shown.map(([v]) => String(v)), n(total));
+      }
       if (request.sum !== undefined) {
         const totals = [totalsNote(await totalRowIds(s, t)), ...(t.notes ?? []).filter((x) => x.includes("adds up other rows"))].filter(Boolean);
         result.where.warnings.push(...totals);
@@ -729,6 +738,8 @@ export type DuckMatchRequest = {
   normaliseKeys?: Array<"trim" | "lowercase">;
   asOf?: string;
   checks?: MatchCheck[];
+  listKeys?: number;
+  allowPersonalFields?: boolean;
 };
 
 export type DuckMatchResult = MatchResult & { engine: "duckdb" };
@@ -772,6 +783,7 @@ const gapTestSql = (a: string, b: string, op: GapOp, value: number) =>
   `COALESCE((sift_day(${b}) - sift_day(${a})) ${SQL_OP[op]} ${num(value)}, false)`;
 
 export async function duckMatch(request: DuckMatchRequest, rules: Rules = {}): Promise<DuckMatchResult> {
+  const listN = checkListKeys(request.listKeys);
   return withSession(async (s) => {
     const loaded = { left: await s.load(request.left.source), right: await s.load(request.right.source) };
     const steps = (request.normaliseKeys ?? []).join(",");
@@ -791,6 +803,9 @@ export async function duckMatch(request: DuckMatchRequest, rules: Rules = {}): P
       const [[rowsMatched]] = await s.run(`SELECT count(*) FROM ${a} WHERE __k IN (SELECT __k FROM ${b} WHERE __k IS NOT NULL)`);
       return { rows: n(rows), blankKeys: n(blankKeys), distinctKeys: n(distinctKeys), keysOnSeveralRows: n(several), rowsMatched: n(rowsMatched) };
     };
+    const onlyKeys = async (a: string, b: string) => (await s.run(
+      `SELECT DISTINCT __k FROM ${a} WHERE __k IS NOT NULL AND __k NOT IN (SELECT __k FROM ${b} WHERE __k IS NOT NULL) ORDER BY 1 LIMIT ${listN}`,
+    )).map(([k]) => String(k));
     const ls = await stats(L, R);
     const rs = await stats(R, L);
     const [[matchedRaw]] = await s.run(
@@ -843,12 +858,13 @@ export async function duckMatch(request: DuckMatchRequest, rules: Rules = {}): P
       const tree = compile(check.where);
       const sumCol = check.sum ? `s.${field(check.sum).col}` : null;
       const dayCols = check.days ? check.days.map((d) => `s.${field(d).col}`) : null;
-      const [[count, hi, lo, values, decimals, curs, gaps, gapSum, gapMin, gapMax, gapMedian, negative, customers]] = await s.run(`
+      const hitSql = `
         WITH g AS (
           SELECT s.__rid, ${leaves.map((l, i) => `${l} AS l${i}`).join(", ")}
           FROM ${S} s LEFT JOIN ${O} o ON s.__k = o.__k
           GROUP BY s.__rid
-        ), hit AS (SELECT __rid FROM g WHERE ${tree})
+        ), hit AS (SELECT __rid FROM g WHERE ${tree})`;
+      const [[count, hi, lo, values, decimals, curs, gaps, gapSum, gapMin, gapMax, gapMedian, negative, customers]] = await s.run(`${hitSql}
         SELECT count(*), CAST(coalesce(sum(p), 0) AS VARCHAR), CAST(coalesce(sum(plo), 0) AS VARCHAR), count(p), max(d), string_agg(DISTINCT c, ''), count(gap), sum(gap), min(gap), max(gap), quantile_cont(gap, 0.5), count_if(gap < 0), count(DISTINCT k)
         FROM (
           SELECT s.__k AS k, ${sumCol ? `CAST(sift_units_hi(${sumCol}) AS HUGEINT)` : "NULL::HUGEINT"} AS p,
@@ -881,6 +897,10 @@ export async function duckMatch(request: DuckMatchRequest, rules: Rules = {}): P
         customers: n(customers), customersOf: (self === "left" ? ls : rs).distinctKeys, otherSideRepeats, warnings,
       };
       warnings.push(...checkWarnings(result, loaded[otherSide].label));
+      if (listN) {
+        const shown = await s.run(`${hitSql} SELECT DISTINCT s.__k FROM hit JOIN ${S} s USING (__rid) WHERE s.__k IS NOT NULL ORDER BY 1 LIMIT ${listN}`);
+        result.keys = listedKeys(request, self, shown.map(([k]) => String(k)), n(customers));
+      }
       if (check.sum) {
         const k = n(values);
         const skipped = n(count) - k;
@@ -937,6 +957,10 @@ export async function duckMatch(request: DuckMatchRequest, rules: Rules = {}): P
       keysNormalised: request.normaliseKeys ?? [],
       notes: matchNotes(request.normaliseKeys ?? []),
       checks: results,
+      ...(listN ? {
+        leftOnlyKeys: listedKeys(request, "left", await onlyKeys(L, R), ls.distinctKeys - matched),
+        rightOnlyKeys: listedKeys(request, "right", await onlyKeys(R, L), rs.distinctKeys - matched),
+      } : {}),
     };
   });
 }

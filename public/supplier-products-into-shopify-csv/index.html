@@ -44,7 +44,7 @@
 <h2>What Sift sends back</h2>
 <div class="panel">
 <div class="row"><span class="k wide">Products in, products out</span><span class="v">12, 12</span></div>
-<div class="row"><span class="k wide">Paired from the column names</span><span class="v">2: Description, and Price to Trade price at low confidence. That one is wrong: the shop price is RRP</span></div>
+<div class="row"><span class="k wide">Paired from the column names</span><span class="v">6: Description, Brand to Vendor, Category to Type, Item code to SKU, RRP to Price, Stock to Inventory quantity. Title is left for you: Product name</span></div>
 <div class="row"><span class="k wide">The same on every row</span><span class="v">Status draft, Published on online store false</span></div>
 <div class="row"><span class="k wide">Left blank</span><span class="v">URL handle, Tags, Compare-at price</span></div>
 <div class="row"><span class="k wide">Blank title, a required column</span><span class="v">1, the one blocker</span></div>
@@ -57,7 +57,7 @@
 
 <h2>What to do next</h2>
 <ul class="plain">
-<li>Agree the mapping with Price from RRP, not Trade price. Sift proposed Trade price only from the name, and marked it low confidence for that reason.</li>
+<li>Agree the mapping, adding Title from Product name. Price comes from RRP, the shop price; Sift never pairs it with Trade price.</li>
 <li>Ask the supplier for the missing product name and a price for the jug, and fix the two stock counts at the source.</li>
 <li>Save the mapping in your rules file with saveAs. The supplier&#x27;s next list goes through with mappingName.</li>
 </ul>

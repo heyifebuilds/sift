@@ -132,6 +132,12 @@ it used before you quote the number.
 - **A key on several rows of the other file.** A condition on the other file
   holds if any one of that customer's rows meets it. When that can happen,
   the check says how many customers it applies to (`otherSideRepeats`).
+- **Which rows.** A count tells you how many; to act on it you need which.
+  Pass `listKeys` (1 to 100) to `sift_match` for the keys on one side only
+  and the customers each check counted, or to `sift_count` with `where` for
+  the IDs of the rows counted. A fix dry run always lists the first 50 rows
+  it would change, by row number and ID. IDs that look personal (emails,
+  phones) are withheld unless the person allows them.
 - **What a field holds.** `sift_profile` with `topValues` lists the most
   common values in each column, with row counts. It only shows values found
   on two or more rows, so no single record's value leaves the file, and
@@ -242,7 +248,9 @@ The rules file can set limits, each the largest share of rows allowed:
 
 Over a limit fails; exactly on it passes. `sift_check` reports the count and
 share for each limit. With a history file, it appends each run and says what
-moved since the last run of the same source.
+moved since the last run of the same source. A fix writes a new file, so a
+fixed copy is compared with the last run of the file the fix started from:
+check the original, fix it, check the copy, and you see what the fix moved.
 
 ### Your own rules
 
@@ -450,8 +458,10 @@ an exact undo.
 `sift_summary` works out new customers, order share, revenue, orders per
 active customer, activation rate, time to activation, next-month rate and
 return rate for every complete month, from a definitions file and your
-accounts and orders exports. With a history file it keeps every run, so a
-month's number can be compared later. Definitions:
+accounts and orders exports. If the accounts export keeps its own order
+count, total or order dates, name those columns and it lists the accounts
+whose summary disagrees with the orders. With a history file it keeps every
+run, so a month's number can be compared later. Definitions:
 [docs/measures.md](https://github.com/heyifebuilds/sift/blob/main/docs/measures.md), sample:
 [measures.sample.json](https://github.com/heyifebuilds/sift/blob/main/measures.sample.json).
 
@@ -591,9 +601,10 @@ gone, so is its undo.
 
 - **Sift for agents: nothing, unless you turn on the usage ping.** No
   network calls apart from a live database you turn on yourself, and the
-  ping below. Your agent gets counts and record IDs, not rows. `sift_sample`
-  is the one tool that returns values from single records, and it refuses
-  personal fields unless you allow them.
+  ping below. Your agent gets counts and record IDs, not rows. Two things
+  return values from single records: `sift_sample`, and a fix dry run with
+  `showValues` (the value before and after on each changed row). Both leave
+  out personal fields; `sift_sample` shows them only if you allow it.
 - **The usage ping is off unless you set `SIFT_TELEMETRY=1`.** It tells us
   which tools get used, so we know what to improve. Each call sends the
   tool's name, Sift's version, whether it worked, the row count in a band

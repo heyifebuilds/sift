@@ -113,6 +113,8 @@ Median and average are given to one decimal, rounded half up. A blank or unreada
 | Accounts with orders | 860 |
 | Accounts whose summary says 1 order but gives two different dates | 12 |
 | Accounts where `orders.csv` and `order_count` disagree | 12, the same ones: each has an order on both dates |
+| `sift_summary` with the summary columns named (`measures.sample.json`): accounts compared, disagreeing on order_count, total_value, first_order_date, last_order_date | 1,150; 12, 0, 0, 0 |
+| `sift_summary` totals: orders, accounts with orders, revenue | 26,241; 860; 5,702,327.58 |
 | Revenue across every month | 5,702,327.58, the same as the total of `total_value` |
 
 The 12 are on purpose. A summary table that has drifted from the order records is a real audit finding.
@@ -499,7 +501,7 @@ Mapping agreed: Date to Date, Amount to Amount, Counterparty to Payee, Details t
 | Check | Answer |
 | --- | --- |
 | Lines in, lines out | 16, 16 |
-| Proposed from the names | Date and Amount (high); Payee, Description, Reference unpaired |
+| Proposed from the names | All five, high: Date and Amount by name; Counterparty to Payee, Details to Description, Ref to Reference by synonym |
 | Source columns left out | Type, Balance |
 | Blank Date (required, a blocker) | 1 (pending card payment) |
 | Blank Amount (required, a blocker) | 1 (opening balance line) |
@@ -516,7 +518,7 @@ Template: 12 of Shopify's product CSV columns (names checked against help.shopif
 | Check | Answer |
 | --- | --- |
 | Products in, out | 12, 12 |
-| Proposed from the names | Description (high), Price to Trade price (low, wrong: RRP is the shop price) |
+| Proposed from the names | 6, high: Description; Brand to Vendor, Category to Type, Item code to SKU, RRP to Price, Stock to Inventory quantity by synonym. Title unpaired; Trade price never paired with Price |
 | Source column left out | Trade price |
 | Blank Title (required, the one blocker) | 1 |
 | Price values not a plain number | 11 (10 with £, 1 POA) |
