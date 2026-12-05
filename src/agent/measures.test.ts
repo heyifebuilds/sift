@@ -110,11 +110,19 @@ describe("health measures on the fake company: the first four", () => {
     expect(m.months.reduce((a, x) => a + x.orders, 0)).toBe(26241);
   });
 
-  it("nothing skipped on clean data, and never rows or IDs", () => {
-    expect(m.warnings).toEqual([]);
-    const json = JSON.stringify(m);
-    expect(json).not.toContain("CUS-");
-    expect(json).not.toContain("ORD-");
+  it("nothing skipped on clean data, and never rows; account IDs only where the summary disagrees", () => {
+    expect(m.skipped).toMatchObject({ ordersUnknownAccount: 0, ordersBadDate: 0, ordersBadValue: 0, accountsNoSignup: 0 });
+    expect(m.warnings).toHaveLength(1);
+    expect(m.warnings[0]).toMatch(/^12 account\(s\): order_count in the accounts file disagrees with the orders file/);
+    const { summaryCheck, ...rest } = m;
+    expect(JSON.stringify(rest)).not.toContain("CUS-");
+    expect(JSON.stringify(m)).not.toContain("ORD-");
+    expect(summaryCheck).toMatchObject({ accountsCompared: 1150, disagree: { order_count: 12, total_value: 0, first_order_date: 0, last_order_date: 0 } });
+    expect(summaryCheck!.accounts).toMatchObject({ total: 12, more: 0 });
+  });
+
+  it("totals over the whole run, as in ANSWERS.md", () => {
+    expect(m.totals).toEqual({ orders: 26241, accountsWithOrders: 860, revenue: 5702327.58 });
   });
 
   it("echoes the definitions it used, so a number can be traced to its rules", () => {

@@ -25,6 +25,9 @@ export type LandedResult = {
   /** Records that didn't land, by row and record ID, with why. Capped at 50. */
   notLanded: Array<{ row: number; recordId: string; reason: string }>;
   notLandedTruncated: boolean;
+  /** Records that landed, by row and record ID. Capped at 50. */
+  landedRows: Array<{ row: number; recordId: string }>;
+  landedRowsTruncated: boolean;
   filesWritten: [];
 };
 
@@ -59,6 +62,7 @@ export function checkLanded(receiptPath: string, exportPath: string, options: { 
 
   let landed = 0, stillOld = 0, changedSince = 0, notFound = 0;
   const notLanded: LandedResult["notLanded"] = [];
+  const landedRows: LandedResult["landedRows"] = [];
   for (const c of receipt.changes) {
     const id = c.recordId!.trim();
     const seen = values.get(id);
@@ -68,6 +72,7 @@ export function checkLanded(receiptPath: string, exportPath: string, options: { 
       miss("record not in the export");
     } else if (seen.size === 1 && seen.has(receipt.masked ? c.newHash! : c.new.trim())) {
       landed++;
+      landedRows.push({ row: c.row, recordId: id });
     } else if (seen.size === 1 && seen.has(receipt.masked ? c.oldHash! : c.old.trim())) {
       stillOld++;
       miss("still shows the old value");
@@ -85,6 +90,8 @@ export function checkLanded(receiptPath: string, exportPath: string, options: { 
     allLanded: landed === receipt.changes.length,
     notLanded: notLanded.slice(0, 50),
     notLandedTruncated: notLanded.length > 50,
+    landedRows: landedRows.slice(0, 50),
+    landedRowsTruncated: landedRows.length > 50,
     filesWritten: [],
   };
 }

@@ -22,6 +22,31 @@ measures whose window has passed.
 
 Rates are percentages to one decimal, rounded half up.
 
+In the result, each month also gives the counts behind the rates:
+`onboarded` (signed up by the month's end), `active`, `activated`,
+`repeated` (ordered again next month), `dormant` and `wonBack`. `totals`
+gives the orders, accounts with orders and revenue over the whole run.
+
+## Checking the accounts file's own summary
+
+An accounts export often carries its own summary of each account's orders:
+an order count, a total value, first and last order dates. Name those
+columns in the definitions and Sift checks each account against the orders
+themselves:
+
+```json
+"accounts": {
+  "file": "test-data/product_accounts.csv", "id": "account_id", "signup_date": "signup_date",
+  "order_count": "order_count", "total_value": "total_value",
+  "first_order_date": "first_order_date", "last_order_date": "last_order_date"
+}
+```
+
+`summaryCheck` says how many accounts disagree on each column and lists the
+first 20 IDs. The measures come from the orders, so they stand; the finding
+is that anything built on the summary columns is off. On the test files, 12
+accounts say one order where `orders.csv` has two.
+
 With a history file, each run is added to it and never rewritten. Running the
 same thing again adds nothing; a past month whose numbers changed is listed;
 a new definitions file is refused unless the run allows it, so a change in

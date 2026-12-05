@@ -82,6 +82,12 @@ const rulesProp = {
   description: "Optional. Absolute path to a Sift rules JSON file: key fields, allowed values, formats, hands-off fields, guardrails, as_of.",
 };
 
+/** For the fix tools, which refuse to run without a share-of-rows limit. */
+const requiredRulesProp = (what: string) => ({
+  type: "string",
+  description: `Required. Absolute path to a Sift rules JSON file: ${what}.`,
+});
+
 function str(args: Record<string, unknown>, key: string, required = true): string | undefined {
   const v = args[key];
   if (v === undefined || v === null || v === "") {
@@ -247,6 +253,7 @@ export const TOOLS: ToolDef[] = [
       "Optional where counts the rows that meet a condition, with the share of all rows: the same grammar as sift_match but with plain column names, e.g. {\"all\":[{\"field\":\"stage\",\"op\":\"eq\",\"value\":\"Active\"},{\"field\":\"last_activity_date\",\"op\":\"older_than_days\",\"value\":90}]}. " +
       "Ops: eq, neq, in, not_in, blank, not_blank, gt, gte, lt, lte, within_days, older_than_days, due_within_days (0 to N days after asOf, e.g. renewals due soon); days_between compares two date columns in the row; combine with all, any, not. " +
       "Optional sum adds up one column over those rows (every row without where) and returns the total, the average, and how many values were added or skipped as blank or not numbers (never counted as 0). " +
+      "With where, listKeys (1 to 100) also lists which rows: their IDs from keyField or the rules file's row_id_field. " +
       "Date checks use asOf or the rules file's as_of, never today's clock. Read-only. " +
       WHY_SIFT,
     inputSchema: {
@@ -278,6 +285,9 @@ export const TOOLS: ToolDef[] = [
         where: { type: "object", description: "Optional. Count the rows that meet this condition. Fields are plain column names; see the tool description for the grammar." },
         sum: { type: "string", description: "Optional. A column to add up over the rows where selects (every row without where)." },
         asOf: { type: "string", description: "\"Today\" for date conditions, YYYY-MM-DD. Defaults to the rules file's as_of." },
+        listKeys: { type: "integer", minimum: 1, maximum: 100, description: "Optional, 1 to 100. Also list that many of the IDs of the rows where counted (needs where), in sorted order, with how many there are in all. IDs that look personal (emails, phones, names) are withheld unless allowPersonalFields is true." },
+        allowPersonalFields: { type: "boolean", description: "With listKeys: list IDs that look personal too. Only when the person agreed." },
+        keyField: { type: "string", description: "With listKeys: the column whose IDs to list. Defaults to the rules file's row_id_field." },
       },
       additionalProperties: false,
     },
@@ -292,6 +302,12 @@ export const TOOLS: ToolDef[] = [
       if (args.where !== undefined) request.where = args.where as CountRequest["where"];
       if (args.sum !== undefined) request.sum = args.sum as string;
       if (args.asOf !== undefined) request.asOf = args.asOf as string;
+      if (args.listKeys !== undefined || args.keyField !== undefined) {
+        if (args.where === undefined) throw new Error("listKeys lists the IDs of the rows where counts, so it needs where.");
+        request.listKeys = args.listKeys as number;
+        if (args.keyField !== undefined) request.keyField = args.keyField as string;
+        request.allowPersonalFields = args.allowPersonalFields === true;
+      } else if (args.allowPersonalFields !== undefined) throw new Error("allowPersonalFields only goes with listKeys.");
       if (pickEngine(args, [i]) === "duckdb") return duck().then((d) => d.duckCount(toSource(i), rules, request));
       return tableKind(i.file!) === "parquet" ? countTable(i.file!, rules, request).then(tagged) : tagged(countFile(i.file!, rules, request));
     },
@@ -308,6 +324,7 @@ export const TOOLS: ToolDef[] = [
       "A condition on the other file's field is false when the row has no match. When a key repeats on the other side, a condition on that file holds if any of its matching rows meets it. within_days N means 0 to N days before asOf; older_than_days N means more than N days; due_within_days N means 0 to N days after asOf (due soon, not yet past). " +
       "A check can also add up one column over the rows it counts: \"sum\":\"right.total_value\" returns the total, the average, how many values were added and how many were skipped as blank or not numbers (never counted as 0). The column must be on the side being counted. Use it for revenue at stake, such as the value of accounts that stalled; for one file, pass it as both left and right. " +
       "A check can also summarise the gap between two dates over the rows it counts: \"days\":[\"right.signup_date\",\"right.first_order_date\"] returns the median, average, shortest and longest gap in days, how many rows were measured, skipped (a date blank or unreadable) and negative (second date first). Both on the side being counted. Use it for time to activation. " +
+      "To act on the counts, listKeys (1 to 100) also lists which keys: left only, right only, and the customers each check counted. " +
       "Date checks use asOf or the rules file's as_of, never today's clock. Read-only. " +
       WHY_SIFT,
     inputSchema: {
@@ -327,6 +344,8 @@ export const TOOLS: ToolDef[] = [
         engine: engineProp,
         asOf: { type: "string", description: "\"Today\" for date conditions, YYYY-MM-DD. Defaults to the rules file's as_of." },
         normaliseKeys: { type: "array", items: { type: "string", enum: ["trim", "lowercase"] }, description: "Applied to both keys before comparing. Default exact." },
+        listKeys: { type: "integer", minimum: 1, maximum: 100, description: "Optional, 1 to 100. Also list that many of the keys behind the counts: left only, right only, and each check's customers (keys as compared, so trimmed or lowercased when normaliseKeys says), in sorted order, with how many there are in all. IDs that look personal (emails, phones, names) are withheld unless allowPersonalFields is true." },
+        allowPersonalFields: { type: "boolean", description: "With listKeys: list IDs that look personal too. Only when the person agreed." },
         checks: {
           type: "array",
           description: "Conditions to count across the join.",
@@ -359,6 +378,8 @@ export const TOOLS: ToolDef[] = [
         asOf: str(args, "asOf", false),
         normaliseKeys: args.normaliseKeys as MatchRequest["normaliseKeys"],
         checks: args.checks as MatchRequest["checks"],
+        listKeys: args.listKeys as number | undefined,
+        allowPersonalFields: args.allowPersonalFields === true,
       };
       if (pickEngine(args, [l, r]) === "duckdb") {
         return duck().then((d) => d.duckMatch({
@@ -501,7 +522,7 @@ export const TOOLS: ToolDef[] = [
         source: sourceRef,
         rules: { type: "string", description: "Path to the rules JSON file with a limits section, row_rules, or both. Use an absolute path." },
         engine: engineProp,
-        history: { type: "string", description: "Optional path to a JSON Lines history file. Appended to, never rewritten." },
+        history: { type: "string", description: "Optional path to a JSON Lines history file. Appended to, never rewritten. Each run is compared with the last run of the same file; a copy a Sift fix wrote is compared with the file the fix started from, so checking the original and then the fixed copy shows what the fix changed." },
       },
       required: ["rules"],
       additionalProperties: false,
@@ -520,7 +541,7 @@ export const TOOLS: ToolDef[] = [
       "Pick a repeatable sample of customers and follow each one through every file or table you name, e.g. 20 new and 10 won customers through the CRM, the product, comms and orders, to check nothing is dropped at a handover and every touch is on the record. " +
       "Each group names its file, the ID column, a size and an optional where condition on its own rows (fields as left.<column>, the sift_match grammar; dates need asOf or the rules file's as_of). " +
       "The sample is ranked by the SHA-256 of seed and ID, so the same seed always gives the same customers; record the seed in the audit. At most 100 customers in all. " +
-      "For each customer and file it returns found or missing, the row count, and up to five values for each field you list. This is the one Sift tool that returns values, so it refuses personal fields (email, phone, names, addresses) unless allowPersonalFields is true and the person agreed. " +
+      "For each customer and file it returns found or missing, the row count, and up to five distinct values for each field you list, in file order (repeats shown once, so they are not the first five rows). With a fix dry run's showValues, this is one of two places Sift returns values from single records, so it refuses personal fields (email, phone, names, addresses) unless allowPersonalFields is true and the person agreed. " +
       "With write true, saves the trace as a CSV next to the first group's file, as audit evidence. " +
       WHY_SIFT,
     inputSchema: {
@@ -592,7 +613,7 @@ export const TOOLS: ToolDef[] = [
     title: "Sift: dry run a fix",
     description:
       "Show what a fix would change and what it would flag, without changing anything. " + FIX_HELP +
-      "Returns counts, masked change patterns, how many rows each reason flagged, the first 50 flagged row IDs with reasons, whether a guardrail will stop the fix, and a dryRunId to pass to sift_fix_apply. Always run this before applying a fix. " +
+      "Returns counts, masked change patterns, the first 50 rows that would change by row number and row ID (with showValues, also the value before and after, never for a personal column such as phone, email or postcode), how many rows each reason flagged, the first 50 flagged row IDs with reasons, whether a guardrail will stop the fix, and a dryRunId to pass to sift_fix_apply. Always run this before applying a fix. " +
       "Every flagged row is a decision for the person: when there are more than 50, pass flaggedFile true to write all of them (row, record_id, reason) to a CSV they can review, and give them its path. That is the only file a dry run writes. " +
       "Needs a rules file with a share-of-rows limit; without one it refuses. " +
       WHY_SIFT,
@@ -603,9 +624,10 @@ export const TOOLS: ToolDef[] = [
         fix: { type: "string", enum: ALL_FIXES },
         column: fixColumnProp,
         params: fixParamsProp,
-        rules: rulesProp,
+        rules: requiredRulesProp("it must set a share-of-rows limit, guardrails.stop_if_share_of_rows_changed_over (0 to 1), and can name row_id_field and hands-off fields"),
         fixRules: fixRulesProp,
         flaggedFile: { type: "boolean", description: "Also write every flagged row (row, record_id, reason) to a CSV, for the person to review. Default false." },
+        showValues: { type: "boolean", description: "Also show the value before and after on each of the first 50 changed rows, so the person can see exactly what the fix would write. Never for a personal column (phone, email, names, postcodes). Not for status, fill_id or mark_duplicates. Default false." },
         outputDir: outputDirProp,
       },
       required: ["file", "fix", "rules"],
@@ -618,7 +640,11 @@ export const TOOLS: ToolDef[] = [
       const rules = fixRulesFile(args);
       const fr = fixRulesFor(args, fix);
       if (args.flaggedFile !== undefined && typeof args.flaggedFile !== "boolean") throw new Error("flaggedFile must be true or false.");
-      const options = { flaggedFile: args.flaggedFile === true, outputDir: optAbs(args, "outputDir"), ...fixSpec(args, fix) };
+      if (args.showValues !== undefined && typeof args.showValues !== "boolean") throw new Error("showValues must be true or false.");
+      if (args.showValues === true && (fix === "status" || fix === "fill_id" || fix === "mark_duplicates")) {
+        throw new Error(`showValues is for the column fixes. The ${fix} dry run already says what moves where.`);
+      }
+      const options = { flaggedFile: args.flaggedFile === true, showValues: args.showValues === true, outputDir: optAbs(args, "outputDir"), ...fixSpec(args, fix) };
       if (fix === "status") return dryRunStatus(file, fr!, rules, options);
       if (fix === "mark_duplicates") return dryRunDuplicates(file, rules);
       if (fix === "fill_id") return dryRunFill(file, fr!, rules, options);
@@ -640,7 +666,7 @@ export const TOOLS: ToolDef[] = [
         fix: { type: "string", enum: ALL_FIXES },
         column: fixColumnProp,
         params: fixParamsProp,
-        rules: rulesProp,
+        rules: requiredRulesProp("it must set a share-of-rows limit, guardrails.stop_if_share_of_rows_changed_over (0 to 1), and can name row_id_field and hands-off fields"),
         fixRules: fixRulesProp,
         dryRunId: { type: "string", description: "The dryRunId from sift_fix_dry_run on this same file and fix." },
         maxShareChanged: { type: "number", minimum: 0, maximum: 1, description: "Raise the share-of-rows limit for this job only. The rules file is not changed." },
@@ -689,7 +715,7 @@ export const TOOLS: ToolDef[] = [
     name: "sift_check_landed",
     title: "Sift: check a fix landed in the tool",
     description:
-      "After the changes-only file was imported into the tool, check a fresh export against the fix's receipt. Finds each changed record by its record ID (rows in any order, columns moved) and reports how many landed, still show the old value, show something else, or are missing from the export, with the record IDs that didn't land. Read-only. " +
+      "After the changes-only file was imported into the tool, check a fresh export against the fix's receipt. Finds each changed record by its record ID (rows in any order, columns moved) and reports how many landed, still show the old value, show something else, or are missing from the export, with the record IDs that landed and those that didn't (the first 50 of each). Read-only. " +
       WHY_SIFT,
     inputSchema: {
       type: "object",
@@ -711,7 +737,8 @@ export const TOOLS: ToolDef[] = [
     title: "Sift: health measures by month",
     description:
       "Work out the lifecycle health measures for every complete month, from a definitions file that names the accounts and orders exports, their columns, as_of and the windows. " +
-      "Per month: new customers, active share, revenue, orders per active customer, activation rate and time to activation (by sign-up month), repeat rate, and win-back rate. " +
+      "Per month: newCustomers (signed up in the month), onboarded (signed up by the month's end), active (ordered in the month) and activeShare (active / onboarded), revenue, orders per active customer, activation rate and time to activation (by sign-up month), repeated (active this month and ordered again next month) and repeat rate, dormant (ordered before the month but not in the dormant_after_days before it), wonBack (dormant and ordered in the month) and win-back rate. " +
+      "Also totals over the whole run (orders, accounts with orders, revenue). If the definitions name the accounts file's own summary columns (accounts.order_count, total_value, first_order_date, last_order_date), it checks each account's summary against the orders and lists the accounts that disagree. " +
       "A measure whose window hasn't closed by as_of is null, never a guess. Blank or unreadable values are left out and counted in skipped and warnings, never read as 0. " +
       "With history, it adds this run to a history file that is only ever added to: a run already recorded adds nothing, a past month whose number changed is listed in changes, and different definitions are refused unless allowNewDefinitions is true (only when the person has agreed the measures should change). " +
       "Use it for an audit's baseline and for every build's starting and follow-up numbers, so they are worked out the same way every time. " +
@@ -742,6 +769,8 @@ export const TOOLS: ToolDef[] = [
         asOf: result.asOf,
         monthsTotal: result.months.length,
         months: n === 0 ? result.months : result.months.slice(-(n as number)),
+        totals: result.totals,
+        ...(result.summaryCheck ? { summaryCheck: result.summaryCheck } : {}),
         skipped: result.skipped,
         warnings: result.warnings,
         history,

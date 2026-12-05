@@ -12,6 +12,8 @@ import { companyNameCase, email, ukPhone, ukPostcode, type FormatChecker } from 
 import { maskReceipts, maskValue, newSalt, outputDir } from "./output";
 import { columnIndex, tableKind } from "./read";
 import type { Rules } from "./types";
+import { looksPersonal, PERSONAL, showValue } from "./profile";
+import { showName } from "./shown";
 
 // Slices 4 and 5: one fix, run as a dry run, then applied to a new file with a
 // receipt, and undone from that receipt. Fixes in this build: UK phone,
@@ -199,7 +201,16 @@ type Plan = {
   blank: number;
   share: number;
   limit: number | null;
+  /** Things the person should know about how the fix read the file. */
+  notes: string[];
 };
+
+/** A rules file naming a row ID column the file doesn't have would leave
+ * every change and flag without an ID, so the landed check can't run. */
+export function missingIdNote(rules: Rules, columns: string[], idCol: number): string[] {
+  if (!rules.row_id_field || idCol !== -1) return [];
+  return [`The rules file names ${rules.row_id_field} as row_id_field, but this file has no such column (columns: ${columns.map(showName).join(", ")}). Changes and flags carry no record ID, so the landed check can't run on this fix. Set row_id_field to this file's ID column in a rules file for it.`];
+}
 
 function resolveFix(fix: string, rules: Rules, spec: FixSpec): FixDef {
   if (spec.column !== undefined && (typeof spec.column !== "string" || spec.column === "")) {
@@ -290,7 +301,8 @@ function plan(file: Loaded, fix: string, rules: Rules, spec: FixSpec = {}): Plan
   const rows = file.ds.rows.length;
   const limit = rules.guardrails?.stop_if_share_of_rows_changed_over ?? null;
   const key = fixKey(fix, spec);
-  return { fix, key, def, col, rows, changes, flags, unchanged, blank, share: rows === 0 ? 0 : changes.length / rows, limit };
+  const notes = missingIdNote(rules, file.ds.columns, idCol);
+  return { fix, key, def, col, rows, changes, flags, unchanged, blank, share: rows === 0 ? 0 : changes.length / rows, limit, notes };
 }
 
 /** A fingerprint of exactly what a fix would write: every changed cell, where
@@ -335,6 +347,15 @@ export type DryRunResult = {
   guardrail: { limit: number | null; wouldStop: boolean; message: string | null };
   /** What kinds of value would change, digits masked as 9. Never real values. */
   changePatterns: Array<{ from: string; to: string; rows: number }>;
+  /** The rows that would change, by row number and row ID, the first 50.
+   * With showValues, each also has the value before and after, unless the
+   * column is personal (phone, email, names, postcodes). */
+  changedRows: Array<{ row: number; recordId: string | null; from?: string; to?: string }>;
+  changedRowsTruncated: boolean;
+  /** Set when showValues was asked for but the column is personal. */
+  changedValuesWithheld?: string;
+  /** Things the person should know, such as a row_id_field the file doesn't have. */
+  notes?: string[];
   /** How many rows each reason flagged. */
   flagReasons: Record<string, number>;
   /** Extra counts some fixes give, such as set_if's conditionMet. */
@@ -348,6 +369,8 @@ export type DryRunResult = {
 export const MAX_FLAGGED_ROWS = 50;
 
 export type DryRunOptions = FixSpec & {
+  /** Show the value before and after on each changed row. Never for a personal column. */
+  showValues?: boolean;
   /** Also write every flagged row (row, record_id, reason) to a CSV. */
   flaggedFile?: boolean;
   /** Folder for that file. Default: SIFT_OUTPUT_DIR, else next to the input. */
@@ -399,6 +422,14 @@ export function dryRunFix(path: string, fix: string, rules: Rules = {}, options:
   }
   const wouldStop = p.limit !== null && p.share > p.limit;
   const dryRunId = dryRunIdFor(file, p.key, p.changes, p.limit);
+  const first = p.changes.slice(0, MAX_FLAGGED_ROWS);
+  const personal = PERSONAL.test(p.def.column) || looksPersonal(first.flatMap((c) => [c.oldValue, c.newValue]));
+  const show = options.showValues === true && !personal;
+  const changedRows = first.map((c) => ({
+    row: c.row,
+    recordId: c.recordId,
+    ...(show ? { from: showValue(c.oldValue), to: showValue(c.newValue) } : {}),
+  }));
   return {
     status: "dry_run",
     dryRunId,
@@ -420,7 +451,11 @@ export function dryRunFix(path: string, fix: string, rules: Rules = {}, options:
       message: wouldStop ? guardrailMessage(p.share, p.limit!) : null,
     },
     changePatterns: [...patterns.values()].sort((a, b) => b.rows - a.rows || a.from.localeCompare(b.from)),
+    changedRows,
+    changedRowsTruncated: p.changes.length > first.length,
+    ...(options.showValues && personal ? { changedValuesWithheld: `${p.def.column} holds personal data, so its values are not shown. The rows and IDs are.` } : {}),
     flagReasons: flagReasons(p.flags),
+    ...(p.notes.length ? { notes: p.notes } : {}),
     ...(p.def.checker.report ? { details: p.def.checker.report() } : {}),
     ...flaggedOut(file.path, fix, dryRunId, p.flags, options),
   };
@@ -703,7 +738,7 @@ export function applyPlanned(file: Loaded, p: ApplyPlan, rules: Rules, options: 
     ...(p.params !== undefined ? { params: p.params } : {}),
     ...(p.statusRules ? { statusRules: p.statusRules } : {}),
     ...(p.fillRules ? { fillRules: p.fillRules } : {}),
-    recordIdColumn: rules.row_id_field ?? null,
+    recordIdColumn: rules.row_id_field && columnIndex(file.ds, rules.row_id_field) !== -1 ? rules.row_id_field : null,
   };
 
   // The changes-only file: what a CRM import needs, and nothing else.

@@ -3,7 +3,11 @@
   "accounts": {
     "file": "test-data/product_accounts.csv",
     "id": "account_id",
-    "signup_date": "signup_date"
+    "signup_date": "signup_date",
+    "order_count": "order_count",
+    "total_value": "total_value",
+    "first_order_date": "first_order_date",
+    "last_order_date": "last_order_date"
   },
   "orders": {
     "file": "test-data/orders.csv",

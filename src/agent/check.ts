@@ -55,7 +55,15 @@ export type CheckResult = {
    * or spaces are ignored. Each starts with rule.<name>. */
   warnings: string[];
   /** What changed since the last run of the same source in the history file. */
-  sincePrevious: null | { at: string; changes: Array<{ name: string; before: number; after: number }> };
+  sincePrevious: null | {
+    at: string;
+    /** The source the earlier run was for. Not this one when this file is a
+     * copy a Sift fix wrote: then it is the file the fix started from. */
+    source: string;
+    changes: Array<{ name: string; before: number; after: number }>;
+  };
+  /** Why there is nothing to compare with, when a history file was given. */
+  historyNote?: string;
   historyWritten: string | null;
   summary: string;
 };
@@ -161,6 +169,7 @@ export async function checkSource(req: CheckRequest, rules: Rules = {}): Promise
 
   let sincePrevious: CheckResult["sincePrevious"] = null;
   let historyWritten: string | null = null;
+  let historyNote: string | undefined;
   if (req.history) {
     const path = resolve(req.history);
     if (req.file && resolve(req.file) === path) throw new Error("The history file cannot be the file being checked.");
@@ -175,19 +184,34 @@ export async function checkSource(req: CheckRequest, rules: Rules = {}): Promise
     const counts: Record<string, number> = { rows, ...Object.fromEntries(results.map((r) => [r.name, r.count])) };
     if (existsSync(path)) {
       const lines = readFileSync(path, "utf8").split("\n").filter((l) => l.trim() !== "");
-      const previous = lines
+      const runs = lines
         .map((l) => { try { return JSON.parse(l) as HistoryLine; } catch { return null; } })
-        .filter((h): h is HistoryLine => h !== null && h.source === label)
-        .pop();
+        .filter((h): h is HistoryLine => h !== null);
+      const lastFor = (src: string) => runs.filter((h) => sameSource(h.source, src)).pop();
+      let previous = lastFor(label);
+      // A fix always writes a new file, so the fixed copy has no runs of its
+      // own. Follow its receipts back to the file the fix started from.
+      if (!previous && req.file) {
+        for (const src of fixedFrom(req.file)) {
+          previous = lastFor(src);
+          if (previous) break;
+        }
+      }
       if (previous) {
-        const names = [...new Set([...Object.keys(previous.counts), ...Object.keys(counts)])];
+        const before = previous.counts;
+        const names = [...new Set([...Object.keys(before), ...Object.keys(counts)])];
         sincePrevious = {
           at: previous.at,
+          source: previous.source,
           changes: names
-            .filter((n) => previous.counts[n] !== counts[n] && previous.counts[n] !== undefined && counts[n] !== undefined)
-            .map((n) => ({ name: n, before: previous.counts[n], after: counts[n] })),
+            .filter((n) => before[n] !== counts[n] && before[n] !== undefined && counts[n] !== undefined)
+            .map((n) => ({ name: n, before: before[n], after: counts[n] })),
         };
+      } else if (runs.length > 0) {
+        historyNote = `No earlier run of ${label} in the history file, so there is nothing to compare with. The history compares runs of the same file, or a copy a Sift fix wrote with the file it started from.`;
       }
+    } else {
+      historyNote = "First run in this history file: these counts are the baseline the next run is compared with.";
     }
     // The clock is used only to date the history line. Counts never depend on it.
     const line: HistoryLine = { at: new Date().toISOString(), source: label, rows, status, counts };
@@ -200,5 +224,30 @@ export async function checkSource(req: CheckRequest, rules: Rules = {}): Promise
     ? `Pass: all ${results.length} limits met on ${rows} rows.`
     : `Fail: ${failed.length} of ${results.length} limits broken on ${rows} rows: ${broken.join(", ")}.`;
 
-  return { status, source: label, rows, engine, limits: results, failed, warnings, sincePrevious, historyWritten, summary };
+  return { status, source: label, rows, engine, limits: results, failed, warnings, sincePrevious, ...(historyNote ? { historyNote } : {}), historyWritten, summary };
+}
+
+const sameSource = (a: string, b: string) => a === b || resolve(a) === resolve(b);
+
+/** The files a fixed copy came from, nearest first: its receipt names the
+ * input, and that input may itself be a fixed copy. Only a receipt that names
+ * this very file as its output counts. At most 10 steps back. */
+export function fixedFrom(file: string): string[] {
+  const out: string[] = [];
+  let current = resolve(file);
+  for (let i = 0; i < 10; i++) {
+    const m = current.match(/^(.*\.sift-[a-z_]+-[0-9a-f]{8})\.[^./\\]+$/);
+    if (!m) break;
+    const receiptPath = `${m[1]}.receipt.json`;
+    if (!existsSync(receiptPath)) break;
+    let input: string | undefined;
+    try {
+      const r = JSON.parse(readFileSync(receiptPath, "utf8"));
+      if (r?.kind === "sift-fix-receipt" && typeof r.output?.path === "string" && resolve(r.output.path) === current) input = r.input?.path;
+    } catch { /* not a receipt Sift can read: stop here */ }
+    if (typeof input !== "string") break;
+    current = resolve(input);
+    out.push(current);
+  }
+  return out;
 }
