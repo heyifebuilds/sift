@@ -60,7 +60,7 @@ import {
 } from "./lib/recipe";
 import { findOutliers } from "./lib/outliers";
 import { revealWs } from "./lib/normalize";
-import { buildAuditSummary } from "./lib/summary";
+import { buildAuditSummary, count } from "./lib/summary";
 import { downloadHygieneReport, downloadOutliersCsv, downloadProfileCsv } from "./lib/report";
 import {
   buildEnumFixMapping,
@@ -872,7 +872,7 @@ export default function App() {
     void commitMutation(
       res.dataset,
       "Fuzzy dedupe",
-      `${res.groups.toLocaleString()} ${res.groups === 1 ? "group" : "groups"} merged, ${res.removed.toLocaleString()} rows removed`,
+      `${res.groups.toLocaleString()} ${res.groups === 1 ? "group" : "groups"} merged, ${count(res.removed, "row")} removed`,
       {
         kind: "dedupe",
         column: loaded.dataset.columns[opts.keyIndex] ?? "",
@@ -945,7 +945,7 @@ export default function App() {
     if (!loaded) return;
     const res = appendDataset(loaded.dataset, extra);
     if (res.added === 0) return;
-    void commitMutation(res.dataset, "Appended file", `+${res.added.toLocaleString()} rows`, {
+    void commitMutation(res.dataset, "Appended file", `+${count(res.added, "row")}`, {
       kind: "unsupported",
       label: "append file (needs the second file)",
     });
@@ -1894,7 +1894,7 @@ function Workspace({
       )}
       <div className="diff-bar" style={{ marginTop: 0, marginBottom: 18 }}>
         <div className="diff-summary">
-          <b>{fileName}</b> · {scorecard.rows.toLocaleString()} rows × {scorecard.columns} columns
+          <b>{fileName}</b> · {count(scorecard.rows, "row")} × {count(scorecard.columns, "column")}
           {passCount > 0 && (
             <span className="chip">
               {passCount} {passCount === 1 ? "pass" : "passes"} applied
@@ -3838,7 +3838,7 @@ function AppendFile({ onAppend }: { onAppend: (extra: Dataset) => void }) {
               className="btn primary"
               onClick={() => {
                 onAppend(extra);
-                setNote(`Appended ${extra.rows.length.toLocaleString()} rows.`);
+                setNote(`Appended ${count(extra.rows.length, "row")}.`);
                 setExtra(null);
               }}
             >
