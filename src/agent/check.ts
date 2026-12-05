@@ -164,6 +164,14 @@ export async function checkSource(req: CheckRequest, rules: Rules = {}): Promise
   if (req.history) {
     const path = resolve(req.history);
     if (req.file && resolve(req.file) === path) throw new Error("The history file cannot be the file being checked.");
+    if (req.history.split(/[\\/]/).includes("..")) throw new Error("The history path can't use .. to climb out of a folder. Give the file's full path. Nothing was written.");
+    // Append only to a file Sift wrote: every line must be one of its own.
+    if (existsSync(path)) {
+      const own = readFileSync(path, "utf8").split("\n").filter((l) => l.trim() !== "").every((l) => {
+        try { const h = JSON.parse(l); return typeof h?.at === "string" && typeof h?.counts === "object" && h.counts !== null; } catch { return false; }
+      });
+      if (!own) throw new Error(`${path} is not a Sift history file, so Sift won't add to it. Give a new path, or one an earlier check wrote. Nothing was written.`);
+    }
     const counts: Record<string, number> = { rows, ...Object.fromEntries(results.map((r) => [r.name, r.count])) };
     if (existsSync(path)) {
       const lines = readFileSync(path, "utf8").split("\n").filter((l) => l.trim() !== "");

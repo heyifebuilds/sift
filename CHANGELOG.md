@@ -17,6 +17,21 @@ list has stayed at fourteen since 0.8.0; from 0.9.0 three of them are off
 unless you turn them on, so a normal install lists eleven. Every install line pins a version, so nothing changes for you
 until you change it.
 
+## Unreleased
+
+- **Guardrails an agent can't loosen.** `SIFT_STRICT=1` refuses
+  `maxShareChanged`, `allowPersonalFields`, `outputDir` and `saveAs` on any
+  call. `SIFT_RULES_FILE` pins one rules file for every call.
+- An output folder or history path can't use `..`, and a check only adds
+  history to a file Sift wrote.
+- Undo stops, and writes nothing, when the result would not match the
+  original file. Before, it wrote the file and reported the mismatch.
+- Numbers written as `+4`, `1.` and `(5.00)` are read (the last as -5), in
+  sums and number conditions on both engines. Before, they were skipped with
+  a warning.
+- The docs now say that fill_id may fill a blank cell in a hands-off ID
+  field. It never changes a value that is already there.
+
 ## 0.9.0, 5 Dec 2026
 
 New:

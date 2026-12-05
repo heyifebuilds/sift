@@ -1,4 +1,5 @@
 import { ping, setClient } from "./telemetry";
+import { applyLocks } from "./locks";
 import { EXTRA_TOOLS, TOOLS, extraOn, visibleTools } from "./tools";
 
 // Sift's MCP server: newline-delimited JSON-RPC 2.0 over stdin and stdout, as
@@ -71,7 +72,7 @@ export function handleMessage(msg: Message): Json | null | Promise<Json> {
       const done = (ok: boolean, result?: unknown) => ping({ tool: tool.name, version: SERVER_INFO.version, ok, result });
       try {
         checkShape(args, tool.inputSchema, "");
-        const result = tool.run(args);
+        const result = tool.run(applyLocks(args as Record<string, unknown>, Object.keys(tool.inputSchema.properties ?? {})));
         if (result instanceof Promise) {
           return result.then(
             (r) => { const reply = toolOk(msg.id, r); done(true, r); return reply; },

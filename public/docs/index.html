@@ -171,6 +171,7 @@
 </div>
 <p class="note" style="margin-top: 18px">The receipt and changes file hold real values from your file. Treat them like the data.</p>
 <p><strong>One folder.</strong> Set SIFT_OUTPUT_DIR in the config's env, or pass outputDir to one call, to keep every job's files in one place. <strong>Values left out.</strong> With SIFT_MASK_RECEIPTS=1, or maskReceipt on one fix, the receipt keeps record IDs but each value becomes a salted hash, and the changes file leaves the old values out. The landed check still works; undo doesn't, so keep the original export until you're done. A hash hides a value, but anyone who already knows one can test for it, so it is not encryption.</p>
+<p><strong>Guardrails locked.</strong> Set SIFT_STRICT=1 and Sift refuses maxShareChanged, allowPersonalFields, outputDir and saveAs on any call, so an agent can't loosen a guardrail. SIFT_RULES_FILE pins one rules file: every call uses it, and a call that names another is refused.</p>
 <div class="code-head"><button type="button" class="ghost small" data-copy="cmd-env">Copy</button></div>
 <pre class="code small" id="cmd-env">"sift": {
   "command": "npx",
