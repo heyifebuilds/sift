@@ -6,7 +6,7 @@ what it did.
 
 Built and tested with Claude Code. Other MCP clients should work.
 
-Latest release: 0.8.2. MIT licence. What changed in each version:
+Latest release: 0.9.0. MIT licence. What changed in each version:
 [CHANGELOG.md](https://github.com/heyifebuilds/sift/blob/main/CHANGELOG.md).
 
 Sift is new. The first release was on 28 November 2026 and one person
@@ -24,7 +24,7 @@ Sift runs on your machine and makes no AI calls. It makes no network calls
 either, unless you turn on a live database connection (see What Sift reads)
 or the usage ping (see What leaves your machine).
 
-The config below pins a version (`@0.8.2`), so Sift only changes when you
+The config below pins a version (`@0.9.0`), so Sift only changes when you
 change that number. Read the [changelog](https://github.com/heyifebuilds/sift/blob/main/CHANGELOG.md) first, then edit it. Leave the
 version off and npx fetches the newest release on any start.
 
@@ -38,7 +38,7 @@ session and approve `sift`:
   "mcpServers": {
     "sift": {
       "command": "npx",
-      "args": ["-y", "@heyife/siftdata@0.8.2"]
+      "args": ["-y", "@heyife/siftdata@0.9.0"]
     }
   }
 }
@@ -171,7 +171,7 @@ and set `SIFT_ALLOW_DATABASES` in Sift's entry in your MCP config:
   "mcpServers": {
     "sift": {
       "command": "npx",
-      "args": ["-y", "@heyife/siftdata@0.8.2"],
+      "args": ["-y", "@heyife/siftdata@0.9.0"],
       "env": {
         "SIFT_ALLOW_DATABASES": "1",
         "CRM_DB": "postgres://readonly_user:password@host:5432/crm"
@@ -294,7 +294,7 @@ command line or a schedule.
 The same check runs without an agent, for n8n, cron or CI:
 
 ```bash
-npx @heyife/siftdata@0.8.2 check prospects.csv --rules rules.contacts.json --history runs.jsonl
+npx @heyife/siftdata@0.9.0 check prospects.csv --rules rules.contacts.json --history runs.jsonl
 ```
 
 Exit code 0 when every limit passes, 1 when one fails, 2 when Sift could not
@@ -303,7 +303,7 @@ with `--source` and run it on a schedule to watch the source, not just one
 export:
 
 ```bash
-npx @heyife/siftdata@0.8.2 check --source '{"type":"duckdb","path":"/abs/warehouse.duckdb","table":"contacts"}' --rules rules.contacts.json --history runs.jsonl
+npx @heyife/siftdata@0.9.0 check --source '{"type":"duckdb","path":"/abs/warehouse.duckdb","table":"contacts"}' --rules rules.contacts.json --history runs.jsonl
 ```
 
 ## Tracing a sample of customers
@@ -543,7 +543,7 @@ To keep every job's files in one folder, set `SIFT_OUTPUT_DIR` in the config's
 ```json
 "sift": {
   "command": "npx",
-  "args": ["-y", "@heyife/siftdata@0.8.2"],
+  "args": ["-y", "@heyife/siftdata@0.9.0"],
   "env": { "SIFT_OUTPUT_DIR": "/Users/you/sift-output", "SIFT_MASK_RECEIPTS": "1" }
 }
 ```
@@ -558,8 +558,8 @@ but anyone who already knows a value can test for it, so it is not encryption.
 When a job is finished, clear the folder:
 
 ```bash
-npx @heyife/siftdata@0.8.2 clean /Users/you/sift-output
-npx @heyife/siftdata@0.8.2 clean /Users/you/sift-output --yes
+npx @heyife/siftdata@0.9.0 clean /Users/you/sift-output
+npx @heyife/siftdata@0.9.0 clean /Users/you/sift-output --yes
 ```
 
 The first lists the files Sift wrote. `--yes` deletes them. Only Sift's own

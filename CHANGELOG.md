@@ -13,11 +13,11 @@ Sift for agents was written and first published in one week, starting
 28 Nov 2026, so the early versions sit close together: 0.1.0 to 0.7.2 are
 two days of work. 0.1.0, 0.7.2 and 0.8.0 were tagged here and never
 published to npm; what they changed shipped in the next version. The tool
-list has stayed at fourteen since 0.8.0, and the releases since are fixes
-and wording. Every install line pins a version, so nothing changes for you
+list has stayed at fourteen since 0.8.0; from 0.9.0 three of them are off
+unless you turn them on, so a normal install lists eleven. Every install line pins a version, so nothing changes for you
 until you change it.
 
-## Unreleased
+## 0.9.0, 5 Dec 2026
 
 New:
 
