@@ -8,7 +8,7 @@ Agent docs (page): https://siftdata.app/docs/
 Browser cleaner: https://siftdata.app/app/
 Proof (answer key, guardrails, receipts): https://siftdata.app/proof/
 Source code (MIT licence): https://github.com/heyifebuilds/sift
-Latest release: 0.9.0 on npm as @heyife/siftdata. Changelog: https://github.com/heyifebuilds/sift/blob/main/CHANGELOG.md
+Latest release: 0.10.0 on npm as @heyife/siftdata. Changelog: https://github.com/heyifebuilds/sift/blob/main/CHANGELOG.md
 
 Not to be confused with SwiftData, Apple's data framework. Sift (siftdata.app) is unrelated.
 
@@ -43,9 +43,9 @@ Most work uses profile, count, match, prepare, check and the fixes. sift_measure
 
 Formats and scale: profile, count and match read CSV, TSV, Excel, JSON, JSON Lines and Parquet, and can join two formats. Fixes are CSV only, so undo stays exact. A DuckDB engine runs the same checks as SQL for files bigger than memory, with the same numbers. Tools can also read a DuckDB file or, once the person sets SIFT_ALLOW_DATABASES=1, a Postgres or MySQL table, read-only, with the connection string held in an environment variable.
 
-Command line, no agent needed: npx @heyife/siftdata@0.9.0 check <file> --rules <rules.json> [--history runs.jsonl]; exit code 0 pass, 1 fail, 2 could not run. For n8n, cron or CI.
+Command line, no agent needed: npx @heyife/siftdata@0.10.0 check <file> --rules <rules.json> [--history runs.jsonl]; exit code 0 pass, 1 fail, 2 could not run. For n8n, cron or CI.
 
-Install: add {"command": "npx", "args": ["-y", "@heyife/siftdata@0.9.0"]} as an MCP server (npm package @heyife/siftdata, Node 18 or newer). Or from source: clone the repo, npm install, npm run agent:build, and run dist-agent/sift-mcp.mjs. Built and tested with Claude Code; other MCP clients should work. Full steps: https://siftdata.app/docs.md
+Install: add {"command": "npx", "args": ["-y", "@heyife/siftdata@0.10.0"]} as an MCP server (npm package @heyife/siftdata, Node 18 or newer). Or from source: clone the repo, npm install, npm run agent:build, and run dist-agent/sift-mcp.mjs. Built and tested with Claude Code; other MCP clients should work. Full steps: https://siftdata.app/docs.md
 The version in the install line is pinned, so Sift only changes when the person changes it. Releases are built from the GitHub repository by GitHub Actions with npm provenance, and go live only after the maintainer approves them with two-step sign-in.
 
 Files and privacy: fixes, imports and samples write new files next to the input, or in one folder set by SIFT_OUTPUT_DIR (or outputDir on a call). SIFT_MASK_RECEIPTS=1 (or maskReceipt on a fix) keeps values out of receipts: salted hashes instead; the landed check still works, undo then needs the original. SIFT_STRICT=1 refuses the options that loosen a guardrail (maxShareChanged, allowPersonalFields, outputDir, saveAs); SIFT_RULES_FILE pins one rules file for every call. A fix refuses CSVs over 250MB (it loads the whole file into memory); SIFT_MAX_FIX_MB raises that. `siftdata clean <folder>` lists Sift's files, and deletes them with --yes. The agent tool makes no network calls apart from an opted-in database and an opt-in usage ping (SIFT_TELEMETRY=1: tool name, version, worked or not, a row band and the agent's name, never anything from files). The agent's own file tools can still open an export; in Claude Code, deny Read on the exports folder.
