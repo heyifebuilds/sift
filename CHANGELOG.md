@@ -17,7 +17,7 @@ list stayed at fourteen from 0.8.0; from 0.9.0 three of them are off
 unless you turn them on, so a normal install lists eleven. Every install line pins a version, so nothing changes for you
 until you change it.
 
-## Unreleased
+## 0.11.0, 5 Dec 2026
 
 Sift as the layer an agent's data work passes through: the team's own
 definitions, rules a person approves, and a record every figure can be
