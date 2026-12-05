@@ -17,7 +17,7 @@ list has stayed at fourteen since 0.8.0; from 0.9.0 three of them are off
 unless you turn them on, so a normal install lists eleven. Every install line pins a version, so nothing changes for you
 until you change it.
 
-## Unreleased
+## 0.10.0, 5 Dec 2026
 
 - **A fix on a file too big for memory is refused, not crashed on.** A fix
   refuses a CSV over 250MB with a plain message; before, a 320MB file ran
