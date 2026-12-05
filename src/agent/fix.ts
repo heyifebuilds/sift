@@ -12,6 +12,7 @@ import { companyNameCase, email, ukPhone, ukPostcode, type FormatChecker } from 
 import { maskReceipts, maskValue, newSalt, outputDir } from "./output";
 import { columnIndex, tableKind } from "./read";
 import type { Rules } from "./types";
+import { looksPersonal, PERSONAL, showValue } from "./profile";
 
 // Slices 4 and 5: one fix, run as a dry run, then applied to a new file with a
 // receipt, and undone from that receipt. Fixes in this build: UK phone,
@@ -335,6 +336,13 @@ export type DryRunResult = {
   guardrail: { limit: number | null; wouldStop: boolean; message: string | null };
   /** What kinds of value would change, digits masked as 9. Never real values. */
   changePatterns: Array<{ from: string; to: string; rows: number }>;
+  /** The rows that would change, by row number and row ID, the first 50.
+   * With showValues, each also has the value before and after, unless the
+   * column is personal (phone, email, names, postcodes). */
+  changedRows: Array<{ row: number; recordId: string | null; from?: string; to?: string }>;
+  changedRowsTruncated: boolean;
+  /** Set when showValues was asked for but the column is personal. */
+  changedValuesWithheld?: string;
   /** How many rows each reason flagged. */
   flagReasons: Record<string, number>;
   /** Extra counts some fixes give, such as set_if's conditionMet. */
@@ -348,6 +356,8 @@ export type DryRunResult = {
 export const MAX_FLAGGED_ROWS = 50;
 
 export type DryRunOptions = FixSpec & {
+  /** Show the value before and after on each changed row. Never for a personal column. */
+  showValues?: boolean;
   /** Also write every flagged row (row, record_id, reason) to a CSV. */
   flaggedFile?: boolean;
   /** Folder for that file. Default: SIFT_OUTPUT_DIR, else next to the input. */
@@ -399,6 +409,14 @@ export function dryRunFix(path: string, fix: string, rules: Rules = {}, options:
   }
   const wouldStop = p.limit !== null && p.share > p.limit;
   const dryRunId = dryRunIdFor(file, p.key, p.changes, p.limit);
+  const first = p.changes.slice(0, MAX_FLAGGED_ROWS);
+  const personal = PERSONAL.test(p.def.column) || looksPersonal(first.flatMap((c) => [c.oldValue, c.newValue]));
+  const show = options.showValues === true && !personal;
+  const changedRows = first.map((c) => ({
+    row: c.row,
+    recordId: c.recordId,
+    ...(show ? { from: showValue(c.oldValue), to: showValue(c.newValue) } : {}),
+  }));
   return {
     status: "dry_run",
     dryRunId,
@@ -420,6 +438,9 @@ export function dryRunFix(path: string, fix: string, rules: Rules = {}, options:
       message: wouldStop ? guardrailMessage(p.share, p.limit!) : null,
     },
     changePatterns: [...patterns.values()].sort((a, b) => b.rows - a.rows || a.from.localeCompare(b.from)),
+    changedRows,
+    changedRowsTruncated: p.changes.length > first.length,
+    ...(options.showValues && personal ? { changedValuesWithheld: `${p.def.column} holds personal data, so its values are not shown. The rows and IDs are.` } : {}),
     flagReasons: flagReasons(p.flags),
     ...(p.def.checker.report ? { details: p.def.checker.report() } : {}),
     ...flaggedOut(file.path, fix, dryRunId, p.flags, options),

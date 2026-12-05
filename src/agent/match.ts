@@ -7,6 +7,8 @@ import {
 } from "./conditions";
 import { columnIndex, columnValues, readTable, readTableSync, requireColumn } from "./read";
 import type { Rules } from "./types";
+import { checkListKeys, keyList, type KeyList } from "./keys";
+import { byteOrder } from "./profile";
 
 // Slice 3: match. Join two files on one field each and report matched, left
 // only, right only and the match rate, counted on distinct key values. Then
@@ -68,6 +70,11 @@ export type MatchRequest = {
   /** "Today" for date conditions. Defaults to rules.as_of. Never the clock. */
   asOf?: string;
   checks?: MatchCheck[];
+  /** List up to this many IDs (1 to 100): the keys found on one side only,
+   * and the customers each check counted. Personal keys are withheld. */
+  listKeys?: number;
+  /** With listKeys: list keys that look personal (emails, phones) too. Only when the person agreed. */
+  allowPersonalFields?: boolean;
 };
 
 export type MatchCheckResult = {
@@ -87,6 +94,8 @@ export type MatchCheckResult = {
   /** Present only when the check asked for a sum. */
   sum?: SumResult;
   days?: DaysResult;
+  /** With listKeys: the distinct keys of the rows counted, as compared. */
+  keys?: KeyList;
   warnings: string[];
 };
 
@@ -109,7 +118,17 @@ export type MatchResult = {
   /** Plain-English notes on how to read the numbers. */
   notes: string[];
   checks: MatchCheckResult[];
+  /** With listKeys: the keys found only in the left file, as compared. */
+  leftOnlyKeys?: KeyList;
+  /** With listKeys: the keys found only in the right file, as compared. */
+  rightOnlyKeys?: KeyList;
 };
+
+/** The key lists every engine adds the same way. sorted holds the first n
+ * keys in byte order. */
+export function listedKeys(request: Record<Side, { key: string }> & { allowPersonalFields?: boolean }, side: Side, sorted: string[], total: number): KeyList {
+  return keyList(request[side].key, sorted, total, request.allowPersonalFields === true);
+}
 
 /** Which files a condition reads fields from (matched alone reads neither). */
 export function sidesRead(c: Condition): Set<Side> {
@@ -358,6 +377,7 @@ export async function matchTables(request: MatchRequest, rules: Rules = {}): Pro
 
 export function matchDatasets(leftDs: Dataset, rightDs: Dataset, request: MatchRequest, rules: Rules = {}): MatchResult {
   const steps = request.normaliseKeys ?? [];
+  const listN = checkListKeys(request.listKeys);
   const L = indexSide(leftDs, request.left.key, steps, "The left file");
   const R = indexSide(rightDs, request.right.key, steps, "The right file");
 
@@ -436,6 +456,7 @@ export function matchDatasets(leftDs: Dataset, rightDs: Dataset, request: MatchR
       name: check.name, rows: check.rows, count, of: self.ds.rows.length,
       customers: customers.size, customersOf: self.byKey.size, otherSideRepeats, warnings,
     };
+    if (listN) result.keys = listedKeys(request, check.rows, [...customers].sort(byteOrder).slice(0, listN), customers.size);
     warnings.push(...checkWarnings(result, request[otherSide].file));
     if (check.sum) {
       const { skipped } = acc;
@@ -491,5 +512,9 @@ export function matchDatasets(leftDs: Dataset, rightDs: Dataset, request: MatchR
     keysNormalised: steps,
     notes: matchNotes(steps),
     checks: results,
+    ...(listN ? {
+      leftOnlyKeys: listedKeys(request, "left", [...L.byKey.keys()].filter((k) => !R.byKey.has(k)).sort(byteOrder).slice(0, listN), leftOnly),
+      rightOnlyKeys: listedKeys(request, "right", [...R.byKey.keys()].filter((k) => !L.byKey.has(k)).sort(byteOrder).slice(0, listN), rightOnly),
+    } : {}),
   };
 }

@@ -63,9 +63,11 @@ function render(r: CheckResult): string {
     lines.push(`${l.pass ? "pass" : "FAIL"}  ${l.name.padEnd(width)}  ${String(l.count).padStart(6)}  ${l.sharePct.padStart(6)}  max ${l.maxPct}`);
   }
   for (const w of r.warnings) lines.push(`Note: ${w}`);
+  if (r.historyNote) lines.push(r.historyNote);
   if (r.sincePrevious) {
     const moved = r.sincePrevious.changes.map((c) => `${c.name} ${c.before} to ${c.after}`);
-    lines.push(`Since the last run (${r.sincePrevious.at}): ${moved.length ? moved.join(", ") : "no change"}`);
+    const of = r.sincePrevious.source !== r.source ? ` of ${r.sincePrevious.source}, the file this fixed copy came from` : "";
+    lines.push(`Since the last run${of} (${r.sincePrevious.at}): ${moved.length ? moved.join(", ") : "no change"}`);
   }
   lines.push(r.status === "pass" ? "Result: pass" : `Result: FAIL (${r.failed.length} limit${r.failed.length === 1 ? "" : "s"} broken)`);
   return lines.join("\n") + "\n";

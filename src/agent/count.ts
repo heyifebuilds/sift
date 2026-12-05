@@ -8,7 +8,8 @@ import { totalsNote, totalsRows } from "../lib/parse";
 import { ExactSum, mixedCurrencyWarning, pct, sumFigures, sumWarnings, type SumResult } from "./match";
 import { columnIndex, columnValues, readTable, readTableSync, requireColumn } from "./read";
 import type { Rules } from "./types";
-import { looksPersonal, PERSONAL, showValue, WITHHELD } from "./profile";
+import { byteOrder, looksPersonal, PERSONAL, showValue, WITHHELD } from "./profile";
+import { checkListKeys, keyList, type KeyList } from "./keys";
 
 // Slice 2: count. Duplicates on a chosen field (exactly, and after
 // normalising), missing key fields, and values not in an allowed list.
@@ -29,6 +30,12 @@ export type CountRequest = {
   sum?: string;
   /** "Today" for date conditions. Defaults to rules.as_of. Never the clock. */
   asOf?: string;
+  /** With where: list up to this many IDs (1 to 100) of the rows counted. */
+  listKeys?: number;
+  /** The column whose values listKeys lists. Defaults to rules.row_id_field. */
+  keyField?: string;
+  /** With listKeys: list IDs that look personal (emails, phones) too. Only when the person agreed. */
+  allowPersonalFields?: boolean;
 };
 
 export type WhereResult = {
@@ -45,6 +52,8 @@ export type WhereResult = {
   asOf: string | null;
   /** Present only when a sum was asked for. */
   sum?: SumResult;
+  /** With listKeys: the distinct IDs of the rows counted. */
+  keys?: KeyList;
   warnings: string[];
 };
 
@@ -226,6 +235,25 @@ export function validateWhere(
   return asOf;
 }
 
+/** The column listKeys lists, checked, or null when no list was asked for. */
+export function listKeyField(request: CountRequest, hasColumn: (column: string) => boolean, rules: Rules): { field: string; n: number } | null {
+  const n = checkListKeys(request.listKeys);
+  if (n === undefined) {
+    if (request.keyField !== undefined) throw new Error("keyField only goes with listKeys.");
+    return null;
+  }
+  const field = request.keyField ?? rules.row_id_field;
+  if (!field) throw new Error("listKeys needs keyField, the column whose IDs to list, or row_id_field in the rules file.");
+  if (!hasColumn(field)) throw new Error(`keyField: the file has no column called ${field}.`);
+  return { field, n };
+}
+
+/** The IDs a where result lists: shown holds the first n distinct non-blank
+ * values in byte order, total how many distinct there were. */
+export function whereKeys(request: CountRequest, field: string, shown: string[], total: number): KeyList {
+  return keyList(field, shown, total, request.allowPersonalFields === true);
+}
+
 /** The parts of a where result every engine builds the same way. */
 export function whereResult(
   request: CountRequest,
@@ -268,6 +296,9 @@ function countWhere(ds: Dataset, request: CountRequest, rules: Rules): WhereResu
   const cond = request.where ? prefixFields(request.where, "left") : null;
   const ctx = makeContext(asOf ?? undefined);
   const sumCol = request.sum !== undefined ? columnIndex(ds, request.sum) : -1;
+  const list = listKeyField(request, (c) => columnIndex(ds, c) !== -1, rules);
+  const keyCol = list ? columnIndex(ds, list.field) : -1;
+  const ids = new Set<string>();
   let count = 0;
   const acc = new ExactSum();
   for (let r = 0; r < ds.rows.length; r++) {
@@ -280,6 +311,7 @@ function countWhere(ds: Dataset, request: CountRequest, rules: Rules): WhereResu
     if (cond && !evaluate(cond, view, ctx)) continue;
     count++;
     if (sumCol !== -1) acc.add(row[sumCol] ?? "");
+    if (keyCol !== -1 && !isBlank(row[keyCol] ?? "")) ids.add(row[keyCol]);
   }
   // Unreadable dates are counted over the whole column, not only the rows the
   // condition reached, so the warning doesn't depend on how the condition is
@@ -296,5 +328,7 @@ function countWhere(ds: Dataset, request: CountRequest, rules: Rules): WhereResu
   const near = [...(request.where ? textTargets(request.where) : new Map<string, Set<string>>())].map(
     ([f, targets]): [string, number, Set<string>] => [f, nearMatches(columnValues(ds, columnIndex(ds, f)), targets), targets],
   );
-  return whereResult(request, asOf, count, ds.rows.length, sumCol === -1 ? null : acc, badDates, badNumbers, near);
+  const out = whereResult(request, asOf, count, ds.rows.length, sumCol === -1 ? null : acc, badDates, badNumbers, near);
+  if (list) out.keys = whereKeys(request, list.field, [...ids].sort(byteOrder).slice(0, list.n), ids.size);
+  return out;
 }
