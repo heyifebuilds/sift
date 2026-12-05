@@ -490,18 +490,6 @@ Join: `donor_id` to `donor_id`, exactly, the same file on both sides. "Today" is
 
 Boundaries: 2025-01-01 (D06) and 2025-12-31 (D03) count as last year; 2024-12-31 (D05) does not; D04's gift on 2026-01-01 counts as this year.
 
-### wholesale_accounts.csv matched to wholesale_orders.csv
-
-Join: `account_id` to `account_id`, exactly. "Today" is 2026-11-30, so 60 days back is 2026-10-01 (still recent).
-
-| Check | Answer |
-| --- | --- |
-| Accounts with orders / accounts only / orders only | 11 / 1 (W05) / 1 (W20) |
-| Trade, ordered before, no order in 60 days | 5 (W02, W03, W06, W09, W11), total_spent 11,815.75 (W09 blank, left out) |
-| Trade, never ordered | 1 (W05) |
-
-W04's last order is exactly 60 days back and is not counted; W03's is 61 days back and is. W07 is retail and left out.
-
 ### Layouts and lettings
 
 ### bank_statement_nov.csv reshaped into xero_statement_template.csv

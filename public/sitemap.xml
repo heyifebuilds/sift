@@ -477,11 +477,6 @@
     <priority>0.8</priority>
   </url>
   <url>
-    <loc>https://siftdata.app/find-wholesale-customers-who-stopped-ordering/</loc>
-    <changefreq>monthly</changefreq>
-    <priority>0.8</priority>
-  </url>
-  <url>
     <loc>https://siftdata.app/match-rent-payments-to-tenants/</loc>
     <changefreq>monthly</changefreq>
     <priority>0.8</priority>
