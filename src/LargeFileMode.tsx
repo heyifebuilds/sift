@@ -1,4 +1,4 @@
-import { useRef, useState } from "react";
+import { useEffect, useRef, useState } from "react";
 import { triggerDownload } from "./lib/export";
 import { track } from "./lib/analytics";
 import { revealWs } from "./lib/normalize";
@@ -7,7 +7,14 @@ import type { BigCleanOptions, BigPreview, BigProfile } from "./lib/bigfile";
 // Large-file mode runs on DuckDB-WASM (loaded on demand). It profiles, previews
 // and applies the SQL-expressible cleans to files too big for the in-memory
 // engine, all locally.
-export default function LargeFileMode({ onBack }: { onBack: () => void }) {
+export default function LargeFileMode({
+  onBack,
+  initialFile = null,
+}: {
+  onBack: () => void;
+  // A file the normal flow handed over (the big-file offer), loaded on open.
+  initialFile?: File | null;
+}) {
   const [file, setFile] = useState<File | null>(null);
   const [profile, setProfile] = useState<BigProfile | null>(null);
   const [loading, setLoading] = useState(false);
@@ -44,6 +51,12 @@ export default function LargeFileMode({ onBack }: { onBack: () => void }) {
       setLoading(false);
     }
   }
+
+  useEffect(() => {
+    if (initialFile) void load(initialFile);
+    // Run once, for the file this view was opened with.
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, []);
 
   async function clean() {
     if (!file) return;

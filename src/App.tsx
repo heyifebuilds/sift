@@ -75,7 +75,7 @@ import { generateSyntheticDataset } from "./lib/synthetic";
 import { initAnalytics, rowBucket, setAnalyticsEnabled, track } from "./lib/analytics";
 import { submitFeedback } from "./lib/feedback";
 import LargeFileMode from "./LargeFileMode";
-import type { ApplyResult, ColumnProfile, Dataset, FixSuggestion, InferredType } from "./lib/types";
+import type { ApplyResult, ColumnProfile, Dataset, FixOp, FixSuggestion, InferredType } from "./lib/types";
 
 type Loaded = {
   fileName: string;
@@ -125,9 +125,16 @@ function buildMergeDetail(s: FixSuggestion, res: ApplyResult): ChangeGroup["merg
       const k = (rr.values[col] ?? "").trim().toLowerCase();
       droppedByKey.set(k, (droppedByKey.get(k) ?? 0) + 1);
     }
+    // One pass for each key's surviving row (the first with that key). A find
+    // per key was keys x rows: seconds on a 100k-row file with many duplicates.
+    const survivors = new Map<string, string[]>();
+    for (const r of res.dataset.rows) {
+      const k = (r[col] ?? "").trim().toLowerCase();
+      if (droppedByKey.has(k) && !survivors.has(k)) survivors.set(k, r);
+    }
     const out: NonNullable<ChangeGroup["merges"]> = [];
     for (const [k, n] of droppedByKey) {
-      const survivor = res.dataset.rows.find((r) => (r[col] ?? "").trim().toLowerCase() === k);
+      const survivor = survivors.get(k);
       out.push({ key: survivor?.[col] ?? k, kept: survivor ? preview(survivor) : "", dropped: n });
     }
     return out;
@@ -284,6 +291,83 @@ function recomputeViaWorker(dataset: Dataset, fileName: string): Promise<Loaded>
   });
 }
 
+// Files above this size get offered Large file mode before the full audit.
+const BIG_OFFER_BYTES = 20 * 1024 * 1024;
+
+// Score the cleaned result ("after" score). Small files do it in place, which
+// is instant; above this many cells it runs in score.worker.ts, because
+// re-profiling and re-auditing a 100k-row file froze the tab for seconds on
+// every ticked fix.
+const SYNC_SCORE_CELLS = 200_000;
+
+function scoreAfterSync(ds: Dataset): Scorecard {
+  const profiles = profileDataset(ds);
+  return scoreDataset(ds, profiles, suggestFixesDeep(ds, profiles));
+}
+
+// One persistent score worker. It holds the working dataset (posted once per
+// Loaded), so a tick sends only the approved ops. Requests are coalesced: while
+// one score runs, only the newest waiting request is kept, so fast ticking on a
+// big file doesn't queue up minutes of stale work. A superseded request
+// resolves to undefined; a failure resolves to null (caller falls back).
+let scoreWorker: Worker | null = null;
+let scoreBase: Loaded | null = null;
+let scoreBaseId = 0;
+let scoreSeq = 0;
+let scoreBusy: { seq: number; resolve: (sc: Scorecard | null | undefined) => void } | null = null;
+let scoreQueued: { loaded: Loaded; ops: FixOp[]; resolve: (sc: Scorecard | null | undefined) => void } | null =
+  null;
+
+function resetScoreWorker() {
+  scoreWorker?.terminate();
+  scoreWorker = null;
+  scoreBase = null;
+  scoreBusy?.resolve(null);
+  scoreBusy = null;
+  scoreQueued?.resolve(null);
+  scoreQueued = null;
+}
+
+function sendScore(loaded: Loaded, ops: FixOp[], resolve: (sc: Scorecard | null | undefined) => void) {
+  if (!scoreWorker) {
+    scoreWorker = new Worker(new URL("./score.worker.ts", import.meta.url), { type: "module" });
+    scoreWorker.onmessage = (e: MessageEvent) => {
+      const d = e.data as { seq: number; ok: boolean; scorecard?: Scorecard };
+      if (!scoreBusy || scoreBusy.seq !== d.seq) return;
+      scoreBusy.resolve(d.ok ? (d.scorecard as Scorecard) : null);
+      scoreBusy = null;
+      const next = scoreQueued;
+      scoreQueued = null;
+      if (next) sendScore(next.loaded, next.ops, next.resolve);
+    };
+    scoreWorker.onerror = () => resetScoreWorker();
+  }
+  if (scoreBase !== loaded) {
+    scoreBase = loaded;
+    scoreBaseId++;
+    scoreWorker.postMessage({ kind: "base", baseId: scoreBaseId, dataset: loaded.dataset });
+  }
+  const seq = ++scoreSeq;
+  scoreBusy = { seq, resolve };
+  scoreWorker.postMessage({ kind: "score", baseId: scoreBaseId, seq, ops });
+}
+
+function scoreViaWorker(loaded: Loaded, ops: FixOp[]): Promise<Scorecard | null | undefined> {
+  return new Promise((resolve) => {
+    try {
+      if (scoreBusy) {
+        scoreQueued?.resolve(undefined);
+        scoreQueued = { loaded, ops, resolve };
+        return;
+      }
+      sendScore(loaded, ops, resolve);
+    } catch {
+      resetScoreWorker();
+      resolve(null);
+    }
+  });
+}
+
 export default function App() {
   const [loaded, setLoaded] = useState<Loaded | null>(null);
   const [approved, setApproved] = useState<Set<string>>(new Set());
@@ -316,6 +400,9 @@ export default function App() {
   // A reshape/filter/score recompute is running off the main thread.
   const [recomputing, setRecomputing] = useState(false);
   const [bigMode, setBigMode] = useState(false);
+  // A big CSV dropped on the normal flow: offer Large file mode first.
+  const [bigOffer, setBigOffer] = useState<File | null>(null);
+  const [bigFile, setBigFile] = useState<File | null>(null);
   const [dragging, setDragging] = useState(false);
   // PDF import is a two-step flow (parse, then a preview the user confirms
   // before it enters the pipeline), so it needs its own transient state.
@@ -397,8 +484,17 @@ export default function App() {
     setLastPassReview(null);
   }
 
-  async function handleFile(file: File) {
+  async function handleFile(file: File, opts: { skipBigOffer?: boolean } = {}) {
     setError(null);
+    setBigOffer(null);
+    // From about 20MB (roughly 125k rows) the full audit takes tens of seconds,
+    // while Large file mode profiles a million rows in a few. Ask first; the
+    // person may still want the full fix set.
+    if (!opts.skipBigOffer && file.size > BIG_OFFER_BYTES && /\.(csv|tsv|txt)$/i.test(file.name)) {
+      track("large_file_offered", { mb: Math.round(file.size / 1024 / 1024) });
+      setBigOffer(file);
+      return;
+    }
     // PDFs have no table structure, so they take a detour: parse, then let the
     // user sanity-check the inferred table before it enters the pipeline.
     if (file.name.toLowerCase().endsWith(".pdf")) {
@@ -464,14 +560,52 @@ export default function App() {
   }
 
   // Derived clean result + "after" score, recomputed from the approved set.
-  const result = useMemo(() => {
+  // Nothing approved: the result IS the loaded file and its score, so skip the
+  // copy and the re-audit entirely (that pass alone froze a big file on load).
+  const approvedOps = useMemo(
+    () => allSuggestions.filter((s) => approved.has(s.op.id)).map((s) => s.op),
+    [approved, allSuggestions],
+  );
+  const applied = useMemo<ApplyResult | null>(() => {
     if (!loaded) return null;
-    const ops = allSuggestions.filter((s) => approved.has(s.op.id)).map((s) => s.op);
-    const applied = applyOps(loaded.dataset, ops);
-    const afterProfiles = profileDataset(applied.dataset);
-    const afterScore = scoreDataset(applied.dataset, afterProfiles, suggestFixesDeep(applied.dataset, afterProfiles));
-    return { applied, afterScore };
-  }, [loaded, approved, allSuggestions]);
+    if (approvedOps.length === 0) return { dataset: loaded.dataset, cellChanges: [], removedRows: [] };
+    return applyOps(loaded.dataset, approvedOps);
+  }, [loaded, approvedOps]);
+  const scoreOffThread =
+    !!loaded &&
+    typeof Worker !== "undefined" &&
+    loaded.dataset.rows.length * loaded.dataset.columns.length > SYNC_SCORE_CELLS;
+  const syncAfter = useMemo<Scorecard | null>(() => {
+    if (!loaded || !applied) return null;
+    if (approvedOps.length === 0) return loaded.scorecard;
+    if (scoreOffThread) return null;
+    return scoreAfterSync(applied.dataset);
+  }, [loaded, applied, approvedOps, scoreOffThread]);
+  const [workerAfter, setWorkerAfter] = useState<{ loaded: Loaded; ops: FixOp[]; scorecard: Scorecard } | null>(
+    null,
+  );
+  useEffect(() => {
+    if (!loaded || !applied || !scoreOffThread || approvedOps.length === 0) return;
+    let live = true;
+    void scoreViaWorker(loaded, approvedOps).then((sc) => {
+      if (!live || sc === undefined) return;
+      // Worker failed: score here so the number is still right, if slower.
+      setWorkerAfter({ loaded, ops: approvedOps, scorecard: sc ?? scoreAfterSync(applied.dataset) });
+    });
+    return () => {
+      live = false;
+    };
+  }, [loaded, applied, approvedOps, scoreOffThread]);
+  const workerFresh = !!workerAfter && workerAfter.loaded === loaded && workerAfter.ops === approvedOps;
+  const scoring = !!loaded && syncAfter === null && !workerFresh;
+  // While a big file's score runs, show the last score for this file (or the
+  // before score) under a "Recomputing" pill rather than freezing the page.
+  const afterScore =
+    syncAfter ?? (workerAfter && workerAfter.loaded === loaded ? workerAfter.scorecard : loaded?.scorecard ?? null);
+  const result = useMemo(
+    () => (loaded && applied && afterScore ? { applied, afterScore } : null),
+    [loaded, applied, afterScore],
+  );
 
   function toggle(id: string) {
     // Count-only signal: WHICH KIND of fix gets approved or unticked (never
@@ -915,14 +1049,32 @@ export default function App() {
         </div>
       </header>
 
-      {recomputing && (
+      {(recomputing || scoring) && (
         <div className="recompute-pill" role="status" aria-live="polite">
           <span className="recompute-dot" aria-hidden="true" /> Recomputing…
         </div>
       )}
 
       {bigMode ? (
-        <LargeFileMode onBack={() => setBigMode(false)} />
+        <LargeFileMode
+          initialFile={bigFile}
+          onBack={() => {
+            setBigMode(false);
+            setBigFile(null);
+          }}
+        />
+      ) : bigOffer ? (
+        <BigFileOffer
+          file={bigOffer}
+          onLarge={() => {
+            track("large_file_mode_opened", { from: "offer" });
+            setBigFile(bigOffer);
+            setBigOffer(null);
+            setBigMode(true);
+          }}
+          onNormal={() => void handleFile(bigOffer, { skipBigOffer: true })}
+          onCancel={() => setBigOffer(null)}
+        />
       ) : pdfParsing ? (
         <PdfParsingState page={pdfParsing.page} total={pdfParsing.total} />
       ) : pdfPreview ? (
@@ -1419,6 +1571,45 @@ function PdfPreview({
         </button>
         <button className="btn" onClick={onDiscard}>
           Discard
+        </button>
+      </div>
+    </div>
+  );
+}
+
+function BigFileOffer({
+  file,
+  onLarge,
+  onNormal,
+  onCancel,
+}: {
+  file: File;
+  onLarge: () => void;
+  onNormal: () => void;
+  onCancel: () => void;
+}) {
+  const mb = (file.size / 1024 / 1024).toFixed(0);
+  return (
+    <div className="hero big-offer" role="dialog" aria-labelledby="big-offer-title">
+      <h2 id="big-offer-title">That's a big file<span className="dot">.</span></h2>
+      <p>
+        <b>{file.name}</b> is {mb}MB. The full audit reads every cell in your browser and can take a
+        minute or more at this size, with the page slow while it runs.
+      </p>
+      <p>
+        Large file mode profiles it in seconds and applies the common cleans (trim, blanks, phones,
+        empty rows, duplicates). The full audit has every fix, the CRM mapping and the readiness
+        check.
+      </p>
+      <div className="big-offer-actions">
+        <button className="btn primary" onClick={onLarge}>
+          Use Large file mode
+        </button>
+        <button className="btn" onClick={onNormal}>
+          Run the full audit anyway
+        </button>
+        <button className="link-btn" onClick={onCancel}>
+          Choose another file
         </button>
       </div>
     </div>

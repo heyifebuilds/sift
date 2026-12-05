@@ -8,7 +8,7 @@ import { totalsNote, totalsRows } from "../lib/parse";
 import { ExactSum, mixedCurrencyWarning, pct, sumFigures, sumWarnings, type SumResult } from "./match";
 import { columnIndex, columnValues, readTable, readTableSync, requireColumn } from "./read";
 import type { Rules } from "./types";
-import { looksPersonal, PERSONAL, WITHHELD } from "./profile";
+import { looksPersonal, PERSONAL, showValue, WITHHELD } from "./profile";
 
 // Slice 2: count. Duplicates on a chosen field (exactly, and after
 // normalising), missing key fields, and values not in an allowed list.
@@ -78,7 +78,9 @@ export function shownInvalid(field: string, sorted: Array<{ value: string; count
   if (PERSONAL.test(field) || looksPersonal(sorted.slice(0, 50).map((v) => v.value))) {
     return { values: [], truncated: false, withheld: WITHHELD };
   }
-  return { values: sorted.slice(0, MAX_INVALID_VALUES), truncated: sorted.length > MAX_INVALID_VALUES };
+  // Values are file text going to the model: cut long ones like profile does.
+  const values = sorted.slice(0, MAX_INVALID_VALUES).map((v) => ({ value: showValue(v.value), count: v.count }));
+  return { values, truncated: sorted.length > MAX_INVALID_VALUES };
 }
 
 export type CountResult = {

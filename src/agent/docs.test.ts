@@ -76,7 +76,7 @@ describe("every page agrees with the code", () => {
 });
 
 describe("settings in the code", () => {
-  it("are the six the docs explain", () => {
-    expect(SETTINGS).toEqual(["SIFT_ALLOW_DATABASES", "SIFT_EXTRA_TOOLS", "SIFT_MASK_RECEIPTS", "SIFT_OUTPUT_DIR", "SIFT_RULES_FILE", "SIFT_STRICT"]);
+  it("are the seven the docs explain", () => {
+    expect(SETTINGS).toEqual(["SIFT_ALLOW_DATABASES", "SIFT_EXTRA_TOOLS", "SIFT_MASK_RECEIPTS", "SIFT_MAX_FIX_MB", "SIFT_OUTPUT_DIR", "SIFT_RULES_FILE", "SIFT_STRICT"]);
   });
 });
