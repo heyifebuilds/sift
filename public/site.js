@@ -291,7 +291,9 @@
       var loc = window.location;
       var ref = document.referrer || "";
       var refHost = "$direct";
-      if (ref) { try { refHost = new URL(ref).host; } catch (e) { refHost = ""; } }
+      // The page someone came from, without its query string: a search or a
+      // private link's token stays where it was.
+      if (ref) { try { var ru = new URL(ref); refHost = ru.host; ref = ru.origin + ru.pathname; } catch (e) { refHost = ""; ref = ""; } }
       var ua = siftUa(navigator.userAgent || "");
       var tz = null;
       try { tz = Intl.DateTimeFormat().resolvedOptions().timeZone || null; } catch (e) { /* old browser */ }
@@ -301,7 +303,7 @@
         $os: ua.os,
         $device_type: ua.deviceType,
         $timezone: tz,
-        $current_url: loc.href,
+        $current_url: loc.origin + loc.pathname,
         $host: loc.host,
         $pathname: loc.pathname,
         $referrer: ref || "$direct",
