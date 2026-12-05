@@ -149,9 +149,9 @@ in the original text, which is what makes undo exact.
 **Big files.** Sift has two engines that give the same numbers. The memory
 engine reads the file into memory. The DuckDB engine runs the same checks as
 SQL, so a file can be far bigger than memory. Sift picks DuckDB for CSV and
-Parquet files over 100 MB, and an agent can ask for either with `engine`. On a
-1.2 million row test file, every count came out at exactly 1,000 times the
-answer key.
+Parquet files over 100 MB, and an agent can ask for either with `engine`. The
+tests run the DuckDB engine against the same answer key as the memory engine,
+from a CSV, a Parquet file and a DuckDB database.
 
 **Warehouse exports.** Export a table from Snowflake or BigQuery as Parquet
 and point Sift at the file.
