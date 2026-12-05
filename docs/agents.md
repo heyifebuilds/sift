@@ -570,6 +570,11 @@ To stop an agent loosening a guardrail, set `SIFT_STRICT=1` in the same
 and `saveAs` on any call. `SIFT_RULES_FILE` (an absolute path) pins one rules
 file: every call uses it, and a call that names another is refused.
 
+A fix loads the whole CSV into memory, so it refuses files over 250MB rather
+than run the machine out of memory. Profile and count still read them. If the
+machine has the memory, raise the limit with `SIFT_MAX_FIX_MB` (for example
+`"SIFT_MAX_FIX_MB": "600"`).
+
 When a job is finished, clear the folder:
 
 ```bash

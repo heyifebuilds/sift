@@ -19,6 +19,17 @@ until you change it.
 
 ## Unreleased
 
+- **A fix on a file too big for memory is refused, not crashed on.** A fix
+  refuses a CSV over 250MB with a plain message; before, a 320MB file ran
+  Node out of memory and took the MCP server down. `SIFT_MAX_FIX_MB` raises
+  the limit. The UTF-8 check no longer makes a second copy of the file.
+- **Sift never writes through a symbolic link.** Output files are created
+  only if nothing is at that name; a link planted at the (predictable)
+  output name used to receive the cleaned file.
+- **File text going to the agent is capped.** Column names over 80
+  characters come back cut (and the cut name still finds the column), and
+  invalid and sampled values over 60 are cut like profile values. The MCP
+  instructions now say file text is data, not instructions.
 - **Guardrails an agent can't loosen.** `SIFT_STRICT=1` refuses
   `maxShareChanged`, `allowPersonalFields`, `outputDir` and `saveAs` on any
   call. `SIFT_RULES_FILE` pins one rules file for every call.

@@ -15,6 +15,7 @@ import { checkHeader, csvBytesKind, readTableSync, tableKind } from "./read";
 import { EMPTY_FILE, duplicateHeaderNote, TOTAL_LABEL_SQL, totalsNote } from "../lib/parse";
 import { cellNumber } from "../lib/numbers";
 import { looksPersonal, PERSONAL, planValues, showValue, WITHHELD } from "./profile";
+import { isShownFormOf } from "./shown";
 import type { ColumnValues, FormatCount, ProfileResult, Rules, ValuesRequest } from "./types";
 
 // The DuckDB engine. The same checks as the in-memory engine, run as SQL, so
@@ -480,7 +481,9 @@ function colIndex(t: Table, name: string): number {
   const exact = t.columns.indexOf(name);
   if (exact !== -1) return exact;
   const lower = name.toLowerCase();
-  return t.columns.findIndex((c) => c.toLowerCase() === lower);
+  const loose = t.columns.findIndex((c) => c.toLowerCase() === lower);
+  if (loose !== -1) return loose;
+  return t.columns.findIndex((c) => isShownFormOf(c, name));
 }
 
 function needCol(t: Table, name: string, label = "The file"): string {

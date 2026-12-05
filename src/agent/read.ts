@@ -1,5 +1,6 @@
 import { readFileSync, openSync, readSync, closeSync } from "node:fs";
 import { extname } from "node:path";
+import { isShownFormOf } from "./shown";
 import * as XLSX from "xlsx";
 import { EMPTY_FILE, decodeBytes, excelTotalFormulaNote, excelTotalFormulaRows, oneLineEnding, pickSheet, sheetNote, NOT_XLSX, excelCellsAsStored, isZip, normalizeMatrix, parseCsvText } from "../lib/parse";
 import type { Dataset } from "../lib/types";
@@ -49,7 +50,10 @@ export function columnIndex(ds: Dataset, name: string): number {
   const exact = ds.columns.indexOf(name);
   if (exact !== -1) return exact;
   const lower = name.toLowerCase();
-  return ds.columns.findIndex((c) => c.toLowerCase() === lower);
+  const loose = ds.columns.findIndex((c) => c.toLowerCase() === lower);
+  if (loose !== -1) return loose;
+  // The cut form Sift showed for a very long name (see shown.ts).
+  return ds.columns.findIndex((c) => isShownFormOf(c, name));
 }
 
 export function columnValues(ds: Dataset, index: number): string[] {

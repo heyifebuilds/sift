@@ -7,7 +7,7 @@ import { evaluate, makeContext, usesDates, validateCondition, type Condition, ty
 import type { Source } from "./duck";
 import { writeNew } from "./fix";
 import { normaliseKey } from "./match";
-import { looksPersonal, PERSONAL } from "./profile";
+import { looksPersonal, PERSONAL, showValue } from "./profile";
 import { outputDir } from "./output";
 import { loadAny } from "./prepare";
 import { columnIndex, requireColumn } from "./read";
@@ -210,7 +210,8 @@ export async function sampleAndTrace(request: SampleRequest, rules: Rules = {}):
           const seen: string[] = [];
           for (const n of rows) {
             const v = t.ds.rows[n][c] ?? "";
-            if (!isBlank(v) && !seen.includes(v)) seen.push(v);
+            const shown = showValue(v);
+            if (!isBlank(v) && !seen.includes(shown)) seen.push(shown);
             if (seen.length === MAX_VALUES) break;
           }
           values[f] = seen;

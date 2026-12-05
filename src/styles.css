@@ -2024,3 +2024,15 @@ td.peek-hit {
 @media (prefers-reduced-motion: reduce) {
   .hero:not(.pdf-preview) h2, .hero:not(.pdf-preview) > p, .pp-dot { animation: none; }
 }
+
+/* Large file mode offer, shown when a big CSV is dropped on the normal flow. */
+.big-offer p {
+  max-width: 560px;
+}
+.big-offer-actions {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 12px;
+  margin-top: 24px;
+}
