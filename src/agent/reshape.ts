@@ -293,7 +293,12 @@ function saveMapping(rulesPath: string, name: string, saved: SavedMapping): void
   }
   // Keep a copy of the rules file as it was, so the change can be undone.
   const backup = `${rulesPath}.before-${name}.json`;
-  if (!existsSync(backup)) writeFileSync(backup, text);
+  // "wx": write the backup only if nothing (no file, no link) is at that name.
+  try {
+    writeFileSync(backup, text, { flag: "wx" });
+  } catch (e) {
+    if ((e as NodeJS.ErrnoException).code !== "EEXIST") throw e;
+  }
   rules.mappings = { ...mappings, [name]: saved };
   writeFileSync(rulesPath, JSON.stringify(rules, null, 2) + "\n");
 }

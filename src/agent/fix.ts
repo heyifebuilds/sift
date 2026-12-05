@@ -1,5 +1,5 @@
 import { createHash } from "node:crypto";
-import { existsSync, readFileSync, writeFileSync } from "node:fs";
+import { existsSync, lstatSync, readFileSync, statSync, writeFileSync } from "node:fs";
 import { basename, dirname, extname, join, resolve } from "node:path";
 import Papa from "papaparse";
 import { isBlank } from "../lib/normalize";
@@ -80,6 +80,20 @@ export type Loaded = {
   spans: CellSpan[][]; // header first, offsets into body
 };
 
+/**
+ * Biggest CSV a fix will load. A fix holds the file several times over (the
+ * bytes, the text, the parsed rows and every cell's position), about 20 times
+ * its size in memory: a 160MB file peaked near 3.4GB, and a 320MB one ran Node
+ * out of memory and took the whole MCP server down with it. Refusing with a
+ * plain message is better than a crash. The person can raise it with
+ * SIFT_MAX_FIX_MB in their MCP config if the machine has the memory.
+ */
+export const DEFAULT_MAX_FIX_MB = 250;
+export function maxFixBytes(): number {
+  const raw = Number((process.env.SIFT_MAX_FIX_MB ?? "").trim());
+  return (Number.isFinite(raw) && raw > 0 ? raw : DEFAULT_MAX_FIX_MB) * 1024 * 1024;
+}
+
 /** Read a CSV for writing: its exact bytes, parsed rows and cell positions. */
 export function loadCsvExact(path: string): Loaded {
   const abs = resolve(path);
@@ -88,14 +102,32 @@ export function loadCsvExact(path: string): Loaded {
       "Fixes work on CSV files. Sift writes a fix by swapping only the changed cells in the original text, which is what makes undo exact. Save the sheet or export as CSV, then run the fix on that. Profile, count and match read every format.",
     );
   }
+  let size = -1;
+  try {
+    size = statSync(abs).size;
+  } catch {
+    throw new Error(`Could not read the file at ${abs}.`);
+  }
+  const limit = maxFixBytes();
+  if (size > limit) {
+    const mb = (n: number) => `${Math.round(n / 1024 / 1024)}MB`;
+    throw new Error(
+      `This file is ${mb(size)}, over the ${mb(limit)} a fix will load. A fix holds the whole file in memory several times over, so a file this size could run the machine out of memory. Nothing was read or changed. Profile and count still read it (they switch to DuckDB on big files). To fix it, split it into smaller files, or, if this machine has the memory, the person can raise the limit with SIFT_MAX_FIX_MB in the MCP config.`,
+    );
+  }
   let bytes: Buffer;
   try {
     bytes = readFileSync(abs);
   } catch {
     throw new Error(`Could not read the file at ${abs}.`);
   }
-  const text = bytes.toString("utf8");
-  if (!Buffer.from(text, "utf8").equals(bytes)) {
+  // A fatal decoder rejects invalid UTF-8 without the full second copy a
+  // re-encode-and-compare would make. ignoreBOM keeps a BOM in the text so it
+  // is written back exactly.
+  let text: string;
+  try {
+    text = new TextDecoder("utf-8", { fatal: true, ignoreBOM: true }).decode(bytes);
+  } catch {
     throw new Error("The file is not valid UTF-8, so Sift cannot promise a byte-for-byte undo. Nothing was changed.");
   }
   const bom = text.charCodeAt(0) === 0xfeff ? "﻿" : "";
@@ -515,13 +547,37 @@ export function outputPaths(inputPath: string, fix: string, receiptId: string, d
 /** Write a new file, never over the input, and never over a different file. */
 export function writeNew(path: string, data: Buffer | string, forbidden: string[]): void {
   if (forbidden.includes(resolve(path))) throw new Error("Internal error: refused to overwrite the input file.");
-  if (existsSync(path)) {
+  // lstat, not exists: existsSync follows a symlink, so a link planted at the
+  // (predictable) output name, even a dangling one, looked absent and the write
+  // went wherever it pointed. Sift writes only new regular files.
+  const entry = lstatOrNull(path);
+  if (entry?.isSymbolicLink()) {
+    throw new Error(`${path} is a symbolic link. Sift writes only new files, never through a link, so nothing was written. Remove the link and run again.`);
+  }
+  if (entry) {
     const current = readFileSync(path);
     const next = typeof data === "string" ? Buffer.from(data, "utf8") : data;
     if (current.equals(next)) return; // same bytes already there: nothing to do
     throw new Error(`${path} already exists with different contents. Sift will not overwrite it. Move it and run again.`);
   }
-  writeFileSync(path, data);
+  // "wx" creates the file only if nothing is there (O_CREAT|O_EXCL), so a file
+  // or link that appears between the check above and this write is refused too.
+  try {
+    writeFileSync(path, data, { flag: "wx" });
+  } catch (e) {
+    if ((e as NodeJS.ErrnoException).code === "EEXIST") {
+      throw new Error(`${path} appeared while Sift was writing it. Nothing was overwritten. Check what created it and run again.`);
+    }
+    throw e;
+  }
+}
+
+export function lstatOrNull(path: string): ReturnType<typeof lstatSync> | null {
+  try {
+    return lstatSync(path);
+  } catch {
+    return null;
+  }
 }
 
 export function applyFix(path: string, fix: string, rules: Rules = {}, options: ApplyOptions = {}): ApplyResult {

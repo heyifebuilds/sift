@@ -13,7 +13,9 @@ import { fileURLToPath } from "node:url";
 // only for React's inline style attributes; no inline scripts are allowed.
 const CSP = [
   "default-src 'self'",
-  "script-src 'self'",
+  // 'wasm-unsafe-eval' lets Large File Mode compile DuckDB's WebAssembly. It
+  // allows wasm only, not JS eval.
+  "script-src 'self' 'wasm-unsafe-eval'",
   "style-src 'self' 'unsafe-inline'",
   "img-src 'self' data: blob:",
   "font-src 'self'",

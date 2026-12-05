@@ -28,7 +28,13 @@ Please give a reasonable time to fix it before you make it public.
   fields such as email, phone and names unless they are allowed.
 - **Fixes never overwrite.** Every fix writes a new file, a receipt and a
   changes file next to the input (or in `SIFT_OUTPUT_DIR`), never over it,
-  and undo is checked byte for byte.
+  and undo is checked byte for byte. Sift writes only new regular files: it
+  refuses to write through a symbolic link.
+- **Big files are refused, not crashed on.** A fix loads the whole CSV into
+  memory, so it refuses files over 250MB (`SIFT_MAX_FIX_MB` raises it).
+- **File text is capped.** Column names over 80 characters and values over
+  60 come back cut, so a file can't hand your agent a paragraph of
+  instructions in a header or a cell.
 - **Telemetry is opt-in.** The agent tool makes no network calls apart from
   the opt-in database above and a usage ping that is off unless
   `SIFT_TELEMETRY=1` is set. The ping sends the tool's name, Sift's version,

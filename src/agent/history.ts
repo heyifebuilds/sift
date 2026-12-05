@@ -1,6 +1,7 @@
 import { createHash } from "node:crypto";
 import { appendFileSync, existsSync, readFileSync } from "node:fs";
 import { basename, resolve } from "node:path";
+import { lstatOrNull } from "./fix";
 import type { Definitions, MeasuresResult, MonthMeasures, Skipped } from "./measures";
 
 // The health measures history: one line per run, only ever added to. A run is
@@ -156,6 +157,10 @@ export function recordHistory(
     skipped: result.skipped,
     warnings: result.warnings,
   };
+  // Never append through a symbolic link: it could point anywhere.
+  if (lstatOrNull(path)?.isSymbolicLink()) {
+    throw new Error(`The history file at ${path} is a symbolic link. Sift writes only to a real file, so nothing was written.`);
+  }
   const existing = existsSync(path) ? readFileSync(path, "utf8") : "";
   const lead = existing === "" || existing.endsWith("\n") ? "" : "\n";
   appendFileSync(path, lead + JSON.stringify(run) + "\n");
