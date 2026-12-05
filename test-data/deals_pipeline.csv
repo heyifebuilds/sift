@@ -1,0 +1,501 @@
+deal_id,company,stage,value,start_date,close_date,renewal_date,owner
+D0001,Ashford Florist,Qualified,1300,2026-05-31,,,Ada
+D0002,Ashford Florist,New,700,2025-05-31,,,Dev
+D0003,Ashford Florist,New,1400,2025-04-16,,,Ben
+D0004,Ashford Bookshop,Won,1300,2026-08-30,2026-11-16,2028-01-11,Ada
+D0005,Bexley Cafe,New,500,tbc,,,Ben
+D0006,Bexley Bakery,Won,1800,2026-04-23,2026-06-14,2026-12-28,Ben
+D0007,Hollins Deli,Qualified,1500,2025-12-15,,,Cleo
+D0008,Eastleigh Tea Room,New,300,2026-02-25,,,Cleo
+D0009,Garston Pottery,Qualified,400,2026-08-19,,,Cleo
+D0010,Bexley Deli,Qualified,2150,2026-09-22,,,Cleo
+D0011,Bexley Cafe,Won,250,2025-03-18,2025-07-03,2026-05-25,Dev
+D0012,Hollins Cafe,New,2100,2025-12-19,,,Dev
+D0013,Carlow Florist,Qualified,-50,2025-07-17,,,Dev
+D0014,Garston Tea Room,New,1300,2026-02-21,,,Ada
+D0015,Carlow Yarn Shop,Qualified,2850,2026-01-21,,,Cleo
+D0016,Dunmore Pottery,Lost,1250,2024-12-02,2025-03-30,,Ada
+D0017,Hollins Pottery,New,50,2026-03-08,,,Cleo
+D0018,Fenwick Pottery,New,1200,2025-05-03,,,Ada
+D0019,Garston Yarn Shop,Lost,1800,2024-12-05,2025-03-22,,Dev
+D0020,Dunmore Florist,Qualified,200,2025-09-17,,,Ben
+D0021,Bexley Bakery,New,200,2025-02-24,,,Ben
+D0022,Dunmore Yarn Shop,Lost,250,2025-02-11,2025-02-19,,Ben
+D0023,Bexley Florist,Lost,1550,2025-02-23,2025-04-15,,Dev
+D0024,Bexley Pottery,Qualified,1000,2025-06-24,,,Ada
+D0025,Ashford Bookshop,Won,1700,2025-06-29,2025-10-18,2026-04-07,Cleo
+D0026,Eastleigh Florist,Qualified,2450,2026-10-05,,,Cleo
+D0027,Fenwick Bookshop,Lost,750,2025-11-02,2026-02-13,,Ben
+D0028,Hollins Deli,Lost,1700,2026-03-14,2026-04-13,,Ada
+D0029,Fenwick Tea Room,Won,2250,2025-07-06,2025-08-13,2026-05-01,Cleo
+D0030,Dunmore Tea Room,Qualified,350,2026-03-21,,,Ben
+D0031,Ashford Tea Room,Qualified,2700,2025-02-15,,,Cleo
+D0032,Garston Bookshop,New,400,2024-12-25,,,Dev
+D0033,Bexley Yarn Shop,Qualified,1100,2025-01-19,,,Dev
+D0034,Ashford Pottery,Lost,450,2026-05-23,2026-06-18,,Dev
+D0035,Fenwick Pottery,New,,2025-03-01,,,Ben
+D0036,Dunmore Bookshop,Qualified,1400,2026-06-12,,,Ada
+D0037,Fenwick Cafe,Qualified,2450,2026-02-28,,,Dev
+D0038,Hollins Yarn Shop,New,2900,2025-11-04,,,Ben
+D0039,Hollins Pottery,Qualified,2800,2026-10-13,,,Ada
+D0040,Bexley Bakery,New,1550,2026-06-10,,,Cleo
+D0041,Bexley Bakery,Qualified,2550,2025-06-25,,,Ben
+D0042,Hollins Bakery,New,1650,2026-07-24,,,Ada
+D0043,Eastleigh Tea Room,Won,650,2025-06-02,2025-08-23,2026-09-07,Dev
+D0044,Eastleigh Bookshop,won,2850,2025-05-15,,,Dev
+D0045,Garston Florist,Qualified,800,2024-12-14,,,Ben
+D0046,Eastleigh Pottery,Won,500,2026-05-27,2026-08-31,2027-06-18,Dev
+D0047,Carlow Bookshop,Lost,1600,2025-09-20,2026-01-16,,Ben
+D0048,Dunmore Deli,Lost,1350,tbc,2025-11-01,,Cleo
+D0049,Hollins Tea Room,Qualified,1800,2025-11-20,,,Ada
+D0050,Bexley Florist,Qualified,1650,2026-01-03,,,Ben
+D0051,Ashford Pottery,New,900,2026-02-03,,,Cleo
+D0052,Garston Pottery,Lost,850,2024-12-09,2025-03-28,,Dev
+D0053,Carlow Yarn Shop,New,2600,2026-09-04,,,Ada
+D0054,Eastleigh Florist,New,,2026-08-03,,,Ben
+D0055,Garston Cafe,Qualified,0,2025-11-19,,,Ben
+D0056,Carlow Bookshop,Lost,200,2026-05-20,2026-06-27,,Cleo
+D0057,Hollins Pottery,Qualified,950,2026-04-05,,,Cleo
+D0058,Ashford Bakery,New,150,2026-02-18,,,Ben
+D0059,Garston Tea Room,New,350,2025-08-01,,,Dev
+D0060,Fenwick Bookshop,Qualified,750,2026-03-26,,,Ben
+D0061,Carlow Bakery,Qualified,2700,2026-09-07,,,Ada
+D0062,Bexley Yarn Shop,Lost,200,2025-08-17,2025-09-11,,Cleo
+D0063,Eastleigh Tea Room,Won,550,2026-09-16,2026-11-18,2027-07-07,Ada
+D0064,Ashford Cafe,Lost,800,2025-04-20,2025-06-05,,Ben
+D0065,Hollins Cafe,New,300,2025-10-07,,,Ben
+D0066,Garston Bakery,Won,500,2026-07-31,,2027-04-02,Dev
+D0067,Carlow Yarn Shop,Qualified,300,2026-03-08,,,Cleo
+D0068,Carlow Bakery,Qualified,2350,2026-01-15,,,Dev
+D0069,Ashford Bookshop,Won,1850,2026-06-12,,2027-09-13,Ada
+D0070,Garston Tea Room,New,350,2025-10-28,,,Ada
+D0071,Ashford Tea Room,Won,850,2024-12-04,2025-01-09,2026-02-27,Ada
+D0072,Bexley Tea Room,Qualified,300,2025-05-02,,,Cleo
+D0073,Dunmore Bookshop,Lost,2450,2026-03-06,2026-06-12,,Dev
+D0074,Eastleigh Bakery,Qualified,2950,tbc,,,Ben
+D0075,Eastleigh Pottery,New,2100,2026-02-14,,,Ada
+D0076,Dunmore Tea Room,Qualified,350,2024-12-13,,,Cleo
+D0077,Bexley Bookshop,Qualified,1500,2025-07-12,,,Cleo
+D0078,Bexley Tea Room,Lost,1500,2026-10-15,2026-11-26,,Cleo
+D0079,Bexley Pottery,Lost,1900,2026-03-31,2026-04-14,,Cleo
+D0080,Eastleigh Florist,New,1650,2025-01-24,,,Cleo
+D0081,Carlow Bakery,Lost,100,2025-06-22,2025-08-16,,Dev
+D0082,Fenwick Yarn Shop,Won ,1350,2026-06-10,,,Cleo
+D0083,Ashford Cafe,Won,2300,2025-09-20,2025-10-10,2026-07-17,Cleo
+D0084,Fenwick Yarn Shop,Qualified,250,2025-03-08,,,Cleo
+D0085,Eastleigh Pottery,Qualified,2700,2026-09-10,,,Ben
+D0086,Fenwick Yarn Shop,Qualified,650,2025-12-13,,,Ada
+D0087,Bexley Bakery,Won,2350,2025-04-13,2025-06-27,2026-02-11,Dev
+D0088,Ashford Pottery,Won,1600,2025-01-11,2025-05-07,2025-12-23,Ben
+D0089,Eastleigh Yarn Shop,Qualified,850,2026-01-01,,,Ben
+D0090,Carlow Florist,Won,2100,2025-09-24,2025-10-14,2026-07-06,Ben
+D0091,Fenwick Tea Room,won,2950,2025-04-17,,2026-06-22,Dev
+D0092,Fenwick Bookshop,New,300,2025-04-11,,,Cleo
+D0093,Garston Bookshop,Won,1250,2026-10-12,2027-01-20,2027-11-27,Dev
+D0094,Carlow Bookshop,Won,1200,2025-06-09,2025-07-19,2026-10-16,Ada
+D0095,Hollins Yarn Shop,New,2100,2025-09-18,,,Cleo
+D0096,Garston Tea Room,Lost,n/a,2026-10-10,2026-10-31,,Dev
+D0097,Hollins Bookshop,Lost,1500,2025-05-10,2025-09-01,,Ada
+D0098,Hollins Florist,New,0,2024-12-03,,,Ada
+D0099,Eastleigh Pottery,New,2100,2026-09-24,,,Cleo
+D0100,Bexley Cafe,Qualified,350,2026-07-10,,,Ben
+D0101,Ashford Cafe,New,50,2025-02-24,,,Dev
+D0102,Dunmore Bookshop,Qualified,1550,2026-02-26,,,Ada
+D0103,Hollins Yarn Shop,Won,650,2025-12-22,2026-01-03,2026-07-21,Ada
+D0104,Fenwick Yarn Shop,Won,150,2025-10-18,2025-11-21,2027-01-13,Cleo
+D0105,Bexley Bookshop,New,2400,2026-01-06,,,Dev
+D0106,Hollins Bookshop,Qualified,750,2026-04-17,,,Cleo
+D0107,Carlow Bookshop,Qualified,1600,2025-02-01,,,Dev
+D0108,Dunmore Bakery,Won,200,2025-03-02,2025-03-25,2026-04-07,Ben
+D0109,Fenwick Florist,Won,2900,2026-04-27,2026-06-21,2027-07-01,Ada
+D0110,Hollins Bakery,Qualified,2100,2026-04-26,,,Cleo
+D0111,Hollins Pottery,Qualified,-50,2025-10-15,,,Ada
+D0112,Bexley Bookshop,New,2850,2025-08-28,,,Dev
+D0113,Hollins Bookshop,Lost,200,2025-08-16,2025-09-01,,Cleo
+D0114,Hollins Bakery,Qualified,1200,2025-12-05,,,Dev
+D0115,Hollins Florist,Won,150,2025-09-13,2025-09-23,2026-10-10,Ada
+D0116,Fenwick Bakery,Won,900,2025-02-19,2025-04-08,2026-03-11,Cleo
+D0117,Bexley Bakery,Won,2350,tbc,2026-03-07,2026-08-12,Ben
+D0118,Eastleigh Yarn Shop,Won ,2550,2025-07-13,,2026-08-14,Dev
+D0119,Dunmore Deli,Won,1950,2025-12-26,2026-04-15,2026-09-29,Cleo
+D0120,Garston Pottery,Won,650,2025-03-01,2025-03-16,2026-06-06,Ben
+D0121,Carlow Yarn Shop,Won,1050,2025-06-26,2025-09-09,2026-10-17,Ada
+D0122,Bexley Yarn Shop,New,700,2026-08-07,,,Dev
+D0123,Garston Tea Room,Lost,450,2026-05-08,2026-06-11,,Ben
+D0124,Eastleigh Cafe,Lost,400,2024-12-21,2025-04-02,,Cleo
+D0125,Hollins Bookshop,Qualified,650,2026-02-08,,,Ben
+D0126,Fenwick Florist,New,650,2025-03-19,,,Dev
+D0127,Bexley Tea Room,New,750,tbc,,,Ada
+D0128,Hollins Deli,Qualified,2700,2026-03-10,,,Ada
+D0129,Dunmore Florist,New,650,2026-09-11,,,Cleo
+D0130,Ashford Florist,New,850,2025-02-22,,,Cleo
+D0131,Dunmore Cafe,Qualified,150,2026-06-10,,,Ada
+D0132,Fenwick Yarn Shop,Won,2650,2026-04-07,2026-07-25,2026-10-29,Cleo
+D0133,Hollins Tea Room,Qualified,150,2026-04-07,,,Ada
+D0134,Bexley Pottery,Won,2050,2024-12-22,2025-03-07,2025-09-27,Dev
+D0135,Eastleigh Yarn Shop,Qualified,2150,2026-01-15,,,Ada
+D0136,Fenwick Bookshop,Won,100,2025-11-01,2025-12-29,2026-12-19,Dev
+D0137,Carlow Yarn Shop,New,1400,2026-10-26,,,Ada
+D0138,Carlow Pottery,Qualified,0,2025-10-24,,,Ada
+D0139,Fenwick Pottery,Won,2000,2025-09-21,2025-10-07,2027-01-27,Ben
+D0140,Bexley Florist,New,3000,2026-05-10,,,Dev
+D0141,Ashford Tea Room,Won,n/a,2026-04-13,2026-05-26,2027-01-02,Cleo
+D0142,Carlow Bookshop,New,2250,2025-02-04,,,Dev
+D0143,Dunmore Bakery,New,600,2025-07-05,,,Dev
+D0144,Carlow Bookshop,New,,2025-10-30,,,Ben
+D0145,Hollins Cafe,Won,1950,2025-12-05,2025-12-25,2027-01-08,Dev
+D0146,Fenwick Tea Room,New,2150,2025-09-29,,,Dev
+D0147,Dunmore Tea Room,New,1500,2025-06-18,,,Dev
+D0148,Fenwick Yarn Shop,Won,450,2025-09-18,2025-10-06,2025-09-18,Cleo
+D0149,Ashford Bakery,Qualified,2150,tbc,,,Ben
+D0150,Garston Pottery,Won,2450,2025-05-27,2025-06-11,2026-01-09,Ada
+D0151,Hollins Cafe,Lost,450,2026-07-12,2026-08-10,,Ben
+D0152,Eastleigh Pottery,Won,2000,2026-03-20,2026-04-02,2027-04-03,Cleo
+D0153,Eastleigh Tea Room,Qualified,500,2025-07-22,,,Ben
+D0154,Dunmore Pottery,Won,150,2026-03-03,2026-04-17,2027-03-28,Dev
+D0155,Garston Pottery,Lost,2900,tbc,2025-01-21,,Cleo
+D0156,Fenwick Tea Room,Qualified,2750,2025-01-19,,,Ada
+D0157,Fenwick Cafe,Qualified,2400,2025-09-24,,,Dev
+D0158,Dunmore Pottery,Won,1450,2025-10-29,2025-12-15,2026-06-27,Ada
+D0159,Fenwick Bakery,Qualified,2050,2025-12-19,,,Ada
+D0160,Garston Deli,won,1400,2025-01-30,,,Ada
+D0161,Fenwick Cafe,New,50,2026-09-07,,,Ada
+D0162,Eastleigh Pottery,Qualified,1900,2025-09-04,,,Ben
+D0163,Dunmore Pottery,Lost,50,tbc,2026-06-14,,Dev
+D0164,Eastleigh Bakery,Won,1300,2024-12-20,2025-04-04,2025-11-23,Ada
+D0165,Hollins Bookshop,Won,1450,2025-11-08,2026-01-28,2027-03-19,Ben
+D0166,Garston Pottery,New,100,2025-05-06,,,Ben
+D0167,Dunmore Pottery,Lost,2000,2026-07-17,2026-07-23,,Dev
+D0168,Carlow Cafe,Won,2650,2025-05-31,2025-08-26,2026-07-17,Ada
+D0169,Ashford Yarn Shop,New,2300,2025-06-30,,,Dev
+D0170,Carlow Bookshop,Qualified,1450,2024-12-30,,,Ada
+D0171,Ashford Cafe,Won,2300,2026-06-28,2026-08-14,2027-05-28,Dev
+D0172,Dunmore Florist,Lost,2100,2026-02-03,2026-03-17,,Ada
+D0173,Fenwick Bookshop,Lost,2400,2026-04-08,2026-05-03,,Dev
+D0174,Hollins Tea Room,New,2950,2025-01-25,,,Ada
+D0175,Eastleigh Bookshop,Qualified,1850,2026-03-07,,,Dev
+D0176,Ashford Bakery,New,500,tbc,,,Ada
+D0177,Ashford Bakery,won,2250,2025-11-13,2025-12-06,,Ada
+D0178,Bexley Yarn Shop,Won,650,2026-08-26,2026-12-18,2027-09-16,Ada
+D0179,Bexley Cafe,New,150,tbc,,,Dev
+D0180,Eastleigh Deli,New,700,2025-01-09,,,Cleo
+D0181,Eastleigh Bakery,New,3000,2026-02-12,,,Cleo
+D0182,Eastleigh Bakery,Won,2750,2025-02-23,,2026-05-12,Dev
+D0183,Hollins Bakery,Qualified,1150,2026-07-24,,,Ben
+D0184,Carlow Yarn Shop,Lost,950,2025-03-23,2025-07-10,,Ada
+D0185,Fenwick Tea Room,Qualified,50,2026-09-07,,,Ada
+D0186,Eastleigh Pottery,Won,2700,2026-04-27,2026-07-04,2027-05-09,Cleo
+D0187,Bexley Florist,Lost,550,2026-03-09,2026-05-16,,Dev
+D0188,Bexley Yarn Shop,Won,1150,2026-07-17,2026-10-10,2027-07-19,Dev
+D0189,Dunmore Cafe,Won,1200,2025-08-26,2025-12-22,2026-03-26,Cleo
+D0190,Dunmore Tea Room,Qualified,1250,2026-05-10,,,Ben
+D0191,Fenwick Pottery,Won,1150,2025-02-20,2025-05-18,2025-09-25,Dev
+D0192,Eastleigh Bookshop,Won,2250,2026-05-12,2026-07-15,2027-07-10,Ben
+D0193,Eastleigh Pottery,Won,900,2026-03-03,2026-05-11,2026-12-26,Ben
+D0194,Dunmore Deli,Won,550,2025-02-22,2025-05-04,2026-03-07,Ben
+D0195,Bexley Bookshop,Lost,2150,2026-07-20,2026-08-15,,Dev
+D0196,Eastleigh Yarn Shop,New,2350,2025-12-27,,,Cleo
+D0197,Garston Tea Room,Won,2850,2026-07-15,,2027-05-16,Ada
+D0198,Eastleigh Tea Room,Lost,750,2025-08-11,2025-11-12,,Ada
+D0199,Garston Yarn Shop,Won,2950,2025-09-13,2025-09-18,2026-08-03,Ben
+D0200,Dunmore Pottery,Won,2750,2025-01-13,2025-04-17,2026-05-26,Ada
+D0201,Bexley Yarn Shop,Qualified,2250,2025-01-27,,,Ben
+D0202,Garston Tea Room,Won,2750,2025-01-26,,2025-12-20,Dev
+D0203,Carlow Deli,Lost,2150,2025-05-20,2025-08-19,,Ada
+D0204,Eastleigh Bookshop,Qualified,150,2026-07-16,,,Ben
+D0205,Bexley Tea Room,Lost,1150,2026-04-11,2026-06-21,,Ben
+D0206,Fenwick Deli,Qualified,2550,2025-01-16,,,Dev
+D0207,Garston Florist,Qualified,600,2024-12-01,,,Cleo
+D0208,Ashford Bakery,New,1300,2025-10-06,,,Ada
+D0209,Eastleigh Florist,Qualified,1150,2024-12-10,,,Ben
+D0210,Garston Tea Room,Qualified,750,2025-05-11,,,Ben
+D0211,Dunmore Tea Room,Lost,2600,2026-08-23,2026-12-09,,Ben
+D0212,Garston Tea Room,New,2050,2024-12-19,,,Cleo
+D0213,Garston Cafe,Won,900,2025-07-09,2025-08-28,2026-05-22,Dev
+D0214,Dunmore Cafe,Qualified,1150,2026-01-18,,,Cleo
+D0215,Fenwick Pottery,Qualified,300,2025-01-18,,,Cleo
+D0216,Fenwick Pottery,New,2900,2025-04-02,,,Cleo
+D0217,Bexley Cafe,New,700,2026-10-21,,,Cleo
+D0218,Carlow Bookshop,Won,1150,2026-03-07,2026-04-04,2027-05-12,Dev
+D0219,Bexley Cafe,New,2550,2025-02-17,,,Ben
+D0220,Hollins Florist,New,2400,2026-08-13,,,Ada
+D0221,Hollins Bakery,New,1550,2026-06-12,,,Dev
+D0222,Hollins Pottery,New,800,2025-06-16,,,Ada
+D0223,Eastleigh Tea Room,Qualified,1600,2025-04-04,,,Cleo
+D0224,Fenwick Bakery,Lost,600,2024-12-09,2024-12-23,,Ada
+D0225,Hollins Tea Room,Won,1650,2025-11-28,,2026-08-03,Ben
+D0226,Fenwick Deli,Won,350,2025-01-30,2025-02-20,2026-02-07,Dev
+D0227,Garston Cafe,Won,1100,2026-03-31,2026-05-11,2027-05-27,Ada
+D0228,Fenwick Cafe,Qualified,1300,2025-06-14,,,Cleo
+D0229,Eastleigh Pottery,Won,1050,2026-07-04,2026-08-20,2027-04-28,Ada
+D0230,Garston Bakery,New,2850,2025-04-13,,,Dev
+D0231,Hollins Bakery,New,2650,2026-04-21,,,Dev
+D0232,Ashford Tea Room,Won,700,tbc,2025-06-26,2025-10-29,Ben
+D0233,Bexley Bakery,New,1350,2026-09-25,,,Cleo
+D0234,Eastleigh Cafe,New,1800,2025-12-20,,,Ben
+D0235,Ashford Tea Room,Qualified,1850,2025-08-17,,,Ada
+D0236,Bexley Bakery,Won,1450,2025-08-27,2025-11-13,2026-10-08,Dev
+D0237,Garston Florist,Lost,1550,2024-12-26,2025-01-19,,Ada
+D0238,Ashford Yarn Shop,New,,2026-05-30,,,Ada
+D0239,Bexley Pottery,Lost,0,2026-08-03,2026-09-04,,Dev
+D0240,Ashford Deli,Qualified,3000,2026-04-24,,,Ben
+D0241,Hollins Tea Room,New,1800,2025-01-27,,,Cleo
+D0242,Ashford Bakery,New,50,2026-09-30,,,Ada
+D0243,Hollins Bakery,Qualified,550,2025-02-25,,,Cleo
+D0244,Bexley Deli,Won,500,2025-08-09,2025-10-13,2026-05-21,Ben
+D0245,Hollins Cafe,Qualified,2500,2025-10-03,,,Cleo
+D0246,Fenwick Bakery,New,2300,2025-01-04,,,Ben
+D0247,Dunmore Yarn Shop,Qualified,2850,2025-08-20,,,Dev
+D0248,Ashford Deli,Won,950,2026-03-07,2026-06-23,2027-05-12,Cleo
+D0249,Carlow Pottery,New,950,2026-09-19,,,Cleo
+D0250,Bexley Tea Room,Won,1150,2025-04-20,2025-07-21,2026-07-19,Dev
+D0251,Garston Tea Room,Won,2200,2026-03-07,2026-04-20,2026-10-22,Ben
+D0252,Bexley Deli,Won,1500,2026-10-23,2027-02-06,2027-11-24,Ada
+D0253,Hollins Bookshop,Won,1050,2026-02-09,2026-06-07,2027-05-22,Ben
+D0254,Fenwick Yarn Shop,New,1200,2026-01-09,,,Ben
+D0255,Bexley Deli,Lost,2800,2025-06-14,2025-08-05,,Dev
+D0256,Fenwick Cafe,New,100,tbc,,,Ada
+D0257,Dunmore Cafe,New,1600,2025-04-01,,,Cleo
+D0258,Carlow Cafe,Lost,1950,2025-03-04,2025-06-21,,Ada
+D0259,Ashford Bakery,Lost,100,2025-10-10,2025-10-25,,Cleo
+D0260,Garston Florist,Qualified,2800,2026-08-28,,,Ada
+D0261,Carlow Tea Room,Won,1300,2025-01-14,2025-01-30,2026-04-18,Ben
+D0262,Ashford Cafe,New,,2026-03-19,,,Cleo
+D0263,Hollins Bakery,Lost,2550,2026-09-14,2026-10-22,,Ada
+D0264,Hollins Florist,Won,1900,2026-04-12,2026-07-12,2027-03-30,Dev
+D0265,Hollins Yarn Shop,New,1200,2026-06-27,,,Ben
+D0266,Dunmore Bakery,Won,1500,2024-12-08,2025-04-06,2025-07-02,Ben
+D0267,Fenwick Pottery,New,2800,2025-02-06,,,Dev
+D0268,Bexley Tea Room,Lost,100,2025-10-03,2026-01-23,,Cleo
+D0269,Fenwick Pottery,New,2050,2026-07-06,,,Cleo
+D0270,Carlow Tea Room,New,1800,2025-07-27,,,Ben
+D0271,Eastleigh Cafe,Qualified,100,2026-05-26,,,Cleo
+D0272,Hollins Tea Room,New,1050,2026-07-13,,,Ada
+D0273,Dunmore Tea Room,Qualified,2900,tbc,,,Cleo
+D0274,Dunmore Florist,Won,800,2025-10-24,2025-12-23,2026-09-22,Dev
+D0275,Eastleigh Pottery,Lost,2350,2026-09-04,2026-12-24,,Ada
+D0276,Hollins Bakery,Qualified,450,2025-05-27,,,Cleo
+D0277,Eastleigh Pottery,Qualified,700,2025-09-09,,,Ben
+D0278,Carlow Bookshop,Qualified,2300,2026-03-11,,,Ada
+D0279,Carlow Bookshop,Lost,900,2025-06-12,2025-09-22,,Ben
+D0280,Ashford Florist,Won,650,2026-04-19,2026-07-07,2027-04-11,Dev
+D0281,Fenwick Cafe,Lost,1150,tbc,2025-09-05,,Dev
+D0282,Eastleigh Bookshop,Qualified,450,2025-07-01,,,Ben
+D0283,Fenwick Bakery,Lost,2250,2026-09-25,2026-10-20,,Cleo
+D0284,Bexley Deli,Qualified,250,2025-05-22,,,Ben
+D0285,Garston Bakery,Lost,2300,2025-12-08,2026-03-22,,Cleo
+D0286,Ashford Pottery,Lost,1650,2025-06-13,2025-08-14,,Ada
+D0287,Carlow Florist,New,600,2025-02-06,,,Cleo
+D0288,Dunmore Cafe,Won,3000,2026-10-02,2026-10-09,2027-06-08,Ada
+D0289,Hollins Florist,Won,2250,2025-07-14,2025-09-23,2026-06-01,Cleo
+D0290,Hollins Cafe,Won ,1500,2026-09-16,2026-10-25,2027-06-06,Ada
+D0291,Dunmore Pottery,Qualified,2800,2026-03-14,,,Dev
+D0292,Garston Yarn Shop,New,2050,2026-10-14,,,Ada
+D0293,Dunmore Deli,Lost,1300,2025-10-26,2025-12-13,,Dev
+D0294,Ashford Deli,Won,2750,2025-12-08,2026-03-27,2027-01-17,Ben
+D0295,Ashford Deli,Lost,1400,2026-02-19,2026-06-15,,Ada
+D0296,Ashford Bookshop,New,650,2025-08-15,,,Ben
+D0297,Ashford Bakery,Qualified,2050,2025-07-25,,,Ada
+D0298,Ashford Florist,won,2050,2024-12-07,,2025-11-11,Cleo
+D0299,Fenwick Pottery,Lost,-50,2026-01-11,2026-01-30,,Ada
+D0300,Carlow Tea Room,New,1750,2025-03-07,,,Ada
+D0301,Eastleigh Bookshop,Lost,950,2025-09-11,2025-11-28,,Ada
+D0302,Dunmore Yarn Shop,Qualified,2000,2025-07-24,,,Ben
+D0303,Hollins Tea Room,Qualified,-50,2025-04-19,,,Cleo
+D0304,Garston Yarn Shop,New,1750,2025-05-26,,,Ada
+D0305,Fenwick Tea Room,New,1050,2026-03-02,,,Cleo
+D0306,Ashford Pottery,Lost,2500,2026-01-03,2026-01-15,,Ada
+D0307,Garston Tea Room,Qualified,200,2024-12-28,,,Cleo
+D0308,Carlow Yarn Shop,New,2200,2026-03-16,,,Cleo
+D0309,Eastleigh Florist,New,2000,2026-04-08,,,Dev
+D0310,Bexley Bakery,Won,1350,2025-01-23,2025-04-28,2025-10-15,Dev
+D0311,Garston Cafe,Won,500,2025-06-10,2025-08-04,2026-10-15,Ada
+D0312,Fenwick Cafe,Qualified,950,2025-07-21,,,Cleo
+D0313,Hollins Yarn Shop,Won,50,2025-10-04,2025-12-30,2026-10-03,Dev
+D0314,Garston Bookshop,Qualified,1400,2026-06-06,,,Ada
+D0315,Dunmore Deli,Qualified,2700,2025-02-17,,,Ben
+D0316,Eastleigh Tea Room,Lost,200,2026-10-22,2026-10-30,,Cleo
+D0317,Garston Yarn Shop,Won,1700,2025-04-29,2025-07-22,2026-06-26,Dev
+D0318,Bexley Bookshop,Won,2200,2025-11-07,2026-01-08,2026-05-31,Ada
+D0319,Carlow Bookshop,Qualified,1800,2025-01-06,,,Dev
+D0320,Fenwick Florist,Qualified,2900,2025-01-31,,,Ben
+D0321,Eastleigh Pottery,Qualified,2650,2026-08-17,,,Ada
+D0322,Garston Pottery,Qualified,2650,2025-11-15,,,Cleo
+D0323,Carlow Bakery,New,1350,2026-04-23,,,Ada
+D0324,Garston Bakery,Lost,150,2025-01-19,2025-04-26,,Ada
+D0325,Bexley Bakery,Won,2700,2026-10-28,2026-12-10,2027-12-05,Ada
+D0326,Eastleigh Pottery,Qualified,1850,2025-04-14,,,Ben
+D0327,Bexley Bakery,New,1700,tbc,,,Ada
+D0328,Garston Bakery,Lost,1500,2025-06-17,2025-10-05,,Ada
+D0329,Eastleigh Pottery,Won,1150,2026-06-07,2026-09-11,2027-04-24,Ada
+D0330,Fenwick Bookshop,New,250,2025-03-15,,,Dev
+D0331,Garston Bakery,New,0,2026-03-21,,,Dev
+D0332,Carlow Deli,New,550,2026-09-17,,,Ada
+D0333,Hollins Florist,Won,2850,2025-12-26,2026-02-22,2026-11-20,Ben
+D0334,Garston Tea Room,Won,1000,2025-03-13,2025-04-15,2026-04-28,Ada
+D0335,Fenwick Yarn Shop,New,-50,2026-05-08,,,Ben
+D0336,Fenwick Yarn Shop,Qualified,400,2025-10-26,,,Cleo
+D0337,Fenwick Bookshop,New,1400,2026-06-28,,,Dev
+D0338,Ashford Cafe,Qualified,1400,2026-03-04,,,Ada
+D0339,Dunmore Cafe,New,300,2026-06-22,,,Ben
+D0340,Fenwick Deli,Qualified,550,2026-03-01,,,Ben
+D0341,Eastleigh Tea Room,Qualified,700,2025-03-17,,,Ben
+D0342,Eastleigh Tea Room,Qualified,2300,2026-06-20,,,Cleo
+D0343,Carlow Florist,Qualified,700,2025-05-28,,,Ada
+D0344,Carlow Cafe,New,100,2025-10-03,,,Ada
+D0345,Dunmore Deli,New,2500,2026-05-04,,,Ben
+D0346,Fenwick Cafe,New,-50,2025-04-05,,,Ben
+D0347,Garston Cafe,New,450,2026-01-10,,,Cleo
+D0348,Carlow Cafe,Lost,-50,2025-01-27,2025-05-24,,Ben
+D0349,Hollins Bookshop,Lost,2300,2026-10-07,2027-01-04,,Dev
+D0350,Dunmore Bakery,Won,900,2026-04-29,,2027-01-12,Dev
+D0351,Eastleigh Pottery,New,2450,2026-04-13,,,Dev
+D0352,Dunmore Tea Room,Won,1850,2025-01-26,2025-04-22,2025-11-13,Cleo
+D0353,Eastleigh Bakery,Won,400,2025-03-22,2025-05-10,2025-10-08,Ada
+D0354,Fenwick Florist,Won,700,2026-09-24,2027-01-08,2027-09-22,Dev
+D0355,Dunmore Cafe,Qualified,2700,2025-02-09,,,Ada
+D0356,Hollins Bakery,Lost,2250,2025-08-05,2025-09-22,,Ben
+D0357,Dunmore Bakery,Qualified,1600,2026-06-24,,,Cleo
+D0358,Eastleigh Bookshop,New,800,2025-01-18,,,Ada
+D0359,Eastleigh Pottery,Qualified,650,2026-07-30,,,Ben
+D0360,Dunmore Bakery,Won ,800,2025-06-25,,,Dev
+D0361,Dunmore Deli,New,1900,2026-06-09,,,Ada
+D0362,Hollins Yarn Shop,Won,1950,tbc,2026-08-11,2027-02-15,Ben
+D0363,Dunmore Bakery,Qualified,1600,2025-10-28,,,Ada
+D0364,Eastleigh Tea Room,Qualified,2250,2026-07-11,,,Ada
+D0365,Eastleigh Pottery,Qualified,n/a,2025-03-29,,,Ada
+D0366,Fenwick Cafe,Lost,2400,2025-06-22,2025-07-07,,Ada
+D0367,Fenwick Bakery,Lost,2550,2025-06-19,2025-07-18,,Cleo
+D0368,Dunmore Florist,Won,2100,2025-01-28,2025-04-21,2025-12-22,Ben
+D0369,Carlow Cafe,New,2700,2025-09-23,,,Cleo
+D0370,Eastleigh Deli,Won,2550,2024-12-03,2024-12-29,2025-08-12,Dev
+D0371,Carlow Deli,Lost,1200,2025-12-09,2026-01-12,,Cleo
+D0372,Garston Bakery,New,2600,2025-03-31,,,Ben
+D0373,Bexley Pottery,Qualified,1000,2026-05-24,,,Ben
+D0374,Ashford Tea Room,Qualified,300,2025-09-16,,,Dev
+D0375,Carlow Cafe,Won,1400,2026-10-30,2026-11-08,2028-02-03,Ada
+D0376,Fenwick Florist,Qualified,0,2025-08-27,,,Dev
+D0377,Ashford Tea Room,Lost,950,2026-05-17,2026-07-09,,Cleo
+D0378,Hollins Yarn Shop,Qualified,1050,2025-04-25,,,Ben
+D0379,Ashford Deli,Lost,2600,2025-02-05,2025-02-20,,Cleo
+D0380,Carlow Cafe,Qualified,1550,2025-10-20,,,Cleo
+D0381,Bexley Pottery,Won,2250,2026-04-22,2026-05-25,2027-06-25,Cleo
+D0382,Hollins Yarn Shop,Lost,800,tbc,2026-01-09,,Cleo
+D0383,Bexley Bookshop,New,1800,2026-04-08,,,Cleo
+D0384,Hollins Bookshop,New,850,2024-12-15,,,Dev
+D0385,Bexley Yarn Shop,Won,2950,2026-07-09,2026-10-16,2027-10-14,Ada
+D0386,Bexley Florist,New,1800,2025-06-04,,,Dev
+D0387,Hollins Florist,Qualified,650,2026-05-10,,,Ben
+D0388,Ashford Bakery,Won,1200,2025-09-13,2025-10-18,2026-04-25,Ben
+D0389,Bexley Bookshop,New,1400,2026-06-16,,,Ada
+D0390,Fenwick Bakery,Won ,2400,2026-05-13,2026-07-03,,Cleo
+D0391,Hollins Bakery,Qualified,2350,tbc,,,Cleo
+D0392,Dunmore Cafe,Won,3000,2025-02-22,2025-03-13,2025-09-27,Cleo
+D0393,Bexley Bakery,Qualified,1450,tbc,,,Dev
+D0394,Eastleigh Yarn Shop,Won,3000,2026-04-26,2026-05-20,2027-08-22,Ben
+D0395,Ashford Bakery,New,1450,2026-01-30,,,Cleo
+D0396,Ashford Bakery,Qualified,2800,2025-06-24,,,Ada
+D0397,Hollins Pottery,Lost,1300,2024-12-06,2025-02-25,,Dev
+D0398,Fenwick Deli,Lost,250,2025-02-14,2025-04-26,,Ben
+D0399,Dunmore Pottery,New,150,2025-01-31,,,Cleo
+D0400,Fenwick Deli,Qualified,1250,2025-07-10,,,Ada
+D0401,Dunmore Tea Room,Qualified,100,2026-03-14,,,Ada
+D0402,Bexley Cafe,Won,900,2026-06-07,2026-07-16,2027-07-08,Cleo
+D0403,Ashford Florist,Qualified,2250,2026-06-12,,,Ben
+D0404,Eastleigh Bookshop,Won,2550,2025-01-21,2025-02-07,2026-02-10,Ben
+D0405,Fenwick Bookshop,Qualified,2400,2025-11-17,,,Cleo
+D0406,Fenwick Tea Room,Won,2150,2025-11-24,2025-12-06,2026-12-01,Cleo
+D0407,Ashford Tea Room,Won,700,2025-11-09,2025-12-03,2026-08-05,Dev
+D0408,Carlow Cafe,Won,250,2025-12-27,2026-01-22,2027-05-11,Cleo
+D0409,Dunmore Florist,Won,2950,2024-12-27,2025-02-13,2025-08-21,Ben
+D0410,Garston Florist,Qualified,1150,2025-07-10,,,Dev
+D0411,Ashford Pottery,New,1750,2026-02-11,,,Cleo
+D0412,Hollins Bookshop,New,1300,2026-09-14,,,Cleo
+D0413,Ashford Florist,Won,450,2026-04-14,2026-05-19,2026-11-29,Ada
+D0414,Ashford Bookshop,Lost,450,2025-11-17,2026-02-22,,Cleo
+D0415,Ashford Bookshop,Lost,3000,2025-01-15,2025-03-02,,Cleo
+D0416,Fenwick Pottery,Won,2000,2025-01-06,2025-03-14,2026-02-17,Ada
+D0417,Hollins Yarn Shop,Won,2500,2026-08-04,2026-10-28,2027-08-10,Cleo
+D0418,Fenwick Bakery,Lost,1850,2026-10-06,2026-11-20,,Dev
+D0419,Carlow Bookshop,Won,100,2025-11-29,2025-12-24,2026-08-03,Ben
+D0420,Garston Deli,Lost,1200,2025-10-31,2026-02-17,,Ben
+D0421,Hollins Bakery,Won,2650,2025-11-28,2026-01-01,2026-10-26,Cleo
+D0422,Eastleigh Pottery,Won,1200,2025-07-25,,2026-07-02,Cleo
+D0423,Fenwick Pottery,Qualified,2600,2024-12-30,,,Ben
+D0424,Bexley Bakery,Lost,450,2026-10-04,2026-12-27,,Ben
+D0425,Carlow Pottery,New,1200,2025-02-19,,,Ben
+D0426,Hollins Bookshop,Qualified,1450,2026-02-26,,,Cleo
+D0427,Ashford Florist,Qualified,n/a,2026-03-29,,,Ada
+D0428,Garston Yarn Shop,Won,1850,2025-11-07,2025-11-19,2026-09-19,Dev
+D0429,Eastleigh Yarn Shop,Won,100,2026-03-17,2026-03-25,2027-02-08,Ben
+D0430,Eastleigh Cafe,New,2100,2025-08-23,,,Dev
+D0431,Carlow Cafe,Won,2450,2026-05-25,2026-07-30,2026-05-24,Cleo
+D0432,Fenwick Tea Room,Qualified,550,2026-02-19,,,Ben
+D0433,Fenwick Bakery,Lost,2850,2026-04-01,2026-07-23,,Dev
+D0434,Bexley Pottery,Won ,100,2026-01-01,,,Ada
+D0435,Garston Florist,Won,1500,2026-07-25,2026-11-03,2027-05-07,Dev
+D0436,Ashford Bookshop,Lost,1100,2025-09-21,2026-01-16,,Ben
+D0437,Dunmore Yarn Shop,Won,1950,2026-09-24,2026-10-16,2027-12-26,Ada
+D0438,Bexley Florist,New,250,2025-12-12,,,Dev
+D0439,Dunmore Pottery,Qualified,600,2026-10-30,,,Ada
+D0440,Dunmore Florist,Lost,700,2026-08-14,2026-10-02,,Cleo
+D0441,Ashford Bookshop,New,250,2026-01-30,,,Ada
+D0442,Ashford Tea Room,Won,1050,2025-10-26,2025-12-04,2026-05-19,Cleo
+D0443,Garston Yarn Shop,Won,1050,2026-01-30,2026-03-27,2027-03-22,Ben
+D0444,Carlow Bakery,Qualified,2600,2025-09-08,,,Ben
+D0445,Garston Bookshop,Lost,2000,2026-02-14,2026-05-18,,Ben
+D0446,Ashford Bakery,New,2550,2025-02-04,,,Dev
+D0447,Fenwick Tea Room,Qualified,1450,2025-01-09,,,Ada
+D0448,Garston Bookshop,Won,1900,2025-07-08,2025-09-16,2026-07-18,Dev
+D0449,Fenwick Florist,New,900,2025-05-12,,,Ben
+D0450,Fenwick Tea Room,Won,2750,2026-02-06,2026-05-29,2027-04-24,Ben
+D0451,Dunmore Pottery,New,1200,2025-05-09,,,Cleo
+D0452,Carlow Bakery,New,1500,2024-12-24,,,Cleo
+D0453,Carlow Cafe,Lost,1350,tbc,2025-09-09,,Dev
+D0454,Eastleigh Tea Room,Qualified,1700,2025-05-15,,,Ada
+D0455,Bexley Tea Room,Qualified,2250,2025-08-02,,,Dev
+D0456,Ashford Pottery,New,500,2025-05-21,,,Cleo
+D0457,Garston Cafe,Won,1100,2025-02-02,2025-03-26,2026-05-15,Ada
+D0458,Carlow Cafe,New,200,2026-02-09,,,Cleo
+D0459,Hollins Florist,New,2700,2026-02-03,,,Dev
+D0460,Eastleigh Deli,New,2550,2025-08-25,,,Ada
+D0461,Eastleigh Yarn Shop,Qualified,2300,2026-09-20,,,Dev
+D0462,Carlow Bookshop,Won,0,2025-11-06,2025-12-11,2026-12-08,Cleo
+D0463,Hollins Yarn Shop,Qualified,300,2026-08-21,,,Dev
+D0464,Ashford Florist,Qualified,2450,2025-01-12,,,Dev
+D0465,Bexley Tea Room,Won,600,2025-08-12,2025-10-09,2026-10-28,Dev
+D0466,Dunmore Bookshop,Qualified,2150,2026-10-23,,,Dev
+D0467,Garston Tea Room,Lost,1100,tbc,2026-03-20,,Ada
+D0468,Bexley Tea Room,Lost,50,2025-03-27,2025-07-14,,Ada
+D0469,Dunmore Deli,New,200,2025-07-24,,,Dev
+D0470,Garston Bakery,Won,450,2025-08-31,2025-12-21,2027-01-11,Ben
+D0471,Eastleigh Cafe,New,600,2026-10-26,,,Ada
+D0472,Garston Yarn Shop,New,1800,2025-12-31,,,Ada
+D0473,Garston Cafe,New,2600,2025-10-08,,,Cleo
+D0474,Fenwick Tea Room,New,2100,2025-05-01,,,Dev
+D0475,Hollins Bakery,New,,2025-11-17,,,Cleo
+D0476,Fenwick Bakery,Qualified,2650,2025-04-02,,,Cleo
+D0477,Dunmore Tea Room,Qualified,2300,2026-04-10,,,Dev
+D0478,Carlow Yarn Shop,Qualified,,2026-04-07,,,Ada
+D0479,Carlow Tea Room,Won,3000,2025-06-10,2025-07-08,2026-01-03,Ben
+D0480,Carlow Pottery,Won,1750,2026-01-04,2026-04-21,2026-11-08,Ben
+D0481,Bexley Bakery,Qualified,2550,2026-04-09,,,Dev
+D0482,Carlow Bakery,Lost,n/a,2025-08-05,2025-11-05,,Ben
+D0483,Fenwick Pottery,Qualified,2800,2026-03-08,,,Cleo
+D0484,Dunmore Yarn Shop,Qualified,500,2026-03-27,,,Ada
+D0485,Bexley Bookshop,New,750,2026-01-07,,,Dev
+D0486,Garston Florist,New,2200,2025-11-25,,,Ada
+D0487,Bexley Cafe,New,2100,2026-03-31,,,Dev
+D0488,Hollins Cafe,Won,650,2025-06-11,2025-10-07,2026-02-13,Cleo
+D0489,Carlow Tea Room,Qualified,650,2026-08-03,,,Cleo
+D0490,Bexley Bakery,Won,150,2026-03-14,2026-06-01,2027-03-02,Cleo
+D0491,Carlow Deli,New,200,2025-12-29,,,Cleo
+D0492,Bexley Cafe,New,600,2025-10-25,,,Ada
+D0493,Carlow Yarn Shop,Qualified,,2025-04-16,,,Dev
+D0494,Carlow Yarn Shop,Qualified,1350,tbc,,,Cleo
+D0495,Bexley Deli,Won,2150,2026-05-18,2026-07-08,2027-02-28,Ada
+D0496,Eastleigh Florist,Lost,500,2025-06-28,2025-08-10,,Ada
+D0497,Bexley Deli,New,900,2025-06-11,,,Dev
+D0498,Dunmore Cafe,Won,1200,2026-09-19,2026-11-27,2027-08-16,Dev
+D0499,Dunmore Florist,Lost,2800,tbc,2026-06-07,,Ada
+D0500,Dunmore Florist,New,700,2025-03-27,,,Ben

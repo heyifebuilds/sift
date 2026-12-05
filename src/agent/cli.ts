@@ -62,6 +62,7 @@ function render(r: CheckResult): string {
   for (const l of r.limits) {
     lines.push(`${l.pass ? "pass" : "FAIL"}  ${l.name.padEnd(width)}  ${String(l.count).padStart(6)}  ${l.sharePct.padStart(6)}  max ${l.maxPct}`);
   }
+  for (const w of r.warnings) lines.push(`Note: ${w}`);
   if (r.sincePrevious) {
     const moved = r.sincePrevious.changes.map((c) => `${c.name} ${c.before} to ${c.after}`);
     lines.push(`Since the last run (${r.sincePrevious.at}): ${moved.length ? moved.join(", ") : "no change"}`);
@@ -105,7 +106,7 @@ export async function runCli(argv: string[], out: Out = process.stdout, err: Out
   }
   try {
     const { positional, flags } = parseArgs(rest);
-    if (typeof flags.rules !== "string") throw new Error("check needs --rules <rules.json>, with a limits section.");
+    if (typeof flags.rules !== "string") throw new Error("check needs --rules <rules.json>, with a limits section or row_rules.");
     const rules = loadRules(resolve(flags.rules));
     let source: Source | undefined;
     if (typeof flags.source === "string") {
