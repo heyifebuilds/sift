@@ -4,6 +4,7 @@
 // was flagged and why, the path of any file written, a receipt ID. Never rows.
 
 import type { Condition } from "./conditions";
+import type { Definition } from "./definitions";
 
 /** A rule every row must meet, written once as plain data (the sift_count
  * where grammar, fields as plain column names). sift_check counts the rows
@@ -48,6 +49,10 @@ export type Rules = {
   /** Saved layouts for sift_reshape: {name: {columns, mapping}}. */
   mappings?: Record<string, { columns: string[]; mapping: Record<string, string | null | { value: string }>; template?: string }>;
   lifecycle?: { active_needs_order_within_days?: number };
+  /** What the team's own words mean ("active", "lapsed"), each a name and a
+   * condition on one file's columns. A condition asks for one by name with
+   * {"definition": "active"}, so every count uses the same meaning. */
+  definitions?: Record<string, Definition>;
   /** The team's own rules every row must meet, checked by sift_check. */
   row_rules?: RowRule[];
   /** Limits for sift_check, each the largest share of rows allowed (0 to 1).
@@ -110,6 +115,8 @@ export type ProfileResult = {
   /** How the file was read, when it matters: other Excel sheets not read, a
    * Windows-1252 file, two columns with the same name. Tell the person. */
   notes?: string[];
+  /** The definitions the rules file holds, so the agent asks for them by name. */
+  definitions?: Array<{ name: string; means: string }>;
 };
 
 /** Ask the profile for the most common values in some columns. */

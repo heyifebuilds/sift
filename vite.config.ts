@@ -77,10 +77,12 @@ export default defineConfig({
   worker: { format: "es" },
   build: {
     rollupOptions: {
-      // Two pages: the static home at / and the cleaner app at /app/.
+      // Three pages: the static home at /, the cleaner app at /app/, and the
+      // rules page at /app/rules/.
       input: {
         main: fileURLToPath(new URL("./index.html", import.meta.url)),
         app: fileURLToPath(new URL("./app/index.html", import.meta.url)),
+        rules: fileURLToPath(new URL("./app/rules/index.html", import.meta.url)),
       },
       output: {
         // Keep heavy SheetJS and pdf.js out of the main bundle; each loads on

@@ -67,12 +67,23 @@ agent's name; never anything from your files). See
 | `sift_measures` | Health measures for every complete month: active share, activation, repeat, win-back | Only a history file, when asked |
 | `sift_holdout` | Picks a hold-out group by seed, or tops one up, and writes the list for the email tool | A hold-out list |
 | `sift_lift` | Lift against the hold-out over a window: each group, the difference, a 95% range, and the same before the start | Only a history file, when asked |
+| `sift_verify` | For each figure in a report: whether it matches what Sift recorded, and whether the file or a definition has changed since | No |
 <!-- /docs.md:tools -->
 
 Most work uses profile, count, match, prepare, check and the fixes.
 `sift_measures`, `sift_holdout` and `sift_lift` are for one narrower job,
 measuring a lifecycle programme. They are off unless you set
 `SIFT_LIFECYCLE_TOOLS=1` in Sift's env, so a normal install lists eleven.
+`sift_verify` is listed once you turn on the ledger.
+
+**Your own definitions.** Write what "active" means once, in the rules file,
+and the agent asks for it by name instead of writing its own version. An
+agent can propose rules; only you approve them, in your terminal. With the
+ledger on, every number carries a result ID, and `sift_verify` checks a
+report's figures against what Sift recorded.
+[How it works](docs/agents.md#your-own-definitions).
+
+Set a project up in one step: `npx @heyife/siftdata@0.10.0 init`.
 
 Profile, count and match read every format above. Big files and databases go
 through a DuckDB engine that runs the same checks as SQL and gives the same
