@@ -20,4 +20,10 @@ jobs:
       - run: npm ci
       - run: npm run typecheck
       - run: npm test
+      # The answer keys are plain Python, written apart from Sift's code. Run
+      # them here so a key file can't drift from the script that makes it.
+      - name: Answer keys reproduce
+        run: |
+          for f in test-data/answer_key_*.py scripts/outreach_answers.py; do python3 "$f" > /dev/null; done
+          git diff --exit-code -- test-data
       - run: npm run build
