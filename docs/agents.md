@@ -49,6 +49,19 @@ session and approve `sift`:
 **Claude Desktop.** Settings, Developer, Edit Config. Add the same `sift` entry
 inside `mcpServers`, then restart Claude.
 
+**In one step.** Or let Sift write it. In the project folder:
+
+```bash
+npx @heyife/siftdata@0.10.0 init
+```
+
+It adds the `sift` entry above to `.mcp.json`, turns on the ledger (see
+Checking a report), and adds a short block to `CLAUDE.md` telling the agent
+that counts and changes go through Sift. Everything else in both files is
+left as it was, and running it again changes nothing. `--no-ledger` leaves
+the ledger off. Once you have a rules file, `--rules <file> --strict` pins it
+and locks the guardrails.
+
 **From source.** To run your own copy instead, clone the repo, run
 `npm install` and `npm run agent:build`, and use `"command": "node"` with
 `"args": ["/path/to/sift/dist-agent/sift-mcp.mjs"]`.
@@ -83,6 +96,7 @@ rest are in [test-data/ANSWERS.md](https://github.com/heyifebuilds/sift/blob/mai
 | `sift_measures` | Health measures for every complete month: active share, activation, repeat, win-back | Only a history file, when asked |
 | `sift_holdout` | Picks a hold-out group by seed, or tops one up, and writes the list for the email tool | A hold-out list |
 | `sift_lift` | Lift against the hold-out over a window: each group, the difference, a 95% range, and the same before the start | Only a history file, when asked |
+| `sift_verify` | For each figure in a report: whether it matches what Sift recorded, and whether the file or a definition has changed since | No |
 
 Every tool takes file paths or a database table, never rows. Results are
 counts, flagged row IDs, file paths and receipt IDs.
@@ -91,7 +105,9 @@ Most work uses profile, count, match, prepare, check and the fixes.
 `sift_measures`, `sift_holdout` and `sift_lift` are for one narrower job,
 measuring a lifecycle programme. They are off unless you set
 `SIFT_LIFECYCLE_TOOLS=1` in the env of Sift's entry in your MCP config, so a
-normal install lists eleven tools and your agent loads less.
+normal install lists eleven tools and your agent loads less. `sift_verify`
+checks a report against the ledger, so it is listed only when the ledger is
+on (see Checking a report).
 
 ## When to use Sift, and when not
 
@@ -321,6 +337,205 @@ export:
 ```bash
 npx @heyife/siftdata@0.10.0 check --source '{"type":"duckdb","path":"/abs/warehouse.duckdb","table":"contacts"}' --rules rules.contacts.json --history runs.jsonl
 ```
+
+## Your own definitions
+
+"Active" means something different in every company. Write what it means
+once, in the rules file, and every count uses that meaning:
+
+```json
+"definitions": {
+  "active": { "where": { "field": "stage", "op": "eq", "value": "Active" }, "note": "Stage is Active" },
+  "quiet": { "where": { "field": "last_activity_date", "op": "older_than_days", "value": 90 } },
+  "active but quiet": { "where": { "all": [{ "definition": "active" }, { "definition": "quiet" }] } }
+}
+```
+
+A definition is a name and a `where` condition on one file's columns, in the
+`sift_count` grammar. A `note` and a `source` (where the wording came from)
+are optional. A definition can use others by name.
+
+Ask for one by name wherever a condition goes: `sift_count`'s `where`, a
+`sift_match` check, a row rule's `must`, the `set_if` fix.
+
+```json
+{ "definition": "active" }
+```
+
+Across two files, say which file it reads:
+`{"definition": "active", "on": "left"}`.
+
+On the test CRM file, `active` counts 534 rows and `active but quiet` 353, the
+same as the conditions written out, on both engines.
+
+When the rules file has definitions, every count says where its condition
+came from:
+
+```json
+"basis": { "definitions": [{ "name": "active", "id": "bfe7bcbfd80f" }], "writtenForThisCall": false }
+```
+
+`id` is a fingerprint of what the definition meant at the time, so a later
+change shows. `writtenForThisCall` is true when the agent wrote any part of
+the condition itself. That is how you tell an agreed number from one made up
+for the occasion.
+
+A name that isn't in the file stops the count, with a message listing the
+names that are. A definition can't use itself. A definition is about one
+file: something that needs two ("in the CRM but never invoiced") is a
+`sift_match` check, which can use a definition on each side.
+
+## Proposed rules, and who approves them
+
+An agent can draft rules. It can't make them count. It writes a proposals
+file, which Sift never enforces:
+
+```json
+{
+  "kind": "sift-proposals",
+  "definitions": { "lost": { "where": { "field": "stage", "op": "eq", "value": "Lost" }, "source": "the team glossary" } },
+  "row_rules": [{ "name": "has an owner", "must": { "field": "owner", "op": "not_blank" } }],
+  "settings": { "key_fields": ["customer_id", "email"], "hands_off": ["record_id"] }
+}
+```
+
+`settings` takes the plain settings of a rules file: `key_fields`,
+`hands_off`, `allowed_stages`, `duplicates`, `formats`, `limits`,
+`guardrails`, `row_id_field`, `customer_id_field`, `as_of`, `date_order`,
+`keep_capitals` and `record_type`.
+
+The agent can try a proposed definition, to show you its number: `sift_count`
+with `proposals` (the file's path) and `where` `{"proposed": "lost"}`. The
+result is marked `unapproved`. Asked for as `{"definition": "lost"}`, it is
+refused until you approve it.
+
+Read the proposals in plain English, each with its count on your file:
+
+```bash
+npx @heyife/siftdata@0.10.0 review sift.proposals.json --rules rules.json --data crm.csv
+```
+
+```
+1. definition:lost  [new]
+   "lost" means: stage is "Lost".
+   On your file: 165 of 1,200 rows meet it (13.8%)
+   From: the team glossary
+```
+
+Then approve them:
+
+```bash
+npx @heyife/siftdata@0.10.0 approve sift.proposals.json --rules rules.json --data crm.csv
+```
+
+It shows each one the same way and asks yes or no. What you accept moves into
+the rules file, dated, and out of the proposals file. There is no flag that
+says yes to everything, and it refuses to run when nobody is at a terminal,
+so an agent that only has Sift can't approve for you. If either file changes
+while you are answering, or the merged rules file would be broken, nothing is
+written.
+
+This is a speed bump, not a lock. An agent that can run any command on your
+machine could fake a terminal, or edit the rules file itself. Keep the rules
+file in version control so a change you did not make shows up.
+
+**Or approve in the browser.** [siftdata.app/app/rules/](https://siftdata.app/app/rules/)
+does the same job on a page. Open the proposals file, your rules file if you
+have one, and a data file. It shows one table: what the rules file says now
+against what is proposed, each with its count on your file.
+
+- What needs you is at the top, the biggest change in the number first.
+  Rules that have not changed are folded away.
+- Find a rule by name, column or wording, or group them by the column they
+  test.
+- Approve, edit or say no to each. An edit shows its new number as you type,
+  and still needs your Approve.
+- "Review one at a time" shows each proposal on its own screen with its
+  number large; Y and N decide.
+- Each definition and row rule is approved on its own. Only plain settings
+  can be approved together.
+- Save writes the rules file. In Chrome and Edge it writes back to the file
+  you opened; in other browsers it downloads the new file.
+
+The page runs in your browser and uploads nothing. It uses the same code as
+the command line to read, check and count, so the two always agree.
+
+The number is the check. If "active" comes back as 12 companies and you have
+about a thousand, the definition is wrong, and you have caught it before it
+was used.
+
+**Setting up from nothing.** Sift offers a prompt called `onboard` (in Claude
+Code, `/mcp__sift__onboard`). The agent asks where your data and your
+definitions are, profiles the files, writes the proposals file, shows you each
+number, and hands you the `approve` command. It is told never to write the
+rules file itself.
+
+**The limit.** On your own machine, an agent that can edit files can edit the
+rules file too. `SIFT_RULES_FILE` and `SIFT_STRICT=1` stop it swapping or
+loosening the rules through Sift. Keep the rules file in version control, so
+any change shows, and outside the folder the agent works in if you can. That
+is a strong speed bump, not a lock.
+
+## Checking a report
+
+Sift gives the number. The agent then writes the report, and a figure can
+change on the way. The ledger closes that gap.
+
+Set `SIFT_LEDGER` to the full path of a file, in the env of Sift's entry
+(`init` does this). Every result with numbers then carries a `resultId` and
+adds one line to the ledger: the figures, the files they came from (path,
+size and a fingerprint of the bytes), and the definitions used. The same
+question of the same file gives the same ID. The ledger holds numbers, paths
+and names. It never holds a value from a cell.
+
+In the report, put the ID after each figure:
+
+```
+534 [sift:r_3f9a2c81d0] of 1,200 [sift:r_3f9a2c81d0#where.of] companies are active.
+```
+
+`#where.of` names which figure of the result is meant; without it, the number
+must be one of that result's figures. In HTML:
+`<span data-sift="r_3f9a2c81d0">534</span>`.
+
+Before the report goes out, the agent calls `sift_verify` with the report, or
+you run it yourself, or in CI:
+
+```bash
+npx @heyife/siftdata@0.10.0 verify report.md --ledger /Users/you/sift/ledger.jsonl
+```
+
+```
+match           534  r_3f9a2c81d0  where.count
+FAIL            540  r_3f9a2c81d0  Sift recorded 534 for where.count.
+STALE         44.5%  r_3f9a2c81d0  where.share
+       /Users/you/crm.csv has changed since this result.
+Note: 2 other numbers carry no Sift result, e.g. £9,400, 12.
+```
+
+Each figure is a match, a mismatch with what Sift recorded, or an ID the
+ledger doesn't have. A match is marked stale when the file has changed since,
+or a definition it used has. A figure that leans on the rules file's settings
+(blank, not allowed, duplicates) is stale when that file changes at all. A
+rounded figure matches when it is close: 44.5% for 0.4451, 1.2k for 1,204,
+but not 1 for 0.5. A percentage only matches a share, and a zero must name
+its figure. A match says which file it was counted on, and says so when the
+condition was written for that call. A figure that came from a proposed definition nobody had approved
+fails, even when the number is right. Exit code 0 when every tagged figure
+matches and nothing is stale, 1 otherwise, 2 when Sift could not run.
+
+The command line shows the first few numbers that carry no result. An agent
+calling `sift_verify` is told only how many, and gets each tagged figure by
+its line, never its text. For an agent a report must be a `.md`, `.txt` or
+`.html` file; a data file is refused. A report can be up to 2 MB.
+
+What it can't do: it checks that a tagged figure is the number Sift recorded.
+It can't tell whether the sentence around it describes that number rightly,
+and it only counts the numbers that carry no tag. A file over 100 MB is
+compared by size and modified time, not by its bytes. The ledger is a plain
+file on your machine: it catches a mistake or a made-up figure, not someone
+who edits the ledger itself. Keep it somewhere your agent's file tools can't
+write if that matters to you.
 
 ## Tracing a sample of customers
 
@@ -574,6 +789,10 @@ salted hash, and the changes file leaves the old values out. The landed check
 still works. Undo doesn't, so keep the original export until you are done;
 Sift never changes it. A hash hides a value from someone reading the receipt,
 but anyone who already knows a value can test for it, so it is not encryption.
+
+`SIFT_LEDGER` (an absolute path) turns on the ledger: one line for every
+result with numbers, so a report can be checked against it. See Checking a
+report. It holds figures, file paths and names, never a value from a cell.
 
 To stop an agent loosening a guardrail, set `SIFT_STRICT=1` in the same
 `env`. Sift then refuses `maxShareChanged`, `allowPersonalFields`, `outputDir`

@@ -1,4 +1,5 @@
 import { isBlank } from "../lib/normalize";
+import type { Basis } from "./definitions";
 import type { Dataset } from "../lib/types";
 import {
   cellToDay, dateFields, evaluate, makeContext, prefixFields, usesDates, validateSingleCondition,
@@ -54,6 +55,9 @@ export type WhereResult = {
   sum?: SumResult;
   /** With listKeys: the distinct IDs of the rows counted. */
   keys?: KeyList;
+  /** Where the condition came from, when the rules file has definitions:
+   * the ones it used by name, and whether any part was written for this call. */
+  basis?: Basis;
   warnings: string[];
 };
 

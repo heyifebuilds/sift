@@ -16,6 +16,11 @@ import { sampleAndTrace, type SampleRequest } from "./sample";
 import { tableKind } from "./read";
 import { applyStatus, dryRunStatus } from "./status";
 import { loadRules } from "./rules";
+import { expandCondition, hasDefinitions, type Basis } from "./definitions";
+import { loadProposals } from "./proposals";
+import { describeCondition } from "./describe";
+import { ledgerPath } from "./ledger";
+import { verifyClaims, verifyReport, type Claim } from "./verify";
 import type { Rules, ValuesRequest } from "./types";
 import { pickEngine as choose, readInput as input, toSource, type Engine, type Input } from "./engine";
 
@@ -118,6 +123,20 @@ function fixRulesFile(args: Record<string, unknown>): Rules {
 
 const abs = (p: string) => resolve(p);
 
+/** Run f on a result, whether it came back at once or as a promise. */
+function after<T>(r: T | Promise<T>, f: (r: T) => void): T | Promise<T> {
+  if (r instanceof Promise) return r.then((x) => { f(x); return x; });
+  f(r);
+  return r;
+}
+
+/** A condition across two files, with any definitions it names filled in. */
+function joined<T>(where: unknown, rules: Rules, path: string): { where: T; basis?: Basis } {
+  if (where === undefined) return { where: undefined as T };
+  const e = expandCondition(where, rules, "join", path);
+  return { where: e.condition as T, ...(hasDefinitions(rules) ? { basis: e.basis } : {}) };
+}
+
 const outputDirProp = {
   type: "string",
   description: "Absolute folder for the files this job writes. Default: SIFT_OUTPUT_DIR, else next to the input.",
@@ -181,9 +200,13 @@ const fixParamsProp = {
 };
 
 /** column and params, only for the fixes that take them. */
-function fixSpec(args: Record<string, unknown>, fix: string): { column?: string; params?: Record<string, unknown> } {
+function fixSpec(args: Record<string, unknown>, fix: string, rules: Rules = {}): { column?: string; params?: Record<string, unknown> } {
   const column = str(args, "column", false);
-  const params = args.params as Record<string, unknown> | undefined;
+  let params = args.params as Record<string, unknown> | undefined;
+  // set_if may name a definition: the rows it changes are then the agreed ones.
+  if (fix === "set_if" && params && typeof params === "object" && params.where !== undefined) {
+    params = { ...params, where: expandCondition(params.where, rules, "single", "params.where").condition };
+  }
   if ((fix === "status" || fix === "fill_id" || fix === "mark_duplicates") && (column !== undefined || params !== undefined)) {
     throw new Error(`The ${fix} fix takes its settings from its rules, not column or params.`);
   }
@@ -209,8 +232,15 @@ function fixRulesFor(args: Record<string, unknown>, fix: string): string | undef
  */
 export const LIFECYCLE_TOOLS = ["sift_measures", "sift_holdout", "sift_lift"];
 export const lifecycleOn = () => process.env.SIFT_LIFECYCLE_TOOLS === "1";
+/** sift_verify checks figures against the ledger, so it is only listed when
+ * the person has turned the ledger on (SIFT_LEDGER). */
+export const LEDGER_TOOLS = ["sift_verify"];
+export const ledgerOn = () => (process.env.SIFT_LEDGER ?? "").trim() !== "";
+/** Tools a normal install does not list. */
+export const OFF_BY_DEFAULT = [...LIFECYCLE_TOOLS, ...LEDGER_TOOLS];
 /** The tools this server offers right now. */
-export const visibleTools = (): ToolDef[] => (lifecycleOn() ? TOOLS : TOOLS.filter((t) => !LIFECYCLE_TOOLS.includes(t.name)));
+export const visibleTools = (): ToolDef[] => TOOLS.filter((t) =>
+  (lifecycleOn() || !LIFECYCLE_TOOLS.includes(t.name)) && (ledgerOn() || !LEDGER_TOOLS.includes(t.name)));
 
 export const TOOLS: ToolDef[] = [
   {
@@ -241,8 +271,11 @@ export const TOOLS: ToolDef[] = [
         columns: args.columns as string[] | undefined,
         allowPersonalFields: args.allowPersonalFields === true,
       };
-      if (pickEngine(args, [i]) === "duckdb") return duck().then((d) => d.duckProfile(toSource(i), rules, values));
-      return tableKind(i.file!) === "parquet" ? profileTable(i.file!, rules, values).then(tagged) : tagged(profileFile(i.file!, rules, values));
+      // Say which definitions the rules file holds, so the agent asks by name.
+      const named = Object.entries(rules.definitions ?? {}).map(([name, d]) => ({ name, means: d.note ?? describeCondition(d.where) }));
+      const finish = (r: { definitions?: typeof named }) => { if (named.length) r.definitions = named; };
+      if (pickEngine(args, [i]) === "duckdb") return after(duck().then((d) => d.duckProfile(toSource(i), rules, values)), finish);
+      return after(tableKind(i.file!) === "parquet" ? profileTable(i.file!, rules, values).then(tagged) : tagged(profileFile(i.file!, rules, values)), finish);
     },
   },
   {
@@ -282,7 +315,8 @@ export const TOOLS: ToolDef[] = [
             required: ["field", "allowed"],
           },
         },
-        where: { type: "object", description: "Optional. Count the rows that meet this condition. Fields are plain column names; see the tool description for the grammar." },
+        where: { type: "object", description: "Optional. Count the rows that meet this condition. Fields are plain column names; see the tool description for the grammar. When the rules file has a definition for the term, ask for it by name, {\"definition\": \"active\"}, and don't write your own version." },
+        proposals: { type: "string", description: "Absolute path to a proposals file, to try a definition nobody has approved yet: where {\"proposed\": \"name\"}. The result is marked unapproved." },
         sum: { type: "string", description: "Optional. A column to add up over the rows where selects (every row without where)." },
         asOf: { type: "string", description: "\"Today\" for date conditions, YYYY-MM-DD. Defaults to the rules file's as_of." },
         listKeys: { type: "integer", minimum: 1, maximum: 100, description: "Optional, 1 to 100. Also list that many of the IDs of the rows where counted (needs where), in sorted order, with how many there are in all. IDs that look personal (emails, phones, names) are withheld unless allowPersonalFields is true." },
@@ -299,7 +333,14 @@ export const TOOLS: ToolDef[] = [
       if (args.duplicates) request.duplicates = args.duplicates as CountRequest["duplicates"];
       if (args.missing) request.missing = args.missing as string[];
       if (args.invalid) request.invalid = args.invalid as CountRequest["invalid"];
-      if (args.where !== undefined) request.where = args.where as CountRequest["where"];
+      let basis: Basis | undefined;
+      if (args.where !== undefined) {
+        const proposalsPath = optAbs(args, "proposals");
+        const proposed = proposalsPath ? loadProposals(proposalsPath, Object.keys(rules.definitions ?? {})).definitions ?? {} : undefined;
+        const e = expandCondition(args.where, rules, "single", "where", proposed);
+        request.where = e.condition;
+        if (hasDefinitions(rules) || e.basis.definitions.length > 0) basis = e.basis;
+      } else if (args.proposals !== undefined) throw new Error("proposals goes with where: it is the file a {\"proposed\": \"name\"} condition is read from.");
       if (args.sum !== undefined) request.sum = args.sum as string;
       if (args.asOf !== undefined) request.asOf = args.asOf as string;
       if (args.listKeys !== undefined || args.keyField !== undefined) {
@@ -308,8 +349,14 @@ export const TOOLS: ToolDef[] = [
         if (args.keyField !== undefined) request.keyField = args.keyField as string;
         request.allowPersonalFields = args.allowPersonalFields === true;
       } else if (args.allowPersonalFields !== undefined) throw new Error("allowPersonalFields only goes with listKeys.");
-      if (pickEngine(args, [i]) === "duckdb") return duck().then((d) => d.duckCount(toSource(i), rules, request));
-      return tableKind(i.file!) === "parquet" ? countTable(i.file!, rules, request).then(tagged) : tagged(countFile(i.file!, rules, request));
+      // The result repeats the condition as it was asked, and says where it came from.
+      const finish = (r: { where?: { condition: unknown; basis?: Basis } }) => {
+        if (!r.where || args.where === undefined) return;
+        r.where.condition = args.where;
+        if (basis) r.where.basis = basis;
+      };
+      if (pickEngine(args, [i]) === "duckdb") return after(duck().then((d) => d.duckCount(toSource(i), rules, request)), finish);
+      return after(tableKind(i.file!) === "parquet" ? countTable(i.file!, rules, request).then(tagged) : tagged(countFile(i.file!, rules, request)), finish);
     },
   },
   {
@@ -354,7 +401,7 @@ export const TOOLS: ToolDef[] = [
             properties: {
               name: { type: "string", description: "Short label, echoed back with the count." },
               rows: { type: "string", enum: ["left", "right"], description: "Which file's rows are counted." },
-              where: { type: "object", description: "A condition, see the tool description for the grammar." },
+              where: { type: "object", description: "A condition, see the tool description for the grammar. A definition from the rules file: {\"definition\": \"active\", \"on\": \"left\"}." },
               sum: { type: "string", description: "Optional. A column to add up over the counted rows, as left.<column> or right.<column>, on the side named in rows." },
               days: { type: "array", items: { type: "string" }, minItems: 2, maxItems: 2, description: "Optional. Two date columns on the side named in rows, from and to. Returns the median, average, shortest and longest gap in days." },
             },
@@ -374,19 +421,31 @@ export const TOOLS: ToolDef[] = [
       const l = input(left, "left");
       const r = input(right, "right");
       const rules = rulesFrom(args);
+      const bases: Array<Basis | undefined> = [];
+      const checks = Array.isArray(args.checks)
+        ? (args.checks as Array<Record<string, unknown>>).map((c, n) => {
+          if (typeof c !== "object" || c === null) return c;
+          const e = joined<unknown>(c.where, rules, `checks[${n}].where`);
+          bases[n] = e.basis;
+          return { ...c, where: e.where };
+        }) as MatchRequest["checks"]
+        : args.checks as MatchRequest["checks"];
+      const finish = (res: { checks?: Array<{ basis?: Basis }> }) => {
+        res.checks?.forEach((c, n) => { if (bases[n]) c.basis = bases[n]; });
+      };
       const shared = {
         asOf: str(args, "asOf", false),
         normaliseKeys: args.normaliseKeys as MatchRequest["normaliseKeys"],
-        checks: args.checks as MatchRequest["checks"],
+        checks,
         listKeys: args.listKeys as number | undefined,
         allowPersonalFields: args.allowPersonalFields === true,
       };
       if (pickEngine(args, [l, r]) === "duckdb") {
-        return duck().then((d) => d.duckMatch({
+        return after(duck().then((d) => d.duckMatch({
           left: { source: toSource(l), key: left.key as string },
           right: { source: toSource(r), key: right.key as string },
           ...shared,
-        }, rules));
+        }, rules)), finish);
       }
       const request: MatchRequest = {
         left: { file: l.file!, key: left.key },
@@ -394,7 +453,7 @@ export const TOOLS: ToolDef[] = [
         ...shared,
       };
       const parquet = tableKind(l.file!) === "parquet" || tableKind(r.file!) === "parquet";
-      return parquet ? matchTables(request, rules).then(tagged) : tagged(matchFiles(request, rules));
+      return after(parquet ? matchTables(request, rules).then(tagged) : tagged(matchFiles(request, rules)), finish);
     },
   },
   {
@@ -444,20 +503,21 @@ export const TOOLS: ToolDef[] = [
       const listArg = args.list as Record<string, unknown> | undefined;
       if (!listArg || typeof listArg.key !== "string") throw new Error("list needs a key, and a file or a source.");
       if (!Array.isArray(args.against)) throw new Error("against must be a list.");
+      const prepRules = rulesFrom(args);
       const request: PrepareRequest = {
         list: { ...input(listArg, "list"), key: listArg.key },
         against: (args.against as Array<Record<string, unknown>>).map((a, i) => ({
           ...input(a, `against[${i}]`),
           label: a.label as string,
           key: a.key as string,
-          where: a.where as PrepareRequest["against"][number]["where"],
+          where: joined<PrepareRequest["against"][number]["where"]>(a.where, prepRules, `against[${i}].where`).where,
         })),
         normaliseKeys: args.normaliseKeys as PrepareRequest["normaliseKeys"],
         asOf: str(args, "asOf", false),
         write: args.write === true,
         outputDir: optAbs(args, "outputDir"),
       };
-      return prepareImport(request, rulesFrom(args));
+      return prepareImport(request, prepRules);
     },
   },
   {
@@ -590,12 +650,13 @@ export const TOOLS: ToolDef[] = [
     annotations: { readOnlyHint: false, destructiveHint: false, idempotentHint: true, openWorldHint: false },
     run: (args) => {
       if (!Array.isArray(args.groups) || !Array.isArray(args.trace)) throw new Error("groups and trace must both be lists.");
+      const sampleRules = rulesFrom(args);
       const request: SampleRequest = {
         seed: str(args, "seed", false),
         asOf: str(args, "asOf", false),
         groups: (args.groups as Array<Record<string, unknown>>).map((g, i) => ({
           ...input(g, `groups[${i}]`), name: g.name as string, key: g.key as string, size: g.size as number,
-          where: g.where as SampleRequest["groups"][number]["where"],
+          where: joined<SampleRequest["groups"][number]["where"]>(g.where, sampleRules, `groups[${i}].where`).where,
         })),
         trace: (args.trace as Array<Record<string, unknown>>).map((t, i) => ({
           ...input(t, `trace[${i}]`), label: t.label as string, key: t.key as string, fields: t.fields as string[] | undefined,
@@ -605,7 +666,7 @@ export const TOOLS: ToolDef[] = [
         write: args.write === true,
         outputDir: optAbs(args, "outputDir"),
       };
-      return sampleAndTrace(request, rulesFrom(args));
+      return sampleAndTrace(request, sampleRules);
     },
   },
   {
@@ -644,7 +705,7 @@ export const TOOLS: ToolDef[] = [
       if (args.showValues === true && (fix === "status" || fix === "fill_id" || fix === "mark_duplicates")) {
         throw new Error(`showValues is for the column fixes. The ${fix} dry run already says what moves where.`);
       }
-      const options = { flaggedFile: args.flaggedFile === true, showValues: args.showValues === true, outputDir: optAbs(args, "outputDir"), ...fixSpec(args, fix) };
+      const options = { flaggedFile: args.flaggedFile === true, showValues: args.showValues === true, outputDir: optAbs(args, "outputDir"), ...fixSpec(args, fix, rules) };
       if (fix === "status") return dryRunStatus(file, fr!, rules, options);
       if (fix === "mark_duplicates") return dryRunDuplicates(file, rules);
       if (fix === "fill_id") return dryRunFill(file, fr!, rules, options);
@@ -684,12 +745,12 @@ export const TOOLS: ToolDef[] = [
       const fix = str(args, "fix")!;
       const fr = fixRulesFor(args, fix);
       if (args.maskReceipt !== undefined && typeof args.maskReceipt !== "boolean") throw new Error("maskReceipt must be true or false.");
+      const rules = fixRulesFile(args);
       const options = {
         dryRunId: str(args, "dryRunId", false), maxShareChanged: max as number | undefined,
         outputDir: optAbs(args, "outputDir"), maskReceipt: args.maskReceipt as boolean | undefined,
-        ...fixSpec(args, fix),
+        ...fixSpec(args, fix, rules),
       };
-      const rules = fixRulesFile(args);
       if (fix === "status") return applyStatus(file, fr!, rules, options);
       if (fix === "mark_duplicates") return applyDuplicates(file, rules, options);
       if (fix === "fill_id") return applyFill(file, fr!, rules, options);
@@ -847,6 +908,44 @@ export const TOOLS: ToolDef[] = [
         start: str(args, "start")!, end: str(args, "end")!, outcome: str(args, "outcome") as Outcome,
         label: str(args, "label", false), history: history ? abs(history) : undefined,
       });
+    },
+  },
+  {
+    name: "sift_verify",
+    title: "Sift: check a report's figures against what Sift recorded",
+    description:
+      "Before a report, dashboard or message with numbers goes out, check each figure against the ledger of results Sift gave. " +
+      "Every Sift result carries a resultId when the ledger is on. Put it after the figure in the report, like 1,010 [sift:r_3f9a2c81d0], or name the figure with 64 [sift:r_3f9a2c81d0#checks.active stale.count]; in HTML use <span data-sift=\"r_3f9a2c81d0\">1,010</span>. " +
+      "Pass report (the file) or claims (a list). Each figure comes back as a match, a mismatch with what Sift recorded, or an unknown result, and says when the file or a definition has changed since. A rounded figure matches (44.5% for 0.4451, 1.2k for 1,204). " +
+      "With a report, each figure comes back by its line, not its text, and Sift also counts the numbers that carry no result. A report is a .md, .txt or .html file up to 2 MB; a data file is refused. Fix the report to match Sift; never the other way round. Read-only.",
+    inputSchema: {
+      type: "object",
+      properties: {
+        report: { type: "string", description: "Absolute path to the report: a .md, .txt or .html file." },
+        claims: {
+          type: "array",
+          description: "Instead of report: the figures to check.",
+          maxItems: 2000,
+          items: {
+            type: "object",
+            properties: {
+              value: { type: "string", maxLength: 60, description: "The figure as written, e.g. 1,010 or 44.5%." },
+              resultId: { type: "string", maxLength: 80 },
+              figure: { type: "string", maxLength: 200, description: "Optional. Which figure of the result, e.g. where.count." },
+            },
+            required: ["value", "resultId"],
+          },
+        },
+      },
+      additionalProperties: false,
+    },
+    annotations: { readOnlyHint: true, destructiveHint: false, idempotentHint: true, openWorldHint: false },
+    run: (args) => {
+      const ledger = ledgerPath();
+      if (!ledger) throw new Error("the ledger is off, so there is nothing to check against. To turn it on, set SIFT_LEDGER to the full path of a file in the env of Sift's entry in your MCP config, then restart it.");
+      const report = optAbs(args, "report");
+      if ((report === undefined) === (args.claims === undefined)) throw new Error("Pass report or claims, one of the two.");
+      return report ? verifyReport(ledger, report) : verifyClaims(ledger, args.claims as Claim[]);
     },
   },
 ];

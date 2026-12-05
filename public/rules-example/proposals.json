@@ -1,0 +1,69 @@
+{
+  "kind": "sift-proposals",
+  "definitions": {
+    "engaged": {
+      "where": {
+        "all": [
+          {
+            "definition": "active"
+          },
+          {
+            "field": "last_activity_date",
+            "op": "within_days",
+            "value": 90
+          }
+        ]
+      },
+      "note": "Active, and touched in the last 90 days",
+      "source": "Team glossary, \"Engaged account\""
+    },
+    "new": {
+      "where": {
+        "field": "created_date",
+        "op": "within_days",
+        "value": 30
+      },
+      "note": "Created in the last 30 days",
+      "source": "The agent's reading of the column name"
+    },
+    "lost": {
+      "where": {
+        "field": "stage",
+        "op": "in",
+        "value": [
+          "Lost",
+          "Churned?"
+        ]
+      },
+      "note": "Stage is Lost, or the older label Churned?",
+      "source": "You, in chat"
+    },
+    "sleeping": {
+      "where": {
+        "field": "stage",
+        "op": "eq",
+        "value": "Sleeping"
+      },
+      "note": "Stage is Sleeping",
+      "source": "Team glossary, \"Sleeping account\""
+    }
+  },
+  "row_rules": [
+    {
+      "name": "has an owner",
+      "must": {
+        "field": "owner",
+        "op": "not_blank"
+      },
+      "note": "Every company has someone looking after it"
+    }
+  ],
+  "settings": {
+    "key_fields": [
+      "customer_id",
+      "owner",
+      "stage",
+      "email"
+    ]
+  }
+}

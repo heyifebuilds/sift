@@ -13,9 +13,55 @@ Sift for agents was written and first published in one week, starting
 28 Nov 2026, so the early versions sit close together: 0.1.0 to 0.7.2 are
 two days of work. 0.1.0, 0.7.2 and 0.8.0 were tagged here and never
 published to npm; what they changed shipped in the next version. The tool
-list has stayed at fourteen since 0.8.0; from 0.9.0 three of them are off
+list stayed at fourteen from 0.8.0; from 0.9.0 three of them are off
 unless you turn them on, so a normal install lists eleven. Every install line pins a version, so nothing changes for you
 until you change it.
+
+## Unreleased
+
+Sift as the layer an agent's data work passes through: the team's own
+definitions, rules a person approves, and a record every figure can be
+traced to. Nothing changes for an install that doesn't use them.
+
+- **Named definitions.** The rules file can hold `definitions`: a name and a
+  condition, such as what "active" means. Ask for one by name wherever a
+  condition goes, `{"definition": "active"}`, and across two files with
+  `"on": "left"` or `"right"`. A definition can use others; one that leads
+  back to itself is refused. A reference is replaced by the saved condition
+  before anything is counted, so both engines give the same number.
+- **Every count says where its condition came from.** When the rules file
+  has definitions, a result carries `basis`: the definitions used, each with
+  a fingerprint of what it meant, and `writtenForThisCall` when the agent
+  wrote any part of the condition itself.
+- **Proposed rules, approved by a person.** An agent can draft definitions,
+  row rules and settings into a proposals file, which Sift never enforces.
+  `sift_count` can try a proposed definition (`proposals`, and
+  `{"proposed": "name"}`), marked unapproved. `siftdata review` shows each
+  proposal in plain English with its count on your file. `siftdata approve`
+  asks about each one and moves what you accept into the rules file; it only
+  runs in a terminal someone is typing into, and has no yes-to-all flag.
+- **The rules page**, at `/app/rules/` on the site. The same approval in the
+  browser: one table of what the rules file says now against what is
+  proposed, each with its count on your file. What needs you is at the top,
+  biggest change first; unchanged rules are folded away. Find, group by
+  column, edit with a live count, or review one at a time. Each definition
+  and row rule is approved on its own. It uses the command line's own code
+  to read, check and count, and uploads nothing.
+- **The ledger.** With `SIFT_LEDGER` set, every result with numbers carries
+  a `resultId` and adds a line to the ledger: figures, file fingerprints and
+  definitions, never a cell value. Off by default.
+- **`sift_verify`, and `siftdata verify`.** Checks the figures in a report
+  against the ledger: a match, a mismatch with what Sift recorded, or an
+  unknown ID, and stale when the file or a definition changed since. Listed
+  only when the ledger is on, so a normal install still lists eleven tools.
+  An agent gets each figure by its line, never the report's text, and can
+  only have a `.md`, `.txt` or `.html` file read, up to 2 MB.
+- **`siftdata init`.** Adds Sift to a project in one step: its entry in
+  `.mcp.json` and a short block in `CLAUDE.md`. Leaves the rest of both
+  files alone.
+- **An `onboard` prompt.** Offered through MCP: the agent profiles your
+  files, proposes rules and definitions, shows you each number, and hands
+  you the approve command. It is told never to write the rules file.
 
 ## 0.10.0, 5 Dec 2026
 
