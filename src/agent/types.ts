@@ -3,6 +3,20 @@
 // Everything Sift hands back to an agent is short and structured: counts, what
 // was flagged and why, the path of any file written, a receipt ID. Never rows.
 
+import type { Condition } from "./conditions";
+
+/** A rule every row must meet, written once as plain data (the sift_count
+ * where grammar, fields as plain column names). sift_check counts the rows
+ * that break it. */
+export type RowRule = {
+  /** Short and unique. Shown in results as rule.<name>. */
+  name: string;
+  /** What a good row looks like. A row breaks the rule when this is not true. */
+  must: Condition;
+  /** Optional plain-English note for the person reading the rules file. */
+  note?: string;
+};
+
 /** The rules file an agent points Sift at (see rules.companies.json). */
 export type Rules = {
   record_type?: string;
@@ -34,6 +48,8 @@ export type Rules = {
   /** Saved layouts for sift_reshape: {name: {columns, mapping}}. */
   mappings?: Record<string, { columns: string[]; mapping: Record<string, string | null | { value: string }>; template?: string }>;
   recency?: { active_needs_order_within_days?: number };
+  /** The team's own rules every row must meet, checked by sift_check. */
+  row_rules?: RowRule[];
   /** Limits for sift_check, each the largest share of rows allowed (0 to 1).
    * Over a limit fails; exactly on it passes. */
   limits?: {
@@ -45,6 +61,9 @@ export type Rules = {
     invalid?: Record<string, number>;
     /** Values not in standard form, per column in rules.formats. */
     not_standard?: Record<string, number>;
+    /** Rows breaking each row rule, by rule name. A rule left out here
+     * allows none: any break fails. */
+    row_rules?: Record<string, number>;
   };
   guardrails?: {
     never_delete_rows?: boolean;

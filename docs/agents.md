@@ -236,6 +236,61 @@ Over a limit fails; exactly on it passes. `sift_check` reports the count and
 share for each limit. With a history file, it appends each run and says what
 moved since the last run of the same source.
 
+### Your own rules
+
+Some rules belong to one team: won deals have a close date, a deal is worth
+more than zero, a renewal comes after the start. Write each one once in the
+rules file, as `row_rules`, and `sift_check` counts the rows that break it on
+every run. No agent has to read the data and judge.
+
+```json
+"row_rules": [
+  {
+    "name": "won deals have a close date",
+    "must": { "any": [
+      { "field": "stage", "op": "neq", "value": "Won" },
+      { "field": "close_date", "op": "not_blank" }
+    ] }
+  },
+  { "name": "value above zero", "must": { "field": "value", "op": "gt", "value": 0 } }
+],
+"limits": { "row_rules": { "value above zero": 0.05 } }
+```
+
+`must` says what a good row looks like, in the same grammar as a `sift_count`
+condition. A row breaks the rule when `must` is not true. A rule can also have
+a `note`, shown with its result.
+
+| Write | Means |
+| --- | --- |
+| `{"field": "f", "op": "eq", "value": "Won"}` | `eq`, `neq`: equal or not, exactly (case and spaces count). A number value compares as a number |
+| `{"field": "f", "op": "in", "value": ["Won", "Lost"]}` | `in`, `not_in`: in a list or not |
+| `{"field": "f", "op": "blank"}` | `blank`, `not_blank`: a cell of only spaces is blank |
+| `{"field": "f", "op": "gt", "value": 0}` | `gt`, `gte`, `lt`, `lte`: number tests. `£12.50`, `$5` and `1,200` read as numbers |
+| `{"field": "f", "op": "within_days", "value": 90}` | `within_days`, `older_than_days`, `due_within_days`: a date against `as_of` |
+| `{"days_between": ["start", "end"], "op": "gt", "value": 0}` | days from the first date to the second (`eq`, `gt`, `gte`, `lt`, `lte`) |
+| `{"all": [...]}`, `{"any": [...]}`, `{"not": {...}}` | every one, at least one, the opposite |
+
+A blank or unreadable value never meets a test, so it breaks the rule unless
+the rule allows it, as the first rule above allows a blank close date on a
+deal that isn't won. So write a rule as what a good row looks like, not as
+"not bad": `{"field": "value", "op": "gt", "value": 0}` breaks on a blank or
+`n/a` value, but `{"not": {"field": "value", "op": "lte", "value": 0}}` lets
+them through.
+
+Each rule shows in the result as `rule.<name>`, with its count and share. A
+rule with no limit allows no breaks at all; give it a share under
+`limits.row_rules` to allow a few. A rule using `within_days`,
+`older_than_days` or `due_within_days` needs `as_of`, since Sift never uses
+the clock. A name, column or `op` written wrong stops the check with a
+message, never a silent zero. The result's `warnings` say when a rule met
+dates or numbers Sift could not read, or values like `won` that only match
+`Won` once case is ignored.
+
+An agent can draft the rules from what the person says ("every won deal needs a
+close date"); after that they run the same way every time, from an agent, the
+command line or a schedule.
+
 The same check runs without an agent, for n8n, cron or CI:
 
 ```bash

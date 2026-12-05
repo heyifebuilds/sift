@@ -1,0 +1,12 @@
+{
+  "rows": 500,
+  "breaks": {
+    "won deals have a close date": 8,
+    "value above zero": 27,
+    "renewal comes after start": 5,
+    "open deals started in the last year": 147
+  },
+  "near_won": 11,
+  "unreadable_start_dates": 23,
+  "unreadable_values": 5
+}

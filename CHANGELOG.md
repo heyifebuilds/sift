@@ -19,6 +19,16 @@ until you change it.
 
 ## Unreleased
 
+New:
+
+- **Your own rules, checked every run.** The rules file takes `row_rules`:
+  a name and a `must` condition per rule, such as "won deals have a close
+  date" or "value above zero", in the `sift_count` condition grammar.
+  `sift_check` and `siftdata check` count the rows that break each one, on
+  both engines, and pass or fail it like any other limit. A rule allows no
+  breaks unless `limits.row_rules` gives it a share. Checked against
+  `test-data/deals_pipeline.csv` and its answer key.
+
 Fixes from an outside audit. Some answers change: these were wrong before.
 
 - **A fix no longer stops part-way.** A file whose line endings change
