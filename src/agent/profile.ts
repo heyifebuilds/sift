@@ -13,6 +13,17 @@ import type { ColumnValues, FormatCount, ProfileResult, Rules, ValuesRequest } f
 export const PERSONAL =
   /(e[\s_-]?mail|phone|mobile|\bmob\b|^mob|\btel\b|^tel|telephone|cell|surname|forename|given[\s_-]?name|family[\s_-]?name|first[\s_-]?name|last[\s_-]?name|full[\s_-]?name|(customer|contact|person|member|client|guest|donor|attendee|delegate|staff|employee|tenant|patient|student|lead|owner|rep)[\s_-]?name|^name$|address|street|postcode|post[\s_-]?code|\bzip|linkedin|birth|^dob$|\bssn\b|national[\s_-]?insurance|\bni[\s_-]?(no|number)\b|passport|iban|sort[\s_-]?code|account[\s_-]?number|\bip[\s_-]?address|^ip$|^mail$|^(first|last|given|fore|sur)$|^f[\s_-]?name$|^l[\s_-]?name$|whats[\s_-]?app|^addr|^contact$|^notes?$|comments?$|\bnhs\b|password|passwd|salary|wage)/i;
 
+/** One value that is, or has inside it, an email address or a phone number:
+ * "jane@x.example", "07911 654321", and "Jane Doe 07911 654321" too. A phone
+ * inside other text must start with + or 0, or be written 555-123-4567, so a
+ * date, a time or an order number in a sentence doesn't count. */
+export function holdsContact(v: string): boolean {
+  if (/[^\s@]+@[^\s@]+\.[^\s@]+/.test(v)) return true;
+  if (/^[\d\s()+.-]+$/.test(v.trim()) && v.replace(/\D/g, "").length >= 9) return true;
+  const inside = v.match(/(?:\+|\b0)\d[\d\s().-]{6,}\d|\b\d{3}[\s.-]\d{3}[\s.-]\d{4}\b/g) ?? [];
+  return inside.some((m) => m.replace(/\D/g, "").length >= 9 && !/^\d{4}-\d{2}-\d{2}/.test(m));
+}
+
 /** Do the values themselves look personal? True when at least half of a
  * sample of non-blank values are email addresses or phone numbers, whatever
  * the column is called. Run on the values about to be shown, so both engines
@@ -20,7 +31,7 @@ export const PERSONAL =
 export function looksPersonal(values: string[]): boolean {
   const seen = values.filter((v) => !isBlank(v)).slice(0, 200);
   if (seen.length === 0) return false;
-  const hits = seen.filter((v) => /[^\s@]+@[^\s@]+\.[^\s@]+/.test(v) || (/^[\d\s()+.-]+$/.test(v.trim()) && v.replace(/\D/g, "").length >= 9)).length;
+  const hits = seen.filter(holdsContact).length;
   return hits * 2 >= seen.length;
 }
 export const MAX_TOP_VALUES = 20;

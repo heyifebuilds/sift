@@ -125,3 +125,45 @@ describe("DuckDB sources are read-only", () => {
     }
   });
 });
+
+describe("a query can't give a personal field another name", () => {
+  const q = (query: string) => duckProfile({ type: "duckdb", path: dbFile, query }, {}, { topValues: 5 });
+  it("refuses an alias, a column list, a star rename and a UNION that hide one", async () => {
+    for (const query of [
+      "SELECT email AS stage FROM crm",
+      "SELECT lower(email) AS stage FROM crm",
+      "SELECT stage FROM (SELECT email AS stage FROM crm)",
+      "WITH c AS (SELECT email AS stage FROM crm) SELECT stage FROM c",
+      "WITH c(stage) AS (SELECT email FROM crm) SELECT stage FROM c",
+      "SELECT * FROM crm AS x(a, b, c)",
+      "SELECT * RENAME (email AS stage) FROM crm",
+      "SELECT * REPLACE (email AS stage) FROM crm",
+      "SELECT stage FROM crm UNION ALL SELECT email FROM crm",
+      "SELECT stage FROM crm UNION ALL SELECT * FROM (SELECT email FROM crm)",
+    ]) {
+      await expect(q(query), query).rejects.toThrow(/gives a personal field another name.*Nothing was read/s);
+    }
+  });
+  it("still runs a query that keeps the name, counts the field, or renames a field that isn't personal", async () => {
+    for (const query of [
+      "SELECT email, stage FROM crm",
+      "SELECT stage, count(email) AS contacts FROM crm GROUP BY stage",
+      "SELECT stage AS pipeline_stage FROM crm",
+      "SELECT email AS contact_email FROM crm",
+      "SELECT stage FROM crm UNION ALL SELECT stage FROM crm",
+      "SELECT * FROM crm UNION ALL SELECT * FROM crm",
+    ]) {
+      const r = await q(query);
+      expect(r.rows, query).toBeGreaterThan(0);
+    }
+    const r = await q("SELECT email AS contact_email FROM crm");
+    expect(r.values!.contact_email.withheld).toBeDefined();
+  });
+  it("an error from the database never quotes a cell", async () => {
+    const { withoutCells } = await import("./duck");
+    expect(withoutCells("Conversion Error: Could not convert string 'jane@x.example' to INT32")).toBe("Conversion Error: Could not convert string '[value withheld]' to INT32");
+    expect(withoutCells("Binder Error: jane.doe@x.example and +44 7911 654321 seen")).toBe("Binder Error: [email withheld] and [number withheld] seen");
+    expect(withoutCells("Catalog Error: Table with name crn does not exist!")).toBe("Catalog Error: Table with name crn does not exist!");
+    await expect(duckCount({ type: "duckdb", path: dbFile, query: "SELECT CAST(email AS INTEGER) AS email FROM crm" })).rejects.toThrow(/^(?!.*@).*$/s);
+  });
+});

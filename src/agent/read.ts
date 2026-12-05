@@ -236,7 +236,25 @@ function readExcel(path: string): Dataset {
 }
 
 /** Read any supported file except Parquet, which needs DuckDB (see readTable). */
+/**
+ * A first row that holds an email address or a phone number is a record, not
+ * a header row. Its cells would go to the agent as column names, so the file
+ * is refused before anything is returned.
+ */
+export function checkHeader(columns: string[], label: string): void {
+  const n = columns.filter((c) => /^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(c.trim()) || (/^[\d\s()+.-]+$/.test(c.trim()) && c.replace(/\D/g, "").length >= 9)).length;
+  if (n > 0) {
+    throw new Error(`${label}: the first row looks like a record, not column names (${n} of its ${columns.length} cells ${n === 1 ? "is" : "are"} an email address or phone number). Add a header row and run again. Nothing was returned.`);
+  }
+}
+
 export function readTableSync(path: string): Dataset {
+  const ds = readAnySync(path);
+  checkHeader(ds.columns, path);
+  return ds;
+}
+
+function readAnySync(path: string): Dataset {
   switch (tableKind(path)) {
     case "csv": return readCsvFile(path);
     case "excel": return readExcel(path);
