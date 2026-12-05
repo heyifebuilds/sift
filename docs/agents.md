@@ -89,7 +89,9 @@ counts, flagged row IDs, file paths and receipt IDs.
 
 Most work uses profile, count, match, prepare, check and the fixes.
 `sift_measures`, `sift_holdout` and `sift_lift` are for one narrower job,
-measuring a lifecycle programme. Skip them unless that is your job.
+measuring a lifecycle programme. They are off unless you set
+`SIFT_LIFECYCLE_TOOLS=1` in the env of Sift's entry in your MCP config, so a
+normal install lists eleven tools and your agent loads less.
 
 ## When to use Sift, and when not
 

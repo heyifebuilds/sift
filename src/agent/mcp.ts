@@ -1,5 +1,5 @@
 import { ping, setClient } from "./telemetry";
-import { TOOLS } from "./tools";
+import { LIFECYCLE_TOOLS, TOOLS, lifecycleOn, visibleTools } from "./tools";
 
 // Sift's MCP server: newline-delimited JSON-RPC 2.0 over stdin and stdout, as
 // in the MCP stdio transport. stdout carries protocol messages only; anything
@@ -56,7 +56,7 @@ export function handleMessage(msg: Message): Json | null | Promise<Json> {
       return isNotification ? null : ok(msg.id, {});
     case "tools/list":
       return ok(msg.id, {
-        tools: TOOLS.map(({ name, title, description, inputSchema, annotations }) => ({
+        tools: visibleTools().map(({ name, title, description, inputSchema, annotations }) => ({
           name, title, description, inputSchema, annotations,
         })),
       });
@@ -64,6 +64,9 @@ export function handleMessage(msg: Message): Json | null | Promise<Json> {
       const name = msg.params?.name;
       const tool = TOOLS.find((t) => t.name === name);
       if (!tool) return fail(msg.id, -32602, `Unknown tool: ${String(name)}.`);
+      if (LIFECYCLE_TOOLS.includes(tool.name) && !lifecycleOn()) {
+        return toolFail(msg.id, tool.name, new Error("the lifecycle tools (sift_measures, sift_holdout, sift_lift) are off. To turn them on, set SIFT_LIFECYCLE_TOOLS=1 in the env of Sift's entry in your MCP config, then restart it."));
+      }
       const args = (msg.params?.arguments ?? {}) as Json;
       const done = (ok: boolean, result?: unknown) => ping({ tool: tool.name, version: SERVER_INFO.version, ok, result });
       try {

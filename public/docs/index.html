@@ -83,7 +83,7 @@
 <div class="row"><span class="k code">sift_lift</span><span class="v quiet">Lift against the hold-out: each group, the difference with a 95% range, and the same before the start</span></div>
 </div>
 <p class="quiet">A fix needs a rules file with a share-of-rows limit, or it refuses. A match check counts rows and customers, says how keys were compared, and warns when a customer is on several rows of the other file. topValues on sift_profile lists a column's common values, never a one-row value, and never a personal field unless allowed.</p>
-<p class="quiet">Most work uses profile, count, match, prepare, check and the fixes. sift_measures, sift_holdout and sift_lift are for one narrower job, measuring a lifecycle programme. Skip them unless that is your job.</p>
+<p class="quiet">Most work uses profile, count, match, prepare, check and the fixes. sift_measures, sift_holdout and sift_lift are for one narrower job, measuring a lifecycle programme. They are off unless you set SIFT_LIFECYCLE_TOOLS=1 in the env of Sift's entry in your MCP config, so a normal install lists eleven tools and your agent loads less.</p>
 
 <h2 id="when">When to use it, and when not</h2>
 <p>Use it for a file over a few hundred rows, a count you will quote to someone, and any change to customer data. You don't need it for:</p>

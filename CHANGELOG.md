@@ -62,7 +62,13 @@ Fixes from an outside audit. Some answers change: these were wrong before.
   source is spelled out once, not in ten places, and apply no longer repeats
   the dry run's list of fixes. Results are sent compact. No tool or argument
   changed.
-- 856 tests.
+- **Eleven tools by default.** `sift_measures`, `sift_holdout` and
+  `sift_lift` measure a lifecycle programme, a narrower job than checking
+  and fixing a file. They are now off unless you set
+  `SIFT_LIFECYCLE_TOOLS=1` in Sift's env. If you use them, add that setting
+  when you move to this version. With them off the tool list is about
+  8,000 tokens.
+- 857 tests.
 
 ## 0.8.2, 4 Dec 2026
 

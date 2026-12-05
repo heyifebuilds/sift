@@ -195,6 +195,17 @@ function fixRulesFor(args: Record<string, unknown>, fix: string): string | undef
   return p ? abs(p) : undefined;
 }
 
+/**
+ * Three tools measure a lifecycle programme (health measures, a hold-out
+ * group, lift against it). That is a narrower job than checking and fixing a
+ * file, so they are off unless the person sets SIFT_LIFECYCLE_TOOLS=1: a
+ * normal install lists eleven tools, and every session loads less.
+ */
+export const LIFECYCLE_TOOLS = ["sift_measures", "sift_holdout", "sift_lift"];
+export const lifecycleOn = () => process.env.SIFT_LIFECYCLE_TOOLS === "1";
+/** The tools this server offers right now. */
+export const visibleTools = (): ToolDef[] => (lifecycleOn() ? TOOLS : TOOLS.filter((t) => !LIFECYCLE_TOOLS.includes(t.name)));
+
 export const TOOLS: ToolDef[] = [
   {
     name: "sift_profile",
