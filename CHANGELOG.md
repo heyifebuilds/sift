@@ -34,6 +34,12 @@ until you change it.
   gave different row counts or column names on the DuckDB engine. A CSV up
   to 100 MB is now read by one reader on both. Over 100 MB DuckDB's own
   reader is used, and the docs say how it differs.
+- **Personal values, four more gaps closed.** A database query can no longer
+  give a personal field another name (`SELECT email AS stage`), by alias,
+  column list, star rename or UNION. A phone number inside other text
+  ("Jane Doe 07911 654321") counts as personal. A file whose first row is a
+  record, not column names, is refused before its cells go out as column
+  names. A database error no longer quotes the cell it stopped on.
 - The docs now say that fill_id may fill a blank cell in a hands-off ID
   field. It never changes a value that is already there.
 

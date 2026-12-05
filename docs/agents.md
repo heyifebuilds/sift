@@ -166,7 +166,9 @@ and point Sift at the file.
 - Postgres or MySQL: `{"type": "postgres", "connection": "env:CRM_DB", "table": "public.companies"}`
 
 Give a `table` or one SELECT `query`. Databases are opened read-only, and
-anything but a single SELECT is refused.
+anything but a single SELECT is refused. So is a query that gives a personal
+field another name, such as `SELECT email AS stage`: Sift hides personal
+fields by name, so the name has to stay.
 
 A live database is the one thing Sift reaches over the network, so it is off
 until you turn it on. Put the connection string in an environment variable
