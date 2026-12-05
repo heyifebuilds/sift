@@ -29,6 +29,11 @@ until you change it.
 - Numbers written as `+4`, `1.` and `(5.00)` are read (the last as -5), in
   sums and number conditions on both engines. Before, they were skipped with
   a warning.
+- **Both engines read a messy CSV the same way.** Blank lines inside a file,
+  rows with extra cells, quoted line breaks, and repeated or empty headers
+  gave different row counts or column names on the DuckDB engine. A CSV up
+  to 100 MB is now read by one reader on both. Over 100 MB DuckDB's own
+  reader is used, and the docs say how it differs.
 - The docs now say that fill_id may fill a blank cell in a hands-off ID
   field. It never changes a value that is already there.
 

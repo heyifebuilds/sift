@@ -1,4 +1,4 @@
-import { existsSync } from "node:fs";
+import { existsSync, statSync } from "node:fs";
 import { isBlank, isBlankToken, needsTrim } from "../lib/normalize";
 import type { Dataset } from "../lib/types";
 import { cellToDay, DATE_OPS, numEq, dateFields as conditionDates, dateOrderOf, dateWarnings, numberFields, numberWarnings, testsBlank, textTargets, isoToDay, type Condition, type GapOp, type Op, type Side } from "./conditions";
@@ -218,6 +218,16 @@ function connectionString(connection: string): { value: string; name: string } {
   return { value, name: m[1] };
 }
 
+/** CSV files over this size are read by DuckDB's own reader; smaller ones by
+ * the in-memory engine's reader. The same line as the "auto" engine choice. */
+let nativeCsvOver = 100 * 1024 * 1024;
+/** For tests of DuckDB's own reader on small files. Returns the old size. */
+export function readCsvNativelyOver(bytes: number): number {
+  const old = nativeCsvOver;
+  nativeCsvOver = bytes;
+  return old;
+}
+
 class Session {
   private count = 0;
   private attached = new Map<string, string>();
@@ -254,6 +264,11 @@ class Session {
         // DuckDB reads CSV as UTF-8. A Windows-1252 file is read the way the
         // in-memory engine reads it, so accents come through, not as \uFFFD.
         if (bytes === "other") return this.fromDataset(readTableSync(src.path), label);
+        // A file the in-memory engine can hold is read by that engine's own
+        // reader, so blank lines, ragged rows, quoted newlines and odd headers
+        // come out the same on both. Only a file too big for that goes to
+        // DuckDB's reader.
+        if (statSync(src.path).size <= nativeCsvOver) return this.fromDataset(readTableSync(src.path), label);
         return this.materialise(
           `SELECT * FROM read_csv(${lit(src.path)}, header = true, all_varchar = true, null_padding = true, strict_mode = false, skip = 0)`,
           label, true,
