@@ -1,6 +1,7 @@
 import { useEffect, useRef, useState } from "react";
 import { triggerDownload } from "./lib/export";
 import { track } from "./lib/analytics";
+import { reportProblem } from "./lib/errors";
 import { revealWs } from "./lib/normalize";
 import type { BigCleanOptions, BigPreview, BigProfile } from "./lib/bigfile";
 
@@ -46,6 +47,7 @@ export default function LargeFileMode({
       const { profileLargeCsv } = await import("./lib/bigfile");
       setProfile(await profileLargeCsv(f));
     } catch (e) {
+      reportProblem("large_file_failed", e, { file: f.name, stage: "profile" });
       setError(e instanceof Error ? e.message : "Could not read that file.");
     } finally {
       setLoading(false);
@@ -69,6 +71,7 @@ export default function LargeFileMode({
       track("large_file_cleaned", { rows: profile?.rowCount ?? -1 });
       triggerDownload(blob, file.name.replace(/\.[^.]+$/, "") + "-cleaned.csv");
     } catch (e) {
+      reportProblem("large_file_failed", e, { file: file.name, rows: profile?.rowCount, stage: "clean" });
       setError(e instanceof Error ? e.message : "Clean failed.");
     } finally {
       setCleaning(false);
@@ -85,6 +88,7 @@ export default function LargeFileMode({
       track("large_file_previewed", { rows: p.total });
       setPreview(p);
     } catch (e) {
+      reportProblem("large_file_failed", e, { file: file.name, rows: profile?.rowCount, stage: "preview" });
       setError(e instanceof Error ? e.message : "Preview failed.");
     } finally {
       setPreviewing(false);

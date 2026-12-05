@@ -2,7 +2,11 @@ import { StrictMode } from "react";
 import { createRoot } from "react-dom/client";
 import App from "./App";
 import { ErrorBoundary } from "./components/ErrorBoundary";
+import { installProblemReporting } from "./lib/errors";
 import "./styles.css";
+
+// Report errors nothing else catches (what failed and where, never the message).
+installProblemReporting();
 
 createRoot(document.getElementById("root")!).render(
   <StrictMode>
