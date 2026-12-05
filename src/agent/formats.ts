@@ -183,6 +183,7 @@ function emailProblem(value: string): string {
   const ats = (t.match(/@/g) ?? []).length;
   if (ats === 0) return "no @";
   if (ats > 1) return "more than one @";
+  if (/^[=+\-@]/.test(t) || /[()"]/.test(t)) return "it looks like a spreadsheet formula";
   const [local, domain] = t.split("@");
   if (/\s/.test(local.trim()) || /\s/.test(domain.trim())) return "a space inside the address";
   if (!domain.includes(".")) return "the domain has no dot";

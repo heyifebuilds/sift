@@ -5,7 +5,7 @@ import Papa from "papaparse";
 import { isBlank } from "../lib/normalize";
 import { normalizeMatrix, parseCsvText } from "../lib/parse";
 import type { Dataset } from "../lib/types";
-import { FORMULA_FLAG, makesFormula } from "../lib/formula";
+import { FORMULA_FLAG, makesFormula, safeRows } from "../lib/formula";
 import { encodeCell, scanCsv, spliceText, type CellSpan } from "./csvspans";
 import { GENERAL_FIXES, type FixParams } from "./cellfixes";
 import { companyNameCase, email, ukPhone, ukPostcode, type FormatChecker } from "./formats";
@@ -400,7 +400,7 @@ export function flaggedOut(inputPath: string, fix: string, dryRunId: string, fla
   const tag = sha256(dryRunId).slice(0, 8);
   const path = join(dir, `${basename(inputPath, extname(inputPath))}.sift-${fix}-${tag}.flagged.csv`);
   const text = Papa.unparse(
-    { fields: ["row", "record_id", "reason"], data: flags.map((f) => [String(f.row), f.recordId ?? "", f.reason]) },
+    { fields: ["row", "record_id", "reason"], data: safeRows(flags.map((f) => [String(f.row), f.recordId ?? "", f.reason])) },
     { newline: "\n" },
   ) + "\n";
   writeNew(path, text, [resolve(inputPath)]);
@@ -744,7 +744,7 @@ export function applyPlanned(file: Loaded, p: ApplyPlan, rules: Rules, options: 
   // The changes-only file: what a CRM import needs, and nothing else.
   const changesText = Papa.unparse([
     ["record_id", "field", "old", "new", "row"],
-    ...p.changes.map((c) => [c.recordId ?? "", p.column, mask ? "" : c.oldValue, c.newValue, String(c.row)]),
+    ...safeRows(p.changes.map((c) => [c.recordId ?? "", p.column, mask ? "" : c.oldValue, c.newValue, String(c.row)])),
   ]) + "\n";
   receipt.changesFile = { path: paths.changes, sha256: sha256(changesText) };
 

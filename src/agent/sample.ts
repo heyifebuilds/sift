@@ -1,6 +1,7 @@
 import { createHash } from "node:crypto";
 import { basename, extname, join } from "node:path";
 import Papa from "papaparse";
+import { safeRows } from "../lib/formula";
 import { isBlank } from "../lib/normalize";
 import type { Dataset } from "../lib/types";
 import { evaluate, makeContext, usesDates, validateCondition, type Condition, type RowView } from "./conditions";
@@ -256,7 +257,7 @@ export async function sampleAndTrace(request: SampleRequest, rules: Rules = {}):
         for (const { f } of t.fieldCols) data.push([...base, f, hit.values[f].join("; ")]);
       }
     }
-    const text = Papa.unparse({ fields: ["group", "id", "source", "found", "rows", "field", "values"], data }, { newline: "\n" }) + "\n";
+    const text = Papa.unparse({ fields: ["group", "id", "source", "found", "rows", "field", "values"], data: safeRows(data) }, { newline: "\n" }) + "\n";
     const tag = createHash("sha256").update(JSON.stringify({ seed, asOf, groups, trace: request.trace.map((t) => [t.label, t.key, t.fields]) })).digest("hex").slice(0, 8);
     const path = join(outputDir(first.file, request.outputDir), `${basename(first.file, extname(first.file))}.sift-sample-${tag}.csv`);
     writeNew(path, text, [first.file]);

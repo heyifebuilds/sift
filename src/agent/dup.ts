@@ -1,5 +1,6 @@
 import { existsSync } from "node:fs";
 import Papa from "papaparse";
+import { safeRows } from "../lib/formula";
 import { isBlank } from "../lib/normalize";
 import { normalizeMatrix } from "../lib/parse";
 import { encodeCell, spliceText } from "./csvspans";
@@ -170,7 +171,7 @@ export function applyDuplicates(path: string, rules: Rules = {}, options: ApplyO
   }));
   const changesText = Papa.unparse([
     ["record_id", "field", "old", "new", "row"],
-    ...changes.map((c) => [c.recordId ?? "", DUP_COLUMN, "", c.new, String(c.row)]),
+    ...safeRows(changes.map((c) => [c.recordId ?? "", DUP_COLUMN, "", c.new, String(c.row)])),
   ]) + "\n";
   const receipt: Receipt = {
     receiptId,

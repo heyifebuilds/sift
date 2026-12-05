@@ -6,6 +6,7 @@ import { profileDataset, scoreDataset, type Scorecard } from "./lib/profile";
 import { applyOps, dedupeSuggestionForColumn } from "./lib/fixes";
 import { suggestFixesDeep } from "./lib/suggest";
 import { downloadCsv, downloadCsvNamed, downloadXlsx, triggerDownload } from "./lib/export";
+import { safeRows } from "./lib/formula";
 import { accountMergeGroups, generateAccounts, suggestAccountColumns } from "./lib/accounts";
 import { joinDatasets } from "./lib/join";
 import {
@@ -2235,7 +2236,8 @@ function Workspace({
                     downloadCsvNamed(
                       {
                         columns: ["Pass", "Row", "Column", "Before", "After", "Fix"],
-                        rows: changeLog,
+                        // Our own audit file, not the person's data: escape formulas.
+                        rows: safeRows(changeLog),
                       },
                       fileName.replace(/\.[^.]+$/, "") + "-changelog.csv",
                     );
