@@ -110,7 +110,6 @@ For people who would rather approve each change themselves. Runs entirely in the
 - See who signed up but didn't turn up: https://siftdata.app/find-event-no-shows/
 - Find staff on the payroll missing from the timesheet export: https://siftdata.app/find-staff-missing-from-timesheets/
 - Find donors who gave last year but not this year: https://siftdata.app/find-donors-who-gave-last-year-but-not-this-year/
-- Find retail customers whose orders dropped off: https://siftdata.app/find-retail-customers-who-stopped-ordering/
 - Match rent payments to tenants: who hasn't paid this month: https://siftdata.app/match-rent-payments-to-tenants/
 - Find tenancies ending in the next 60 days with no renewal: https://siftdata.app/tenancies-ending-without-renewal/
 - Lapsed memberships: who didn't renew in the last 30 days: https://siftdata.app/lapsed-memberships-who-didnt-renew/

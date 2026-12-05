@@ -31,6 +31,16 @@
       "source": "/clean-trade-show-leads/",
       "destination": "/guides/",
       "permanent": true
+    },
+    {
+      "source": "/find-retail-customers-who-stopped-ordering",
+      "destination": "/guides/",
+      "permanent": true
+    },
+    {
+      "source": "/find-retail-customers-who-stopped-ordering/",
+      "destination": "/guides/",
+      "permanent": true
     }
   ],
   "headers": [

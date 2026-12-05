@@ -123,20 +123,3 @@ describe("donors who gave last year but not this year (donations_export.csv to i
     expect(m.checks[1]).toMatchObject({ count: 9, customers: 6, sum: { total: 725, values: 8, skipped: 1 } });
   });
 });
-
-describe("retail customers whose orders dropped off (retail_accounts.csv to retail_orders.csv)", () => {
-  const trade = { field: "left.account_type", op: "eq" as const, value: "trade" };
-  const checks: MatchCheck[] = [
-    {
-      name: "ordered before, nothing in 60 days", rows: "left", sum: "left.total_spent",
-      where: { all: [trade, { matched: true }, { not: { field: "right.order_date", op: "within_days", value: 60 } }] },
-    },
-    { name: "trade, never ordered", rows: "left", where: { all: [trade, { matched: false }] } },
-  ];
-  it("5 trade accounts dropped off, 11,815.75 spent before, one total blank; 1 never ordered", async () => {
-    const m = await both(["retail_accounts.csv", "account_id"], ["retail_orders.csv", "account_id"], "2026-11-30", checks);
-    expect(m).toMatchObject({ matched: 11, leftOnly: 1, rightOnly: 1 });
-    expect(m.checks[0]).toMatchObject({ count: 5, sum: { total: 11815.75, values: 4, skipped: 1 } });
-    expect(m.checks[1].count).toBe(1);
-  });
-});
