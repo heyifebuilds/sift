@@ -87,7 +87,9 @@ counts, flagged row IDs, file paths and receipt IDs.
 
 Most work uses profile, count, match, prepare, check and the fixes.
 `sift_measures`, `sift_holdout` and `sift_lift` are for one narrower job,
-measuring a lifecycle programme. Skip them unless that is your job.
+measuring a lifecycle programme. They are off unless you set
+`SIFT_LIFECYCLE_TOOLS=1` in the env of Sift's entry in your MCP config, so a
+normal install lists eleven tools and your agent loads less.
 
 ## When to use Sift, and when not
 
@@ -145,9 +147,9 @@ in the original text, which is what makes undo exact.
 **Big files.** Sift has two engines that give the same numbers. The memory
 engine reads the file into memory. The DuckDB engine runs the same checks as
 SQL, so a file can be far bigger than memory. Sift picks DuckDB for CSV and
-Parquet files over 100 MB, and an agent can ask for either with `engine`. On a
-1.2 million row test file, every count came out at exactly 1,000 times the
-answer key.
+Parquet files over 100 MB, and an agent can ask for either with `engine`. The
+tests run the DuckDB engine against the same answer key as the memory engine,
+from a CSV, a Parquet file and a DuckDB database.
 
 **Warehouse exports.** Export a table from Snowflake or BigQuery as Parquet
 and point Sift at the file.

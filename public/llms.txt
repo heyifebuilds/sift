@@ -39,7 +39,7 @@ Sift is new: first released 28 November 2026, one maintainer. Cross-check a numb
 - sift_holdout: picks a hold-out group (held out when SHA-256 of seed and ID, as a fraction, is below share), writes a one-column customer_id list for the email tool, returns counts and a fingerprint. With existing, tops up an earlier list by the same rule without moving anyone.
 - sift_lift: lift against a hold-out over a window (start <= day < end) for ordered, revenue or orders per customer: each group, messaged minus hold-out, a 95% range (Newcombe for shares, Welch for averages), a verdict, one plain sentence, the same before the start, and leaks from a send log (read as assigned). Under 30 in a group: no range. extra is the lift times the messaged group. Arguments: holdout {file, key?}, customers {file, key, signupDate?}, orders {file, key, date, value}, sends? {file, key, date}; unknown names are refused. Optional history file.
 
-Most work uses profile, count, match, prepare, check and the fixes. sift_measures, sift_holdout and sift_lift are for one narrower job: measuring a lifecycle programme.
+Most work uses profile, count, match, prepare, check and the fixes. sift_measures, sift_holdout and sift_lift are for one narrower job: measuring a lifecycle programme. They are off unless SIFT_LIFECYCLE_TOOLS=1 is set in the env of Sift's entry in the MCP config, so a normal install lists eleven tools.
 
 Formats and scale: profile, count and match read CSV, TSV, Excel, JSON, JSON Lines and Parquet, and can join two formats. Fixes are CSV only, so undo stays exact. A DuckDB engine runs the same checks as SQL for files bigger than memory, with the same numbers. Tools can also read a DuckDB file or, once the person sets SIFT_ALLOW_DATABASES=1, a Postgres or MySQL table, read-only, with the connection string held in an environment variable.
 
@@ -152,7 +152,8 @@ All guides: https://siftdata.app/guides/
 - Format UK and Canadian postcodes in a CSV: https://siftdata.app/format-uk-postcodes/
 - Standardize country names for a picklist ('USA' is not a valid Country): https://siftdata.app/standardize-country-names/
 - Split a full name into first and last name: https://siftdata.app/split-full-names/
-- Clean trade show leads / Apollo, ZoomInfo, Sales Navigator exports / Zoom webinar attendees: https://siftdata.app/clean-trade-show-leads/ (and sibling event and sales-list pages)
+- Clean an Apollo, ZoomInfo or Sales Navigator export: https://siftdata.app/clean-apollo-zoominfo-sales-navigator-export/
+- Import Zoom webinar attendees (fix the CSV first): https://siftdata.app/import-zoom-webinar-attendees/
 - The CRM list upload checklist: https://siftdata.app/crm-list-upload-checklist/
 - Free alternative to DemandTools and Cloudingo (pre-import cleanup): https://siftdata.app/demandtools-cloudingo-alternative/
 - Email verification vs list cleaning (honest scope, Sift fixes format not deliverability): https://siftdata.app/email-verification-vs-list-cleaning/

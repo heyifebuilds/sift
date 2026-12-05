@@ -82,8 +82,8 @@
       </p>
       <ul>
         <li><strong>Dedupe with a golden record.</strong> Exact and fuzzy matching on email, phone, or a name-and-company fingerprint, merging duplicates into one record with survivorship rules instead of just deleting rows.</li>
-        <li><strong>Normalize the fields a CRM cares about.</strong> Phones to E.164 style, countries to a consistent form, US, UK, and Canadian postcodes, plus trim, name-safe casing, email repair, mojibake, and dates.</li>
-        <li><strong>Map to a CRM template and pre-flight the import.</strong> HubSpot, Salesforce, Pipedrive, Dynamics 365, Zoho, or Mailchimp, with required fields, types, and allowed values checked before you import.</li>
+        <li><strong>Normalize the fields a CRM cares about.</strong> Phones to one consistent shape (an existing + is kept, a country code is never invented), countries to a consistent form, US, UK, and Canadian postcodes, plus trim, name-safe casing, email repair, mojibake, and dates.</li>
+        <li><strong>Map to a CRM template and pre-flight the import.</strong> HubSpot, Salesforce, Pipedrive, Dynamics 365, or Mailchimp, with required fields, types, and allowed values checked before you import.</li>
       </ul>
       <p>
         Every change is shown as a before/after diff you approve, and you can save the whole sequence
@@ -101,9 +101,9 @@
       <h2>The same job in Sift</h2>
       <ol>
         <li><strong>Drop the file in.</strong> Sift profiles every column in your browser; nothing is uploaded, no install.</li>
-        <li><strong>Approve the cleanups</strong> with a before/after diff: trim, name-safe casing, email repair, mojibake and date fixes, phone normalization to E.164, countries and postcodes standardized.</li>
+        <li><strong>Approve the cleanups</strong> with a before/after diff: trim, name-safe casing, email repair, mojibake and date fixes, phones put into one consistent shape (a country code is never invented), countries and postcodes standardized.</li>
         <li><strong>Dedupe fuzzily</strong>, matching on email, phone, or a name-and-company fingerprint, and merge duplicates into one golden record with survivorship rules.</li>
-        <li><strong>Map to your CRM's template</strong> (HubSpot, Salesforce, Pipedrive, Dynamics 365, Zoho, Mailchimp) and run the import pre-flight: required fields, types, and allowed values, flagged before you import.</li>
+        <li><strong>Map to your CRM's template</strong> (HubSpot, Salesforce, Pipedrive, Dynamics 365, Mailchimp) and run the import pre-flight: required fields, types, and allowed values, flagged before you import.</li>
         <li><strong>Export</strong> a clean file, an accounts file, a change log, and a hygiene report, plus a "needs your eyes" list for the rows only you can decide.</li>
       </ol>
 

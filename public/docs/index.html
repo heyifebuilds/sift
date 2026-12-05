@@ -83,7 +83,7 @@
 <div class="row"><span class="k code">sift_lift</span><span class="v quiet">Lift against the hold-out: each group, the difference with a 95% range, and the same before the start</span></div>
 </div>
 <p class="quiet">A fix needs a rules file with a share-of-rows limit, or it refuses. A match check counts rows and customers, says how keys were compared, and warns when a customer is on several rows of the other file. topValues on sift_profile lists a column's common values, never a one-row value, and never a personal field unless allowed.</p>
-<p class="quiet">Most work uses profile, count, match, prepare, check and the fixes. sift_measures, sift_holdout and sift_lift are for one narrower job, measuring a lifecycle programme. Skip them unless that is your job.</p>
+<p class="quiet">Most work uses profile, count, match, prepare, check and the fixes. sift_measures, sift_holdout and sift_lift are for one narrower job, measuring a lifecycle programme. They are off unless you set SIFT_LIFECYCLE_TOOLS=1 in the env of Sift's entry in your MCP config, so a normal install lists eleven tools and your agent loads less.</p>
 
 <h2 id="when">When to use it, and when not</h2>
 <p>Use it for a file over a few hundred rows, a count you will quote to someone, and any change to customer data. You don't need it for:</p>
@@ -128,7 +128,7 @@
 <h2 id="reads">What Sift reads</h2>
 <div class="panel">
 <div class="row"><span class="k">Files</span><span class="v quiet">CSV, TSV, Excel, JSON, JSON Lines, Parquet. A match can join two formats. Fixes are CSV only, which keeps undo exact</span></div>
-<div class="row"><span class="k">Big files</span><span class="v quiet">The DuckDB engine runs the same checks as SQL, past what fits in memory. Same numbers: 1.2 million test rows gave exactly 1,000 times the answer key</span></div>
+<div class="row"><span class="k">Big files</span><span class="v quiet">The DuckDB engine runs the same checks as SQL, past what fits in memory. Same numbers: the tests run it against the same answer key, from a CSV, a Parquet file and a DuckDB database</span></div>
 <div class="row"><span class="k">Warehouses</span><span class="v quiet">Export from Snowflake or BigQuery as Parquet, and point Sift at the file</span></div>
 <div class="row"><span class="k">Databases</span><span class="v quiet">A DuckDB file, or Postgres and MySQL. Read-only, one SELECT at most</span></div>
 </div>

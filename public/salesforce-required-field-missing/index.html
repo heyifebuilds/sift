@@ -93,9 +93,10 @@
       </ol>
 
       <div class="note">
-        Importing Leads with names in one column? Sift's split-column transform separates "Mary Jane
-        van der Berg" into first and last name correctly, which fixes the empty-LastName variant of
-        this error at the source.
+        Importing Leads with names in one column? Sift's split-column transform splits on the
+        first space and puts the rest in the last column, so "Mary Jane van der Berg" becomes "Mary"
+        and "Jane van der Berg". Last Name is filled, which fixes the empty-LastName variant of this
+        error at the source. Check middle names by eye.
       </div>
 
       <h2>What Sift can't fix</h2>

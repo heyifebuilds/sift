@@ -67,7 +67,18 @@ Fixes from an outside audit. Some answers change: these were wrong before.
   can no longer publish: a second job with the publishing rights only
   stages the files the first one built. CI actions are pinned to exact
   commits, and the package pins `@duckdb/node-api` to one version.
-- 855 tests.
+- **A smaller tool list.** The descriptions an agent loads in every session
+  are about a fifth shorter (roughly 9,500 tokens, from 12,200): the database
+  source is spelled out once, not in ten places, and apply no longer repeats
+  the dry run's list of fixes. Results are sent compact. No tool or argument
+  changed.
+- **Eleven tools by default.** `sift_measures`, `sift_holdout` and
+  `sift_lift` measure a lifecycle programme, a narrower job than checking
+  and fixing a file. They are now off unless you set
+  `SIFT_LIFECYCLE_TOOLS=1` in Sift's env. If you use them, add that setting
+  when you move to this version. With them off the tool list is about
+  8,000 tokens.
+- 871 tests.
 
 ## 0.8.2, 4 Dec 2026
 

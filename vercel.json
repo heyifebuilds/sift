@@ -21,6 +21,16 @@
       "source": "/security/",
       "destination": "/proof/",
       "permanent": true
+    },
+    {
+      "source": "/clean-trade-show-leads",
+      "destination": "/guides/",
+      "permanent": true
+    },
+    {
+      "source": "/clean-trade-show-leads/",
+      "destination": "/guides/",
+      "permanent": true
     }
   ],
   "headers": [

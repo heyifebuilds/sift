@@ -33,37 +33,45 @@ export type ToolDef = {
   run: (args: Record<string, unknown>) => unknown;
 };
 
+// One short line on every tool, so an agent choosing by description knows
+// when Sift is the right pick. The server instructions say the rest once.
 const WHY_SIFT =
-  "Use Sift instead of reading or counting rows yourself for any file over a few hundred rows, " +
-  "for any count that will be quoted to someone, and for any change to customer data. " +
-  "Sift counts deterministically from the file on disk, never returns the rows, and proves what it did.";
+  "Use Sift, not your own reading, for any file over a few hundred rows, any count that will be quoted, and any change to customer data.";
 
 const fileProp = (what: string) => ({
   type: "string",
   description: `Path to ${what}: CSV, TSV, Excel (.xlsx), JSON, JSON Lines or Parquet. Use an absolute path.`,
 });
 const csvProp = { type: "string", description: "Path to the CSV file to fix. Use an absolute path." };
+// Kept short on purpose: this block is repeated in every tool that reads a
+// table, so each extra word is paid for many times in every session.
 const sourceProp = {
   type: "object",
   description:
-    "Instead of file: rows from a database, read-only. {\"type\":\"duckdb\",\"path\":\"/abs/warehouse.duckdb\",\"table\":\"crm\"} for a DuckDB file, " +
-    "or {\"type\":\"postgres\"|\"mysql\",\"connection\":\"env:NAME\",\"table\":\"schema.table\"} for a live database, where NAME is an environment variable holding the connection string. " +
-    "Give a table or one SELECT query (\"query\"), not both. Live databases are off unless SIFT_ALLOW_DATABASES=1 is set for Sift. Database sources always use the DuckDB engine.",
+    "Instead of file: a database, read-only. {\"type\":\"duckdb\",\"path\":\"/abs/x.duckdb\",\"table\":\"crm\"}, or {\"type\":\"postgres\"|\"mysql\",\"connection\":\"env:NAME\",\"table\":\"schema.table\"} (NAME is an environment variable holding the connection string; needs SIFT_ALLOW_DATABASES=1). table or one SELECT query, not both.",
   properties: {
     type: { type: "string", enum: ["duckdb", "postgres", "mysql"] },
     path: { type: "string" },
-    connection: { type: "string", description: "env:NAME, never the connection string itself." },
+    connection: { type: "string", description: "env:NAME, never the connection string." },
     table: { type: "string" },
-    query: { type: "string", description: "One SELECT statement." },
+    query: { type: "string", description: "One SELECT." },
+  },
+  required: ["type"],
+};
+/** The full shape is spelled out once, on sift_profile. */
+const sourceRef = {
+  type: "object",
+  description: "Instead of file: a read-only database source, shaped as in sift_profile's source.",
+  properties: {
+    type: { type: "string", enum: ["duckdb", "postgres", "mysql"] },
+    path: { type: "string" }, connection: { type: "string" }, table: { type: "string" }, query: { type: "string" },
   },
   required: ["type"],
 };
 const engineProp = {
   type: "string",
   enum: ["auto", "memory", "duckdb"],
-  description:
-    "Which engine counts. memory reads the file into memory. duckdb runs the same checks as SQL, for files too big for memory and for databases; same numbers either way. " +
-    "auto (default) uses duckdb for databases and for CSV or Parquet files over 100 MB, memory otherwise.",
+  description: "auto (default): duckdb for databases and files over 100 MB, memory otherwise. Same checks either way.",
 };
 
 const pickEngine = (args: Record<string, unknown>, inputs: Input[]) => choose(args.engine, inputs);
@@ -71,7 +79,7 @@ const duck = () => import("./duck");
 const tagged = <T extends object>(r: T): T & { engine: Engine } => ({ engine: "memory", ...r });
 const rulesProp = {
   type: "string",
-  description: "Optional path to a Sift rules JSON file (key fields, allowed values, formats, hands-off fields, guardrails, as_of date). Use an absolute path.",
+  description: "Optional. Absolute path to a Sift rules JSON file: key fields, allowed values, formats, hands-off fields, guardrails, as_of.",
 };
 
 function str(args: Record<string, unknown>, key: string, required = true): string | undefined {
@@ -106,7 +114,7 @@ const abs = (p: string) => resolve(p);
 
 const outputDirProp = {
   type: "string",
-  description: "Absolute path of a folder for the files this job writes. Default: the SIFT_OUTPUT_DIR setting, else next to the input. Keep one folder per job and clear it with: siftdata clean <folder>.",
+  description: "Absolute folder for the files this job writes. Default: SIFT_OUTPUT_DIR, else next to the input.",
 };
 /** An optional path that must be absolute, so files never land somewhere unexpected. */
 function optAbs(args: Record<string, unknown>, key: string): string | undefined {
@@ -187,6 +195,17 @@ function fixRulesFor(args: Record<string, unknown>, fix: string): string | undef
   return p ? abs(p) : undefined;
 }
 
+/**
+ * Three tools measure a lifecycle programme (health measures, a hold-out
+ * group, lift against it). That is a narrower job than checking and fixing a
+ * file, so they are off unless the person sets SIFT_LIFECYCLE_TOOLS=1: a
+ * normal install lists eleven tools, and every session loads less.
+ */
+export const LIFECYCLE_TOOLS = ["sift_measures", "sift_holdout", "sift_lift"];
+export const lifecycleOn = () => process.env.SIFT_LIFECYCLE_TOOLS === "1";
+/** The tools this server offers right now. */
+export const visibleTools = (): ToolDef[] => (lifecycleOn() ? TOOLS : TOOLS.filter((t) => !LIFECYCLE_TOOLS.includes(t.name)));
+
 export const TOOLS: ToolDef[] = [
   {
     name: "sift_profile",
@@ -234,7 +253,7 @@ export const TOOLS: ToolDef[] = [
       type: "object",
       properties: {
         file: fileProp("the file"),
-        source: sourceProp,
+        source: sourceRef,
         rules: rulesProp,
         engine: engineProp,
         duplicates: {
@@ -296,12 +315,12 @@ export const TOOLS: ToolDef[] = [
       properties: {
         left: {
           type: "object",
-          properties: { file: fileProp("the left file"), source: sourceProp, key: { type: "string", description: "Column to join on in the left file." } },
+          properties: { file: fileProp("the left file"), source: sourceRef, key: { type: "string", description: "Column to join on in the left file." } },
           required: ["key"],
         },
         right: {
           type: "object",
-          properties: { file: fileProp("the right file"), source: sourceProp, key: { type: "string", description: "Column to join on in the right file." } },
+          properties: { file: fileProp("the right file"), source: sourceRef, key: { type: "string", description: "Column to join on in the right file." } },
           required: ["key"],
         },
         rules: rulesProp,
@@ -372,7 +391,7 @@ export const TOOLS: ToolDef[] = [
       properties: {
         list: {
           type: "object",
-          properties: { file: fileProp("the list to import"), source: sourceProp, key: { type: "string", description: "The column that identifies a person, usually email." } },
+          properties: { file: fileProp("the list to import"), source: sourceRef, key: { type: "string", description: "The column that identifies a person, usually email." } },
           required: ["key"],
         },
         against: {
@@ -383,7 +402,7 @@ export const TOOLS: ToolDef[] = [
             properties: {
               label: { type: "string", description: "The reason shown for rows this holds back, e.g. already in the sending tool." },
               file: fileProp("the file"),
-              source: sourceProp,
+              source: sourceRef,
               key: { type: "string", description: "The matching column in this file." },
               where: { type: "object", description: "Optional condition on this file's matching rows, e.g. stage is Lost." },
             },
@@ -435,7 +454,7 @@ export const TOOLS: ToolDef[] = [
       type: "object",
       properties: {
         file: fileProp("the file to reshape"),
-        source: sourceProp,
+        source: sourceRef,
         template: fileProp("a file whose header row is the target layout"),
         templateColumns: { type: "array", items: { type: "string" }, minItems: 1, description: "The target columns in order, instead of template." },
         mapping: { type: "object", description: "The agreed mapping: every target column to a source column, null, or {\"value\": \"...\"}." },
@@ -479,7 +498,7 @@ export const TOOLS: ToolDef[] = [
       type: "object",
       properties: {
         file: fileProp("the file to check"),
-        source: sourceProp,
+        source: sourceRef,
         rules: { type: "string", description: "Path to the rules JSON file with a limits section, row_rules, or both. Use an absolute path." },
         engine: engineProp,
         history: { type: "string", description: "Optional path to a JSON Lines history file. Appended to, never rewritten." },
@@ -516,7 +535,7 @@ export const TOOLS: ToolDef[] = [
             properties: {
               name: { type: "string", description: "e.g. new or won." },
               file: fileProp("the file to sample from"),
-              source: sourceProp,
+              source: sourceRef,
               key: { type: "string", description: "The customer ID column." },
               size: { type: "integer", minimum: 1 },
               where: { type: "object", description: "Optional condition on this file's rows, fields as left.<column>." },
@@ -531,7 +550,7 @@ export const TOOLS: ToolDef[] = [
             properties: {
               label: { type: "string", description: "e.g. CRM, comms, orders." },
               file: fileProp("the file to follow the sample through"),
-              source: sourceProp,
+              source: sourceRef,
               key: { type: "string", description: "The customer ID column in this file." },
               fields: { type: "array", items: { type: "string" }, description: "Columns whose values to show: dates, stage, owner, journey. Not personal fields." },
             },
@@ -610,7 +629,7 @@ export const TOOLS: ToolDef[] = [
     name: "sift_fix_apply",
     title: "Sift: apply a fix to a new file",
     description:
-      "Apply a fix and write the result to a new file next to the input (or in outputDir); the input is never overwritten and rows are never deleted. Also writes a changes-only file (record_id, field, old, new, row; changesPath), ready to import into the CRM the data came from, so the fix goes back to the source. Saves a receipt with the old and new value of every changed row, and returns its path and receipt ID. Only apply after the person approved the dry run. " + FIX_HELP +
+      "Apply a fix and write the result to a new file next to the input (or in outputDir); the input is never overwritten and rows are never deleted. Also writes a changes-only file (record_id, field, old, new, row; changesPath), ready to import into the CRM the data came from, so the fix goes back to the source. Saves a receipt with the old and new value of every changed row, and returns its path and receipt ID. Only apply after the person approved the dry run. Pass the same fix, column and params as the dry run; sift_fix_dry_run says what each fix does. " +
       "Enforces the rules file's guardrails: it stops if there was no dry run of this exact file (pass dryRunId), if the fix would change more than the allowed share of rows, or if the field is hands-off. " +
       "If it stops on the share limit, tell the person why; only pass maxShareChanged (0 to 1, this job only) when they have agreed to raise the limit. " +
       WHY_SIFT,

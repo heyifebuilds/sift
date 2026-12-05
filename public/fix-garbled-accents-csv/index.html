@@ -135,11 +135,11 @@
           <code>â‚¬</code>. In our test, <code>WaÅ‚Ä™sa</code> and <code>â‚¬100</code> were left
           unchanged. (A name like Dvořák is still repaired, because its á supplies the
           <code>Ã</code>.)</li>
-        <li><strong>A file saved in Windows-1252, not UTF-8.</strong> That is the opposite problem.
-          Sift reads every CSV as UTF-8, so in that file <code>José</code> arrives as
-          <code>Jos�</code>, which cannot be repaired. Open it in Excel with From Text/CSV, set File
-          Origin to the file's real encoding, save it as CSV UTF-8 (Comma delimited), and load that
-          instead.</li>
+        <li><strong>A file saved in Windows-1252, not UTF-8.</strong> That is the opposite problem,
+          and Sift handles it at load. A CSV that is not UTF-8 is read as Windows-1252, which is
+          Excel's usual CSV on Windows, so <code>José</code> arrives as <code>José</code>. Sift
+          says when it did this. Check a few accented names look right, because a file in some
+          other old encoding would be read the same way. Exports are UTF-8.</li>
         <li><strong>Excel garbling it again.</strong> Sift's Download CSV is UTF-8 without a byte order
           mark. If Excel shows <code>Ã©</code> again when you open it, import it with File Origin set
           to UTF-8, or use Download .xlsx, which has no encoding to guess.</li>

@@ -5,9 +5,9 @@ import type { Dataset } from "./types";
 // (UNION). Each is pure and returns counts so the UI can preview before commit.
 
 // --- Add a constant column -------------------------------------------------
-// Stamp every row with the same value, e.g. tag a whole event list with
-// "Lead Source = SaaStr 2026 booth" or "Event Date = 2026-06-15" before import.
-// Bread-and-butter for field-marketing list prep.
+// Stamp every row with the same value, e.g. tag a whole sign-up list with
+// "Lead Source = Autumn webinar" or "Event Date = 2026-06-15" before import.
+// Bread-and-butter for list prep.
 export function addConstantColumn(
   ds: Dataset,
   name: string,
