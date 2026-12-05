@@ -129,3 +129,77 @@ describe("a fix never makes a cell a live spreadsheet formula", () => {
     expect(dry.structuredContent.flagged).toBe(1);
   });
 });
+
+describe("numbers written the accounts way are read, not skipped", () => {
+  it("reads +4, 1. and (5.00), and still refuses what isn't a number", async () => {
+    const { cellNumber } = await import("../lib/numbers");
+    expect(cellNumber("+4")).toBe(4);
+    expect(cellNumber("1.")).toBe(1);
+    expect(cellNumber("(5.00)")).toBe(-5);
+    expect(cellNumber("(£1,200.50)")).toBe(-1200.5);
+    expect(cellNumber("£+3")).toBe(3);
+    for (const bad of [".", "(5", "5)", "(-5)", "+-4", "()", "+", "1.234,56", "£ 5", "(1e3)"]) expect(cellNumber(bad), bad).toBeNull();
+  });
+});
+
+describe("guardrails an agent can't loosen", () => {
+  const p = file("g.csv", "id,name\n1, a \n2,b\n3,c\n4,d\n");
+  const tight = file("tight.json", JSON.stringify({ guardrails: { stop_if_share_of_rows_changed_over: 0.1 } }));
+  const env = (vars: Record<string, string>, run: () => void) => {
+    const old = Object.fromEntries(Object.keys(vars).map((k) => [k, process.env[k]]));
+    Object.assign(process.env, vars);
+    try { run(); } finally { for (const [k, v] of Object.entries(old)) { if (v === undefined) delete process.env[k]; else process.env[k] = v; } }
+  };
+  it("strict refuses a raised limit, personal values and a moved output folder", () => {
+    env({ SIFT_STRICT: "1" }, () => {
+      const dry = call("sift_fix_dry_run", { file: p, fix: "trim", column: "name", rules: tight });
+      const a = call("sift_fix_apply", { file: p, fix: "trim", column: "name", rules: tight, dryRunId: dry.structuredContent.dryRunId, maxShareChanged: 1 });
+      expect(a.isError).toBe(true);
+      expect(a.content[0].text).toMatch(/maxShareChanged is off.*SIFT_STRICT=1/);
+      expect(call("sift_profile", { file: p, topValues: 5, allowPersonalFields: true }).content[0].text).toMatch(/allowPersonalFields is off/);
+      expect(call("sift_fix_apply", { file: p, fix: "trim", column: "name", rules: tight, outputDir: dir }).content[0].text).toMatch(/outputDir is off/);
+      expect(call("sift_profile", { file: p, allowPersonalFields: false }).isError).toBe(false);
+    });
+  });
+  it("a pinned rules file is used by every call, and another is refused", () => {
+    env({ SIFT_RULES_FILE: tight }, () => {
+      const other = call("sift_fix_dry_run", { file: p, fix: "trim", column: "name", rules });
+      expect(other.isError).toBe(true);
+      expect(other.content[0].text).toMatch(/set to one rules file/);
+      const dry = call("sift_fix_dry_run", { file: p, fix: "trim", column: "name" });
+      expect(dry.isError).toBe(false);
+      const a = call("sift_fix_apply", { file: p, fix: "trim", column: "name", dryRunId: dry.structuredContent.dryRunId });
+      expect(a.structuredContent.status).toBe("stopped");
+    });
+  });
+  it("an output folder or history path can't climb with ..", () => {
+    const dry = call("sift_fix_dry_run", { file: p, fix: "trim", column: "name", rules });
+    const a = call("sift_fix_apply", { file: p, fix: "trim", column: "name", rules, dryRunId: dry.structuredContent.dryRunId, outputDir: `${dir}/../elsewhere` });
+    expect(a.isError).toBe(true);
+    expect(a.content[0].text).toMatch(/can't use \.\./);
+  });
+  it("history is only added to a file Sift wrote", async () => {
+    const lim = file("lim.json", JSON.stringify({ limits: { missing: { name: 1 } } }));
+    const notes = file("notes.txt", "my own notes\n");
+    const check = async (history: string) =>
+      (await (handleMessage({ jsonrpc: "2.0", id: id++, method: "tools/call", params: { name: "sift_check", arguments: { file: p, rules: lim, history } } }) as any)).result;
+    const bad = await check(notes);
+    expect(bad.isError).toBe(true);
+    expect(bad.content[0].text).toMatch(/not a Sift history file/);
+    expect(readFileSync(notes, "utf8")).toBe("my own notes\n");
+    const h = join(dir, "h.jsonl");
+    expect((await check(h)).isError).toBe(false);
+    expect((await check(h)).isError).toBe(false);
+    expect(readFileSync(h, "utf8").trim().split("\n").length).toBe(2);
+  });
+  it("undo stops when it would not give back the original", async () => {
+    const { undoFix } = await import("./fix");
+    const dry = call("sift_fix_dry_run", { file: p, fix: "trim", column: "name", rules });
+    const a = call("sift_fix_apply", { file: p, fix: "trim", column: "name", rules, dryRunId: dry.structuredContent.dryRunId });
+    const receiptPath = a.structuredContent.receiptPath as string;
+    const r = JSON.parse(readFileSync(receiptPath, "utf8"));
+    r.input.sha256 = "0".repeat(64);
+    writeFileSync(receiptPath, JSON.stringify(r));
+    expect(() => undoFix(receiptPath)).toThrow(/would not give back the original.*Nothing was written/s);
+  });
+});
