@@ -1,5 +1,5 @@
 import { ping, setClient } from "./telemetry";
-import { TOOLS } from "./tools";
+import { EXTRA_TOOLS, TOOLS, extraOn, visibleTools } from "./tools";
 
 // Sift's MCP server: newline-delimited JSON-RPC 2.0 over stdin and stdout, as
 // in the MCP stdio transport. stdout carries protocol messages only; anything
@@ -24,7 +24,9 @@ const fail = (id: Message["id"], code: number, message: string) => ({ jsonrpc: "
 
 const toolOk = (id: Message["id"], result: unknown) =>
   ok(id, {
-    content: [{ type: "text", text: JSON.stringify(result, null, 2) }],
+    // Compact, not indented: the same result also goes out as structuredContent,
+    // so every space here is paid for twice by the agent reading it.
+    content: [{ type: "text", text: JSON.stringify(result) }],
     structuredContent: result,
     isError: false,
   });
@@ -54,7 +56,7 @@ export function handleMessage(msg: Message): Json | null | Promise<Json> {
       return isNotification ? null : ok(msg.id, {});
     case "tools/list":
       return ok(msg.id, {
-        tools: TOOLS.map(({ name, title, description, inputSchema, annotations }) => ({
+        tools: visibleTools().map(({ name, title, description, inputSchema, annotations }) => ({
           name, title, description, inputSchema, annotations,
         })),
       });
@@ -62,6 +64,9 @@ export function handleMessage(msg: Message): Json | null | Promise<Json> {
       const name = msg.params?.name;
       const tool = TOOLS.find((t) => t.name === name);
       if (!tool) return fail(msg.id, -32602, `Unknown tool: ${String(name)}.`);
+      if (EXTRA_TOOLS.includes(tool.name) && !extraOn()) {
+        return toolFail(msg.id, tool.name, new Error("the optional tools (sift_summary, sift_control, sift_compare) are off. To turn them on, set SIFT_EXTRA_TOOLS=1 in the env of Sift's entry in your MCP config, then restart it."));
+      }
       const args = (msg.params?.arguments ?? {}) as Json;
       const done = (ok: boolean, result?: unknown) => ping({ tool: tool.name, version: SERVER_INFO.version, ok, result });
       try {

@@ -21,7 +21,7 @@
     <meta property="og:image" content="https://siftdata.app/og-image.png" />
     <meta name="twitter:card" content="summary_large_image" />
     <meta name="twitter:image" content="https://siftdata.app/og-image.png" />
-    <script type="application/ld+json">{"@context": "https://schema.org", "@graph": [{"@type": "Article", "headline": "My CSV is too big for ChatGPT, Claude or Gemini. What do I do?", "description": "Your CSV is over the AI upload limit, or the answer only covers part of it. Why splitting and sampling give partial numbers, and how to count and clean the whole file on your machine with Sift, in your browser or through your AI agent. Nothing uploaded.", "url": "https://siftdata.app/csv-too-big-for-chatgpt/", "dateModified": "2026-11-29", "author": {"@type": "Person", "name": "Michael Ukaegbu", "url": "https://www.linkedin.com/in/michael-ukaegbu/", "sameAs": ["https://www.linkedin.com/in/michael-ukaegbu/", "https://x.com/heyife_", "https://github.com/heyifebuilds"]}, "about": {"@type": "SoftwareApplication", "name": "Sift", "url": "https://siftdata.app/", "codeRepository": "https://github.com/heyifebuilds/sift"}}, {"@type": "FAQPage", "mainEntity": [{"@type": "Question", "name": "What is the file size limit for a CSV in ChatGPT, Claude and Gemini?", "acceptedAnswer": {"@type": "Answer", "text": "It differs by assistant and changes over time, so check the vendor's help page. In November 2026, OpenAI's help put CSVs and spreadsheets at about 50 MB depending on row size, Anthropic's help gave 500MB per file in a Claude chat and 30MB in a project, with extra limits on how much text is extracted, and Google's help gave 100 MB for most files in Gemini."}}, {"@type": "Question", "name": "Should I split a big CSV to get it into ChatGPT?", "acceptedAnswer": {"@type": "Answer", "text": "Only if you are happy to add the answers up yourself. Each upload gets an answer for its own piece, so a total across pieces is your job, and duplicates that sit in two different pieces are never found. For counts and cleaning, it is quicker and more reliable to do the work on your machine and give the assistant the results."}}, {"@type": "Question", "name": "How do I analyse a big customer CSV with AI without uploading it?", "acceptedAnswer": {"@type": "Answer", "text": "Run the counting and cleaning locally and let the AI work from the results. Sift's browser cleaner reads the file in your tab, and Large file mode (beta) handles CSVs over 150MB. With an agent such as Claude Code, Sift for agents reads the file on your machine and returns counts, not rows, through tools like sift_profile and sift_count."}}, {"@type": "Question", "name": "Why does the AI give a different count from my big CSV each time?", "acceptedAnswer": {"@type": "Answer", "text": "Often because it read only part of the file, or counted a different thing: rows, distinct emails or distinct customers. Ask it how many rows it read and what it counted, and check the number against a tool that reads the whole file."}}]}]}</script>
+    <script type="application/ld+json">{"@context": "https://schema.org", "@graph": [{"@type": "Article", "headline": "My CSV is too big for ChatGPT, Claude or Gemini. What do I do?", "description": "Your CSV is over the AI upload limit, or the answer only covers part of it. Why splitting and sampling give partial numbers, and how to count and clean the whole file on your machine with Sift, in your browser or through your AI agent. Nothing uploaded.", "url": "https://siftdata.app/csv-too-big-for-chatgpt/", "dateModified": "2026-11-29", "author": {"@type": "Person", "name": "Michael Ukaegbu", "url": "https://www.linkedin.com/in/michael-ukaegbu/", "sameAs": ["https://www.linkedin.com/in/michael-ukaegbu/", "https://x.com/heyife_", "https://github.com/heyifebuilds"]}, "about": {"@type": "SoftwareApplication", "name": "Sift", "url": "https://siftdata.app/", "codeRepository": "https://github.com/heyifebuilds/sift"}}, {"@type": "FAQPage", "mainEntity": [{"@type": "Question", "name": "What is the file size limit for a CSV in ChatGPT, Claude and Gemini?", "acceptedAnswer": {"@type": "Answer", "text": "It differs by assistant and changes over time, so check the vendor's help page for the current figure."}}, {"@type": "Question", "name": "Should I split a big CSV to get it into ChatGPT?", "acceptedAnswer": {"@type": "Answer", "text": "Only if you are happy to add the answers up yourself. Each upload gets an answer for its own piece, so a total across pieces is your job, and duplicates that sit in two different pieces are never found. For counts and cleaning, it is quicker and more reliable to do the work on your machine and give the assistant the results."}}, {"@type": "Question", "name": "How do I analyse a big customer CSV with AI without uploading it?", "acceptedAnswer": {"@type": "Answer", "text": "Run the counting and cleaning locally and let the AI work from the results. Sift's browser cleaner reads the file in your tab, and Large file mode (beta) handles CSVs over 150MB. With an agent such as Claude Code, Sift for agents reads the file on your machine and returns counts, not rows, through tools like sift_profile and sift_count."}}, {"@type": "Question", "name": "Why does the AI give a different count from my big CSV each time?", "acceptedAnswer": {"@type": "Answer", "text": "Often because it read only part of the file, or counted a different thing: rows, distinct emails or distinct customers. Ask it how many rows it read and what it counted, and check the number against a tool that reads the whole file."}}]}]}</script>
   </head>
   <body>
     <div class="wrap">
@@ -42,17 +42,9 @@
       <p><a class="btn primary cta" href="/app/">Check your file in Sift, free →</a></p>
 
       <h2>The upload limits, and why they are only half the problem</h2>
-      <p>Each assistant sets its own limits, and they change. In November 2026 their help pages said:</p>
-      <ul>
-        <li><strong>ChatGPT:</strong> CSVs and spreadsheets up to about 50 MB, depending on how big
-          each row is.</li>
-        <li><strong>Claude:</strong> 500MB per file in a chat and 30MB per file in a project, with
-          further limits on how much extracted text it can take.</li>
-        <li><strong>Gemini:</strong> most files up to 100 MB, and a warning that a file that is too
-          large may get an answer that misses details.</li>
-      </ul>
+      <p>Each assistant sets its own limits, and they change.</p>
       <p>
-        Check the vendor's help page before you rely on any of these. And a file that fits is not
+        Check the vendor's help page for the current figure. And a file that fits is not
         the same as a file that was read: an answer is only as good as the rows the model actually
         used. Ask it <a href="/check-ai-csv-count/">how many rows it read</a> before you quote a
         number.
@@ -72,8 +64,7 @@
       <h2>Part of a file gives part of an answer</h2>
       <p>
         We tried this on a test file of 1,200,000 rows, about 160 MB: Sift's fake 1,200-row CRM
-        export stacked 1,000 times, so the right answers are easy to check. That is over the
-        ChatGPT and Gemini limits above. Counted on the whole file with Sift:
+        export stacked 1,000 times, so the right answers are easy to check. Counted on the whole file with Sift:
       </p>
       <div class="ba">
         <div class="ba-row ba-head"><span>What was counted</span><span></span><span>Whole file</span></div>

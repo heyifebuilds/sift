@@ -29,7 +29,7 @@
       "@context": "https://schema.org",
       "@type": "FAQPage",
       "mainEntity": [
-        { "@type": "Question", "name": "Is it safe to paste customer data into ChatGPT to clean it?", "acceptedAnswer": { "@type": "Answer", "text": "Pasting a real contact list into ChatGPT sends that data off your device to a third party. One analysis found sensitive corporate data in more than 20 percent of files uploaded to such tools. For a list of names, emails, and phone numbers you do not own the consent to share, that is a privacy and compliance risk. If you need to keep the data on your machine, use a tool that processes the file locally with nothing uploaded, like Sift." } },
+        { "@type": "Question", "name": "Is it safe to paste customer data into ChatGPT to clean it?", "acceptedAnswer": { "@type": "Answer", "text": "Pasting a real contact list into ChatGPT sends that data off your device to a third party. For a list of names, emails, and phone numbers you do not own the consent to share, that is a privacy and compliance risk. If you need to keep the data on your machine, use a tool that processes the file locally with nothing uploaded, like Sift." } },
         { "@type": "Question", "name": "Can ChatGPT clean a CSV reliably?", "acceptedAnswer": { "@type": "Answer", "text": "For a one-off reshape of a small, non-sensitive sample, yes. For a real contact list, no: a language model is nondeterministic. It can silently alter values, drop or invent rows, and give a different answer each run, and it gives you no before/after diff to audit. It also cannot guarantee it touched every row of a large file. Deterministic, rule-based cleaning is the safer choice for anything you will import into a CRM." } },
         { "@type": "Question", "name": "What is ChatGPT actually good at for data work?", "acceptedAnswer": { "@type": "Answer", "text": "ChatGPT is good at exploratory analysis, writing you a formula or a script that you then run yourself, explaining a cryptic import error, and reshaping tiny non-sensitive samples on the spot. Those are the cases where a language model is genuinely the better tool." } },
         { "@type": "Question", "name": "What is a private alternative to cleaning a CSV with ChatGPT?", "acceptedAnswer": { "@type": "Answer", "text": "Sift is a free, browser-based CSV and Excel cleaner. It runs entirely on your device with nothing uploaded, works offline once loaded, and every change is a deterministic rule you approve with a before/after diff. It dedupes, normalizes phones and countries, maps to CRM templates, and runs an import pre-flight, without an AI or a language model touching your data." } }
@@ -70,13 +70,7 @@
       <h3>1. The data leaves your device</h3>
       <p>
         Pasting a contact list into ChatGPT sends real names, emails, and phone numbers off your
-        machine to a third party. One analysis found sensitive corporate data in more than 20 percent
-        of files uploaded to tools like this. You usually don't have the consent to share that data,
-        and this is exactly the objection practitioners raise. When someone posted an upload-your-CSV
-        cleaner in a CRM community, the first replies were "What do you do with all of the data that
-        is submitted?" and, to the promise that files are "deleted after processing", a flat "That
-        seems like totally applicable with GDPR. *sarcasm*". There's even a widely shared dev.to
-        piece titled "Stop Uploading Your CSV Files to Random Tools". The instinct is right.
+        machine to a third party. You usually don't have the consent to share that data.
       </p>
 
       <h3>2. It's nondeterministic</h3>
@@ -107,9 +101,9 @@
       <h2>The same job in Sift</h2>
       <ol>
         <li><strong>Drop the file in.</strong> Sift profiles every column in your browser; nothing is uploaded and it works offline once loaded.</li>
-        <li><strong>Approve each cleanup</strong> with a before/after diff: trim, name-safe casing, broken-email repair, mojibake repair, dates standardized, phones normalized to E.164, countries and postcodes standardized. Every change is a deterministic rule, no AI.</li>
+        <li><strong>Approve each cleanup</strong> with a before/after diff: trim, name-safe casing, broken-email repair, mojibake repair, dates standardized, phones normalized to one consistent shape (a country code is never invented), countries and postcodes standardized. Every change is a deterministic rule, no AI.</li>
         <li><strong>Dedupe exactly and fuzzily</strong>, then merge duplicates into one golden record with survivorship rules instead of deleting rows.</li>
-        <li><strong>Map to your CRM's template</strong> (HubSpot, Salesforce, Pipedrive, Dynamics 365, Zoho, Mailchimp) and run the import pre-flight: required fields, types, and allowed values, flagged before you import.</li>
+        <li><strong>Map to your CRM's template</strong> (HubSpot, Salesforce, Pipedrive, Dynamics 365, Mailchimp) and run the import pre-flight: required fields, types, and allowed values, flagged before you import.</li>
         <li><strong>Export</strong> a clean file, a change log, and a "needs your eyes" list, and save the whole thing as a reusable pipeline.</li>
       </ol>
 

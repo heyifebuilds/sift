@@ -31,7 +31,7 @@
       "mainEntity": [
         { "@type": "Question", "name": "How do I remove duplicates from a CSV online for free?", "acceptedAnswer": { "@type": "Answer", "text": "Open the CSV in Sift, pick a match key (email, phone, or a name and company fingerprint), choose exact or fuzzy matching, review the duplicate clusters with a before and after diff, and merge each cluster into one record. Then export the clean file. Sift is free and runs entirely in your browser, so the file is never uploaded." } },
         { "@type": "Question", "name": "How do I remove duplicate emails from a mailing list?", "acceptedAnswer": { "@type": "Answer", "text": "Load the list into Sift and dedupe on the email column. Exact matching catches identical addresses, including the same address in two casings. Fuzzy matching plus a name and company fingerprint also catches the same person under two addresses. Mailchimp hard-rejects duplicate rows, so cleaning the list first is required before you import." } },
-        { "@type": "Question", "name": "Does Excel Remove Duplicates catch all duplicates?", "acceptedAnswer": { "@type": "Answer", "text": "No. Excel's Remove Duplicates and Google Sheets UNIQUE only catch exact, character-for-character matches. They keep Bob and Robert, Jon Smith and Jonathan Smith, and the same email in two casings. They also delete the duplicate row rather than merging two half-complete rows into one record. As one CRM admin put it, dedupe done with Excel and building formulas will end up missing quite a few." } },
+        { "@type": "Question", "name": "Does Excel Remove Duplicates catch all duplicates?", "acceptedAnswer": { "@type": "Answer", "text": "No. Excel's Remove Duplicates and Google Sheets UNIQUE only catch exact, character-for-character matches. They keep Bob and Robert, Jon Smith and Jonathan Smith, and the same email in two casings. They also delete the duplicate row rather than merging two half-complete rows into one record." } },
         { "@type": "Question", "name": "Is it safe to dedupe a contact list in an online tool?", "acceptedAnswer": { "@type": "Answer", "text": "With Sift there is no online upload: it runs 100% in your browser, so your list never leaves your device. You can verify this by disconnecting your internet after the page loads; the dedupe still works. That makes it safe for customer data you could not paste into a web tool or an AI chatbot." } }
       ]
     }
@@ -67,9 +67,7 @@
         matches</strong>. The duplicates that actually pollute a mailing list are rarely exact: the
         same person shows up as "Bob" and "Robert", as "Jon Smith" and "Jonathan Smith" on the same
         phone number, and the same email in two different casings. Exact-match dedupe keeps every one
-        of them. As one CRM admin described the manual approach on Reddit, companies handle dedupe
-        "with Excel and building formulas... you are going to end up missing quite a few if you use
-        Excel."
+        of them.
       </p>
       <p>
         Second, when they do find a duplicate, they <strong>delete the duplicate row</strong>. If one

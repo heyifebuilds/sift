@@ -70,9 +70,7 @@
       <p>
         The duplicates that actually pollute a CRM are never exact. The same person appears as
         "Jon Smith" and "Jonathan Smith", the same company as "ACME" and "Acme Ltd", the same email
-        in two casings. Excel keeps them all. As one HubSpot admin put it on Reddit: companies
-        handle dedupe "with Excel and building formulas... but it's really hard to account for every
-        potential variable, so you are going to end up missing quite a few."
+        in two casings. Excel keeps them all.
       </p>
       <p>
         And when Excel does find a duplicate, it deletes the row. It can't merge two half-complete
@@ -91,9 +89,8 @@
       <p>
         A CSV stores no formatting, so Excel re-guesses every column's type each time the file is
         opened. Fix the leading zeros in your postcodes, save, reopen, and they're stripped again.
-        Long phone numbers flip to scientific notation. UK dates get reread as US dates. This is the
-        single most common complaint in Excel communities ("How do I stop Excel from ruining my
-        data?"), and it's not a bug you can turn off; it's how Excel opens CSVs.
+        Long phone numbers flip to scientific notation. UK dates get reread as US dates. It's
+        not a bug you can turn off; it's how Excel opens CSVs.
         <a href="/excel-ruined-my-csv/">We wrote a full breakdown of this failure mode.</a>
       </p>
 
@@ -107,17 +104,17 @@
       <div class="ba">
         <div class="ba-row ba-head"><span>What Excel leaves</span><span></span><span>What a CRM needs</span></div>
         <div class="ba-row"><span class="ba-before">Jon Smith / Jonathan Smith (2 rows)</span><span class="ba-arrow">→</span><span class="ba-after">One merged record with both fields</span></div>
-        <div class="ba-row"><span class="ba-before">MCDONALD → Mcdonald (PROPER)</span><span class="ba-arrow">→</span><span class="ba-after">McDonald</span></div>
-        <div class="ba-row"><span class="ba-before">07911123456</span><span class="ba-arrow">→</span><span class="ba-after">+44 7911 123456</span></div>
+        <div class="ba-row"><span class="ba-before">McDonald → Mcdonald (PROPER)</span><span class="ba-arrow">→</span><span class="ba-after">McDonald (kept as written)</span></div>
+        <div class="ba-row"><span class="ba-before">1 (268) 822-6332</span><span class="ba-arrow">→</span><span class="ba-after">+12688226332</span></div>
         <div class="ba-row"><span class="ba-before">USA</span><span class="ba-arrow">→</span><span class="ba-after">United States (picklist-valid)</span></div>
       </div>
 
       <h2>The same job in Sift</h2>
       <ol>
         <li><strong>Drop the file in.</strong> Sift profiles every column in your browser; nothing is uploaded.</li>
-        <li><strong>Approve the cleanups</strong> with a before/after diff: trim, name-safe casing, email repair, phone normalization to E.164, countries and postcodes standardized.</li>
+        <li><strong>Approve the cleanups</strong> with a before/after diff: trim, name-safe casing, email repair, phones put into one consistent shape (a country code is never invented), countries and postcodes standardized.</li>
         <li><strong>Dedupe fuzzily</strong>, matching on email, phone, or a name-and-company fingerprint, and merge duplicates into one golden record with survivorship rules instead of deleting rows.</li>
-        <li><strong>Map to your CRM's template</strong> (HubSpot, Salesforce, Pipedrive, Dynamics 365, Zoho, Mailchimp) and run the import pre-flight: required fields, types, and allowed values, flagged before you import.</li>
+        <li><strong>Map to your CRM's template</strong> (HubSpot, Salesforce, Pipedrive, Dynamics 365, Mailchimp) and run the import pre-flight: required fields, types, and allowed values, flagged before you import.</li>
         <li><strong>Export</strong> a clean file that Excel never touches again on its way to the CRM.</li>
       </ol>
 

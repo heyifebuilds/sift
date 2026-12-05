@@ -1,6 +1,6 @@
 // Slice 6: the MCP wrapper. Drives the server the way an agent would and checks
 // the slice 3 numbers from test-data/ANSWERS.md come back through it.
-import { afterAll, describe, expect, it } from "vitest";
+import { afterAll, beforeAll, describe, expect, it } from "vitest";
 import { copyFileSync, mkdtempSync, readFileSync, rmSync, writeFileSync } from "node:fs";
 import { tmpdir } from "node:os";
 import { join } from "node:path";
@@ -18,7 +18,7 @@ const call = (name: string, args: Record<string, unknown>) => {
 };
 
 describe("MCP handshake", () => {
-  it("initialises and lists the fourteen tools", () => {
+  it("initialises and lists the eleven tools", () => {
     const init = handleMessage({ jsonrpc: "2.0", id: 0, method: "initialize", params: { protocolVersion: "2025-06-18", capabilities: {}, clientInfo: { name: "test", version: "1" } } }) as any;
     expect(init.result.protocolVersion).toBe("2025-06-18");
     expect(init.result.capabilities.tools).toBeDefined();
@@ -26,9 +26,30 @@ describe("MCP handshake", () => {
     const list = handleMessage({ jsonrpc: "2.0", id: 1, method: "tools/list" }) as any;
     expect(list.result.tools.map((t: any) => t.name)).toEqual([
       "sift_profile", "sift_count", "sift_match", "sift_prepare_import", "sift_reshape", "sift_check", "sift_sample",
-      "sift_fix_dry_run", "sift_fix_apply", "sift_fix_undo", "sift_check_landed", "sift_summary",
-      "sift_control", "sift_compare",
+      "sift_fix_dry_run", "sift_fix_apply", "sift_fix_undo", "sift_check_landed",
     ]);
+  });
+
+  it("the three optional tools are off until SIFT_EXTRA_TOOLS=1", () => {
+    const names = () => (handleMessage({ jsonrpc: "2.0", id: 1, method: "tools/list" }) as any).result.tools.map((t: any) => t.name);
+    expect(names()).not.toContain("sift_compare");
+    const off = call("sift_summary", {});
+    expect(off.isError).toBe(true);
+    expect(off.content[0].text).toMatch(/optional tools .* are off.*SIFT_EXTRA_TOOLS=1/);
+    process.env.SIFT_EXTRA_TOOLS = "1";
+    try {
+      expect(names().slice(-3)).toEqual(["sift_summary", "sift_control", "sift_compare"]);
+      expect(names()).toHaveLength(14);
+    } finally {
+      delete process.env.SIFT_EXTRA_TOOLS;
+    }
+  });
+
+  it("the tool list stays small: every session pays for it", () => {
+    const list = handleMessage({ jsonrpc: "2.0", id: 1, method: "tools/list" }) as any;
+    const chars = list.result.tools.reduce((n: number, t: any) => n + t.description.length + JSON.stringify(t.inputSchema).length, 0);
+    // About 9,500 tokens. Was 48,700 characters before the repeated blocks were cut.
+    expect(chars).toBeLessThan(40_000);
   });
 
   it("every tool description tells the agent when to pick Sift", () => {
@@ -217,6 +238,8 @@ describe("preparing an import and checking limits through MCP", () => {
 });
 
 describe("sift_summary through MCP", () => {
+  beforeAll(() => { process.env.SIFT_EXTRA_TOOLS = "1"; });
+  afterAll(() => { delete process.env.SIFT_EXTRA_TOOLS; });
   const dir = mkdtempSync(join(tmpdir(), "sift-mcp-measures-"));
   afterAll(() => rmSync(dir, { recursive: true, force: true }));
   const DEFS = fileURLToPath(new URL("../../measures.sample.json", import.meta.url));
@@ -319,6 +342,8 @@ describe("more fixes through MCP", () => {
 });
 
 describe("control and difference through MCP", () => {
+  beforeAll(() => { process.env.SIFT_EXTRA_TOOLS = "1"; });
+  afterAll(() => { delete process.env.SIFT_EXTRA_TOOLS; });
   const dir = mkdtempSync(join(tmpdir(), "sift-mcp-difference-"));
   afterAll(() => rmSync(dir, { recursive: true, force: true }));
   const difference = (f: string) => at(`difference/${f}`);

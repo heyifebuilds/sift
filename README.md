@@ -5,7 +5,7 @@ The data tool your agent can't fudge.
 Sift audits, cleans and reshapes customer data and the other files a business
 runs on: CSV, Excel, JSON and Parquet files, and read-only database tables. It works two ways:
 
-- **With your agent.** A local MCP server with fourteen tools. Your agent sends file
+- **With your agent.** A local MCP server with eleven tools. Your agent sends file
   paths; Sift counts, fixes and proves it, and sends back counts, flagged row
   IDs and a receipt ID. The rows never pass through the model.
 - **By hand.** A browser app at [siftdata.app/app](https://siftdata.app/app/).
@@ -71,7 +71,8 @@ agent's name; never anything from your files). See
 
 Most work uses profile, count, match, prepare, check and the fixes.
 `sift_summary`, `sift_control` and `sift_compare` are for one narrower job,
-measuring a email programme.
+measuring a email programme. They are off unless you set
+`SIFT_EXTRA_TOOLS=1` in Sift's env, so a normal install lists eleven.
 
 Profile, count and match read every format above. Big files and databases go
 through a DuckDB engine that runs the same checks as SQL and gives the same

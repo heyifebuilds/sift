@@ -29,9 +29,9 @@
       "@context": "https://schema.org",
       "@type": "FAQPage",
       "mainEntity": [
-        { "@type": "Question", "name": "How do I clean an Apollo export CSV before importing it?", "acceptedAnswer": { "@type": "Answer", "text": "Open the export in Sift, fix the ALL-CAPS names with name-safe casing that keeps acronyms like CTO and preserves McDonald and O'Brien, title-case the Inc and LLC company suffixes, split a single full-name column into first and last, dedupe, normalize phones, then map to your CRM template and run the readiness check. Sift re-parses the file with a robust CSV reader, so quoting is written cleanly on export. It runs in your browser, so the file is never uploaded." } },
+        { "@type": "Question", "name": "How do I clean an Apollo export CSV before importing it?", "acceptedAnswer": { "@type": "Answer", "text": "Open the export in Sift, fix the ALL-CAPS names with name-safe casing that keeps acronyms like CTO and LLC, keeps a name already written McDonald, and cases O'Brien right, split a single full-name column into first and last, dedupe, normalize phones, then map to your CRM template and run the readiness check. Sift re-parses the file with a robust CSV reader, so quoting is written cleanly on export. It runs in your browser, so the file is never uploaded." } },
         { "@type": "Question", "name": "Why does Apollo say 'Illegal quoting in line 1' or 'Most rows need a valid full name'?", "acceptedAnswer": { "@type": "Answer", "text": "Illegal quoting means a field's quote characters are unbalanced or mis-escaped, often from a name or title that contains a comma or a stray quote. 'Most rows need a valid full name' means the importer can't find a first and last name, common when the export has one combined name column. Sift re-parses the file with a robust CSV reader and can split a full-name column into first and last, so the file writes back cleanly." } },
-        { "@type": "Question", "name": "Can Sift fix the bounce rate on a ZoomInfo or Sales Navigator export?", "acceptedAnswer": { "@type": "Answer", "text": "No. ZoomInfo and similar tools warn you to expect a 15-25% bounce rate on any export because contacts go stale. Sift fixes the format of an address, casing, whitespace, and dedupe, but it does not verify deliverability or refresh outdated data. For bounce risk, run the cleaned file through an email-verification service before you send." } },
+        { "@type": "Question", "name": "Can Sift fix the bounce rate on a ZoomInfo or Sales Navigator export?", "acceptedAnswer": { "@type": "Answer", "text": "No. Contacts in any export go stale. Sift fixes the format of an address, casing, whitespace, and dedupe, but it does not verify deliverability or refresh outdated data. For bounce risk, run the cleaned file through an email-verification service before you send." } },
         { "@type": "Question", "name": "Is it safe to clean a sales export in an online tool?", "acceptedAnswer": { "@type": "Answer", "text": "With Sift there is no upload: it runs 100% in your browser, so the export never leaves your device. You can verify this by disconnecting your internet after the page loads; the cleaning still works." } }
       ]
     }
@@ -60,8 +60,7 @@
       <p>
         Apollo throws verbatim errors like "Most rows need a valid full name" and "Illegal quoting
         in line 1" when the file has a single combined name column or unbalanced quotes. Its field
-        mapping is case-sensitive. ZoomInfo warns you to "expect a 15-25% bounce rate on any export"
-        and its own reviews flag "Outdated Contacts". Sales Navigator hands you names in caps and a
+        mapping is case-sensitive. ZoomInfo exports carry contacts that have gone stale. Sales Navigator hands you names in caps and a
         full name jammed into one column. There is a reason paid cleaners like Evaboot exist solely
         to strip "Inc." and "LLC" from company names, format job titles, and split full names.
       </p>
@@ -88,11 +87,11 @@
       <h2>Clean it in Sift</h2>
       <ol>
         <li><strong>Load the export</strong> into Sift. It profiles every column in your browser; nothing is uploaded.</li>
-        <li><strong>Fix the casing</strong> with name-safe rules: ALL-CAPS names become proper case, acronyms like CTO stay uppercase, McDonald and O'Brien are preserved, and legal suffixes are title-cased.</li>
+        <li><strong>Fix the casing</strong> with name-safe rules: ALL-CAPS names become proper case, acronyms like CTO and LLC stay uppercase, a name already written McDonald is kept, and O'BRIEN becomes O'Brien. From all caps, MCDONALD becomes Mcdonald, so check Mc and Mac names after.</li>
         <li><strong>Split the full-name column</strong> on a delimiter into First name and Last name, reviewed with a before/after diff so you catch the rows that split wrong.</li>
         <li><strong>Re-parse the file</strong> with a robust CSV reader, so the "illegal quoting in line 1" error is fixed and the file writes back with clean quoting on export.</li>
         <li><strong>Dedupe</strong> contacts (exact or fuzzy) and merge duplicates into one golden record instead of deleting rows.</li>
-        <li><strong>Normalize phones</strong> to an E.164-style format, and standardize countries and postcodes.</li>
+        <li><strong>Normalize phones</strong> to one consistent shape (an existing + is kept, a country code is never invented), and standardize countries and postcodes.</li>
         <li><strong>Map to your CRM template</strong> and run the import-readiness check for required fields, types, and allowed values.</li>
         <li><strong>Export</strong> a clean CSV and import it.</li>
       </ol>
@@ -105,7 +104,7 @@
 
       <h2>What Sift can't fix</h2>
       <p>
-        This is the honest limit. ZoomInfo and similar tools warn of a 15-25% bounce rate because
+        This is the honest limit. Some addresses in any export will bounce, because
         contacts go stale, people change jobs, and mailboxes get deprovisioned. Sift fixes the
         <em>format</em> of an address, whether "Jane.Doe @Acme.com " is trimmed and cased correctly,
         but it does not verify deliverability and it does not refresh outdated data. If an address is
@@ -124,7 +123,6 @@
 
       <h2>Related guides</h2>
       <div class="related">
-        <a href="/clean-trade-show-leads/">Clean trade show leads before a CRM import</a>
         <a href="/split-full-names/">Split a full-name column into first and last</a>
         <a href="/email-verification-vs-list-cleaning/">Email verification vs list cleaning: which one you need</a>
         <a href="/dedupe-contacts-golden-record/">Dedupe contacts into a golden record</a>
