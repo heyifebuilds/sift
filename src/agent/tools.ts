@@ -541,7 +541,7 @@ export const TOOLS: ToolDef[] = [
       "Pick a repeatable sample of customers and follow each one through every file or table you name, e.g. 20 new and 10 won customers through the CRM, the product, comms and orders, to check nothing is dropped at a handover and every touch is on the record. " +
       "Each group names its file, the ID column, a size and an optional where condition on its own rows (fields as left.<column>, the sift_match grammar; dates need asOf or the rules file's as_of). " +
       "The sample is ranked by the SHA-256 of seed and ID, so the same seed always gives the same customers; record the seed in the audit. At most 100 customers in all. " +
-      "For each customer and file it returns found or missing, the row count, and up to five values for each field you list. This is the one Sift tool that returns values, so it refuses personal fields (email, phone, names, addresses) unless allowPersonalFields is true and the person agreed. " +
+      "For each customer and file it returns found or missing, the row count, and up to five distinct values for each field you list, in file order (repeats shown once, so they are not the first five rows). With a fix dry run's showValues, this is one of two places Sift returns values from single records, so it refuses personal fields (email, phone, names, addresses) unless allowPersonalFields is true and the person agreed. " +
       "With write true, saves the trace as a CSV next to the first group's file, as audit evidence. " +
       WHY_SIFT,
     inputSchema: {
@@ -737,7 +737,8 @@ export const TOOLS: ToolDef[] = [
     title: "Sift: health measures by month",
     description:
       "Work out the lifecycle health measures for every complete month, from a definitions file that names the accounts and orders exports, their columns, as_of and the windows. " +
-      "Per month: new customers, active share, revenue, orders per active customer, activation rate and time to activation (by sign-up month), repeat rate, and win-back rate. " +
+      "Per month: newCustomers (signed up in the month), onboarded (signed up by the month's end), active (ordered in the month) and activeShare (active / onboarded), revenue, orders per active customer, activation rate and time to activation (by sign-up month), repeated (active this month and ordered again next month) and repeat rate, dormant (ordered before the month but not in the dormant_after_days before it), wonBack (dormant and ordered in the month) and win-back rate. " +
+      "Also totals over the whole run (orders, accounts with orders, revenue). If the definitions name the accounts file's own summary columns (accounts.order_count, total_value, first_order_date, last_order_date), it checks each account's summary against the orders and lists the accounts that disagree. " +
       "A measure whose window hasn't closed by as_of is null, never a guess. Blank or unreadable values are left out and counted in skipped and warnings, never read as 0. " +
       "With history, it adds this run to a history file that is only ever added to: a run already recorded adds nothing, a past month whose number changed is listed in changes, and different definitions are refused unless allowNewDefinitions is true (only when the person has agreed the measures should change). " +
       "Use it for an audit's baseline and for every build's starting and follow-up numbers, so they are worked out the same way every time. " +
@@ -768,6 +769,8 @@ export const TOOLS: ToolDef[] = [
         asOf: result.asOf,
         monthsTotal: result.months.length,
         months: n === 0 ? result.months : result.months.slice(-(n as number)),
+        totals: result.totals,
+        ...(result.summaryCheck ? { summaryCheck: result.summaryCheck } : {}),
         skipped: result.skipped,
         warnings: result.warnings,
         history,

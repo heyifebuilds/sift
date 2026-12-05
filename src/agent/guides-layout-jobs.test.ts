@@ -53,8 +53,9 @@ describe("guide: get a bank export into Xero's statement import layout", () => {
     const r = await reshape({ file: copy(BANK), template: TEMPLATE });
     if (r.status !== "proposed") throw new Error("should propose");
     expect(r.filesWritten).toEqual([]);
-    // Date and Amount pair by name; Payee, Description and Reference are left for the person.
-    expect(r.mappingToConfirm).toEqual({ Date: "Date", Amount: "Amount", Payee: null, Description: null, Reference: null });
+    // Date and Amount by name; Payee, Description and Reference by the usual bank-export names.
+    expect(r.mappingToConfirm).toEqual(MAPPING);
+    expect(r.proposal.find((p) => p.target === "Payee")).toMatchObject({ source: "Counterparty", reason: "synonym" });
   });
 
   it("16 lines in and out; 2 blockers (a blank date, a blank amount), 2 amounts not numbers, 1 date either way round", async () => {
@@ -108,11 +109,12 @@ describe("guide: get a supplier's product list into Shopify's product CSV", () =
     "Compare-at price": null, "Inventory quantity": "Stock",
   };
 
-  it("the proposal pairs Price with Trade price, low confidence: the person must agree RRP instead", async () => {
+  it("the proposal pairs Price with RRP, the shop price, never Trade price; Title is left for the person", async () => {
     const r = await reshape({ file: copy(SUPPLIER), template: TEMPLATE });
     if (r.status !== "proposed") throw new Error("should propose");
-    expect(r.proposal.find((p) => p.target === "Price")).toMatchObject({ source: "Trade price", confidence: "low" });
-    expect(r.proposal.filter((p) => p.source !== null).map((p) => p.target)).toEqual(["Description", "Price"]);
+    expect(r.proposal.find((p) => p.target === "Price")).toMatchObject({ source: "RRP", reason: "synonym" });
+    expect(r.mappingToConfirm).toMatchObject({ Description: "Description", Vendor: "Brand", Type: "Category", SKU: "Item code", Price: "RRP", "Inventory quantity": "Stock", Title: null });
+    expect(r.proposal.filter((p) => p.source !== null).map((p) => p.target)).toEqual(["Description", "Vendor", "Type", "SKU", "Price", "Inventory quantity"]);
   });
 
   it("12 products in and out; 1 blank title (the blocker), 11 prices and 2 stock counts not numbers", async () => {

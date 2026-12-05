@@ -47,6 +47,18 @@ until you change it.
   result names that file. When there is nothing to compare with, the result
   says why, and the first run says it set the baseline.
 - The fix tools mark their rules file as required, as it always was.
+- **Health measures check the accounts file's own summary.** Name its
+  order count, total value or order date columns in the definitions and
+  `sift_measures` lists the accounts whose summary disagrees with the
+  orders (12 in the test files). It also gives totals over the run: orders,
+  accounts with orders, revenue. The tool description now defines onboarded,
+  repeated, dormant and wonBack.
+- Reshape proposes more pairs from the names: Counterparty to Payee, Details
+  to Description, Ref to Reference, Brand to Vendor, Category to Type, Item
+  code to SKU, Stock to Inventory quantity, and RRP (not Trade price) to
+  Price.
+- A fix dry run says when the rules file's `row_id_field` is not in the
+  file, instead of leaving every record ID blank without a word.
 
 - **Guardrails an agent can't loosen.** `SIFT_STRICT=1` refuses
   `maxShareChanged`, `allowPersonalFields`, `outputDir` and `saveAs` on any

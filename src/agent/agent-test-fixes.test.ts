@@ -3,7 +3,7 @@
 // say which rows a count meant, could not see what a fix would write without
 // applying it, and the history did not connect a fixed copy to its original.
 import { afterAll, describe, expect, it } from "vitest";
-import { copyFileSync, mkdtempSync, rmSync } from "node:fs";
+import { copyFileSync, mkdtempSync, readFileSync, rmSync } from "node:fs";
 import { tmpdir } from "node:os";
 import { join } from "node:path";
 import { fileURLToPath } from "node:url";
@@ -157,5 +157,22 @@ describe("history across a fix", () => {
     const r = await checkSource({ file: copy("outreach_prospects.csv"), history }, rules);
     expect(r.sincePrevious).toBeNull();
     expect(r.historyNote).toMatch(/No earlier run of/);
+  });
+});
+
+describe("a rules file whose row_id_field the file doesn't have", () => {
+  it("says so in the dry run, and the receipt names no ID column", () => {
+    const rules: Rules = { row_id_field: "SKU", guardrails: { stop_if_share_of_rows_changed_over: 0.9 } };
+    const f = copy("supplier_products.csv");
+    const d = dryRunFix(f, "strip_currency", rules, { column: "RRP" });
+    expect(d.notes?.[0]).toMatch(/names SKU as row_id_field, but this file has no such column/);
+    expect(d.changedRows[0].recordId).toBeNull();
+    const a = applyFix(f, "strip_currency", rules, { column: "RRP", dryRunId: d.dryRunId });
+    if (a.status !== "applied") throw new Error("expected applied");
+    expect(JSON.parse(readFileSync(a.receiptPath, "utf8")).recordIdColumn).toBeNull();
+  });
+  it("no note when the column is there", () => {
+    const rules: Rules = { row_id_field: "sku", guardrails: { stop_if_share_of_rows_changed_over: 0.9 } };
+    expect(dryRunFix(copy("price_list.csv"), "trim", rules, { column: "product" }).notes).toBeUndefined();
   });
 });

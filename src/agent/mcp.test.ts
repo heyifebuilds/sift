@@ -254,7 +254,11 @@ describe("sift_measures through MCP", () => {
     expect(m.months[12]).toMatchObject({ month: "2026-10", active: 222, activeSharePct: "19.3%", repeated: null });
     expect(m.months[11]).toMatchObject({ month: "2026-09", activationRatePct: "74.1%", repeatRatePct: "44.4%", winBackRatePct: "8.4%" });
     expect(m.history).toMatchObject({ recorded: true, changes: [] });
-    expect(JSON.stringify(m)).not.toContain("CUS-");
+    expect(m.totals).toEqual({ orders: 26241, accountsWithOrders: 860, revenue: 5702327.58 });
+    expect(m.summaryCheck).toMatchObject({ disagree: { order_count: 12 }, accounts: { total: 12 } });
+    // Account IDs only in the summary check, where they are the finding.
+    const { summaryCheck: _, ...rest } = m;
+    expect(JSON.stringify(rest)).not.toContain("CUS-");
   });
 
   it("the same run again records nothing; months: 0 hands back all of them", () => {

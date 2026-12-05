@@ -34,7 +34,16 @@ const SYNONYM_GROUPS: string[][] = [
   ["status", "stage", "lifecyclestage", "leadstatus"],
   ["website", "url", "web", "domain", "websiteurl"],
   ["createddate", "datecreated", "createdat", "signupdate", "registrationdate", "createdon"],
-  ["notes", "description", "comments", "comment"],
+  ["notes", "description", "comments", "comment", "details", "narrative", "memo"],
+  // Money and stock files: bank statements, supplier price lists, shop imports.
+  ["payee", "counterparty", "merchant", "paidto", "recipient", "beneficiary"],
+  ["reference", "ref", "refno", "referenceno", "referencenumber", "transactionref", "paymentreference"],
+  ["vendor", "brand", "manufacturer", "make"],
+  ["sku", "itemcode", "productcode", "stockcode", "partnumber", "partno", "itemno", "articlenumber"],
+  ["inventoryquantity", "stock", "qty", "quantity", "stockonhand", "stocklevel", "onhand", "inventory", "instock"],
+  ["price", "rrp", "retailprice", "sellingprice", "saleprice", "listprice", "unitprice"],
+  ["type", "category", "producttype", "productcategory"],
+  ["costperitem", "cost", "costprice", "tradeprice", "unitcost", "wholesaleprice"],
 ];
 
 const ALIAS_TO_GROUP = new Map<string, number>();

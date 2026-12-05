@@ -200,7 +200,16 @@ type Plan = {
   blank: number;
   share: number;
   limit: number | null;
+  /** Things the person should know about how the fix read the file. */
+  notes: string[];
 };
+
+/** A rules file naming a row ID column the file doesn't have would leave
+ * every change and flag without an ID, so the landed check can't run. */
+export function missingIdNote(rules: Rules, columns: string[], idCol: number): string[] {
+  if (!rules.row_id_field || idCol !== -1) return [];
+  return [`The rules file names ${rules.row_id_field} as row_id_field, but this file has no such column (columns: ${columns.join(", ")}). Changes and flags carry no record ID, so the landed check can't run on this fix. Set row_id_field to this file's ID column in a rules file for it.`];
+}
 
 function resolveFix(fix: string, rules: Rules, spec: FixSpec): FixDef {
   if (spec.column !== undefined && (typeof spec.column !== "string" || spec.column === "")) {
@@ -291,7 +300,8 @@ function plan(file: Loaded, fix: string, rules: Rules, spec: FixSpec = {}): Plan
   const rows = file.ds.rows.length;
   const limit = rules.guardrails?.stop_if_share_of_rows_changed_over ?? null;
   const key = fixKey(fix, spec);
-  return { fix, key, def, col, rows, changes, flags, unchanged, blank, share: rows === 0 ? 0 : changes.length / rows, limit };
+  const notes = missingIdNote(rules, file.ds.columns, idCol);
+  return { fix, key, def, col, rows, changes, flags, unchanged, blank, share: rows === 0 ? 0 : changes.length / rows, limit, notes };
 }
 
 /** A fingerprint of exactly what a fix would write: every changed cell, where
@@ -343,6 +353,8 @@ export type DryRunResult = {
   changedRowsTruncated: boolean;
   /** Set when showValues was asked for but the column is personal. */
   changedValuesWithheld?: string;
+  /** Things the person should know, such as a row_id_field the file doesn't have. */
+  notes?: string[];
   /** How many rows each reason flagged. */
   flagReasons: Record<string, number>;
   /** Extra counts some fixes give, such as set_if's conditionMet. */
@@ -442,6 +454,7 @@ export function dryRunFix(path: string, fix: string, rules: Rules = {}, options:
     changedRowsTruncated: p.changes.length > first.length,
     ...(options.showValues && personal ? { changedValuesWithheld: `${p.def.column} holds personal data, so its values are not shown. The rows and IDs are.` } : {}),
     flagReasons: flagReasons(p.flags),
+    ...(p.notes.length ? { notes: p.notes } : {}),
     ...(p.def.checker.report ? { details: p.def.checker.report() } : {}),
     ...flaggedOut(file.path, fix, dryRunId, p.flags, options),
   };
@@ -724,7 +737,7 @@ export function applyPlanned(file: Loaded, p: ApplyPlan, rules: Rules, options: 
     ...(p.params !== undefined ? { params: p.params } : {}),
     ...(p.statusRules ? { statusRules: p.statusRules } : {}),
     ...(p.fillRules ? { fillRules: p.fillRules } : {}),
-    recordIdColumn: rules.row_id_field ?? null,
+    recordIdColumn: rules.row_id_field && columnIndex(file.ds, rules.row_id_field) !== -1 ? rules.row_id_field : null,
   };
 
   // The changes-only file: what a CRM import needs, and nothing else.

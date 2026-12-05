@@ -3,6 +3,8 @@ import { dirname, isAbsolute, resolve } from "node:path";
 import { isBlank, parseDate } from "../lib/normalize";
 import { toPence } from "./match";
 import { readCsvFile, requireColumn } from "./read";
+import { byteOrder } from "./profile";
+import { keyList, type KeyList } from "./keys";
 
 // Health measures. The same definitions give the same numbers every time, for
 // every complete month the order history covers. Read-only, counts only, never
@@ -10,7 +12,12 @@ import { readCsvFile, requireColumn } from "./read";
 
 export type Definitions = {
   as_of: string;
-  accounts: { file: string; id: string; signup_date: string };
+  accounts: {
+    file: string; id: string; signup_date: string;
+    /** Optional summary columns the accounts file keeps about its own
+     * orders. Named ones are checked against the orders file. */
+    order_count?: string; total_value?: string; first_order_date?: string; last_order_date?: string;
+  };
   orders: { file: string; account_id: string; date: string; value: string };
   activation_window_days: number;
   dormant_after_days: number;
@@ -70,13 +77,41 @@ export type Skipped = {
   firstOrderBeforeSignup: number;
 };
 
+/** Across every complete month and the rest of the orders before as_of. */
+export type Totals = {
+  /** Orders kept: a known account, a readable date before as_of and a readable value. */
+  orders: number;
+  /** Accounts with at least one kept order. */
+  accountsWithOrders: number;
+  /** Sum of the kept orders' values, added in whole pence. Two decimals. */
+  revenue: number;
+};
+
+/** The accounts file's own summary of each account's orders, checked against
+ * the orders file. A summary that has drifted from the order records is an
+ * audit finding: the measures use the orders, so they are right, but anything
+ * else built on the summary is not. */
+export type SummaryCheck = {
+  /** Accounts in both files that the check compared. */
+  accountsCompared: number;
+  /** Per summary column named in the definitions: accounts that disagree. */
+  disagree: Partial<Record<"order_count" | "total_value" | "first_order_date" | "last_order_date", number>>;
+  /** The accounts that disagree on any column, the first 20 IDs. */
+  accounts: KeyList;
+};
+
 export type MeasuresResult = {
   asOf: string;
   definitions: Definitions;
   months: MonthMeasures[];
+  totals: Totals;
+  /** Only when the definitions name summary columns in the accounts file. */
+  summaryCheck?: SummaryCheck;
   skipped: Skipped;
   warnings: string[];
 };
+
+const SUMMARY_COLUMNS = ["order_count", "total_value", "first_order_date", "last_order_date"] as const;
 
 const ISO = /^\d{4}-\d{2}-\d{2}$/;
 
@@ -106,6 +141,12 @@ export function loadDefinitions(path: string): Definitions {
     return o;
   };
   const accounts = need("accounts", ["file", "id", "signup_date"]);
+  for (const f of SUMMARY_COLUMNS) {
+    if (accounts[f] !== undefined && (typeof accounts[f] !== "string" || accounts[f].trim() === "")) {
+      throw new Error(`accounts.${f} is optional, but when given it must name a column.`);
+    }
+  }
+  const summary = Object.fromEntries(SUMMARY_COLUMNS.filter((f) => accounts[f] !== undefined).map((f) => [f, accounts[f] as string]));
   const orders = need("orders", ["file", "account_id", "date", "value"]);
   const days = (name: string, fallback: number) => {
     const v = d[name] ?? fallback;
@@ -116,7 +157,7 @@ export function loadDefinitions(path: string): Definitions {
   const at = (f: string) => (isAbsolute(f) ? f : resolve(here, f));
   return {
     as_of: d.as_of,
-    accounts: { file: at(accounts.file), id: accounts.id, signup_date: accounts.signup_date },
+    accounts: { file: at(accounts.file), id: accounts.id, signup_date: accounts.signup_date, ...summary },
     orders: { file: at(orders.file), account_id: orders.account_id, date: orders.date, value: orders.value },
     activation_window_days: days("activation_window_days", 30),
     dormant_after_days: days("dormant_after_days", 60),
@@ -324,7 +365,19 @@ export function measure(defs: Definitions): MeasuresResult {
     }
   }
 
+  const totals: Totals = {
+    orders: kept.length,
+    accountsWithOrders: new Set(kept.map((o) => o.acct)).size,
+    revenue: kept.reduce((a, o) => a + o.pence, 0) / 100,
+  };
+  const summaryCheck = checkSummary(defs, accountsDs, ordersDs, aId, oAcct, oDate, oValue);
+
   const warnings: string[] = [];
+  if (summaryCheck) {
+    for (const [col, n] of Object.entries(summaryCheck.disagree)) {
+      if (n! > 0) warnings.push(`${n} account(s): ${defs.accounts[col as keyof Definitions["accounts"]]} in the accounts file disagrees with the orders file. The measures use the orders, so they stand; anything built on that column is off. The IDs are in summaryCheck.accounts.`);
+    }
+  }
   if (skipped.ordersUnknownAccount > 0) {
     warnings.push(`${skipped.ordersUnknownAccount} order(s) worth ${skipped.ordersUnknownAccountValue.toFixed(2)} belong to accounts not in the accounts file, so they were left out.`);
   }
@@ -343,5 +396,58 @@ export function measure(defs: Definitions): MeasuresResult {
     warnings.push(`${skipped.ordersOnOrAfterAsOf} order(s) are dated on or after as_of (${asOf}) and were left out.`);
   }
 
-  return { asOf, definitions: defs, months, skipped, warnings };
+  return { asOf, definitions: defs, months, totals, ...(summaryCheck ? { summaryCheck } : {}), skipped, warnings };
+}
+
+/** Compare the accounts file's summary columns with the orders themselves:
+ * every order row for the account, whatever its date, since a summary counts
+ * them all. Values are compared as numbers, in pence, and as days. */
+function checkSummary(
+  defs: Definitions,
+  accountsDs: ReturnType<typeof readCsvFile>,
+  ordersDs: ReturnType<typeof readCsvFile>,
+  aId: number, oAcct: number, oDate: number, oValue: number,
+): SummaryCheck | undefined {
+  const named = SUMMARY_COLUMNS.filter((f) => defs.accounts[f] !== undefined);
+  if (named.length === 0) return undefined;
+  const cols = Object.fromEntries(named.map((f) => [f, requireColumn(accountsDs, defs.accounts[f]!, "The accounts file")]));
+  type Agg = { count: number; pence: number; first: string | null; last: string | null };
+  const agg = new Map<string, Agg>();
+  for (const row of ordersDs.rows) {
+    const acct = (row[oAcct] ?? "").trim();
+    if (acct === "") continue;
+    const a = agg.get(acct) ?? { count: 0, pence: 0, first: null, last: null };
+    a.count++;
+    a.pence += toPence(row[oValue] ?? "") ?? 0;
+    const day = readDay(row[oDate] ?? "");
+    if (day !== null) {
+      if (a.first === null || day < a.first) a.first = day;
+      if (a.last === null || day > a.last) a.last = day;
+    }
+    agg.set(acct, a);
+  }
+  const disagree: SummaryCheck["disagree"] = Object.fromEntries(named.map((f) => [f, 0]));
+  const off = new Set<string>();
+  const compared = new Set<string>();
+  for (const row of accountsDs.rows) {
+    const id = (row[aId] ?? "").trim();
+    if (id === "" || compared.has(id)) continue;
+    compared.add(id);
+    const a = agg.get(id) ?? { count: 0, pence: 0, first: null, last: null };
+    const cell = (f: string) => row[cols[f]] ?? "";
+    const differs: Record<string, boolean> = {
+      order_count: (toPence(cell("order_count")) ?? 0) !== a.count * 100,
+      total_value: (toPence(cell("total_value")) ?? 0) !== a.pence,
+      first_order_date: readDay(cell("first_order_date")) !== a.first,
+      last_order_date: readDay(cell("last_order_date")) !== a.last,
+    };
+    for (const f of named) {
+      if (differs[f]) {
+        disagree[f]!++;
+        off.add(id);
+      }
+    }
+  }
+  const sorted = [...off].sort(byteOrder);
+  return { accountsCompared: compared.size, disagree, accounts: keyList(defs.accounts.id, sorted.slice(0, 20), off.size) };
 }

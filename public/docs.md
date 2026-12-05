@@ -456,8 +456,10 @@ an exact undo.
 `sift_measures` works out new customers, active share, revenue, orders per
 active customer, activation rate, time to activation, repeat rate and
 win-back rate for every complete month, from a definitions file and your
-accounts and orders exports. With a history file it keeps every run, so a
-month's number can be compared later. Definitions:
+accounts and orders exports. If the accounts export keeps its own order
+count, total or order dates, name those columns and it lists the accounts
+whose summary disagrees with the orders. With a history file it keeps every
+run, so a month's number can be compared later. Definitions:
 [docs/measures.md](https://github.com/heyifebuilds/sift/blob/main/docs/measures.md), sample:
 [measures.sample.json](https://github.com/heyifebuilds/sift/blob/main/measures.sample.json).
 
