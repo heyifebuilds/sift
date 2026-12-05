@@ -58,7 +58,8 @@ Please give a reasonable time to fix it before you make it public.
 - Receipts, changes files and held files contain real values from your data.
   Treat them like the data. Keep them in one folder (`SIFT_OUTPUT_DIR`), leave
   values out of receipts (`SIFT_MASK_RECEIPTS=1`), and clear the folder when a
-  job is done (`siftdata clean <folder> --yes`).
+  job is done (`siftdata clean <folder> --yes`). Masking leaves the old values
+  out of the changes file but keeps the new ones, as a CRM import needs them.
 - Sift never sends rows to your agent, but the agent's own file tools can open
   an export. In Claude Code, deny `Read` on your exports folder.
 - An agent can ask to raise a limit or show personal values. To make that
