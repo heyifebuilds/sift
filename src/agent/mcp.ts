@@ -24,7 +24,9 @@ const fail = (id: Message["id"], code: number, message: string) => ({ jsonrpc: "
 
 const toolOk = (id: Message["id"], result: unknown) =>
   ok(id, {
-    content: [{ type: "text", text: JSON.stringify(result, null, 2) }],
+    // Compact, not indented: the same result also goes out as structuredContent,
+    // so every space here is paid for twice by the agent reading it.
+    content: [{ type: "text", text: JSON.stringify(result) }],
     structuredContent: result,
     isError: false,
   });

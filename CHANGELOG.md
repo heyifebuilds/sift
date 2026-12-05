@@ -57,7 +57,12 @@ Fixes from an outside audit. Some answers change: these were wrong before.
   can no longer publish: a second job with the publishing rights only
   stages the files the first one built. CI actions are pinned to exact
   commits, and the package pins `@duckdb/node-api` to one version.
-- 855 tests.
+- **A smaller tool list.** The descriptions an agent loads in every session
+  are about a fifth shorter (roughly 9,500 tokens, from 12,200): the database
+  source is spelled out once, not in ten places, and apply no longer repeats
+  the dry run's list of fixes. Results are sent compact. No tool or argument
+  changed.
+- 856 tests.
 
 ## 0.8.2, 4 Dec 2026
 

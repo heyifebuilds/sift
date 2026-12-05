@@ -31,6 +31,13 @@ describe("MCP handshake", () => {
     ]);
   });
 
+  it("the tool list stays small: every session pays for it", () => {
+    const list = handleMessage({ jsonrpc: "2.0", id: 1, method: "tools/list" }) as any;
+    const chars = list.result.tools.reduce((n: number, t: any) => n + t.description.length + JSON.stringify(t.inputSchema).length, 0);
+    // About 9,500 tokens. Was 48,700 characters before the repeated blocks were cut.
+    expect(chars).toBeLessThan(40_000);
+  });
+
   it("every tool description tells the agent when to pick Sift", () => {
     const list = handleMessage({ jsonrpc: "2.0", id: 1, method: "tools/list" }) as any;
     for (const t of list.result.tools) {
