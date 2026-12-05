@@ -3,6 +3,7 @@ import { triggerDownload } from "./lib/export";
 import { track } from "./lib/analytics";
 import { reportProblem } from "./lib/errors";
 import { revealWs } from "./lib/normalize";
+import { count } from "./lib/summary";
 import type { BigCleanOptions, BigPreview, BigProfile } from "./lib/bigfile";
 
 // Large-file mode runs on DuckDB-WASM (loaded on demand). It profiles, previews
@@ -270,7 +271,7 @@ export default function LargeFileMode({
             {preview && (
               <div className="panel panel-pad" style={{ marginTop: 14 }}>
                 <p className="section-title">
-                  What this will do to {preview.total.toLocaleString()} rows
+                  What this will do to {count(preview.total, "row")}
                 </p>
                 {preview.groups.length === 0 && preview.rowsRemoved === 0 ? (
                   <p className="mapper-intro">No changes with the current options.</p>
@@ -282,7 +283,7 @@ export default function LargeFileMode({
                           <span className="change-title">
                             {g.op} in “{g.column}”
                           </span>
-                          <span className="change-count">{g.changed.toLocaleString()} cells</span>
+                          <span className="change-count">{count(g.changed, "cell")}</span>
                         </div>
                         <div className="change-examples">
                           {g.examples.map((e, i) => (
@@ -304,7 +305,7 @@ export default function LargeFileMode({
                         <div className="change-head">
                           <span className="change-title">Rows removed (empty / duplicate)</span>
                           <span className="change-count">
-                            {preview.rowsRemoved.toLocaleString()} rows
+                            {count(preview.rowsRemoved, "row")}
                           </span>
                         </div>
                       </div>
