@@ -151,7 +151,11 @@ engine reads the file into memory. The DuckDB engine runs the same checks as
 SQL, so a file can be far bigger than memory. Sift picks DuckDB for CSV and
 Parquet files over 100 MB, and an agent can ask for either with `engine`. The
 tests run the DuckDB engine against the same answer key as the memory engine,
-from a CSV, a Parquet file and a DuckDB database.
+from a CSV, a Parquet file and a DuckDB database. A CSV up to 100 MB is read
+by one reader on both engines, so a messy file (blank lines, ragged rows,
+quoted line breaks, repeated headers) gives the same rows either way. Over
+100 MB, DuckDB's own reader takes over and can read such a file differently:
+it skips blank lines and names repeated or empty headers its own way.
 
 **Warehouse exports.** Export a table from Snowflake or BigQuery as Parquet
 and point Sift at the file.
