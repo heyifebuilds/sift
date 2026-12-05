@@ -1,5 +1,6 @@
 import { Component, type ErrorInfo, type ReactNode } from "react";
 import { track } from "../lib/analytics";
+import { reportProblem } from "../lib/errors";
 
 // A render error used to blank the whole screen (Sift has a pure-black
 // background, so an unhandled throw looked like a dead page). This boundary
@@ -23,6 +24,7 @@ export class ErrorBoundary extends Component<Props, State> {
     // Count-only signal (error NAME, never the user's data or file contents)
     // so a crash in the wild is visible instead of dying silently.
     track("error_boundary_hit", { name: error.name });
+    reportProblem("render_crash", error);
   }
 
   render(): ReactNode {

@@ -73,6 +73,7 @@ import { CRM_PRESETS } from "./lib/crmPresets";
 import { clearAllSavedData, isPrivateMode, setPrivateMode } from "./lib/settings";
 import { generateSyntheticDataset } from "./lib/synthetic";
 import { initAnalytics, rowBucket, setAnalyticsEnabled, track } from "./lib/analytics";
+import { reportProblem } from "./lib/errors";
 import { submitFeedback } from "./lib/feedback";
 import LargeFileMode from "./LargeFileMode";
 import type { ApplyResult, ColumnProfile, Dataset, FixOp, FixSuggestion, InferredType } from "./lib/types";
@@ -240,6 +241,7 @@ function loadViaWorker(
     };
     worker.onerror = () => {
       worker.terminate();
+      reportProblem("worker_crashed", undefined, { file: file.name, stage: "load" });
       resolve({ ok: false, error: "Could not process that file." });
     };
     worker.postMessage({ file });
@@ -275,6 +277,7 @@ function recomputeViaWorker(dataset: Dataset, fileName: string): Promise<Loaded>
     const w = getRecomputeWorker();
     recomputePending = (d) => {
       if (!d.ok) {
+        reportProblem("recompute_failed", undefined, { file: fileName, rows: dataset.rows.length, stage: "apply" });
         resolve(buildLoaded(dataset, fileName));
         return;
       }
@@ -505,10 +508,15 @@ export default function App() {
     const res = await loadViaWorker(file);
     setLoading(false);
     if (!res.ok) {
+      // The worker's message is shown to the user but never sent: it can quote the file.
+      const crashed = res.error === "Could not process that file."; // already reported as worker_crashed
+      const tooLarge = /^That file is \d+MB/.test(res.error);
+      if (!crashed) reportProblem(tooLarge ? "file_too_large" : "file_load_failed", undefined, { file: file.name, stage: "load" });
       setError(res.error);
       return;
     }
     if (res.loaded.dataset.rows.length === 0) {
+      reportProblem("file_empty", undefined, { file: file.name, stage: "load" });
       setError("That file has a header but no data rows.");
       return;
     }
@@ -521,10 +529,12 @@ export default function App() {
     const res = await extractPdfTable(file, (page, total) => setPdfParsing({ page, total }));
     setPdfParsing(null);
     if (!res.ok) {
+      reportProblem("pdf_failed", undefined, { file: file.name, stage: "load" });
       setError(res.error);
       return;
     }
     if (res.dataset.rows.length === 0) {
+      reportProblem("file_empty", undefined, { file: file.name, stage: "load" });
       setError("Couldn't find any rows in that PDF.");
       return;
     }
@@ -590,6 +600,7 @@ export default function App() {
     void scoreViaWorker(loaded, approvedOps).then((sc) => {
       if (!live || sc === undefined) return;
       // Worker failed: score here so the number is still right, if slower.
+      if (sc === null) reportProblem("score_failed", undefined, { rows: loaded.dataset.rows.length, stage: "apply" });
       setWorkerAfter({ loaded, ops: approvedOps, scorecard: sc ?? scoreAfterSync(applied.dataset) });
     });
     return () => {
