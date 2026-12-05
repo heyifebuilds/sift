@@ -1,0 +1,78 @@
+{
+  "record_type": "companies",
+  "as_of": "2026-11-01",
+  "row_id_field": "record_id",
+  "customer_id_field": "customer_id",
+  "key_fields": [
+    "customer_id",
+    "stage",
+    "email"
+  ],
+  "allowed_stages": [
+    "New",
+    "Active",
+    "Sleeping",
+    "Lost"
+  ],
+  "duplicates": {
+    "match_on": [
+      "email"
+    ],
+    "normalise": [
+      "trim",
+      "lowercase"
+    ],
+    "action": "mark, never merge or delete"
+  },
+  "formats": {
+    "phone": "+44 then 10 digits, no spaces",
+    "postcode": "capitals, one space before the last three characters",
+    "company_name": "title case"
+  },
+  "hands_off": [
+    "record_id",
+    "customer_id",
+    "created_date"
+  ],
+  "recency": {
+    "active_needs_order_within_days": 90
+  },
+  "guardrails": {
+    "never_delete_rows": true,
+    "never_edit_hands_off_fields": true,
+    "stop_if_share_of_rows_changed_over": 0.2,
+    "report_only_on_first_run": true
+  },
+  "definitions": {
+    "active": {
+      "where": {
+        "field": "stage",
+        "op": "eq",
+        "value": "Active"
+      },
+      "note": "Stage is Active",
+      "source": "Team glossary, \"Active account\"",
+      "approved": "2026-11-20"
+    },
+    "lost": {
+      "where": {
+        "field": "stage",
+        "op": "eq",
+        "value": "Lost"
+      },
+      "note": "Stage is Lost",
+      "source": "Team glossary, \"Lost account\"",
+      "approved": "2026-11-20"
+    }
+  },
+  "row_rules": [
+    {
+      "name": "has a stage",
+      "must": {
+        "field": "stage",
+        "op": "not_blank"
+      },
+      "note": "Every company sits in a stage"
+    }
+  ]
+}

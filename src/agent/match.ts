@@ -78,6 +78,8 @@ export type MatchRequest = {
 };
 
 export type MatchCheckResult = {
+  /** Where the condition came from, when the rules file has definitions. */
+  basis?: import("./definitions").Basis;
   name: string;
   rows: Side;
   /** Rows that meet the condition. */

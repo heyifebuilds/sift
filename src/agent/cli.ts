@@ -2,8 +2,13 @@ import { resolve } from "node:path";
 import { checkSource, type CheckResult } from "./check";
 import { cleanFolder, renderClean } from "./clean";
 import type { Source } from "./duck";
+import { clean } from "./describe";
 import { loadRules } from "./rules";
 import { SERVER_INFO } from "./mcp";
+import { approveProposals } from "./proposals";
+import { renderItem, renderReview, review } from "./review";
+import { init, renderInit } from "./setup";
+import { verifyReport, type VerifyResult } from "./verify";
 
 // Sift on the command line, for n8n, cron or CI: no agent needed. Run with no
 // arguments and the same file is the MCP server instead.
@@ -14,13 +19,17 @@ import { SERVER_INFO } from "./mcp";
 // Exit code 0 when every limit passes, 1 when one fails, 2 when Sift could not
 // run. A pipeline can stop an import on a non-zero exit.
 
-export const CLI_COMMANDS = ["check", "clean", "help", "--help", "-h", "version", "--version"];
+export const CLI_COMMANDS = ["check", "clean", "init", "review", "approve", "verify", "help", "--help", "-h", "version", "--version"];
 
 const USAGE = `Sift ${SERVER_INFO.version}: deterministic checks for customer data.
 
   siftdata check <file> --rules <rules.json> [options]
   siftdata check --source '<json>' --rules <rules.json> [options]
   siftdata clean <folder> [--older-than <days>] [--yes]
+  siftdata init [folder] [--rules <rules.json>] [--strict] [--ledger <file> | --no-ledger]
+  siftdata review <proposals.json> --rules <rules.json> [--data <file>] [--as-of <date>]
+  siftdata approve <proposals.json> --rules <rules.json> [--data <file>] [--as-of <date>]
+  siftdata verify <report> [--ledger <file>]
 
 Options:
   --history <file>   Append this run to a JSON Lines file and say what moved since the last run
@@ -31,7 +40,14 @@ clean lists the files Sift wrote in that folder (fixed copies, receipts,
 changes files, ready and held files, samples) and deletes them only with
 --yes. Your own files and any folders inside are left alone.
 
-Exit code: 0 pass, 1 a limit failed, 2 could not run.
+init adds Sift to a project: its entry in .mcp.json and a short block in
+CLAUDE.md. review lists the rules an agent proposed, in plain English, with
+each one's count on your file. approve asks you about each one and moves the
+ones you accept into the rules file; it only runs in a terminal you are typing
+into. verify checks the figures in a report against the ledger of results
+Sift gave.
+
+Exit code: 0 pass, 1 a limit failed or a figure did not match, 2 could not run.
 Run with no arguments to start the MCP server for an agent.
 `;
 
@@ -44,7 +60,7 @@ function parseArgs(argv: string[]): { positional: string[]; flags: Record<string
     const a = argv[i];
     if (a.startsWith("--")) {
       const name = a.slice(2);
-      if (name === "json" || name === "yes") flags[name] = true;
+      if (["json", "yes", "strict", "no-ledger"].includes(name)) flags[name] = true;
       else {
         const v = argv[i + 1];
         if (v === undefined || v.startsWith("--")) throw new Error(`--${name} needs a value.`);
@@ -73,8 +89,58 @@ function render(r: CheckResult): string {
   return lines.join("\n") + "\n";
 }
 
+function renderVerify(r: VerifyResult): string {
+  const lines = [`Sift verify: ${r.checked} figure${r.checked === 1 ? "" : "s"} checked against ${r.ledger}`];
+  for (const c of r.claims) {
+    const tag = c.status === "match" ? (c.stale ? "STALE" : "match") : "FAIL ";
+    const about = c.status === "match"
+      ? `${c.figure}${c.rounded ? ` (rounded from ${c.recorded})` : ""}`
+      : c.why ?? c.status;
+    lines.push(`${tag}  ${clean(c.value ?? "").padStart(12)}  ${c.resultId}  ${about}${c.line ? `  (line ${c.line})` : ""}`);
+    for (const s of c.stale ?? []) lines.push(`       ${s}`);
+    if (c.note) lines.push(`       ${c.note}`);
+  }
+  if (r.untagged && r.untagged.count > 0) {
+    lines.push(`Note: ${r.untagged.count} other number${r.untagged.count === 1 ? " carries" : "s carry"} no Sift result, e.g. ${(r.untagged.first ?? []).slice(0, 5).map(clean).join(", ")}.`);
+  }
+  lines.push(`Result: ${r.summary}`);
+  return lines.join("\n") + "\n";
+}
+
+/** What approve needs from the terminal. Tests pass their own. */
+export type Terminal = { interactive: boolean; ask: (question: string) => Promise<string>; close?: () => void };
+
+function realTerminal(): Terminal {
+  // One reader for the whole run, so an answer typed ahead is not lost.
+  let rl: import("node:readline/promises").Interface | undefined;
+  return {
+    interactive: process.stdin.isTTY === true && process.stdout.isTTY === true,
+    ask: async (question) => {
+      if (!rl) {
+        const { createInterface } = await import("node:readline/promises");
+        rl = createInterface({ input: process.stdin, output: process.stdout });
+      }
+      return rl.question(question);
+    },
+    close: () => rl?.close(),
+  };
+}
+
+const isoDate = (v: unknown, flag: string): string | undefined => {
+  if (v === undefined) return undefined;
+  if (typeof v !== "string" || !/^\d{4}-\d{2}-\d{2}$/.test(v)) throw new Error(`${flag} takes a date like 2026-11-01.`);
+  return v;
+};
+
+/** Today, on this machine's calendar. Dates an approval; never used in a count. */
+function today(): string {
+  const d = new Date();
+  const two = (n: number) => String(n).padStart(2, "0");
+  return `${d.getFullYear()}-${two(d.getMonth() + 1)}-${two(d.getDate())}`;
+}
+
 /** Run one command. Resolves to the exit code. */
-export async function runCli(argv: string[], out: Out = process.stdout, err: Out = process.stderr): Promise<number> {
+export async function runCli(argv: string[], out: Out = process.stdout, err: Out = process.stderr, terminal: Terminal = realTerminal()): Promise<number> {
   const [command, ...rest] = argv;
   if (command === "help" || command === "--help" || command === "-h" || command === undefined) {
     out.write(USAGE);
@@ -98,6 +164,89 @@ export async function runCli(argv: string[], out: Out = process.stdout, err: Out
       return 0;
     } catch (e) {
       err.write(`Sift could not clean: ${e instanceof Error ? e.message : String(e)}\n`);
+      return 2;
+    }
+  }
+  if (command === "init") {
+    try {
+      const { positional, flags } = parseArgs(rest);
+      if (positional.length > 1) throw new Error("init takes one folder: siftdata init [folder] [--rules <rules.json>] [--strict]");
+      if (flags.ledger !== undefined && flags["no-ledger"]) throw new Error("Pass --ledger or --no-ledger, not both.");
+      const r = init({
+        folder: positional[0] ?? process.cwd(),
+        version: SERVER_INFO.version,
+        rules: typeof flags.rules === "string" ? flags.rules : undefined,
+        strict: flags.strict === true,
+        ledger: flags["no-ledger"] ? false : typeof flags.ledger === "string" ? flags.ledger : undefined,
+      });
+      out.write(flags.json ? JSON.stringify(r, null, 2) + "\n" : renderInit(r));
+      return 0;
+    } catch (e) {
+      err.write(`Sift could not set up: ${e instanceof Error ? e.message : String(e)}\n`);
+      return 2;
+    }
+  }
+  if (command === "review" || command === "approve") {
+    try {
+      const { positional, flags } = parseArgs(rest);
+      if (positional.length !== 1 || typeof flags.rules !== "string") {
+        throw new Error(`${command} needs the proposals file and the rules file: siftdata ${command} <proposals.json> --rules <rules.json> [--data <file>]`);
+      }
+      const proposals = resolve(positional[0]);
+      const rulesFile = resolve(flags.rules);
+      const data = typeof flags.data === "string" ? resolve(flags.data) : undefined;
+      const r = await review(proposals, rulesFile, data, isoDate(flags["as-of"], "--as-of"));
+      if (command === "review") {
+        const { seen: _seen, ...shown } = r;
+        out.write(flags.json ? JSON.stringify(shown, null, 2) + "\n" : renderReview(r));
+        return 0;
+      }
+      // Approving is a person's decision, one rule at a time. There is no
+      // flag that says yes to everything, and no way to answer from a pipe.
+      if (!terminal.interactive) {
+        throw new Error("approve asks a person about each rule, so it only runs in a terminal someone is typing into. To read the proposals without approving, use: siftdata review. Nothing was changed.");
+      }
+      const waiting = r.items.filter((i) => i.status !== "same");
+      if (waiting.length === 0) {
+        out.write("Nothing is waiting for approval.\n");
+        return 0;
+      }
+      out.write(`${waiting.length} proposal${waiting.length === 1 ? "" : "s"} for ${rulesFile}${r.rulesFileExists ? "" : " (it will be made)"}. Answer y to approve, n to leave it, q to stop.\n\n`);
+      const yes: string[] = [];
+      try {
+        for (let n = 0; n < waiting.length; n++) {
+          out.write(renderItem(waiting[n], n) + "\n");
+          const a = (await terminal.ask("   Approve? [y/n/q] ")).trim().toLowerCase();
+          out.write("\n");
+          if (a === "q") break;
+          if (a === "y" || a === "yes") yes.push(waiting[n].ref);
+        }
+      } finally {
+        terminal.close?.();
+      }
+      if (yes.length === 0) {
+        out.write("Nothing approved. Both files are as they were.\n");
+        return 0;
+      }
+      const done = approveProposals(rulesFile, proposals, yes, today(), r.seen);
+      out.write(`Approved ${done.approved.length}: ${done.approved.map(clean).join(", ")}\nWritten to ${done.rulesFile}. ${done.remaining} left in the proposals file.\n`);
+      return 0;
+    } catch (e) {
+      err.write(`Sift could not ${command}: ${e instanceof Error ? e.message : String(e)}\n`);
+      return 2;
+    }
+  }
+  if (command === "verify") {
+    try {
+      const { positional, flags } = parseArgs(rest);
+      if (positional.length !== 1) throw new Error("verify needs one report: siftdata verify <report> [--ledger <file>]");
+      const ledger = typeof flags.ledger === "string" ? flags.ledger : (process.env.SIFT_LEDGER ?? "").trim();
+      if (!ledger) throw new Error("verify needs the ledger: pass --ledger <file>, or set SIFT_LEDGER.");
+      const r = verifyReport(resolve(ledger), resolve(positional[0]), true);
+      out.write(flags.json ? JSON.stringify(r, null, 2) + "\n" : renderVerify(r));
+      return r.status === "pass" ? 0 : 1;
+    } catch (e) {
+      err.write(`Sift could not verify: ${e instanceof Error ? e.message : String(e)}\n`);
       return 2;
     }
   }

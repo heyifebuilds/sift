@@ -9,7 +9,7 @@ import { fileURLToPath } from "node:url";
 // @ts-expect-error: a plain .mjs script with no type declarations
 import { generate } from "../../scripts/gen-docs.mjs";
 import { CLI_COMMANDS } from "./cli";
-import { ALL_FIXES, EXTRA_TOOLS, TOOLS } from "./tools";
+import { ALL_FIXES, OFF_BY_DEFAULT, TOOLS } from "./tools";
 
 const root = (p: string) => fileURLToPath(new URL(`../../${p}`, import.meta.url));
 const read = (p: string) => readFileSync(root(p), "utf8");
@@ -67,8 +67,9 @@ describe("every page agrees with the code", () => {
         for (const m of text.matchAll(/\b([a-z]+|\d+) (?:MCP )?tools\b/gi)) {
           const n = /^\d+$/.test(m[1]) ? Number(m[1]) : WORDS.indexOf(m[1].toLowerCase());
           if (n === -1) continue; // "the tools", "more tools": not a count
-          // The count a normal install lists: the optional tools are off by default.
-          expect(n, `"${m[0]}"`).toBe(TOOL_NAMES.length - EXTRA_TOOLS.length);
+          // The count a normal install lists: the optional tools and
+          // sift_verify are off until the person turns them on.
+          expect(n, `"${m[0]}"`).toBe(TOOL_NAMES.length - OFF_BY_DEFAULT.length);
         }
       });
     });
@@ -76,7 +77,7 @@ describe("every page agrees with the code", () => {
 });
 
 describe("settings in the code", () => {
-  it("are the seven the docs explain", () => {
-    expect(SETTINGS).toEqual(["SIFT_ALLOW_DATABASES", "SIFT_EXTRA_TOOLS", "SIFT_MASK_RECEIPTS", "SIFT_MAX_FIX_MB", "SIFT_OUTPUT_DIR", "SIFT_RULES_FILE", "SIFT_STRICT"]);
+  it("are the eight the docs explain", () => {
+    expect(SETTINGS).toEqual(["SIFT_ALLOW_DATABASES", "SIFT_LEDGER", "SIFT_EXTRA_TOOLS", "SIFT_MASK_RECEIPTS", "SIFT_MAX_FIX_MB", "SIFT_OUTPUT_DIR", "SIFT_RULES_FILE", "SIFT_STRICT"]);
   });
 });

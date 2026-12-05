@@ -64,6 +64,20 @@ Please give a reasonable time to fix it before you make it public.
 - An agent can ask to raise a limit or show personal values. To make that
   your call only, set `SIFT_STRICT=1`, and pin your rules file with
   `SIFT_RULES_FILE`.
+- An agent can propose rules and definitions, and Sift gives it no way to
+  approve them: `siftdata approve` refuses to run when nobody is at a
+  terminal. That stops an agent that only has Sift. An agent that can run any
+  command could fake a terminal, and one that can edit files can edit the
+  rules file directly. Keep the rules file in version control, and outside
+  the agent's working folder if you can.
+- The ledger (`SIFT_LEDGER`) holds figures, file paths, file fingerprints and
+  the names of your definitions and checks. It never holds a value from a
+  cell, but the paths and names may still be private. It is a plain file, not
+  a signed one: anything that can write to it can add a line. It catches a
+  wrong or made-up figure in a report, not a forged ledger. Keep it where
+  your agent's file tools can't write if you need that.
+- `siftdata init` keeps settings already on Sift's entry in `.mcp.json` and
+  lists them. If it names one you did not add, remove it.
 - Pin the version, and read the changelog before you change it.
 - For a live database, use a read-only database user. Its connection string
   sits in your MCP config file on your machine.
