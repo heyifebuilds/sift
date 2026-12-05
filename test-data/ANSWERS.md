@@ -825,3 +825,19 @@ re-run in `src/agent/guides-general.test.ts`.
 | Undo | 260 restored, matches the original byte for byte |
 | Masked receipt (maskReceipt) | No values, salted hashes; landed check 260 landed; undo refuses |
 | trim on customer_id (hands-off) | Refused at the dry run |
+
+## Row rules: deals_pipeline.csv
+
+Rules: `test-data/rules.deals.json`. Made by `make_deals.py`; counted
+separately by `answer_key_row_rules.py`, which writes `row-rules-key.json`.
+Checked in `src/agent/rowrules.test.ts` on both engines.
+
+| Rule | Rows breaking it | Limit | Result |
+| --- | --- | --- | --- |
+| won deals have a close date | 8 (1.6%) | none, so 0 | fail |
+| value above zero | 27 (5.4%) | 5% | fail |
+| renewal comes after start | 5 (1.0%) | 2% | pass |
+| open deals started in the last year | 147 (29.4%) | 50% | pass |
+
+Of 500 rows: 11 stage values are `won` or `Won ` (not Won, and warned about),
+23 start dates read `tbc` (unreadable, warned about), 5 values are `n/a`.

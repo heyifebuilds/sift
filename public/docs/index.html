@@ -113,6 +113,7 @@
 
 <h2 id="limits">Checks that can fail, and over time</h2>
 <p>Limits in the rules file are the largest share of rows allowed. Over a limit fails. With a history file, each run says what moved since the last one.</p>
+<p>Your own rules go in the rules file too, as <code>row_rules</code>: a name and a <code>must</code> condition, such as "won deals have a close date". Each run counts the rows that break each rule. A rule with no limit allows no breaks.</p>
 <div class="code-head"><button type="button" class="ghost small" data-copy="cmd-limits">Copy limits</button></div>
 <pre class="code small" id="cmd-limits">"limits": {
   "duplicates": 0.01,

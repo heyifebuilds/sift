@@ -19,6 +19,16 @@ until you change it.
 
 ## Unreleased
 
+New:
+
+- **Your own rules, checked every run.** The rules file takes `row_rules`:
+  a name and a `must` condition per rule, such as "won deals have a close
+  date" or "value above zero", in the `sift_count` condition grammar.
+  `sift_check` and `siftdata check` count the rows that break each one, on
+  both engines, and pass or fail it like any other limit. A rule allows no
+  breaks unless `limits.row_rules` gives it a share. Checked against
+  `test-data/deals_pipeline.csv` and its answer key.
+
 Fixes from an outside audit. Some answers change: these were wrong before.
 
 - **A fix no longer stops part-way.** A file whose line endings change
@@ -68,7 +78,7 @@ Fixes from an outside audit. Some answers change: these were wrong before.
   `SIFT_LIFECYCLE_TOOLS=1` in Sift's env. If you use them, add that setting
   when you move to this version. With them off the tool list is about
   8,000 tokens.
-- 857 tests.
+- 871 tests.
 
 ## 0.8.2, 4 Dec 2026
 

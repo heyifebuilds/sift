@@ -1,0 +1,40 @@
+{
+  "record_type": "deals",
+  "as_of": "2026-11-01",
+  "row_id_field": "deal_id",
+  "row_rules": [
+    {
+      "name": "won deals have a close date",
+      "must": { "any": [
+        { "field": "stage", "op": "neq", "value": "Won" },
+        { "field": "close_date", "op": "not_blank" }
+      ] }
+    },
+    {
+      "name": "value above zero",
+      "must": { "field": "value", "op": "gt", "value": 0 }
+    },
+    {
+      "name": "renewal comes after start",
+      "note": "Only won deals have a renewal date.",
+      "must": { "any": [
+        { "field": "stage", "op": "neq", "value": "Won" },
+        { "days_between": ["start_date", "renewal_date"], "op": "gt", "value": 0 }
+      ] }
+    },
+    {
+      "name": "open deals started in the last year",
+      "must": { "any": [
+        { "field": "stage", "op": "in", "value": ["Won", "Lost"] },
+        { "field": "start_date", "op": "within_days", "value": 365 }
+      ] }
+    }
+  ],
+  "limits": {
+    "row_rules": {
+      "value above zero": 0.05,
+      "renewal comes after start": 0.02,
+      "open deals started in the last year": 0.5
+    }
+  }
+}

@@ -490,6 +490,7 @@ export const TOOLS: ToolDef[] = [
     title: "Sift: pass or fail against the rules file's limits",
     description:
       "Check a file or table against the limits in the rules file (largest share of rows allowed for duplicates, blank fields, values off the allowed list, values not in standard form) and say pass or fail, with the count and share for each limit. " +
+      "It also counts the rows breaking each of the rules file's row_rules: the team's own rules, each a name and a must condition in the sift_count where grammar (fields as plain column names), e.g. {\"name\": \"won deals have a close date\", \"must\": {\"any\": [{\"field\": \"stage\", \"op\": \"neq\", \"value\": \"Won\"}, {\"field\": \"close_date\", \"op\": \"not_blank\"}]}}. A rule allows no breaks unless limits.row_rules gives it a share. When a person states a rule about their data, write it here once rather than judging rows yourself. " +
       "With a history file, appends this run and reports what moved since the last run of the same source, so data quality can be watched over time. " +
       "Use it before an import (check the ready file) and on a schedule against the source. The same check runs without an agent: npx @heyife/siftdata@0.8.2 check <file> --rules <rules.json>, exit code 1 on a fail. " +
       WHY_SIFT,
@@ -498,7 +499,7 @@ export const TOOLS: ToolDef[] = [
       properties: {
         file: fileProp("the file to check"),
         source: sourceRef,
-        rules: { type: "string", description: "Path to the rules JSON file with a limits section. Use an absolute path." },
+        rules: { type: "string", description: "Path to the rules JSON file with a limits section, row_rules, or both. Use an absolute path." },
         engine: engineProp,
         history: { type: "string", description: "Optional path to a JSON Lines history file. Appended to, never rewritten." },
       },

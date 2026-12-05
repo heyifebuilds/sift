@@ -120,6 +120,7 @@ function validateTree(c: unknown, reader: FieldReader, path: string): void {
   }
   if ("days_between" in o) {
     readDatePair(o.days_between, reader, `${path}.days_between`);
+    if (o.op === undefined) throw new Error(`${path} needs an op for days_between: eq, gt, gte, lt or lte.`);
     if (!GAP_OPS.includes(o.op as GapOp)) {
       throw new Error(`${path}.op for days_between must be eq, gt, gte, lt or lte, got ${String(o.op)}.`);
     }
@@ -131,6 +132,7 @@ function validateTree(c: unknown, reader: FieldReader, path: string): void {
     throw new Error(`${path} needs a field like ${reader.example}, or ${others}.`);
   }
   reader.read(o.field, `${path}.field`);
+  if (o.op === undefined) throw new Error(`${path} needs an op, one of ${OPS.join(", ")}.`);
   if (!OPS.includes(o.op as Op)) {
     throw new Error(`${path}.op must be one of ${OPS.join(", ")}, got ${String(o.op)}.`);
   }
