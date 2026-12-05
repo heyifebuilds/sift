@@ -62,7 +62,8 @@
         with a before/after diff you approve, it repairs email format and syntax (a comma typed for a
         dot in "name@gmail,com", or "name at gmail dot com" wording), trims stray leading and
         trailing spaces, lowercases addresses so "John@X.COM" and "john@x.com" stop being treated as
-        two people, and repairs garbled characters (mojibake). It then dedupes exact and fuzzy
+        two people, and repairs garbled characters (mojibake). Sift for agents is stricter on
+        email: it flags "at" and "dot" wording for a person instead of rewriting it. It then dedupes exact and fuzzy
         matches, merges duplicates into one record, and maps your columns to your CRM's import
         template so the file will actually load. All deterministic, all on your device.
       </p>

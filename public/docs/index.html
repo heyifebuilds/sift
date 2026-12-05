@@ -127,7 +127,7 @@
 <h2 id="reads">What Sift reads</h2>
 <div class="panel">
 <div class="row"><span class="k">Files</span><span class="v quiet">CSV, TSV, Excel, JSON, JSON Lines, Parquet. A match can join two formats. Fixes are CSV only, which keeps undo exact</span></div>
-<div class="row"><span class="k">Big files</span><span class="v quiet">The DuckDB engine runs the same checks as SQL, past what fits in memory. Same numbers: 1.2 million test rows gave exactly 1,000 times the answer key</span></div>
+<div class="row"><span class="k">Big files</span><span class="v quiet">The DuckDB engine runs the same checks as SQL, past what fits in memory. Same numbers: the tests run it against the same answer key, from a CSV, a Parquet file and a DuckDB database</span></div>
 <div class="row"><span class="k">Warehouses</span><span class="v quiet">Export from Snowflake or BigQuery as Parquet, and point Sift at the file</span></div>
 <div class="row"><span class="k">Databases</span><span class="v quiet">A DuckDB file, or Postgres and MySQL. Read-only, one SELECT at most</span></div>
 </div>

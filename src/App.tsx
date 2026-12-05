@@ -3086,8 +3086,8 @@ function ConstantColumn({ onAdd }: { onAdd: (name: string, value: string) => voi
     <div className="panel panel-pad" style={{ marginTop: 18 }}>
       <p className="section-title">Add a column (optional)</p>
       <p className="mapper-intro">
-        Stamp every row with the same value, for example tag a whole event list with Lead Source =
-        "SaaStr 2026 booth" or Event Date = "2026-06-15" before you import it.
+        Stamp every row with the same value, for example tag a whole sign-up list with Lead Source =
+        "Autumn webinar" or Event Date = "2026-06-15" before you import it.
       </p>
       <div className="combine-controls" style={{ flexWrap: "wrap" }}>
         <input

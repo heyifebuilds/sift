@@ -152,7 +152,8 @@ All guides: https://siftdata.app/guides/
 - Format UK and Canadian postcodes in a CSV: https://siftdata.app/format-uk-postcodes/
 - Standardize country names for a picklist ('USA' is not a valid Country): https://siftdata.app/standardize-country-names/
 - Split a full name into first and last name: https://siftdata.app/split-full-names/
-- Clean trade show leads / Apollo, ZoomInfo, Sales Navigator exports / Zoom webinar attendees: https://siftdata.app/clean-trade-show-leads/ (and sibling event and sales-list pages)
+- Clean an Apollo, ZoomInfo or Sales Navigator export: https://siftdata.app/clean-apollo-zoominfo-sales-navigator-export/
+- Import Zoom webinar attendees (fix the CSV first): https://siftdata.app/import-zoom-webinar-attendees/
 - The CRM list upload checklist: https://siftdata.app/crm-list-upload-checklist/
 - Free alternative to DemandTools and Cloudingo (pre-import cleanup): https://siftdata.app/demandtools-cloudingo-alternative/
 - Email verification vs list cleaning (honest scope, Sift fixes format not deliverability): https://siftdata.app/email-verification-vs-list-cleaning/
