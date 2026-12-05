@@ -18,3 +18,18 @@ export function makesFormula(before: string, after: string): boolean {
 }
 
 export const FORMULA_FLAG = "the new value would start like a spreadsheet formula (=, +, - or @), so it was left as it is";
+
+// Sift never changes the bytes of a person's data file beyond the fix itself
+// (undo must stay byte-exact), but the side files Sift writes on its own
+// (change logs, flagged rows, the audit's CSV exports) get a leading ' on any
+// cell that would open as a formula, so a spreadsheet shows it as text.
+
+/** The cell, with a leading ' when a spreadsheet would run it as a formula. */
+export function safeCell(v: string): string {
+  return opensAsFormula(v) ? `'${v}` : v;
+}
+
+/** Every cell of a table through safeCell. */
+export function safeRows(rows: readonly (readonly string[])[]): string[][] {
+  return rows.map((r) => r.map(safeCell));
+}

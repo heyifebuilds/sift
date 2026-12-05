@@ -16,3 +16,14 @@ describe("spreadsheet formulas", () => {
     expect(out.dataset.rows).toEqual([[" =HYPERLINK(\"http://example.invalid\")"], ["ok"]]);
   });
 });
+
+describe("safeCell", () => {
+  it("puts a ' before what would run, and leaves numbers and phones alone", async () => {
+    const { safeCell, safeRows } = await import("./formula");
+    expect(safeCell("=1+1")).toBe("'=1+1");
+    expect(safeCell("@SUM(A1)")).toBe("'@SUM(A1)");
+    expect(safeCell("+cmd|x!A1")).toBe("'+cmd|x!A1");
+    for (const v of ["+44 7911 123456", "-5.00", "plain", ""]) expect(safeCell(v)).toBe(v);
+    expect(safeRows([["=a", "b"]])).toEqual([["'=a", "b"]]);
+  });
+});
