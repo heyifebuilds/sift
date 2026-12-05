@@ -27,7 +27,7 @@ Desktop's config:
 ```json
 {
   "mcpServers": {
-    "sift": { "command": "npx", "args": ["-y", "@heyife/siftdata@0.8.2"] }
+    "sift": { "command": "npx", "args": ["-y", "@heyife/siftdata@0.9.0"] }
   }
 }
 ```
@@ -82,7 +82,7 @@ CSV only, so undo stays exact. Details: [docs/agents.md](docs/agents.md).
 The same checks run without an agent, for n8n, cron or CI:
 
 ```bash
-npx @heyife/siftdata@0.8.2 check list.csv --rules rules.contacts.json --history runs.jsonl
+npx @heyife/siftdata@0.9.0 check list.csv --rules rules.contacts.json --history runs.jsonl
 ```
 
 Exit code 0 pass, 1 a limit failed, 2 could not run.

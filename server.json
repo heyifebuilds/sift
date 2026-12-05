@@ -8,12 +8,12 @@
     "source": "github"
   },
   "websiteUrl": "https://siftdata.app",
-  "version": "0.8.2",
+  "version": "0.9.0",
   "packages": [
     {
       "registryType": "npm",
       "identifier": "@heyife/siftdata",
-      "version": "0.8.2",
+      "version": "0.9.0",
       "transport": {
         "type": "stdio"
       }
