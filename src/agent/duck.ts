@@ -11,10 +11,10 @@ import {
   checkWarnings, currencyOf, decimalsOf, matchNotes, mixedCurrencyWarning, normaliseKey, pct, roundHalfUp, sidesRead, sumFigures, sumWarnings, toUnits, validateChecks,
   type MatchCheck, type MatchCheckResult, type MatchResult,
 } from "./match";
-import { csvBytesKind, readTableSync, tableKind } from "./read";
+import { checkHeader, csvBytesKind, readTableSync, tableKind } from "./read";
 import { EMPTY_FILE, duplicateHeaderNote, TOTAL_LABEL_SQL, totalsNote } from "../lib/parse";
 import { cellNumber } from "../lib/numbers";
-import { looksPersonal, planValues, showValue, WITHHELD } from "./profile";
+import { looksPersonal, PERSONAL, planValues, showValue, WITHHELD } from "./profile";
 import type { ColumnValues, FormatCount, ProfileResult, Rules, ValuesRequest } from "./types";
 
 // The DuckDB engine. The same checks as the in-memory engine, run as SQL, so
@@ -66,7 +66,13 @@ export async function withDuck<T>(fn: (run: Run, conn: Conn) => Promise<T>): Pro
   const conn = await instance.connect();
   try {
     registerChecks(duck, conn);
-    const run: Run = async (sql) => (await conn.runAndReadAll(sql)).getRows() as unknown[][];
+    const run: Run = async (sql) => {
+      try {
+        return (await conn.runAndReadAll(sql)).getRows() as unknown[][];
+      } catch (e) {
+        throw new Error(withoutCells(e instanceof Error ? e.message : String(e)));
+      }
+    };
     // No surprise downloads: an extension is only installed when a database
     // source asks for one by name.
     await run("SET autoinstall_known_extensions = false");
@@ -76,6 +82,17 @@ export async function withDuck<T>(fn: (run: Run, conn: Conn) => Promise<T>): Pro
     conn.closeSync();
     instance.closeSync();
   }
+}
+
+/** A DuckDB error with the data taken out: it can quote the cell it choked
+ * on ("Could not convert string 'jane@x.example' to INT32"), and an error
+ * goes straight to the agent. */
+export function withoutCells(message: string): string {
+  let m = message;
+  if (/conver|invalid input|cast|out of range/i.test(m)) m = m.replace(/'(?:[^']|'')*'|"(?:[^"]|"")*"/g, "'[value withheld]'");
+  return m
+    .replace(/[^\s@'"<>(),;:]+@[^\s@'"<>(),;:]+\.[^\s@'"<>(),;:]+/g, "[email withheld]")
+    .replace(/(?:\+|\b0)\d[\d\s().-]{7,}\d/g, (x) => (x.replace(/\D/g, "").length >= 9 ? "[number withheld]" : x));
 }
 
 function registerChecks(duck: Duck, conn: Conn): void {
@@ -218,6 +235,61 @@ function connectionString(connection: string): { value: string; name: string } {
   return { value, name: m[1] };
 }
 
+/**
+ * Sift hides personal fields by their name, so a query must not give a
+ * personal field another name: SELECT email AS stage would show emails as
+ * stage values. Refused: such an alias, a column list that renames a table or
+ * CTE, a star with RENAME or REPLACE, and a UNION that puts a personal field
+ * under another field's name. A count of a personal field is a number, so it
+ * may take any name.
+ */
+function checkRenames(statements: unknown): void {
+  const refuse = (what: string) => {
+    throw new Error(`This query gives a personal field another name (${what}). Sift hides personal fields by name, so keep the field's own name, or one that says what it holds, such as contact_email. Nothing was read.`);
+  };
+  type Node = Record<string, unknown>;
+  const isNode = (x: unknown): x is Node => !!x && typeof x === "object" && !Array.isArray(x);
+  const refName = (o: Node) => String((o.column_names as unknown[] | undefined)?.at(-1) ?? "");
+  const hasPersonalRef = (x: unknown): boolean => {
+    if (Array.isArray(x)) return x.some(hasPersonalRef);
+    if (!isNode(x)) return false;
+    if (x.class === "FUNCTION" && /^(count|count_star|approx_count_distinct)$/i.test(String(x.function_name))) return false;
+    if (x.class === "COLUMN_REF" && PERSONAL.test(refName(x))) return true;
+    return Object.values(x).some(hasPersonalRef);
+  };
+  const outName = (e: Node) => (typeof e.alias === "string" && e.alias !== "" ? e.alias : e.class === "COLUMN_REF" ? refName(e) : "");
+  const selects = (node: Node): Node[] =>
+    node.type === "SET_OPERATION_NODE" ? (node.children as Node[] ?? []).flatMap(selects) : [node];
+  const walk = (x: unknown): void => {
+    if (Array.isArray(x)) { x.forEach(walk); return; }
+    if (!isNode(x)) return;
+    if (Array.isArray(x.column_name_alias) && x.column_name_alias.length > 0) refuse("a column list on a table");
+    if (Array.isArray(x.aliases) && x.aliases.length > 0 && x.query_node !== undefined) refuse("a column list on a CTE");
+    for (const key of ["rename_list", "replace_list"]) {
+      const v = x[key];
+      if ((Array.isArray(v) && v.length > 0) || (isNode(v) && Object.keys(v).length > 0 && JSON.stringify(v) !== '{"map":[]}')) refuse("a star with RENAME or REPLACE");
+    }
+    if (typeof x.class === "string" && typeof x.alias === "string" && x.alias !== "" && !PERSONAL.test(x.alias) && hasPersonalRef(x)) {
+      refuse(`AS ${x.alias}`);
+    }
+    if (x.type === "SET_OPERATION_NODE") {
+      const parts = selects(x).map((n) => (n.select_list as Node[] | undefined) ?? []);
+      const stars = parts.filter((l) => l.some((e) => e.class === "STAR")).length;
+      if (stars > 0 && stars < parts.length) refuse("a UNION of * with named fields");
+      if (stars === 0) {
+        const names = parts[0].map(outName);
+        for (const list of parts.slice(1)) {
+          list.forEach((e, i) => {
+            if ((hasPersonalRef(e) || PERSONAL.test(outName(e))) && !PERSONAL.test(names[i] ?? "")) refuse(`a UNION that puts ${outName(e) || "it"} under ${names[i] || "another field"}`);
+          });
+        }
+      }
+    }
+    Object.values(x).forEach(walk);
+  };
+  walk(statements);
+}
+
 /** CSV files over this size are read by DuckDB's own reader; smaller ones by
  * the in-memory engine's reader. The same line as the "auto" engine choice. */
 let nativeCsvOver = 100 * 1024 * 1024;
@@ -344,6 +416,7 @@ class Session {
       Object.values(o).forEach(walk);
     };
     walk(tree.statements);
+    checkRenames(tree.statements);
     const known = new Set(
       (await this.run(
         `SELECT lower(table_name) FROM duckdb_tables() WHERE database_name = ${lit(alias)} UNION ALL SELECT lower(view_name) FROM duckdb_views() WHERE database_name = ${lit(alias)}`,
@@ -369,6 +442,7 @@ class Session {
       const t = h.replace(/\s+/g, " ").trim();
       return t === "" ? `Column ${i + 1}` : t;
     });
+    checkHeader(columns, label);
     const name = `memory.main.${this.next("t")}`;
     const cells = raw.map((h, i) => `COALESCE(CAST(${ident(h)} AS VARCHAR), '') AS c${i}`);
     await this.run(`CREATE TABLE ${name} AS SELECT row_number() OVER () AS __rid${cells.map((c) => `, ${c}`).join("")} FROM (${sql}) AS src`);

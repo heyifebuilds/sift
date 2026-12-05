@@ -203,3 +203,23 @@ describe("guardrails an agent can't loosen", () => {
     expect(() => undoFix(receiptPath)).toThrow(/would not give back the original.*Nothing was written/s);
   });
 });
+
+describe("personal values that slipped past the first fix", () => {
+  it("a phone number inside other text counts as personal", async () => {
+    const { holdsContact, looksPersonal } = await import("./profile");
+    expect(holdsContact("Jane Doe 07911 654321")).toBe(true);
+    expect(holdsContact("call +44 (0)20 7946 0018 after 5")).toBe(true);
+    expect(holdsContact("ring 555-123-4567")).toBe(true);
+    for (const plain of ["2026-12-05 10:30:00", "Order 12345 shipped 2026-12-05", "Won", "3 items at 10.50", "Flat 2, 14 High Street"]) expect(holdsContact(plain), plain).toBe(false);
+    expect(looksPersonal(["Jane Doe 07911 654321", "Sam Roe 07700 900123", "n/a"])).toBe(true);
+  });
+  it("a file whose first row is a record is refused, on both engines", async () => {
+    const p = file("headerless.csv", "jane@x.example,Jane,07911 654321\nsam@x.example,Sam,07700 900123\n");
+    expect(() => profileFile(p)).toThrow(/first row looks like a record.*Nothing was returned/s);
+    const { duckProfile } = await import("./duck");
+    await expect(duckProfile({ type: "file", path: p })).rejects.toThrow(/first row looks like a record/);
+    const r = call("sift_count", { file: p, where: { field: "x", op: "blank" } });
+    expect(r.isError).toBe(true);
+    expect(r.content[0].text).not.toMatch(/jane@|07911/);
+  });
+});
