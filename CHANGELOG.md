@@ -40,6 +40,14 @@ until you change it.
   ("Jane Doe 07911 654321") counts as personal. A file whose first row is a
   record, not column names, is refused before its cells go out as column
   names. A database error no longer quotes the cell it stopped on.
+- UK phone numbers written `+44 (0)7911 123456`, `0044 7911 123456` or
+  `+44 07911 123456` are now fixable, as are 0800 numbers with six digits
+  and `0800 1111`. Before, they were flagged for a person.
+- Profile's fixable count for company_name is now the number of rows the
+  company_name fix would change. Before, it always said 0.
+- Profile says when rows have more or fewer cells than the header.
+- The day-first or month-first warning no longer reads as if it quotes a
+  date from the file.
 - The docs now say that fill_id may fill a blank cell in a hands-off ID
   field. It never changes a value that is already there.
 

@@ -113,9 +113,9 @@ function registerChecks(duck: Duck, conn: Conn): void {
   fn("sift_blank", [VARCHAR], BOOLEAN, (v: string) => isBlank(v));
   fn("sift_blank_token", [VARCHAR], BOOLEAN, (v: string) => !isBlank(v) && isBlankToken(v));
   fn("sift_untrimmed", [VARCHAR], BOOLEAN, (v: string) => needsTrim(v));
-  fn("sift_format", [VARCHAR, VARCHAR], VARCHAR, (column: string, v: string) => {
+  fn("sift_format", [VARCHAR, VARCHAR, VARCHAR], VARCHAR, (column: string, v: string, keep: string) => {
     if (isBlank(v)) return "blank";
-    const checker = checkerFor(column);
+    const checker = checkerFor(column, JSON.parse(keep) as string[]);
     return checker ? checker.check(v).status : null;
   });
   fn("sift_day", [VARCHAR], INTEGER, (v: string) => cellToDay(v) ?? null);
@@ -548,11 +548,11 @@ export async function duckProfile(src: Source, rules: Rules = {}, valuesReq?: Va
         missingColumns.push(column);
         continue;
       }
-      const checker = checkerFor(column);
+      const checker = checkerFor(column, rules.keep_capitals ?? []);
       if (!checker) continue;
       const counts = new Map<string, number>();
       for (const [status, count] of await s.run(
-        `SELECT f, count(*) FROM (SELECT sift_format(${lit(column)}, c${i}) AS f FROM ${t.name}) GROUP BY f`,
+        `SELECT f, count(*) FROM (SELECT sift_format(${lit(column)}, c${i}, ${lit(JSON.stringify(rules.keep_capitals ?? []))}) AS f FROM ${t.name}) GROUP BY f`,
       )) counts.set(String(status), n(count));
       const fixable = counts.get("fixable") ?? 0;
       const flagOnly = counts.get("flag") ?? 0;

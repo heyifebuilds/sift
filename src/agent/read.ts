@@ -25,9 +25,22 @@ export function readCsvFile(path: string): Dataset {
     throw new Error(`Could not parse ${path} as CSV: ${result.errors[0].message}`);
   }
   const ds = normalizeMatrix(result.data as unknown[][]);
-  if (encoding === "windows-1252") ds.notes = ["This file isn't UTF-8, so Sift read it as Windows-1252 (Excel's usual CSV on Windows). Fixes need UTF-8 and will refuse it."];
-  if (encoding === "utf-16") ds.notes = ["This file is UTF-16 (Excel's \"Unicode text\"), and Sift read it as that. Fixes need UTF-8 and will refuse it."];
-  if (encoding === "gb18030") ds.notes = ["This file is Chinese text in GBK/GB18030, not UTF-8, and Sift read it as that. Fixes need UTF-8 and will refuse it."];
+  // Rows that don't have the header's number of cells: say so, since a stray
+  // or unquoted comma shifts every value after it into the wrong column.
+  const lines = (result.data as string[][]).slice(1).filter((r) => !(r.length === 1 && r[0] === ""));
+  const width = (result.data[0] as string[] | undefined)?.length ?? 0;
+  const long = lines.filter((r) => r.length > width).length;
+  const short = lines.filter((r) => r.length < width).length;
+  const ragged = long + short === 0 ? [] : [
+    `${[long ? `${long} row(s) have more cells than the header` : "", short ? `${short} row(s) have fewer` : ""].filter(Boolean).join(" and ")}. ` +
+    `${long ? "Extra cells are kept in added columns. " : ""}${short ? "Missing cells read as blank. " : ""}` +
+    "A stray comma, or a comma inside a value with no quotes round it, shifts the values after it into the wrong columns, so check those rows in the export.",
+  ];
+  if (ragged.length) ds.notes = ragged;
+  const also = (note: string) => { ds.notes = [note, ...(ds.notes ?? [])]; };
+  if (encoding === "windows-1252") also("This file isn't UTF-8, so Sift read it as Windows-1252 (Excel's usual CSV on Windows). Fixes need UTF-8 and will refuse it.");
+  if (encoding === "utf-16") also("This file is UTF-16 (Excel's \"Unicode text\"), and Sift read it as that. Fixes need UTF-8 and will refuse it.");
+  if (encoding === "gb18030") also("This file is Chinese text in GBK/GB18030, not UTF-8, and Sift read it as that. Fixes need UTF-8 and will refuse it.");
   return ds;
 }
 

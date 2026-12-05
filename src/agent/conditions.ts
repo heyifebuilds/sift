@@ -223,9 +223,9 @@ export function dateOrderCounts(values: string[]): DateOrderCounts {
 export function dateWarnings(field: string, unreadable: number, blank: number, order?: DateOrderCounts): string[] {
   const w: string[] = [];
   if (order && order.ambiguous > 0) {
-    let msg = `${field}: ${order.ambiguous} value(s) could be day first or month first (such as 03/04/2026), and Sift read them day first.`;
+    let msg = `${field}: ${order.ambiguous} value(s) could be day first or month first (written like 03/04/2026, which is 3 April or 4 March), and Sift read them day first.`;
     if (order.monthFirstOnly > 0) {
-      msg += ` The same column has ${order.monthFirstOnly} value(s) that only work month first (such as 10/25/2026), so the column is probably month first and those ${order.ambiguous} may be read wrong.`;
+      msg += ` The same column has ${order.monthFirstOnly} value(s) that only work month first (written like 10/25/2026), so the column is probably month first and those ${order.ambiguous} may be read wrong.`;
     }
     w.push(`${msg} To be sure, fix the column with date_format and the order the person confirms, then count again.`);
   }
