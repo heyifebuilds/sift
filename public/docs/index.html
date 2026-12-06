@@ -35,17 +35,17 @@
 </nav>
 <main>
 <h1>Add Sift to your agent.</h1>
-<div class="byline mono"><span>Three steps</span><span>About two minutes</span><span>Node 18 or newer</span><span><a href="https://github.com/heyifebuilds/sift/blob/main/CHANGELOG.md">Release 0.11.1</a></span><span>MIT licence</span></div>
+<div class="byline mono"><span>Three steps</span><span>About two minutes</span><span>Node 18 or newer</span><span><a href="https://github.com/heyifebuilds/sift/blob/main/CHANGELOG.md">Release 0.11.2</a></span><span>MIT licence</span></div>
 <p class="lead">Sift runs on your own machine as an MCP server. Nothing is hosted, and no file leaves your computer.</p>
 <p class="quiet">Built and tested with Claude Code. Other MCP clients should work. Plain-text version: <a href="/docs.md">/docs.md</a>.</p>
 <p class="quiet">Sift is new. The first release was on 28 November 2026 and one person maintains it. Check it against the answer key in step 3, and cross-check any number that matters.</p>
 
 <h2 id="install">1. Install</h2>
 <p>Needs Node 18 or newer. Nothing else: Claude starts Sift with npx, which fetches the published package (<a href="https://www.npmjs.com/package/@heyife/siftdata">@heyife/siftdata</a>) the first time.</p>
-<p>The config pins a version (@0.11.1), so Sift only changes when you change that number. Read the <a href="https://github.com/heyifebuilds/sift/blob/main/CHANGELOG.md">changelog</a> first. Leave the version off and npx fetches the newest release on any start.</p>
+<p>The config pins a version (@0.11.2), so Sift only changes when you change that number. Read the <a href="https://github.com/heyifebuilds/sift/blob/main/CHANGELOG.md">changelog</a> first. Leave the version off and npx fetches the newest release on any start.</p>
 <p><strong>One step.</strong> Run this in a project folder. It adds Sift to .mcp.json, turns on the ledger (see <a href="#verify">Checking a report</a>) and adds a short block to CLAUDE.md telling the agent that counts and changes go through Sift. Add --no-ledger to leave the ledger off. Or do it by hand in step 2.</p>
 <div class="code-head"><button type="button" class="ghost small" data-copy="cmd-init">Copy</button></div>
-<pre class="code small" id="cmd-init">npx @heyife/siftdata@0.11.1 init</pre>
+<pre class="code small" id="cmd-init">npx @heyife/siftdata@0.11.2 init</pre>
 
 <h2 id="connect">2. Connect Claude</h2>
 <p><strong>Claude Code.</strong> Add .mcp.json to the folder you work in, then approve sift in a new session.</p>
@@ -54,7 +54,7 @@
   "mcpServers": {
     "sift": {
       "command": "npx",
-      "args": ["-y", "@heyife/siftdata@0.11.1"]
+      "args": ["-y", "@heyife/siftdata@0.11.2"]
     }
   }
 }</pre>
@@ -97,7 +97,7 @@
 <h2 id="verify">Checking a report</h2>
 <p>Set SIFT_LEDGER to a file (a full path; init does this for you) and every result with numbers carries a resultId and is recorded: figures, file fingerprints and definitions, never a value from a cell. Put the ID after each figure in a report, like 534 [sift:r_3f9a2c81d0]. Then sift_verify, or this from the command line or CI, checks each tagged figure against the record.</p>
 <div class="code-head"><button type="button" class="ghost small" data-copy="cmd-verify">Copy</button></div>
-<pre class="code small" id="cmd-verify">npx @heyife/siftdata@0.11.1 verify report.md --ledger /Users/you/sift/ledger.jsonl</pre>
+<pre class="code small" id="cmd-verify">npx @heyife/siftdata@0.11.2 verify report.md --ledger /Users/you/sift/ledger.jsonl</pre>
 <div class="panel">
 <div class="row"><span class="k">Match</span><span class="v quiet">The figure is what Sift recorded. A rounded figure matches when it is close: 44.5% for 0.4451, 1.2k for 1,204.</span></div>
 <div class="row"><span class="k">Fail</span><span class="v quiet">A different number, an ID the ledger doesn't have, or a figure from a proposed definition nobody approved, even when the number is right.</span></div>
@@ -143,7 +143,7 @@
 }</pre>
 <p>The same check runs without an agent, for n8n, cron or CI. Exit code 1 on a fail, so a pipeline can stop the import:</p>
 <div class="code-head"><button type="button" class="ghost small" data-copy="cmd-check">Copy command</button></div>
-<pre class="code small" id="cmd-check">npx @heyife/siftdata@0.11.1 check prospects.csv --rules rules.contacts.json --history runs.jsonl</pre>
+<pre class="code small" id="cmd-check">npx @heyife/siftdata@0.11.2 check prospects.csv --rules rules.contacts.json --history runs.jsonl</pre>
 <p class="quiet">Point it at a warehouse table with --source and run it on a schedule to watch the source, not just one export.</p>
 
 <h2 id="reads">What Sift reads</h2>
@@ -157,7 +157,7 @@
 <div class="code-head"><button type="button" class="ghost small" data-copy="cmd-db">Copy config</button></div>
 <pre class="code small" id="cmd-db">"sift": {
   "command": "npx",
-  "args": ["-y", "@heyife/siftdata@0.11.1"],
+  "args": ["-y", "@heyife/siftdata@0.11.2"],
   "env": {
     "SIFT_ALLOW_DATABASES": "1",
     "CRM_DB": "postgres://readonly_user:password@host:5432/crm"
@@ -197,13 +197,13 @@
 <div class="code-head"><button type="button" class="ghost small" data-copy="cmd-env">Copy</button></div>
 <pre class="code small" id="cmd-env">"sift": {
   "command": "npx",
-  "args": ["-y", "@heyife/siftdata@0.11.1"],
+  "args": ["-y", "@heyife/siftdata@0.11.2"],
   "env": { "SIFT_OUTPUT_DIR": "/Users/you/sift-output", "SIFT_MASK_RECEIPTS": "1" }
 }</pre>
 <p><strong>Cleared after.</strong> The first command lists the files Sift wrote; --yes deletes them. Your own files and any folders inside are left alone. --older-than 7 keeps anything newer, for a cron job.</p>
 <div class="code-head"><button type="button" class="ghost small" data-copy="cmd-clean">Copy</button></div>
-<pre class="code small" id="cmd-clean">npx @heyife/siftdata@0.11.1 clean /Users/you/sift-output
-npx @heyife/siftdata@0.11.1 clean /Users/you/sift-output --yes</pre>
+<pre class="code small" id="cmd-clean">npx @heyife/siftdata@0.11.2 clean /Users/you/sift-output
+npx @heyife/siftdata@0.11.2 clean /Users/you/sift-output --yes</pre>
 
 <h2 id="privacy">What leaves your machine</h2>
 <div class="panel">
