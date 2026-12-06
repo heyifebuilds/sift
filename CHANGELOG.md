@@ -15,7 +15,7 @@ two days of work. 0.1.0, 0.7.2 and 0.8.0 were tagged here and never
 published to npm; what they changed shipped in the next version. Every install
 line pins a version, so nothing changes for you until you change it.
 
-## Unreleased
+## 0.12.0, 6 Dec 2026
 
 - **Three tools removed.** The three tools that were off unless you set a
   setting are gone, with their docs, guide and test files. A normal
@@ -28,6 +28,7 @@ line pins a version, so nothing changes for you until you change it.
 - The site's home page leads with getting a file ready to import. The
   agent material (the report check, definitions, setup) moved to
   [/agents](https://siftdata.app/agents/).
+- 992 tests.
 
 ## 0.11.2, 6 Dec 2026
 
