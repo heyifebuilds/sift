@@ -31,7 +31,7 @@
       "mainEntity": [
         { "@type": "Question", "name": "What does REQUIRED_FIELD_MISSING mean in Salesforce?", "acceptedAnswer": { "@type": "Answer", "text": "Salesforce rejected a row because a field it requires was blank or not mapped. The error lists the field API names in brackets, for example REQUIRED_FIELD_MISSING: Required fields are missing: [LastName]. Common culprits: Last Name and Company on Leads, Last Name on Contacts, Account Name on Accounts, plus any custom field an admin marked required." } },
         { "@type": "Question", "name": "Why do I get REQUIRED_FIELD_MISSING when the column has values?", "acceptedAnswer": { "@type": "Answer", "text": "Usually the column is not mapped to the Salesforce field, so every row imports as blank even though your file has data. Other causes: a handful of genuinely empty cells you can't see at a glance, values that are only whitespace, or a placeholder like N/A in some rows and nothing in others. Check the mapping first, then hunt the blank cells." } },
-        { "@type": "Question", "name": "How do I find which rows are missing required fields before importing?", "acceptedAnswer": { "@type": "Answer", "text": "Open the file in Sift and pick the Salesforce import template (or your own export of the target fields). Sift's readiness check lists every required field and every row where it is blank or whitespace, before you import, so the import runs clean the first time. It's free and runs in your browser, so the file is never uploaded." } }
+        { "@type": "Question", "name": "How do I find which rows are missing required fields before importing?", "acceptedAnswer": { "@type": "Answer", "text": "Open the file in Sift and pick the Salesforce import template (or your own export of the target fields). Sift's readiness check reports how many rows are blank or whitespace in each required field, before you import, so the import runs clean the first time. It's free and runs in your browser, so the file is never uploaded." } }
       ]
     }
     </script>
@@ -88,8 +88,8 @@
       <ol>
         <li>Drop your CSV or Excel file into <a href="/">Sift</a>. It runs in your browser; the file is never uploaded.</li>
         <li>Pick the built-in <strong>Salesforce template</strong> (or drop in your own field list) and map your columns; Sift suggests the obvious matches.</li>
-        <li>Run the <strong>import-readiness check</strong>. Every required field with a blank or whitespace-only value is listed, per row, before Salesforce ever sees the file. Whitespace cells are cleaned by the trim rule, so they can't masquerade as filled.</li>
-        <li>Fix inline, or export the incomplete rows as a separate "needs your eyes" list and import the clean rows now.</li>
+        <li>Run the <strong>import-readiness check</strong>. For each required field it reports how many rows are blank or whitespace-only, before Salesforce ever sees the file. Whitespace cells are cleaned by the trim rule, so they can't masquerade as filled.</li>
+        <li>The check gives a count, not a list of rows, and there is no inline fix or separate export of incomplete rows. Fill the blanks in your source file, reload it, and run the check again.</li>
       </ol>
 
       <div class="note">

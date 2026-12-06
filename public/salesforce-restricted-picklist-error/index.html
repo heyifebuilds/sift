@@ -32,7 +32,7 @@
         { "@type": "Question", "name": "What does INVALID_OR_NULL_FOR_RESTRICTED_PICKLIST mean in Salesforce?", "acceptedAnswer": { "@type": "Answer", "text": "Salesforce rejected the row because a restricted picklist field got a value that is not in its allowed set, or got nothing when a value was required. A restricted picklist only accepts values you have defined, so anything else, including a near-match with different case or spacing, is a bad value for that restricted picklist field." } },
         { "@type": "Question", "name": "Why do I get a bad value for restricted picklist field when the value looks correct?", "acceptedAnswer": { "@type": "Answer", "text": "Picklist matching is case-sensitive and exact. Active must match Active, not active or ACTIVE, and a trailing space or a leading-zero ID like 0000627 that a spreadsheet turned into a number will also fail. The value has to match an allowed value character for character." } },
         { "@type": "Question", "name": "How do I fix the Salesforce state and country picklist import error?", "acceptedAnswer": { "@type": "Answer", "text": "The State and Country picklist wants the full standard label, so it takes United States, not USA or US or a two-letter code, and it can raise FIELD_INTEGRITY_EXCEPTION with a problem with this state message. Standardize the values to the labels Salesforce expects before you import." } },
-        { "@type": "Question", "name": "How do I catch every bad picklist value before importing?", "acceptedAnswer": { "@type": "Answer", "text": "Open the file in Sift, map it to a template that lists the allowed values for each picklist, and run the readiness check. Sift flags every value outside the allowed set per row, standardizes countries, and trims and fixes case, all before Salesforce sees the file. It is free and runs in your browser, so the file is never uploaded." } }
+        { "@type": "Question", "name": "How do I catch every bad picklist value before importing?", "acceptedAnswer": { "@type": "Answer", "text": "Open the file in Sift, drop in your own export of the target object with sample rows so Sift learns the allowed values for each picklist, and run the readiness check. Sift counts the values outside the allowed set in each column and shows samples, standardizes countries, and trims whitespace, all before Salesforce sees the file. The check ignores case, so fix case-only mismatches yourself. It is free and runs in your browser, so the file is never uploaded." } }
       ]
     }
     </script>
@@ -90,10 +90,10 @@
       <h2>The Sift fix</h2>
       <ol>
         <li>Drop your CSV or Excel file into <a href="/">Sift</a>. It runs in your browser; the file is never uploaded.</li>
-        <li>Map your columns to a <strong>template that carries the allowed values</strong> for each picklist (a Salesforce template, or your own field list with the values).</li>
-        <li>Run the <strong>readiness / allowed-values check</strong>. Sift flags every value outside the allowed set, per row, before Salesforce ever sees the file.</li>
-        <li>Standardize countries (USA, US, America become United States) and let Sift trim whitespace and fix case, so near-matches stop failing.</li>
-        <li>Fix inline, or split the rows with genuinely unknown values into a separate "needs your eyes" list and import the clean rows now.</li>
+        <li>Drop in <strong>your own export of the target object, with sample rows</strong>, and map your columns to it. Sift learns each picklist's allowed values from those rows. The built-in Salesforce template holds column names and required fields only.</li>
+        <li>Run the <strong>readiness / allowed-values check</strong>. For each column Sift counts the values outside the allowed set and shows sample values, before Salesforce ever sees the file. It compares in lowercase, so a value that differs only by case is not flagged.</li>
+        <li>Standardize countries (USA, US, America become United States) and trim whitespace in Clean. Where a value is a clear near-match for an allowed one, Sift offers a one-click auto-map.</li>
+        <li>There is no inline cell editing. Correct the remaining values in your source file, reload it, and run the check again.</li>
       </ol>
 
       <div class="note">

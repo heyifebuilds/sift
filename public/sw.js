@@ -5,9 +5,11 @@
  * Strategy:
  *  - navigations: network first (a deploy wins), cached shell as the offline fallback
  *  - hashed /assets/: cache first (immutable by construction)
+ *  - site scripts and styles (/site.js, /home.css): network first, so a page
+ *    never runs against an older copy of its own script
  *  - other same-origin GETs (icons, content pages): stale-while-revalidate
  */
-const VERSION = "sift-sw-v4";
+const VERSION = "sift-sw-v5";
 
 // Only a good, same-origin response is kept, under the page's path alone: an
 // error page is never cached as the page, and a query string (a campaign tag,
@@ -68,6 +70,18 @@ self.addEventListener("fetch", (event) => {
             return res;
           }),
       ),
+    );
+    return;
+  }
+
+  if (/\.(js|css)$/.test(url.pathname)) {
+    event.respondWith(
+      fetch(req)
+        .then((res) => {
+          keep(req, res);
+          return res;
+        })
+        .catch(() => cached(req).then((hit) => hit || Response.error())),
     );
     return;
   }

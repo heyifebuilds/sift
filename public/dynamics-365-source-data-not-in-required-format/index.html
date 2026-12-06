@@ -91,7 +91,7 @@
       <ol>
         <li>Drop your CSV or Excel file into <a href="/">Sift</a>. It runs in your browser; the file is never uploaded.</li>
         <li>Sift standardizes dates to an unambiguous format and previews the rows where the order was ambiguous, so you confirm 07/05/2026 means the day you intend.</li>
-        <li>Sift strips thousands separators and currency cruft from number columns, so 1.234,56 and 1,234 parse cleanly as numbers.</li>
+        <li>Sift strips thousands separators and currency cruft from number columns, so 1,234 parses cleanly as a number. It does not read a decimal comma such as 1.234,56, so change those values yourself.</li>
         <li>Review every change with a diff, then export the cleaned file and import it into Dynamics.</li>
       </ol>
 

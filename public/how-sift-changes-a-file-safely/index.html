@@ -64,7 +64,7 @@
 
 <h2>What each guardrail checks</h2>
 <ul class="plain">
-<li><strong>The dry run ID.</strong> It is made from the fix and the file&#x27;s exact bytes. If the file changed after the dry run, the ID no longer matches and apply stops. Every apply needs it, with or without a rules file.</li>
+<li><strong>The dry run ID.</strong> It is made from the fix and the file&#x27;s exact bytes. If the file changed after the dry run, the ID no longer matches and apply stops. Every apply needs it.</li>
 <li><strong>Share of rows.</strong> The rules file sets the most a fix may change. <code>maxShareChanged</code> raises it for one job only.</li>
 <li><strong>Hands-off fields.</strong> A fix on a field the rules file lists as hands-off is refused at the dry run: &quot;The rules file lists customer_id as hands-off, so Sift will not edit it.&quot;</li>
 <li><strong>Before anything is written.</strong> Sift reads the new file back and checks that rows in equals rows out, and that only the fixed column changed. If not, nothing is written.</li>

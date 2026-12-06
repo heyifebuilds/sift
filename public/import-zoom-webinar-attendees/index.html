@@ -7,7 +7,7 @@
     <title>Import Zoom webinar attendees into your CRM: fix the attendee report CSV</title>
     <meta
       name="description"
-      content="Import Zoom webinar attendees into your CRM: fix the Format_Invalid CSV, collapse the rejoin rows where the same person is listed several times, and reconcile the registrant and attendee tabs. Free, in your browser with Sift, nothing uploaded."
+      content="Import Zoom webinar attendees into your CRM: fix the Format_Invalid CSV, collapse the rejoin rows where the same person is listed several times, and tag the registrant and attendee lists. Free, in your browser with Sift, nothing uploaded."
     />
     <link rel="canonical" href="https://siftdata.app/import-zoom-webinar-attendees/" />
     <meta name="robots" content="index, follow, max-snippet:-1" />
@@ -29,10 +29,10 @@
       "@context": "https://schema.org",
       "@type": "FAQPage",
       "mainEntity": [
-        { "@type": "Question", "name": "How do I import Zoom webinar attendees into my CRM?", "acceptedAnswer": { "@type": "Answer", "text": "Download the attendee report from Zoom, open it in Sift, dedupe by email so the rejoin rows for the same person collapse into one record, tidy the headers so the file re-saves as a clean CSV, tag it with a constant column for the webinar name and source, map the columns to your CRM's import template, run the readiness check, and export. Sift runs in your browser, so the report is never uploaded." } },
-        { "@type": "Question", "name": "Why does my Zoom attendee CSV say Format_Invalid on import?", "acceptedAnswer": { "@type": "Answer", "text": "The Zoom attendee report often carries extra header rows, blank sections, or an encoding your target tool will not accept, so the upload returns Format_Invalid. Opening the file in Sift and re-exporting it as a clean, single-header CSV clears the error." } },
+        { "@type": "Question", "name": "How do I import Zoom webinar attendees into my CRM?", "acceptedAnswer": { "@type": "Answer", "text": "Download the attendee report from Zoom, delete any title rows above the header row, open it in Sift, dedupe by email so the rejoin rows for the same person collapse into one record, tidy the headers so the file re-saves as a clean CSV, tag it with a constant column for the webinar name and source, map the columns to your CRM's import template, run the readiness check, and export. Sift runs in your browser, so the report is never uploaded." } },
+        { "@type": "Question", "name": "Why does my Zoom attendee CSV say Format_Invalid on import?", "acceptedAnswer": { "@type": "Answer", "text": "The Zoom attendee report often carries extra header rows, blank sections, or an encoding your target tool will not accept, so the upload returns Format_Invalid. Sift takes row 1 as the header, so delete the rows above the real header first. Then open the file in Sift and re-export it as a clean CSV." } },
         { "@type": "Question", "name": "Why is the same attendee listed several times in the Zoom report?", "acceptedAnswer": { "@type": "Answer", "text": "Zoom logs a separate row every time a person leaves and rejoins the webinar, so one attendee can appear three times with durations like 1, 17, and 5 minutes. Sift dedupes by email and collapses those rejoin rows into one attendee record. Note that it does not sum the attendance minutes across the rows." } },
-        { "@type": "Question", "name": "How do I reconcile the Zoom registrant and attendee lists?", "acceptedAnswer": { "@type": "Answer", "text": "Zoom exports registrants and attendees as separate tabs, so a registrant who never showed up is not in the attendee list, and vice versa. Load the file in Sift, dedupe by email to line them up, tag each source, and map the columns to your CRM so registered-versus-attended is preserved. The same steps apply to a GoToWebinar export." } }
+        { "@type": "Question", "name": "How do I reconcile the Zoom registrant and attendee lists?", "acceptedAnswer": { "@type": "Answer", "text": "Zoom exports registrants and attendees as separate tabs, so a registrant who never showed up is not in the attendee list, and vice versa. Sift does not report who registered but did not attend. Clean each list in Sift on its own, tag each with its source, and map the columns to your CRM. The same steps apply to a GoToWebinar export." } }
       ]
     }
     </script>
@@ -59,9 +59,9 @@
       <h2>What goes wrong</h2>
       <div class="ba">
         <div class="ba-row ba-head"><span>What Zoom gives you</span><span></span><span>What your CRM needs</span></div>
-        <div class="ba-row"><span class="ba-before">Upload rejected: Format_Invalid</span><span class="ba-arrow">→</span><span class="ba-after">Re-saved as a clean, single-header CSV</span></div>
+        <div class="ba-row"><span class="ba-before">Upload rejected: Format_Invalid</span><span class="ba-arrow">→</span><span class="ba-after">Title rows deleted, then re-saved as a clean CSV</span></div>
         <div class="ba-row"><span class="ba-before">Same email in 3 rejoin rows (1, 17, 5 min)</span><span class="ba-arrow">→</span><span class="ba-after">One attendee record</span></div>
-        <div class="ba-row"><span class="ba-before">Separate registrant and attendee columns</span><span class="ba-arrow">→</span><span class="ba-after">Mapped correctly to your CRM fields</span></div>
+        <div class="ba-row"><span class="ba-before">Separate registrant and attendee columns</span><span class="ba-arrow">→</span><span class="ba-after">Each list mapped to your CRM fields</span></div>
       </div>
 
       <h2>The manual way (honestly)</h2>
@@ -77,11 +77,11 @@
 
       <h2>Clean it in Sift</h2>
       <ol>
-        <li><strong>Load the attendee report</strong> into Sift. It parses the CSV and profiles every column in your browser.</li>
+        <li><strong>Load the attendee report</strong> into Sift. Delete any title rows above the real header first, because Sift takes row 1 as the header. It parses the CSV and profiles every column in your browser.</li>
         <li><strong>Dedupe by email</strong> so the rejoin rows for the same person collapse into a single attendee record, with survivorship keeping the best value in each column.</li>
-        <li><strong>Tidy the headers</strong> and re-export cleanly so the Format_Invalid error clears; Sift writes a single, well-formed header row.</li>
+        <li><strong>Tidy the headers</strong> and re-export cleanly so the Format_Invalid error clears.</li>
         <li><strong>Tag the list</strong> by adding a constant column for the webinar name and the source, so every row carries where it came from.</li>
-        <li><strong>Map to your CRM template</strong> (HubSpot, Salesforce, and the rest) and run the readiness check for required fields, types, and allowed values.</li>
+        <li><strong>Map to your CRM template</strong> (HubSpot, Salesforce, and the rest) and run the readiness check for required fields.</li>
         <li><strong>Export</strong> a clean CSV and import it into your CRM.</li>
       </ol>
 

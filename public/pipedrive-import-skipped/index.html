@@ -32,7 +32,7 @@
         { "@type": "Question", "name": "Why did Pipedrive skip rows on import?", "acceptedAnswer": { "@type": "Answer", "text": "Pipedrive imports the rows it can read and writes the rest to a skip file, with a reason for each skipped row. Most reasons are file problems: a blank name, a dollar symbol where a currency code like USD is expected, a date it cannot parse, or a non-numeric value in an ID column. Open the skip file, fix each reason, and re-import only the skipped rows." } },
         { "@type": "Question", "name": "What is the Pipedrive skip file?", "acceptedAnswer": { "@type": "Answer", "text": "The skip file is a download Pipedrive produces after an import that lists every row it did not import and the reason it was skipped. Common reasons include Name must be given (blank name or organization), Please provide valid currency (a currency symbol instead of a code), an invalid date, and ID must be an integer. It is the map of exactly what to fix before you re-import." } },
         { "@type": "Question", "name": "How do I fix rows Pipedrive did not import?", "acceptedAnswer": { "@type": "Answer", "text": "Read the reason column in the skip file and fix each one: fill blank name fields, replace currency symbols like the dollar sign with a code such as USD, standardize ambiguous or unparseable dates, and correct non-numeric values in ID columns. Then re-import just the skipped rows so they come through clean." } },
-        { "@type": "Question", "name": "Can Sift fix a Pipedrive skip file?", "acceptedAnswer": { "@type": "Answer", "text": "Sift catches most skip-file reasons before you import: it fills or flags required name fields, strips currency symbols so amounts parse, standardizes dates and previews ambiguous ones, and checks number and integer types. It runs in your browser and nothing is uploaded. It cannot fix reasons that are not about the file, like a permission or plan limit, or a not-found reference to a record that must already exist in Pipedrive." } }
+        { "@type": "Question", "name": "Can Sift fix a Pipedrive skip file?", "acceptedAnswer": { "@type": "Answer", "text": "Sift catches most skip-file reasons before you import: it counts blank required name fields, strips currency symbols so amounts parse, standardizes dates and previews ambiguous ones, and flags values that are not numbers in a numeric column. It runs in your browser and nothing is uploaded. It cannot fix reasons that are not about the file, like a permission or plan limit, or a not-found reference to a record that must already exist in Pipedrive." } }
       ]
     }
     </script>
@@ -92,9 +92,9 @@
       <h2>The Sift fix</h2>
       <ol>
         <li>Drop your CSV or Excel file into <a href="/">Sift</a>. It runs in your browser; the file is never uploaded.</li>
-        <li>Sift fills or flags required <strong>name</strong> fields so no row lands with a blank one.</li>
+        <li>Sift's readiness check counts the rows with a blank required <strong>name</strong> field, so you can fill them before you import. It does not fill them for you.</li>
         <li>It strips <strong>currency symbols</strong> so amounts parse as numbers, and standardizes <strong>dates</strong>, previewing ambiguous rows so you decide the format, not the importer.</li>
-        <li>It checks <strong>number and integer types</strong> so ID columns hold what Pipedrive expects.</li>
+        <li>It flags <strong>values that are not numbers</strong> in a column that is otherwise numeric, so you can correct an ID column before you import.</li>
         <li>Run the <strong>readiness check</strong> against a mapped Pipedrive template and export a clean file, so the skip file comes back short or empty.</li>
       </ol>
 

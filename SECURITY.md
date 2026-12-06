@@ -16,20 +16,26 @@ Please give a reasonable time to fix it before you make it public.
   are a live Postgres or MySQL source, which is off until the person running
   Sift sets `SIFT_ALLOW_DATABASES=1`, and the usage ping below.
 - **Only the tools you need.** The three lifecycle tools are off until the
-  person running Sift sets `SIFT_LIFECYCLE_TOOLS=1`.
+  person running Sift sets `SIFT_LIFECYCLE_TOOLS=1`, and `sift_verify` is
+  listed only when the ledger is on.
 - **Databases are read-only.** They are attached read-only, and a query must be
   a single SELECT. Connection strings come from environment variables, never
   from chat, and are kept out of error messages.
 - **The agent sees counts, not rows.** Tools return counts, row IDs and file
-  paths. The one exception: when a value is not on an allowed list (a stage
-  such as "TBC"), up to ten such values are shown, so the agent can say what
-  is wrong. And `sift_sample`, which traces a few customers, shows up to five
-  values for each field named, for those customers only, and refuses personal
-  fields such as email, phone and names unless they are allowed.
+  paths. Four things can return values from cells. When a value is not on an
+  allowed list (a status such as "TBC"), up to ten such values are shown, so
+  the agent can say what is wrong. `topValues` on a profile lists a column's
+  common values. `sift_sample`, which traces a few customers, shows up to
+  five values for each field named, for those customers only. A dry run with
+  `showValues` shows the value before and after on the first changed rows.
+  Fields Sift recognises as personal, by column name (email, phone, names),
+  are left out unless they are allowed.
 - **Fixes never overwrite.** Every fix writes a new file, a receipt and a
   changes file next to the input (or in `SIFT_OUTPUT_DIR`), never over it,
-  and undo is checked byte for byte. Sift writes only new regular files: it
-  refuses to write through a symbolic link.
+  and undo is checked byte for byte. A fix writes only new regular files: it
+  refuses to write through a symbolic link. The files Sift does rewrite are
+  its own: the rules and proposals files when you approve or save a mapping,
+  and the ledger and history files, which it adds lines to.
 - **No spreadsheet formulas signed off.** A fix never turns a cell into a
   formula, and an "email" that starts with = + - @ or holds ( ) or " is
   flagged, not fixed. The files Sift writes for you (changes and flagged

@@ -31,7 +31,7 @@
       "mainEntity": [
         { "@type": "Question", "name": "How much does Flatfile cost?", "acceptedAnswer": { "@type": "Answer", "text": "Flatfile does not publish public prices; the pricing page routes to a sales call. Ask Flatfile for a quote. If you just need to clean one export file before a CRM import, that is a sales call for a job a free browser tool can do." } },
         { "@type": "Question", "name": "Is there a free Flatfile alternative?", "acceptedAnswer": { "@type": "Answer", "text": "It depends on what you actually need. If you are a developer embedding a data-import experience into your own SaaS product, Flatfile and OneSchema are built for that and Sift is not a fit. If you are an ops or marketing person with a messy export to clean and import now, Sift is a free, browser-based alternative: trim, casing, email repair, phone and country normalization, fuzzy dedupe with golden-record merging, and a pre-flight check against your CRM template. Nothing is uploaded." } },
-        { "@type": "Question", "name": "What is the difference between Flatfile and Sift?", "acceptedAnswer": { "@type": "Answer", "text": "Flatfile is an embeddable data-import SDK: developers integrate it so their own customers can upload and map files inside the developer's product. Sift is a standalone file cleaner an individual opens in a browser to clean and dedupe one file before importing it into a CRM. Different buyers, different jobs. Sift has no API and does not embed into apps." } },
+        { "@type": "Question", "name": "What is the difference between Flatfile and Sift?", "acceptedAnswer": { "@type": "Answer", "text": "Flatfile is an embeddable data-import SDK: developers integrate it so their own customers can upload and map files inside the developer's product. Sift is a standalone file cleaner an individual opens in a browser to clean and dedupe one file before importing it into a CRM. Different buyers, different jobs. Sift also ships a command line and an MCP server an agent calls, but it does not embed into apps." } },
         { "@type": "Question", "name": "Is Sift safe for customer data?", "acceptedAnswer": { "@type": "Answer", "text": "Nothing is uploaded. Your file is processed entirely on your device and never uploaded. You can verify this by disconnecting your internet after the page loads; the cleaning still works offline. Nothing leaves your machine." } }
       ]
     }
@@ -91,8 +91,8 @@
       <ol>
         <li><strong>Drop the file in.</strong> Sift profiles every column in your browser; nothing is uploaded.</li>
         <li><strong>Approve the cleanups</strong> with a before/after diff: trim, name-safe casing, email repair, mojibake repair, dates, phones put into one consistent shape (a country code is never invented), countries and postcodes standardized.</li>
-        <li><strong>Dedupe fuzzily</strong>, matching on email, phone, or a name-and-company fingerprint, and merge duplicates into one golden record with survivorship rules instead of deleting rows.</li>
-        <li><strong>Map to your CRM's template</strong> (HubSpot, Salesforce, Pipedrive, Dynamics 365, Mailchimp) and run the import pre-flight: required fields, types, and allowed values, flagged before you import.</li>
+        <li><strong>Dedupe fuzzily</strong>, matching on email, phone, or a name (one column you choose), and merge duplicates into one golden record with survivorship rules instead of deleting rows.</li>
+        <li><strong>Map to your CRM's template</strong> (HubSpot, Salesforce, Pipedrive, Dynamics 365, Mailchimp) and run the import pre-flight. The built-in templates check column names and required fields. Drop in your own CRM export with sample rows to check types and allowed values too.</li>
         <li><strong>Export</strong> a clean file, an accounts file, a change log, and a hygiene report, plus a "needs your eyes" list for the judgment calls Sift will not make for you.</li>
       </ol>
 
@@ -106,8 +106,9 @@
       <p>
         Be honest with yourself about the job. If you are building software and you want your own
         users to import their data through a polished, validated onboarding flow inside your product,
-        that is an embedding problem, and Sift cannot help. Sift has no API and does not embed into
-        apps; it is a tool a person opens, not infrastructure you build on. For that job, Flatfile
+        that is an embedding problem, and Sift cannot help. Sift does not embed into apps. It is a
+        tool a person opens, plus a command line and an MCP server an agent calls, not an import
+        flow you build into your product. For that job, Flatfile
         or OneSchema is the right choice, and worth the price. Sift is for the other job: one person,
         one messy file, cleaned and imported now, for free.
       </p>

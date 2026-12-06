@@ -32,7 +32,7 @@
         { "@type": "Question", "name": "Why did my HubSpot import fail?", "acceptedAnswer": { "@type": "Answer", "text": "HubSpot publishes about 50 import error codes in its troubleshooting docs, and most of them are file problems, not account problems. The common ones are an incorrect number of columns (usually ragged rows or broken quoting), a value HubSpot could not parse as a date or number, a value that is not one of a dropdown property's options, a blank required property, a duplicate unique value like the same email twice, or a file that is not a single-sheet CSV. Each of these is fixable in the file before you import." } },
         { "@type": "Question", "name": "What does incorrect number of columns mean in a HubSpot import?", "acceptedAnswer": { "@type": "Answer", "text": "It means at least one row has more or fewer values than the header row, so HubSpot cannot line the cells up to columns. It is almost always a quoting problem: a cell containing a comma, quote, or line break was not wrapped in quotes correctly, so the parser split it into extra columns or merged rows. Re-parsing the file with correct quoting and re-checking that every row has the same column count fixes it." } },
         { "@type": "Question", "name": "How do I fix could not parse date or could not parse number in HubSpot?", "acceptedAnswer": { "@type": "Answer", "text": "Could not parse date means the value is not in a format HubSpot recognizes for a date property, often a UK style day-first date read as month-first, or mixed formats in one column. Could not parse number means the cell has a currency symbol, thousands commas, or other characters where HubSpot expects a plain number. The fix is to standardize the whole column to one date format and to strip currency symbols and thousands separators before importing." } },
-        { "@type": "Question", "name": "Can I check a CSV for HubSpot import errors before importing?", "acceptedAnswer": { "@type": "Answer", "text": "Yes. Sift runs one readiness pass over your file, mapped to a HubSpot template, and flags the file-level problems that cause most of HubSpot's errors: ragged structure and quoting, dates and numbers that will not parse, values that are not valid dropdown options, blank required properties, and duplicate unique values. It is free, deterministic, and runs entirely in your browser, so the file is never uploaded." } }
+        { "@type": "Question", "name": "Can I check a CSV for HubSpot import errors before importing?", "acceptedAnswer": { "@type": "Answer", "text": "Yes. Sift runs one readiness pass over your file, mapped to a HubSpot template, and flags the file-level problems that cause most of HubSpot's errors: ragged structure and quoting, dates and numbers that will not parse, values that are not valid dropdown options (when you drop in your own HubSpot export with sample rows), blank required properties, and duplicate emails. It is free, deterministic, and runs entirely in your browser, so the file is never uploaded." } }
       ]
     }
     </script>
@@ -76,9 +76,9 @@
       <ul>
         <li><strong>Structure and quoting.</strong> Robust CSV parsing with correct quoting, so cells that contain commas, quotes, or line breaks stay in one column and every row has the same column count. This is what "incorrect number of columns" is really about.</li>
         <li><strong>Dates and numbers.</strong> Dates standardized to one format across the whole column, and numbers with currency symbols and thousands separators stripped to a plain value, so "could not parse date" and "could not parse number" do not fire.</li>
-        <li><strong>Dropdown and allowed values.</strong> Each value checked against the options defined for that property in a mapped HubSpot template, so values that would trigger "invalid or ambiguous enumeration option" are flagged per row.</li>
-        <li><strong>Required properties.</strong> Every property the template marks required is checked for blank or whitespace-only cells, per row, before HubSpot sees the file.</li>
-        <li><strong>Duplicates.</strong> Exact and fuzzy duplicate detection on the columns you choose, so the same email or ID does not slip through as a "duplicate unique property value".</li>
+        <li><strong>Dropdown and allowed values.</strong> Drop in your own HubSpot export with sample rows and Sift learns each property's options from them, then counts the values outside that set in each column, the ones that would trigger "invalid or ambiguous enumeration option". The built-in HubSpot template holds column names and required fields only, so it cannot check options.</li>
+        <li><strong>Required properties.</strong> Sift counts the rows that are blank or whitespace-only in a required property before HubSpot sees the file. The built-in HubSpot template needs a first name, last name or email on every row.</li>
+        <li><strong>Duplicates.</strong> Exact and fuzzy duplicate detection on the column you choose, so the same email or ID does not slip through as a "duplicate unique property value".</li>
       </ul>
 
       <h2>Deep dives</h2>
@@ -96,8 +96,8 @@
         <li>Drop your CSV or Excel file into <a href="/">Sift</a>. It runs in your browser; the file is never uploaded.</li>
         <li>Clean the obvious problems: tidy headers, correct quoting, standardized dates and numbers.</li>
         <li>Dedupe with exact and fuzzy matching so no unique value is doubled up.</li>
-        <li>Map your columns to the HubSpot template, so allowed values, required properties, and types are checked against the real target.</li>
-        <li>Run the readiness check and fix the flagged rows inline, or split them into a separate list.</li>
+        <li>Map your columns to the built-in HubSpot template to check column names and required properties, or drop in your own HubSpot export with sample rows to check types and allowed values too.</li>
+        <li>Run the readiness check. It gives a count per column, so fix the flagged values in Clean or in your source file, then run it again.</li>
         <li>Export a clean single-sheet CSV and import it into HubSpot.</li>
       </ol>
 

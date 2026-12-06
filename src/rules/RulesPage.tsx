@@ -118,7 +118,7 @@ export function RulesPage() {
         if (!res.ok) throw new Error("The example could not be loaded.");
         return { file: new File([await res.blob()], as) };
       };
-      await open([await get("rules.json", "rules.example.json"), await get("proposals.json", "sift.proposals.json"), await get("companies.csv", "companies.csv")]);
+      await open([await get("rules.json", "rules.example.json"), await get("proposals.json", "sift.proposals.json"), await get("accounts.csv", "accounts.csv")]);
     } catch (e) {
       setProblem(message(e));
     } finally {

@@ -92,7 +92,7 @@
       <ol>
         <li>Drop your CSV or Excel file into <a href="/">Sift</a>. It repairs structural email typos and mojibake, lowercases and trims addresses.</li>
         <li>It dedupes exact and fuzzy matches, then re-exports a clean, comma-delimited UTF-8 CSV that Mailchimp can read.</li>
-        <li>It flags role-based addresses and anything it cannot safely repair to a "needs your eyes" list, so nothing is silently changed.</li>
+        <li>It flags anything it cannot safely repair to a "needs your eyes" list, so nothing is silently changed. It does not detect role-based addresses, so check for those yourself.</li>
         <li>Review every change as a before-and-after diff, then export and import into Mailchimp.</li>
       </ol>
 
