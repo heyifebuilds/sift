@@ -742,6 +742,20 @@ function isDeliberateMixedCase(w: string): boolean {
 }
 
 export function toTitleCase(v: string): string {
+  // One pass can change whether the value has a lowercase letter ("AAA a!"
+  // gives "AAA A!", which a second pass would read as all caps). So run it
+  // until it stops changing: cleaning a value twice must give the same result.
+  // A word that leaves all caps never goes back, so this ends within 3 passes.
+  let out = titleCaseOnce(v);
+  for (let i = 0; i < 3; i++) {
+    const next = titleCaseOnce(out);
+    if (next === out) break;
+    out = next;
+  }
+  return out;
+}
+
+function titleCaseOnce(v: string): string {
   // Whether the whole value carries any lowercase letter. This decides how short
   // all-caps tokens are read: in a mixed-case value ("Senior AE") they are
   // acronyms to preserve; in an all-caps value ("ACME INC", "LEE") they are just
