@@ -15,9 +15,8 @@ Please give a reasonable time to fix it before you make it public.
   locally. It makes no AI calls and sends no data anywhere. The exceptions
   are a live Postgres or MySQL source, which is off until the person running
   Sift sets `SIFT_ALLOW_DATABASES=1`, and the usage ping below.
-- **Only the tools you need.** The three lifecycle tools are off until the
-  person running Sift sets `SIFT_LIFECYCLE_TOOLS=1`, and `sift_verify` is
-  listed only when the ledger is on.
+- **Only the tools you need.** `sift_verify` is listed only when the ledger
+  is on.
 - **Databases are read-only.** They are attached read-only, and a query must be
   a single SELECT. Connection strings come from environment variables, never
   from chat, and are kept out of error messages.

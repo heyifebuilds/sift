@@ -1,6 +1,6 @@
 // Slice 6: the MCP wrapper. Drives the server the way an agent would and checks
 // the slice 3 numbers from test-data/ANSWERS.md come back through it.
-import { afterAll, beforeAll, describe, expect, it } from "vitest";
+import { afterAll, describe, expect, it } from "vitest";
 import { copyFileSync, mkdtempSync, readFileSync, rmSync, writeFileSync } from "node:fs";
 import { tmpdir } from "node:os";
 import { join } from "node:path";
@@ -28,21 +28,6 @@ describe("MCP handshake", () => {
       "sift_profile", "sift_count", "sift_match", "sift_prepare_import", "sift_reshape", "sift_check", "sift_sample",
       "sift_fix_dry_run", "sift_fix_apply", "sift_fix_undo", "sift_check_landed",
     ]);
-  });
-
-  it("the three lifecycle tools are off until SIFT_LIFECYCLE_TOOLS=1", () => {
-    const names = () => (handleMessage({ jsonrpc: "2.0", id: 1, method: "tools/list" }) as any).result.tools.map((t: any) => t.name);
-    expect(names()).not.toContain("sift_lift");
-    const off = call("sift_measures", {});
-    expect(off.isError).toBe(true);
-    expect(off.content[0].text).toMatch(/lifecycle tools .* are off.*SIFT_LIFECYCLE_TOOLS=1/);
-    process.env.SIFT_LIFECYCLE_TOOLS = "1";
-    try {
-      expect(names().slice(-3)).toEqual(["sift_measures", "sift_holdout", "sift_lift"]);
-      expect(names()).toHaveLength(14);
-    } finally {
-      delete process.env.SIFT_LIFECYCLE_TOOLS;
-    }
   });
 
   it("the tool list stays small: every session pays for it", () => {
@@ -237,50 +222,6 @@ describe("preparing an import and checking limits through MCP", () => {
   });
 });
 
-describe("sift_measures through MCP", () => {
-  beforeAll(() => { process.env.SIFT_LIFECYCLE_TOOLS = "1"; });
-  afterAll(() => { delete process.env.SIFT_LIFECYCLE_TOOLS; });
-  const dir = mkdtempSync(join(tmpdir(), "sift-mcp-measures-"));
-  afterAll(() => rmSync(dir, { recursive: true, force: true }));
-  const DEFS = fileURLToPath(new URL("../../measures.sample.json", import.meta.url));
-  const history = join(dir, "measures-history.jsonl");
-
-  it("hands back the latest 13 months by default, and records the run", () => {
-    const r = call("sift_measures", { definitions: DEFS, history });
-    expect(r.isError).toBe(false);
-    const m = r.structuredContent!;
-    expect(m.monthsTotal).toBe(34);
-    expect(m.months.length).toBe(13);
-    expect(m.months[12]).toMatchObject({ month: "2026-10", active: 222, activeSharePct: "19.3%", repeated: null });
-    expect(m.months[11]).toMatchObject({ month: "2026-09", activationRatePct: "74.1%", repeatRatePct: "44.4%", winBackRatePct: "8.4%" });
-    expect(m.history).toMatchObject({ recorded: true, changes: [] });
-    expect(m.totals).toEqual({ orders: 26241, accountsWithOrders: 860, revenue: 5702327.58 });
-    expect(m.summaryCheck).toMatchObject({ disagree: { order_count: 12 }, accounts: { total: 12 } });
-    // Account IDs only in the summary check, where they are the finding.
-    const { summaryCheck: _, ...rest } = m;
-    expect(JSON.stringify(rest)).not.toContain("CUS-");
-  });
-
-  it("the same run again records nothing; months: 0 hands back all of them", () => {
-    const r = call("sift_measures", { definitions: DEFS, history, months: 0 });
-    expect(r.structuredContent!.months.length).toBe(34);
-    expect(r.structuredContent!.history.recorded).toBe(false);
-  });
-
-  it("new definitions come back as a readable refusal", () => {
-    const defs = JSON.parse(readFileSync(DEFS, "utf8"));
-    const p = join(dir, "defs-90.json");
-    const testData = fileURLToPath(new URL("../../", import.meta.url));
-    defs.accounts.file = join(testData, defs.accounts.file);
-    defs.orders.file = join(testData, defs.orders.file);
-    defs.dormant_after_days = 90;
-    writeFileSync(p, JSON.stringify(defs));
-    const r = call("sift_measures", { definitions: p, history });
-    expect(r.isError).toBe(true);
-    expect(r.content[0].text).toMatch(/different definitions/);
-  });
-});
-
 describe("fix mode through MCP", () => {
   const dir = mkdtempSync(join(tmpdir(), "sift-mcp-fixmode-"));
   afterAll(() => rmSync(dir, { recursive: true, force: true }));
@@ -342,53 +283,6 @@ describe("more fixes through MCP", () => {
     expect(a).toMatchObject({ status: "applied", rowsChanged: 37 });
     const u = call("sift_fix_undo", { receipt: a.receiptPath }).structuredContent!;
     expect(u.matchesOriginal).toBe(true);
-  });
-});
-
-describe("hold-out and lift through MCP", () => {
-  beforeAll(() => { process.env.SIFT_LIFECYCLE_TOOLS = "1"; });
-  afterAll(() => { delete process.env.SIFT_LIFECYCLE_TOOLS; });
-  const dir = mkdtempSync(join(tmpdir(), "sift-mcp-lift-"));
-  afterAll(() => rmSync(dir, { recursive: true, force: true }));
-  const lift = (f: string) => at(`lift/${f}`);
-
-  it("picks the hold-out, then reads 8.7 points of lift against it", () => {
-    const h = call("sift_holdout", { file: lift("lift_customers.csv"), key: "customer_id", share: 0.15, seed: "lift-2026-07", outputDir: dir }).structuredContent!;
-    expect(h).toMatchObject({ eligible: 4000, heldOut: 595 });
-    expect(readFileSync(h.holdoutPath, "utf8")).toBe(readFileSync(lift("lift_holdout.csv"), "utf8"));
-    const r = call("sift_lift", {
-      holdout: { file: h.holdoutPath },
-      customers: { file: lift("lift_customers.csv"), key: "customer_id", signupDate: "signup_date" },
-      orders: { file: lift("lift_orders.csv"), key: "customer_id", date: "order_date", value: "value" },
-      sends: { file: lift("lift_sends.csv"), key: "customer_id", date: "sent_date" },
-      start: "2026-07-01", end: "2026-10-01", outcome: "ordered", label: "T-001", history: join(dir, "lift.jsonl"),
-    }).structuredContent!;
-    expect(r).toMatchObject({ verdict: "higher", groups: { messaged: 3405, holdout: 595 }, leaks: { holdoutMessaged: 7 }, history: { recorded: true } });
-    expect(r.words).toContain("8.7 points higher (range 4.6 to 12.6)");
-    expect(JSON.stringify(r)).not.toMatch(/CUS-L/);
-  });
-
-  it("refuses a misspelt argument instead of dropping it, and names a missing one", () => {
-    const args = {
-      holdout: { file: lift("lift_holdout.csv") }, customers: { file: lift("lift_customers.csv"), key: "customer_id", signup: "signup_date" },
-      orders: { file: lift("lift_orders.csv"), key: "customer_id", date: "order_date", value: "value" },
-      start: "2026-07-01", end: "2026-10-01", outcome: "ordered",
-    };
-    const bad = call("sift_lift", args);
-    expect(bad.isError).toBe(true);
-    expect(bad.content[0].text).toMatch(/customers has signup \(did you mean signupDate\?\), which Sift doesn't know\. It takes file, key, signupDate\./);
-    const { orders: _, ...noOrders } = args;
-    const missing = call("sift_lift", { ...noOrders, customers: { file: lift("lift_customers.csv"), key: "customer_id" } });
-    expect(missing.isError).toBe(true);
-    expect(missing.content[0].text).toMatch(/orders is required: \{file, key, date, value\}/);
-  });
-
-  it("refuses an outcome it doesn't know", () => {
-    const r = handleMessage({ jsonrpc: "2.0", id: 80, method: "tools/call", params: { name: "sift_lift", arguments: {
-      holdout: { file: lift("lift_holdout.csv") }, customers: { file: lift("lift_customers.csv"), key: "customer_id" },
-      orders: { file: lift("lift_orders.csv"), key: "customer_id", date: "order_date", value: "value" },
-      start: "2026-07-01", end: "2026-10-01", outcome: "clicks" } } }) as any;
-    expect(r.result.isError).toBe(true);
   });
 });
 

@@ -93,20 +93,14 @@ rest are in [test-data/ANSWERS.md](https://github.com/heyifebuilds/sift/blob/mai
 | `sift_fix_apply` | The new file's path, a receipt ID and a changes-only file, or why it stopped | A new copy, a receipt and a changes-only file |
 | `sift_fix_undo` | The restored file's path and whether it matches the original | A restored copy |
 | `sift_check_landed` | After an import, which changes reached the CRM, by record ID | No |
-| `sift_measures` | Health measures for every complete month: active share, activation, repeat, win-back | Only a history file, when asked |
-| `sift_holdout` | Picks a hold-out group by seed, or tops one up, and writes the list for the email tool | A hold-out list |
-| `sift_lift` | Lift against the hold-out over a window: each group, the difference, a 95% range, and the same before the start | Only a history file, when asked |
 | `sift_verify` | For each figure in a report: whether it matches what Sift recorded, and whether the file, a definition or the day has changed since | No |
 
 Every tool takes file paths or a database table, never rows. Results are
 counts, flagged row IDs, file paths and receipt IDs.
 
-Most work uses profile, count, match, prepare, check and the fixes.
-`sift_measures`, `sift_holdout` and `sift_lift` are for one narrower job,
-measuring a lifecycle programme. They are off unless you set
-`SIFT_LIFECYCLE_TOOLS=1` in the env of Sift's entry in your MCP config, so a
-normal install lists eleven tools and your agent loads less. `sift_verify`
-checks a report against the ledger, so it is listed only when the ledger is
+Most work uses profile, count, match, prepare, check and the fixes. A normal
+install lists eleven tools. `sift_verify` checks a report against the ledger,
+so it is listed only when the ledger is
 on (see Checking a report).
 
 ## When to use Sift, and when not
@@ -681,68 +675,6 @@ change reached the CRM. Both need a second rules file, passed as `fixRules`.
 Same pattern as every fix: a dry run, then apply with its ID, a receipt and
 an exact undo.
 
-## Advanced: health measures
-
-`sift_measures` works out new customers, active share, revenue, orders per
-active customer, activation rate, time to activation, repeat rate and
-win-back rate for every complete month, from a definitions file and your
-accounts and orders exports. If the accounts export keeps its own order
-count, total or order dates, name those columns and it lists the accounts
-whose summary disagrees with the orders. With a history file it keeps every
-run, so a month's number can be compared later. Definitions:
-[docs/measures.md](https://github.com/heyifebuilds/sift/blob/main/docs/measures.md), sample:
-[measures.sample.json](https://github.com/heyifebuilds/sift/blob/main/measures.sample.json).
-
-## Advanced: lift against a hold-out
-
-A change after a build goes live isn't proof the build caused it. A hold-out
-is: a small random group who get no lifecycle messages, compared with
-everyone else.
-
-- **`sift_holdout`** picks the group. A customer is held out when the SHA-256
-  of the seed and their ID, read as a fraction, is below the share. The same
-  seed always gives the same group, so anyone can re-check it. It writes a
-  one-column list for the email tool's suppression segment and returns counts
-  and a fingerprint, never IDs. Pass the earlier list as `existing` to add new
-  sign-ups by the same rule: nobody already held out ever moves.
-- **`sift_lift`** reads it for a window: the share who ordered, revenue per
-  customer or orders per customer, in each group, the lift (messaged minus
-  hold-out) and a 95% range (Newcombe's for two shares, Welch's for averages).
-  It does the same for the window of equal length before the start, so you can
-  see the groups began alike, and with a send log it counts held-out customers
-  who were messaged anyway. They stay in the hold-out, read as assigned.
-- **A range that includes zero** means the hold-out can't tell this lift from
-  none. Sift says so in words. Under 30 customers in a group, it gives no range.
-- **`extra`** is the lift times the messaged group: how many more customers
-  ordered, or how much more revenue or how many more orders, than without the
-  messages, with its range. Revenue is in the orders file's own currency.
-
-Pick the hold-out the day suppression starts, then read it each quarter:
-
-```json
-{"tool": "sift_holdout", "args": {"file": "/abs/customers.csv", "key": "customer_id",
-  "share": 0.15, "seed": "lift-2026-07", "outputDir": "/abs/audit/evidence"}}
-
-{"tool": "sift_lift", "args": {
-  "holdout": {"file": "/abs/audit/evidence/customers.sift-holdout-e053dcfe.csv"},
-  "customers": {"file": "/abs/customers.csv", "key": "customer_id", "signupDate": "signup_date"},
-  "orders": {"file": "/abs/orders.csv", "key": "customer_id", "date": "order_date", "value": "value"},
-  "sends": {"file": "/abs/sends.csv", "key": "customer_id", "date": "sent_date"},
-  "start": "2026-07-01", "end": "2026-10-01", "outcome": "ordered",
-  "label": "T-001", "history": "/abs/audit/lift-history.jsonl"}}
-```
-
-A name Sift doesn't know in `holdout`, `customers`, `orders` or `sends` is
-refused, never dropped: a misspelt `signupDate` would otherwise count later
-sign-ups in the wrong group. Use a customers export at least as new as the
-orders export. Many orders "for customers not in the customers file" means it
-isn't.
-
-On the test files: 3,405 messaged and 595 held out. In the quarter after the
-start, 37.7% of messaged customers ordered and 28.9% of the hold-out: 8.7
-points higher (range 4.6 to 12.6). Before the start the two were 0.1 points
-apart. Seven held-out customers were messaged anyway.
-
 ## Guardrails
 
 - **No rules file, no fix.** A dry run or apply needs a rules file that sets a
@@ -778,7 +710,6 @@ Next to the input, or in the output folder you set, for `crm_companies.csv`:
 | `prospects.sift-ready-<id>.csv` | Rows to import, from prepare with `write` |
 | `prospects.sift-held-<id>.csv` | Rows held back, with a `sift_reason` column |
 | `crm_companies.sift-sample-<id>.csv` | A sample's trace, from `sift_sample` with `write` |
-| `customers.sift-holdout-<id>.csv` | A hold-out list, from `sift_holdout` |
 | `crm_companies.sift-<fix>-<id>.flagged.csv` | Every flagged row, from a dry run with `flaggedFile` |
 | `.sift/ledger.jsonl` | The ledger, in the project folder, when `init` turned it on |
 

@@ -302,11 +302,6 @@
     <priority>0.8</priority>
   </url>
   <url>
-    <loc>https://siftdata.app/measure-email-campaign-with-holdout-group/</loc>
-    <changefreq>monthly</changefreq>
-    <priority>0.8</priority>
-  </url>
-  <url>
     <loc>https://siftdata.app/clean-prospect-list-before-sending-tool/</loc>
     <changefreq>monthly</changefreq>
     <priority>0.8</priority>

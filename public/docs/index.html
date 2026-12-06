@@ -31,7 +31,7 @@
 </header>
 <div class="doc-grid wrap-wide">
 <nav class="rail" aria-label="On this page">
-<a href="#install">1. Install</a><a href="#connect">2. Connect</a><a href="#try">3. Try it</a><a href="#tools">The tools</a><a href="#definitions">Your definitions</a><a href="#verify">Checking a report</a><a href="#when">When to use it</a><a href="#import">Before an import</a><a href="#limits">Checks over time</a><a href="#reads">What it reads</a><a href="#rules">Rules file</a><a href="#files">Files it writes</a><a href="#privacy">What leaves</a><a href="#crm">Back to your CRM</a><a href="#sample">Tracing a sample</a><a href="#fixmode">Fix mode</a><a href="#measures">Health measures</a><a href="#updates">Updates</a>
+<a href="#install">1. Install</a><a href="#connect">2. Connect</a><a href="#try">3. Try it</a><a href="#tools">The tools</a><a href="#definitions">Your definitions</a><a href="#verify">Checking a report</a><a href="#when">When to use it</a><a href="#import">Before an import</a><a href="#limits">Checks over time</a><a href="#reads">What it reads</a><a href="#rules">Rules file</a><a href="#files">Files it writes</a><a href="#privacy">What leaves</a><a href="#crm">Back to your CRM</a><a href="#sample">Tracing a sample</a><a href="#fixmode">Fix mode</a><a href="#updates">Updates</a>
 </nav>
 <main>
 <h1>Add Sift to your agent.</h1>
@@ -81,13 +81,10 @@
 <div class="row"><span class="k code">sift_fix_apply</span><span class="v quiet">Writes a new copy, a receipt and a changes file, or says why it stopped</span></div>
 <div class="row"><span class="k code">sift_fix_undo</span><span class="v quiet">Writes the restored original and checks it matches</span></div>
 <div class="row"><span class="k code">sift_check_landed</span><span class="v quiet">After an import, which changes reached the CRM, by record ID</span></div>
-<div class="row"><span class="k code">sift_measures</span><span class="v quiet">Health measures for every complete month: active share, activation, repeat, win-back</span></div>
-<div class="row"><span class="k code">sift_holdout</span><span class="v quiet">Picks a hold-out group by seed, or tops one up, and writes the list for the email tool</span></div>
-<div class="row"><span class="k code">sift_lift</span><span class="v quiet">Lift against the hold-out: each group, the difference with a 95% range, and the same before the start</span></div>
 <div class="row"><span class="k code">sift_verify</span><span class="v quiet">For each figure in a report: whether it matches what Sift recorded, and whether the file, a definition or the day has changed since</span></div>
 </div>
 <p class="quiet">A fix needs a rules file with a share-of-rows limit, or it refuses. A match check counts rows and customers, says how keys were compared, and warns when a customer is on several rows of the other file. topValues on sift_profile lists a column's common values, never a one-row value, and never a personal field unless allowed.</p>
-<p class="quiet">Most work uses profile, count, match, prepare, check and the fixes. sift_measures, sift_holdout and sift_lift are for one narrower job, measuring a lifecycle programme. They are off unless you set SIFT_LIFECYCLE_TOOLS=1 in the env of Sift's entry in your MCP config, so a normal install lists eleven tools and your agent loads less. sift_verify checks a report against the ledger, so it is listed only when the ledger is on (SIFT_LEDGER).</p>
+<p class="quiet">Most work uses profile, count, match, prepare, check and the fixes. A normal install lists eleven tools. sift_verify checks a report against the ledger, so it is listed only when the ledger is on (SIFT_LEDGER).</p>
 <h2 id="definitions">Your definitions</h2>
 <p>Write what "paying" means once, in the rules file's definitions, and ask for it by name: {"definition": "paying"}. Every count then says which definitions it used, in a field called basis, and sets writtenForThisCall when any part of the condition was written for that call. A name the rules file doesn't have stops the count. It never returns zero.</p>
 <p><strong>Proposed, then approved.</strong> An agent can draft definitions, row rules and settings in a proposals file, which Sift never enforces. It can try a proposed definition with {"proposed": "name"} to show you its number, and the result is marked unapproved. You read proposals with siftdata review and accept them one at a time with siftdata approve, which only runs in a terminal someone is typing into and has no yes-to-all. Or approve them on <a href="/app/rules/">the rules page</a>, which shows each one against what the rules file says now, with its count on your file, and uploads nothing.</p>
@@ -251,18 +248,6 @@ npx @heyife/siftdata@0.11.2 clean /Users/you/sift-output --yes</pre>
 <div class="row"><span class="k code">fill_id</span><span class="v quiet">Fills a blank customer ID from a match on email. Only ever fills blanks; an ambiguous match is flagged</span></div>
 <div class="row"><span class="k code">sift_check_landed</span><span class="v quiet">After the import, checks a fresh export against the receipt: landed, still old, or gone</span></div>
 </div>
-
-<h2 id="measures">Advanced: health measures</h2>
-<p>sift_measures works out active share, activation rate and time, repeat rate and win-back rate for every complete month, from your accounts and orders exports and a definitions file. With a history file it keeps every run. <a href="https://github.com/heyifebuilds/sift/blob/main/docs/measures.md">Definitions</a>.</p>
-
-<h2 id="lift">Advanced: lift against a hold-out</h2>
-<p>A change after a build goes live isn't proof the build caused it. A hold-out is: a small random group who get no lifecycle messages.</p>
-<div class="panel">
-<div class="row"><span class="k code">sift_holdout</span><span class="v quiet">Picks the group by the SHA-256 of a seed and each ID. Same seed, same group. Topping up never moves anyone</span></div>
-<div class="row"><span class="k code">sift_lift</span><span class="v quiet">Each group's number, the lift and a 95% range, the same before the start, and held-out customers messaged anyway</span></div>
-<div class="row"><span class="k">Honest</span><span class="v quiet">A range that includes zero is said in words: the hold-out can't tell it from no lift</span></div>
-</div>
-<p class="quiet">On the test files: 37.7% of messaged customers ordered and 28.9% of the hold-out, 8.7 points higher (range 4.6 to 12.6).</p>
 
 <h2 id="updates">Updates and feedback</h2>
 <p>Sift doesn't ask who you are, so I only hear how it's used if you tell me.</p>

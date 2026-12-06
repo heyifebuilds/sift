@@ -170,7 +170,7 @@ function dayOf(tool: string, args: Raw, result: Raw, rulesPath: string | undefin
     : isObject(result.where) && typeof result.where.asOf === "string" ? result.where.asOf : undefined;
   let rules: Rules | null = null;
   if (rulesPath) { try { rules = loadRules(rulesPath); } catch { rules = null; } }
-  // The lifecycle tools always count up to a day, given in their own settings.
+  // A result that names its own as_of was counted up to that day.
   if (typeof result.as_of === "string" && ISO_DAY.test(result.as_of)) return { day: result.as_of, from: "call" };
   // sift_check runs the rules file's own row rules, against its as_of.
   const dated = testsADate(args, rules) || (tool === "sift_check" && testsADate(rules?.row_rules, rules));

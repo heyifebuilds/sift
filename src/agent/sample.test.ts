@@ -66,7 +66,7 @@ describe("tracing each customer", () => {
     const first = r.records.find((x) => x.group === "trial" && x.id === "CUS-00479")!;
     expect(first.traces.CRM).toEqual({ found: true, rows: 1, values: { status: ["Trial"], owner: ["Chris Doyle"], last_activity_date: ["2026-08-22"] } });
     expect(first.traces.product.values).toEqual({ signup_date: ["2026-07-17"], first_order_date: ["2026-08-26"], order_count: ["21"] });
-    expect(first.traces.comms.values).toEqual({ subscribed: ["yes"], journey: ["Reorder alert"], last_sent_date: ["2026-10-23"] });
+    expect(first.traces.comms.values).toEqual({ subscribed: ["yes"], journey: ["Event invite"], last_sent_date: ["2026-10-23"] });
     expect(first.traces.orders.rows).toBe(21);
     expect(first.traces.orders.values.order_date).toEqual(["2026-08-26", "2026-08-27", "2026-09-03", "2026-09-04", "2026-09-07"]);
     const won = r.records.find((x) => x.group === "won" && x.id === "CUS-00494")!;

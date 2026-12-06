@@ -67,8 +67,8 @@ describe("every page agrees with the code", () => {
         for (const m of text.matchAll(/\b([a-z]+|\d+) (?:MCP )?tools\b/gi)) {
           const n = /^\d+$/.test(m[1]) ? Number(m[1]) : WORDS.indexOf(m[1].toLowerCase());
           if (n === -1) continue; // "the tools", "more tools": not a count
-          // The count a normal install lists: the lifecycle tools and
-          // sift_verify are off until the person turns them on.
+          // The count a normal install lists: sift_verify is off until
+          // the person turns the ledger on.
           expect(n, `"${m[0]}"`).toBe(TOOL_NAMES.length - OFF_BY_DEFAULT.length);
         }
       });
@@ -77,7 +77,7 @@ describe("every page agrees with the code", () => {
 });
 
 describe("settings in the code", () => {
-  it("are the eight the docs explain", () => {
-    expect(SETTINGS).toEqual(["SIFT_ALLOW_DATABASES", "SIFT_LEDGER", "SIFT_LIFECYCLE_TOOLS", "SIFT_MASK_RECEIPTS", "SIFT_MAX_FIX_MB", "SIFT_OUTPUT_DIR", "SIFT_RULES_FILE", "SIFT_STRICT"]);
+  it("are the seven the docs explain", () => {
+    expect(SETTINGS).toEqual(["SIFT_ALLOW_DATABASES", "SIFT_LEDGER", "SIFT_MASK_RECEIPTS", "SIFT_MAX_FIX_MB", "SIFT_OUTPUT_DIR", "SIFT_RULES_FILE", "SIFT_STRICT"]);
   });
 });

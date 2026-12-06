@@ -293,16 +293,6 @@
       "permanent": true
     },
     {
-      "source": "/monthly-business-health-from-orders-export",
-      "destination": "/what-sift-can-do/",
-      "permanent": true
-    },
-    {
-      "source": "/monthly-business-health-from-orders-export/",
-      "destination": "/what-sift-can-do/",
-      "permanent": true
-    },
-    {
       "source": "/pdf-to-rows-when-its-not-a-table",
       "destination": "/convert-pdf-table-to-csv/",
       "permanent": true
