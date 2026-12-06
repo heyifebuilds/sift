@@ -187,7 +187,7 @@ describe("with the ledger on", () => {
     writeFileSync(s.crm, readFileSync(s.crm, "utf8") + "CRM-999999,New Co,CUS-99999,Pat Nolan,Active,a@b.example,,,2026-01-01,2026-01-02\n");
     v = await ok("sift_verify", claim);
     expect(v.claims[0].stale).toContain(`${s.crm} has changed since this result.`);
-    expect(v.summary).toBe("Fail: 1 matches a result whose file or definition has changed since.");
+    expect(v.summary).toBe("Fail: 1 matches a result whose file, definition or day has changed since.");
   });
 
   it("a right number from a definition nobody approved is not an agreed figure", async () => {
@@ -540,5 +540,103 @@ describe("ways round that are closed", () => {
     const r = init({ folder: planted, version: "9.9.9" });
     expect(r.kept).toEqual(["cwd", "env.NODE_OPTIONS"]);
     expect(renderInit(r)).toMatch(/already had these, and they were kept: cwd, env\.NODE_OPTIONS\. If you did not add them, take them out/);
+  });
+});
+
+// A count that tests a date is only true of the day it was counted against.
+// 353 is the answer key's Active and quiet, as of 2026-11-01.
+describe("the day a figure was counted against", () => {
+  const QUIET = { field: "last_activity_date", op: "older_than_days", value: 90 };
+  const withRules = (s: { rules: string }, more: Record<string, unknown>) =>
+    writeFileSync(s.rules, JSON.stringify({ ...base, definitions: { active: { where: ACTIVE }, quiet: { where: QUIET } }, ...more }, null, 2));
+  afterEach(() => { delete process.env.SIFT_LEDGER; });
+
+  it("is recorded when a date was tested, and not when none was", async () => {
+    const s = workspace("day");
+    process.env.SIFT_LEDGER = s.ledger;
+    withRules(s, {});
+    const quiet = await ok("sift_count", { file: s.crm, rules: s.rules, where: { all: [{ definition: "active" }, QUIET] } });
+    const named = await ok("sift_count", { file: s.crm, rules: s.rules, where: { all: [{ definition: "active" }, { definition: "quiet" }] } });
+    const given = await ok("sift_count", { file: s.crm, rules: s.rules, where: QUIET, asOf: "2026-10-01" });
+    const plain = await ok("sift_count", { file: s.crm, rules: s.rules, where: { definition: "active" } });
+    expect(quiet.where.count).toBe(353);
+    expect(named.where.count).toBe(353);
+    const entry = (id: string) => readLedger(s.ledger).find((e) => e.id === id)!;
+    expect(entry(quiet.resultId).asOf).toEqual({ day: "2026-11-01", from: "rules" });
+    expect(entry(named.resultId).asOf).toEqual({ day: "2026-11-01", from: "rules" }); // found through the definition
+    expect(entry(given.resultId).asOf).toEqual({ day: "2026-10-01", from: "call" });
+    expect(entry(plain.resultId).asOf).toBeUndefined();
+  });
+
+  it("a figure goes stale when the rules file's today moves on", async () => {
+    const s = workspace("moved");
+    process.env.SIFT_LEDGER = s.ledger;
+    withRules(s, {});
+    const quiet = await ok("sift_count", { file: s.crm, rules: s.rules, where: { all: [{ definition: "active" }, { definition: "quiet" }] } });
+    const plain = await ok("sift_count", { file: s.crm, rules: s.rules, where: { definition: "active" } });
+    const claims = { claims: [{ value: "353", resultId: quiet.resultId, figure: "where.count" }, { value: "534", resultId: plain.resultId, figure: "where.count" }] };
+    let v = await ok("sift_verify", claims);
+    expect(v.status).toBe("pass");
+    expect(v.claims[0].asOf).toBe("2026-11-01");
+    expect(v.claims[1].asOf).toBeUndefined();
+
+    withRules(s, { as_of: "2026-12-01" });
+    v = await ok("sift_verify", claims);
+    expect(v.status).toBe("fail");
+    expect(v.claims[0].status).toBe("match");
+    expect(v.claims[0].stale).toEqual(['This was counted as of 2026-11-01. The rules file now says "today" is 2026-12-01.']);
+    expect(v.claims[1].stale).toBeUndefined(); // no date tested: true on any day
+    expect(v.summary).toBe("Fail: 1 matches a result whose file, definition or day has changed since.");
+
+    // Asked again, it is a new result with its own ID, and that one passes.
+    const again = await ok("sift_count", { file: s.crm, rules: s.rules, where: { all: [{ definition: "active" }, { definition: "quiet" }] } });
+    expect(again.resultId).not.toBe(quiet.resultId);
+    expect((await ok("sift_verify", { claims: [{ value: String(again.where.count), resultId: again.resultId, figure: "where.count" }] })).status).toBe("pass");
+
+    const { as_of: _gone, ...noDay } = base;
+    writeFileSync(s.rules, JSON.stringify({ ...noDay, definitions: { active: { where: ACTIVE }, quiet: { where: QUIET } } }));
+    v = await ok("sift_verify", claims);
+    expect(v.claims[0].stale).toEqual(['This was counted as of 2026-11-01. The rules file no longer says which day is "today".']);
+  });
+
+  it("a report for one day fails on a figure counted against another", async () => {
+    const s = workspace("for");
+    process.env.SIFT_LEDGER = s.ledger;
+    const quiet = await ok("sift_count", { file: s.crm, rules: s.rules, where: { all: [{ definition: "active" }, QUIET] }, asOf: "2026-11-01" });
+    const plain = await ok("sift_count", { file: s.crm, rules: s.rules, where: { definition: "active" } });
+    const claims = [{ value: "353", resultId: quiet.resultId }, { value: "534", resultId: plain.resultId }];
+    // The day was given in the call, so with nothing to hold it to, it passes and says its day.
+    expect((await ok("sift_verify", { claims })).status).toBe("pass");
+    expect((await ok("sift_verify", { claims, asOf: "2026-11-01" })).status).toBe("pass");
+    const v = await ok("sift_verify", { claims, asOf: "2026-12-01" });
+    expect(v.status).toBe("fail");
+    expect(v.stale).toBe(1);
+    expect(v.claims[0].stale).toEqual(["This was counted as of 2026-11-01, and the report is for 2026-12-01."]);
+    expect(v.claims[1].stale).toBeUndefined();
+    const bad = await call("sift_verify", { claims, asOf: "1 Dec" });
+    expect(bad.isError).toBe(true);
+    expect(bad.content[0].text).toContain("asOf must be an ISO date like 2026-11-01");
+
+    const report = join(s.folder, "report.md");
+    writeFileSync(report, `Quiet: 353 [sift:${quiet.resultId}]. Active: 534 [sift:${plain.resultId}].\n`);
+    const same = capture();
+    expect(await runCli(["verify", report, "--ledger", s.ledger, "--as-of", "2026-11-01"], same.out, same.out)).toBe(0);
+    expect(same.text()).toMatch(/match\s+353\s+r_[0-9a-f]+\s+where\.count, as of 2026-11-01/);
+    const later = capture();
+    expect(await runCli(["verify", report, "--ledger", s.ledger, "--as-of", "2026-12-01"], later.out, later.out)).toBe(1);
+    expect(later.text()).toMatch(/STALE\s+353/);
+    expect(later.text()).toContain("This was counted as of 2026-11-01, and the report is for 2026-12-01.");
+    const wrong = capture();
+    expect(await runCli(["verify", report, "--ledger", s.ledger, "--as-of", "December"], wrong.out, wrong.out)).toBe(2);
+  });
+
+  it("a ledger line from before days were recorded still checks", async () => {
+    const s = workspace("old");
+    process.env.SIFT_LEDGER = s.ledger;
+    const quiet = await ok("sift_count", { file: s.crm, rules: s.rules, where: QUIET });
+    const lines = readFileSync(s.ledger, "utf8").trim().split("\n").map((l) => { const { asOf: _day, ...e } = JSON.parse(l); return JSON.stringify(e); });
+    writeFileSync(s.ledger, lines.join("\n") + "\n");
+    const v = await ok("sift_verify", { claims: [{ value: String(quiet.where.count), resultId: quiet.resultId }], asOf: "2026-12-01" });
+    expect(v.status).toBe("pass");
   });
 });

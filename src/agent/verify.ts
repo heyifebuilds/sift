@@ -40,8 +40,11 @@ export type ClaimResult = {
   recorded?: number;
   /** True when the report rounded the recorded figure. */
   rounded?: boolean;
-  /** Why the result may no longer be true: the file or a definition changed. */
+  /** Why the result may no longer be true: the file, a definition or the
+   * day it was counted against changed. */
   stale?: string[];
+  /** The day a date condition was counted against, when the result has one. */
+  asOf?: string;
   /** The files the result was counted on. */
   from?: string[];
   /** Said when the condition was written for the call, not taken from an
@@ -55,7 +58,7 @@ export type VerifyResult = {
   ledger: string;
   checked: number;
   matched: number;
-  /** Matched, but the file or a definition has changed since. */
+  /** Matched, but the file, a definition or the day has changed since. */
   stale: number;
   problems: ClaimResult[];
   claims: ClaimResult[];
@@ -119,7 +122,10 @@ function rulesChanged(e: LedgerEntry): boolean {
   return !now || now.sha256 !== e.rules.sha256;
 }
 
-function staleness(e: LedgerEntry, rulesNow: Map<string, Rules | null>): string[] {
+/** What a check may be told: the day the report is for. */
+export type VerifyOptions = { asOf?: string };
+
+function staleness(e: LedgerEntry, rulesNow: Map<string, Rules | null>, reportDay: string | undefined): string[] {
   const out: string[] = [];
   for (const i of e.inputs) {
     const now = fingerprint(i.path);
@@ -128,7 +134,14 @@ function staleness(e: LedgerEntry, rulesNow: Map<string, Rules | null>): string[
       out.push(`${i.path} has changed since this result.`);
     }
   }
-  if (e.rules && e.definitions.length) {
+  // A count like "no login in 90 days" is only true of the day it was
+  // counted against. The day the report is for comes first; without one,
+  // the rules file's own "today" is the day to hold a result to.
+  const fromRules = e.asOf?.from === "rules";
+  if (e.asOf && reportDay !== undefined && e.asOf.day !== reportDay) {
+    out.push(`This was counted as of ${e.asOf.day}, and the report is for ${reportDay}.`);
+  }
+  if (e.rules && (e.definitions.length || fromRules)) {
     if (!rulesNow.has(e.rules.path)) {
       let rules: Rules | null = null;
       try { rules = loadRules(e.rules.path); } catch { rules = null; }
@@ -137,6 +150,9 @@ function staleness(e: LedgerEntry, rulesNow: Map<string, Rules | null>): string[
     const rules = rulesNow.get(e.rules.path);
     if (!rules) out.push(`The rules file ${e.rules.path} can't be read now.`);
     else {
+      if (fromRules && reportDay === undefined && rules.as_of !== e.asOf!.day) {
+        out.push(`This was counted as of ${e.asOf!.day}. ${rules.as_of ? `The rules file now says "today" is ${rules.as_of}.` : `The rules file no longer says which day is "today".`}`);
+      }
       for (const d of e.definitions) {
         if (d.unapproved) continue; // never in the rules file: said separately
         if (!rules.definitions || !Object.hasOwn(rules.definitions, d.name)) out.push(`The definition "${d.name}" is no longer in the rules file.`);
@@ -149,8 +165,12 @@ function staleness(e: LedgerEntry, rulesNow: Map<string, Rules | null>): string[
   return out;
 }
 
-export function verifyClaims(ledger: string, claims: Claim[]): Omit<VerifyResult, "untagged"> {
+export function verifyClaims(ledger: string, claims: Claim[], options: VerifyOptions = {}): Omit<VerifyResult, "untagged"> {
   if (!Array.isArray(claims)) throw new Error("claims must be a list of figures.");
+  const reportDay = options.asOf;
+  if (reportDay !== undefined && (typeof reportDay !== "string" || !/^\d{4}-\d{2}-\d{2}$/.test(reportDay))) {
+    throw new Error(`asOf must be an ISO date like 2026-11-01, got ${String(reportDay).slice(0, 40)}.`);
+  }
   if (claims.length > MAX_CLAIMS) throw new Error(`That is ${claims.length} figures. Sift checks up to ${MAX_CLAIMS} at a time.`);
   const entries = new Map(readLedger(ledger).map((e) => [e.id, e]));
   const rulesNow = new Map<string, Rules | null>();
@@ -164,7 +184,7 @@ export function verifyClaims(ledger: string, claims: Claim[]): Omit<VerifyResult
     if (!e) return { ...base, status: "unknown_result", why: "The ledger has no result with this ID." };
     const p = parseFigure(c.value);
     if (!p) return { ...base, status: "unreadable", why: "Sift can't read this as a number." };
-    if (!staleBy.has(e.id)) staleBy.set(e.id, staleness(e, rulesNow));
+    if (!staleBy.has(e.id)) staleBy.set(e.id, staleness(e, rulesNow, reportDay));
     if (!changedBy.has(e.id)) changedBy.set(e.id, rulesChanged(e));
     /** A figure that is not a plain count by a condition depends on the
      * rules file's settings, so any change to that file may have moved it. */
@@ -175,7 +195,10 @@ export function verifyClaims(ledger: string, claims: Claim[]): Omit<VerifyResult
       }
       return stale.length ? { stale } : {};
     };
-    const from = e.inputs.length || e.sources.length ? { from: [...e.inputs.map((i) => i.path), ...e.sources] } : {};
+    const from = {
+      ...(e.inputs.length || e.sources.length ? { from: [...e.inputs.map((i) => i.path), ...e.sources] } : {}),
+      ...(e.asOf ? { asOf: e.asOf.day } : {}),
+    };
     const improvised = e.writtenForThisCall ? { note: "The condition was written for this call, not taken from an approved definition." } : {};
     const proposed = e.definitions.filter((d) => d.unapproved).map((d) => `"${d.name}"`);
     /** A right number from a definition nobody approved is still not an agreed figure. */
@@ -216,7 +239,7 @@ export function verifyClaims(ledger: string, claims: Claim[]): Omit<VerifyResult
   const plural = (n: number) => `${n} of ${results.length} figure${results.length === 1 ? "" : "s"}`;
   const failed: string[] = [];
   if (wrong) failed.push(`${plural(wrong)} did not pass`);
-  if (stale) failed.push(`${stale} match${stale === 1 ? "es" : ""} a result whose file or definition has changed since`);
+  if (stale) failed.push(`${stale} match${stale === 1 ? "es" : ""} a result whose file, definition or day has changed since`);
   const summary = results.length === 0
     ? "Nothing to check: no figure carries a Sift result ID."
     : status === "pass"
@@ -301,7 +324,7 @@ export function scanReport(text: string): { claims: Claim[]; untagged: { count: 
  * line and the verdict, never the report's own text, and may only have a
  * prose file read: otherwise a data file could be read back through here.
  */
-export function verifyReport(ledger: string, reportPath: string, forPerson = false): VerifyResult {
+export function verifyReport(ledger: string, reportPath: string, forPerson = false, options: VerifyOptions = {}): VerifyResult {
   if (!forPerson && !REPORT_TYPES.includes(extname(reportPath).toLowerCase())) {
     throw new Error(`A report is a text, Markdown or HTML file (${REPORT_TYPES.join(", ")}). ${reportPath} is not one, so Sift won't read it as a report.`);
   }
@@ -324,7 +347,7 @@ export function verifyReport(ledger: string, reportPath: string, forPerson = fal
     if (fd !== undefined) closeSync(fd);
   }
   const { claims, untagged } = scanReport(text);
-  const r = verifyClaims(ledger, claims);
+  const r = verifyClaims(ledger, claims, options);
   const note = untagged.count > 0 ? ` ${untagged.count} other number${untagged.count === 1 ? " in the report carries" : "s in the report carry"} no Sift result.` : "";
   if (forPerson) return { ...r, untagged, summary: r.summary + note };
   // For an agent: where each figure is and what Sift recorded. Nothing the file said.

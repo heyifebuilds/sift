@@ -84,7 +84,7 @@
 <div class="row"><span class="k code">sift_measures</span><span class="v quiet">Health measures for every complete month: active share, activation, repeat, win-back</span></div>
 <div class="row"><span class="k code">sift_holdout</span><span class="v quiet">Picks a hold-out group by seed, or tops one up, and writes the list for the email tool</span></div>
 <div class="row"><span class="k code">sift_lift</span><span class="v quiet">Lift against the hold-out: each group, the difference with a 95% range, and the same before the start</span></div>
-<div class="row"><span class="k code">sift_verify</span><span class="v quiet">For each figure in a report: whether it matches what Sift recorded, and whether the file or a definition has changed since</span></div>
+<div class="row"><span class="k code">sift_verify</span><span class="v quiet">For each figure in a report: whether it matches what Sift recorded, and whether the file, a definition or the day has changed since</span></div>
 </div>
 <p class="quiet">A fix needs a rules file with a share-of-rows limit, or it refuses. A match check counts rows and customers, says how keys were compared, and warns when a customer is on several rows of the other file. topValues on sift_profile lists a column's common values, never a one-row value, and never a personal field unless allowed.</p>
 <p class="quiet">Most work uses profile, count, match, prepare, check and the fixes. sift_measures, sift_holdout and sift_lift are for one narrower job, measuring a lifecycle programme. They are off unless you set SIFT_LIFECYCLE_TOOLS=1 in the env of Sift's entry in your MCP config, so a normal install lists eleven tools and your agent loads less. sift_verify checks a report against the ledger, so it is listed only when the ledger is on (SIFT_LEDGER).</p>
@@ -101,7 +101,7 @@
 <div class="panel">
 <div class="row"><span class="k">Match</span><span class="v quiet">The figure is what Sift recorded. A rounded figure matches when it is close: 44.5% for 0.4451, 1.2k for 1,204.</span></div>
 <div class="row"><span class="k">Fail</span><span class="v quiet">A different number, an ID the ledger doesn't have, or a figure from a proposed definition nobody approved, even when the number is right.</span></div>
-<div class="row"><span class="k">Stale</span><span class="v quiet">A match, but the file, a definition it used, or the rules file's settings changed since.</span></div>
+<div class="row"><span class="k">Stale</span><span class="v quiet">A match, but the file, a definition it used, the day a date was tested against, or the rules file's settings changed since.</span></div>
 <div class="row"><span class="k">Exit code</span><span class="v quiet">0 when every tagged figure matches and nothing is stale, 1 otherwise, 2 when Sift could not run.</span></div>
 </div>
 <p class="quiet">It checks only figures that carry an ID. Numbers with no tag are counted, not checked, so a report with no tags has nothing to check and exits 0. It can't tell whether the sentence around a figure is right. For an agent a report must be a .md, .txt or .html file, up to 2 MB. The ledger is a plain file: it catches a mistake or a made-up figure, not someone set on forging it.</p>
