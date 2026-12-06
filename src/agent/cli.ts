@@ -29,7 +29,7 @@ const USAGE = `Sift ${SERVER_INFO.version}: deterministic checks for customer da
   siftdata init [folder] [--rules <rules.json>] [--strict] [--ledger <file> | --no-ledger]
   siftdata review <proposals.json> --rules <rules.json> [--data <file>] [--as-of <date>]
   siftdata approve <proposals.json> --rules <rules.json> [--data <file>] [--as-of <date>]
-  siftdata verify <report> [--ledger <file>]
+  siftdata verify <report> [--ledger <file>] [--as-of <YYYY-MM-DD>]
 
 Options:
   --history <file>   Append this run to a JSON Lines file and say what moved since the last run
@@ -45,7 +45,8 @@ CLAUDE.md. review lists the rules an agent proposed, in plain English, with
 each one's count on your file. approve asks you about each one and moves the
 ones you accept into the rules file; it only runs in a terminal you are typing
 into. verify checks the figures in a report against the ledger of results
-Sift gave.
+Sift gave. With --as-of, a figure that tested dates against another day is
+stale.
 
 Exit code: 0 pass, 1 a limit failed or a figure did not match, 2 could not run.
 Run with no arguments to start the MCP server for an agent.
@@ -94,7 +95,7 @@ function renderVerify(r: VerifyResult): string {
   for (const c of r.claims) {
     const tag = c.status === "match" ? (c.stale ? "STALE" : "match") : "FAIL ";
     const about = c.status === "match"
-      ? `${c.figure}${c.rounded ? ` (rounded from ${c.recorded})` : ""}`
+      ? `${c.figure}${c.rounded ? ` (rounded from ${c.recorded})` : ""}${c.asOf ? `, as of ${c.asOf}` : ""}`
       : c.why ?? c.status;
     lines.push(`${tag}  ${clean(c.value ?? "").padStart(12)}  ${c.resultId}  ${about}${c.line ? `  (line ${c.line})` : ""}`);
     for (const s of c.stale ?? []) lines.push(`       ${s}`);
@@ -239,10 +240,11 @@ export async function runCli(argv: string[], out: Out = process.stdout, err: Out
   if (command === "verify") {
     try {
       const { positional, flags } = parseArgs(rest);
-      if (positional.length !== 1) throw new Error("verify needs one report: siftdata verify <report> [--ledger <file>]");
+      if (positional.length !== 1) throw new Error("verify needs one report: siftdata verify <report> [--ledger <file>] [--as-of <YYYY-MM-DD>]");
       const ledger = typeof flags.ledger === "string" ? flags.ledger : (process.env.SIFT_LEDGER ?? "").trim();
       if (!ledger) throw new Error("verify needs the ledger: pass --ledger <file>, or set SIFT_LEDGER.");
-      const r = verifyReport(resolve(ledger), resolve(positional[0]), true);
+      const asOf = flags["as-of"];
+      const r = verifyReport(resolve(ledger), resolve(positional[0]), true, typeof asOf === "string" ? { asOf } : {});
       out.write(flags.json ? JSON.stringify(r, null, 2) + "\n" : renderVerify(r));
       return r.status === "pass" ? 0 : 1;
     } catch (e) {

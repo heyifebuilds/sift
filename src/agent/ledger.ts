@@ -2,6 +2,9 @@ import { createHash } from "node:crypto";
 import { appendFileSync, existsSync, readFileSync, statSync } from "node:fs";
 import { isAbsolute, resolve } from "node:path";
 import { conditionId, type Basis } from "./definitions";
+import { DATE_OPS } from "./conditions";
+import { loadRules } from "./rules";
+import type { Rules } from "./types";
 
 // The ledger: a record of every number Sift gave. Off unless the person sets
 // SIFT_LEDGER to the full path of a JSON Lines file. Each result then carries
@@ -36,6 +39,9 @@ export type LedgerEntry = {
   definitions: Array<{ name: string; id: string; unapproved?: true }>;
   /** True when any condition was written for the call, not taken from a definition. */
   writtenForThisCall?: boolean;
+  /** Only when a condition tested a date against "today": the day it was
+   * counted against, and whether the call gave it or the rules file did. */
+  asOf?: { day: string; from: "call" | "rules" };
   figures: Record<string, number>;
 };
 
@@ -135,6 +141,46 @@ function basesOf(result: unknown): Basis[] {
   return out;
 }
 
+const ISO_DAY = /^\d{4}-\d{2}-\d{2}$/;
+
+/** Does anything a call asked test a date against "today"? A definition is
+ * followed to its own condition in the rules file. */
+function testsADate(asked: unknown, rules: Rules | null): boolean {
+  const seen = new Set<string>();
+  const look = (v: unknown, depth: number): boolean => {
+    if (depth > 24) return false;
+    if (Array.isArray(v)) return v.some((x) => look(x, depth + 1));
+    if (!isObject(v)) return false;
+    if (typeof v.op === "string" && (DATE_OPS as string[]).includes(v.op)) return true;
+    if (typeof v.definition === "string") {
+      const name = v.definition;
+      if (seen.has(name) || !rules?.definitions || !Object.hasOwn(rules.definitions, name)) return false;
+      seen.add(name);
+      return look(rules.definitions[name].where, depth + 1);
+    }
+    return Object.values(v).some((x) => typeof x === "object" && look(x, depth + 1));
+  };
+  return look(asked, 0);
+}
+
+/** The day a result was counted against, when a date condition was part of
+ * it. A count that tests no date is the same on any day, so it has none. */
+function dayOf(tool: string, args: Raw, result: Raw, rulesPath: string | undefined): LedgerEntry["asOf"] {
+  const said = typeof result.asOf === "string" ? result.asOf : typeof result.as_of === "string" ? result.as_of
+    : isObject(result.where) && typeof result.where.asOf === "string" ? result.where.asOf : undefined;
+  let rules: Rules | null = null;
+  if (rulesPath) { try { rules = loadRules(rulesPath); } catch { rules = null; } }
+  // The lifecycle tools always count up to a day, given in their own settings.
+  if (typeof result.as_of === "string" && ISO_DAY.test(result.as_of)) return { day: result.as_of, from: "call" };
+  // sift_check runs the rules file's own row rules, against its as_of.
+  const dated = testsADate(args, rules) || (tool === "sift_check" && testsADate(rules?.row_rules, rules));
+  if (!dated) return undefined;
+  if (typeof args.asOf === "string" && ISO_DAY.test(args.asOf)) return { day: args.asOf, from: "call" };
+  if (isObject(args.params) && typeof args.params.asOf === "string" && ISO_DAY.test(args.params.asOf)) return { day: args.params.asOf, from: "call" };
+  if (rules?.as_of && ISO_DAY.test(rules.as_of)) return { day: rules.as_of, from: "rules" };
+  return said && ISO_DAY.test(said) ? { day: said, from: "call" } : undefined;
+}
+
 /** A line counts only when it has the shape Sift writes. Anything else, a
  * half-written line included, is skipped. */
 function parseLedger(text: string): LedgerEntry[] {
@@ -151,6 +197,7 @@ function parseLedger(text: string): LedgerEntry[] {
         sources: Array.isArray(e.sources) ? e.sources.filter((x: unknown) => typeof x === "string") : [],
         definitions: Array.isArray(e.definitions) ? e.definitions.filter((d: unknown) => isObject(d) && typeof d.name === "string") : [],
         rules: isObject(e.rules) && typeof e.rules.path === "string" ? e.rules : undefined,
+        asOf: isObject(e.asOf) && typeof e.asOf.day === "string" && ISO_DAY.test(e.asOf.day) && (e.asOf.from === "call" || e.asOf.from === "rules") ? e.asOf : undefined,
       } as LedgerEntry);
     } catch { /* a line Sift didn't write: skip it */ }
   }
@@ -182,6 +229,7 @@ export function record(tool: string, version: string, args: Raw, result: unknown
   const definitions = [...new Map(bases.flatMap((b) => b.definitions).map((d) => [`${d.unapproved ? "proposed" : "approved"}:${d.name}`, { name: d.name, id: d.id, ...(d.unapproved ? { unapproved: true as const } : {}) }])).values()];
   const rulesPath = typeof args.rules === "string" ? resolve(args.rules) : undefined;
   const rulesPrint = rulesPath ? fingerprint(rulesPath) : null;
+  const asOf = dayOf(tool, args, result, rulesPath);
 
   const id = "r_" + sha(JSON.stringify({
     tool,
@@ -189,6 +237,9 @@ export function record(tool: string, version: string, args: Raw, result: unknown
     inputs: inputs.map((i) => i.sha256 ?? `${i.size}:${i.modified}`),
     sources,
     figures,
+    // The day comes from the rules file when the call gives none, so the
+    // same call on another day is another result.
+    ...(asOf?.from === "rules" ? { asOf: asOf.day } : {}),
   })).slice(0, 10);
 
   // One read. The first line says whether this is a Sift ledger; a line cut
@@ -212,6 +263,7 @@ export function record(tool: string, version: string, args: Raw, result: unknown
       ...(rulesPath && rulesPrint?.sha256 ? { rules: { path: rulesPath, sha256: rulesPrint.sha256 } } : {}),
       definitions,
       ...(bases.length ? { writtenForThisCall: bases.some((b) => b.writtenForThisCall) } : {}),
+      ...(asOf ? { asOf } : {}),
       figures,
     };
     appendFileSync(path, (text === "" || text.endsWith("\n") ? "" : "\n") + JSON.stringify(entry) + "\n");

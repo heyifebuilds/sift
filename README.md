@@ -67,7 +67,7 @@ agent's name, a random ID per run; never anything from your files). See
 | `sift_measures` | Health measures for every complete month: active share, activation, repeat, win-back | Only a history file, when asked |
 | `sift_holdout` | Picks a hold-out group by seed, or tops one up, and writes the list for the email tool | A hold-out list |
 | `sift_lift` | Lift against the hold-out over a window: each group, the difference, a 95% range, and the same before the start | Only a history file, when asked |
-| `sift_verify` | For each figure in a report: whether it matches what Sift recorded, and whether the file or a definition has changed since | No |
+| `sift_verify` | For each figure in a report: whether it matches what Sift recorded, and whether the file, a definition or the day has changed since | No |
 <!-- /docs.md:tools -->
 
 Most work uses profile, count, match, prepare, check and the fixes.

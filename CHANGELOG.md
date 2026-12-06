@@ -17,6 +17,19 @@ list stayed at fourteen from 0.8.0; from 0.9.0 three of them are off
 unless you turn them on, so a normal install lists eleven. Every install line pins a version, so nothing changes for you
 until you change it.
 
+## Unreleased
+
+- **The report check notices a changed day.** A count that tests a date
+  ("no login in 90 days") is only true of the day it was counted against.
+  The ledger now records that day, and a match says it. A figure is stale
+  when the day came from the rules file's `as_of` and the rules file now
+  says another day. `siftdata verify --as-of <YYYY-MM-DD>`, or `asOf` to
+  `sift_verify`, says which day a report is for: any figure that tested
+  dates against another day is then stale. A count that tests no date is
+  left alone.
+- A count whose day comes from the rules file gets a new result ID when
+  that day changes, so the old and new counts are recorded apart.
+
 ## 0.11.0, 5 Dec 2026
 
 Sift as the layer an agent's data work passes through: the team's own
