@@ -77,52 +77,26 @@ For people who would rather approve each change themselves. Runs entirely in the
 ## Guides for agents
 
 - Audit a CRM export with your AI agent, without pasting the data: https://siftdata.app/audit-crm-export-with-ai-agent/
-- Find paying accounts that stopped ordering: https://siftdata.app/find-active-accounts-not-ordering/
-- Check who you are emailing that you should not be: https://siftdata.app/stop-emailing-lost-and-unsubscribed-contacts/
-- Fix phone numbers with a receipt and an undo: https://siftdata.app/fix-phone-numbers-with-receipt-and-undo/
+- Check who you are emailing that you should not be: https://siftdata.app/check-who-you-should-not-email/
 - Write a rules file for your CRM: https://siftdata.app/write-a-rules-file-for-your-crm/
-- Put a number on revenue at stake from stalled accounts: https://siftdata.app/revenue-at-stake-stalled-accounts/
 - Why your AI agent should not clean a big CSV by itself: https://siftdata.app/why-your-agent-shouldnt-clean-a-big-csv/
 - Let an AI agent work on a customer CSV without seeing the rows: https://siftdata.app/ai-agent-customer-csv-without-seeing-rows/
 - ChatGPT gave the wrong count from my CSV, how to check it (rows vs distinct emails vs customers): https://siftdata.app/check-ai-csv-count/
 - My CSV is too big for ChatGPT, Claude or Gemini (upload limits, and cleaning or counting it locally instead): https://siftdata.app/csv-too-big-for-chatgpt/
 - Find unpaid invoices by matching invoices to payments: https://siftdata.app/reconcile-invoices-and-payments/
-- Change prices across a list, with a dry run and an undo: https://siftdata.app/bulk-change-prices-with-undo/
-- Get a supplier's file into your booking form's layout (sift_reshape): https://siftdata.app/reshape-a-file-into-a-booking-form/
-- Turn a PDF into rows when it isn't a table (browser cleaner): https://siftdata.app/pdf-to-rows-when-its-not-a-table/
 - What Sift can do: every job, with a guide for each: https://siftdata.app/what-sift-can-do/
 - Add Sift to Claude Code as an MCP server: https://siftdata.app/add-sift-to-claude-code/
 - Dry run, receipt and undo: how Sift changes a file safely: https://siftdata.app/how-sift-changes-a-file-safely/
 - Did my email campaign actually work? Measure it with a control group: https://siftdata.app/measure-email-campaign-with-control-group/
-- Monthly business health from an orders export: https://siftdata.app/monthly-business-health-from-orders-export/
 - Clean a prospect list before it goes into your sending tool (worked example: 96 emails fixed, 149 held back, 651 ready): https://siftdata.app/clean-prospect-list-before-sending-tool/
 - Did my CRM import actually land? Check it against a fresh export: https://siftdata.app/check-crm-import-landed/
 - Check a CSV every night automatically (n8n, cron or GitHub Actions): https://siftdata.app/check-a-csv-every-night/
 - Pick a fair random sample of customers to spot-check: https://siftdata.app/random-sample-of-customers-to-spot-check/
-- Remove currency symbols from a CSV column: https://siftdata.app/remove-currency-symbols-from-csv-column/
-- Convert mixed date formats to YYYY-MM-DD in a CSV: https://siftdata.app/convert-mixed-date-formats-csv/
-- Fill blank cells in a CSV with a value: https://siftdata.app/fill-blank-cells-in-csv/
-- Find and replace many values at once with a lookup table: https://siftdata.app/find-and-replace-with-a-lookup-table/
-- Change a column's value where a condition is true: https://siftdata.app/change-value-where-condition-is-true/
 - Compare two Excel files and find what's missing: https://siftdata.app/compare-two-excel-files/
-- Match a CSV against an Excel sheet without converting either: https://siftdata.app/match-csv-against-excel/
 - COUNTIFS and SUMIFS on a file too big for Excel: https://siftdata.app/countifs-sumifs-file-too-big-for-excel/
 - See what's in a Parquet or JSON file without writing code: https://siftdata.app/see-whats-in-a-parquet-or-json-file/
 - Let an AI agent count a Postgres or MySQL table without write access: https://siftdata.app/ai-agent-count-postgres-mysql-table-read-only/
 - Convert a PDF table to CSV without uploading it: https://siftdata.app/convert-pdf-table-to-csv/
-- Find stock that hasn't sold in 90 days: https://siftdata.app/find-stock-not-sold-in-90-days/
-- Find software licences nobody uses: https://siftdata.app/find-unused-software-licences/
-- See who signed up but didn't turn up: https://siftdata.app/find-event-no-shows/
-- Find staff on the payroll missing from the timesheet export: https://siftdata.app/find-staff-missing-from-timesheets/
-- Find donors who gave last year but not this year: https://siftdata.app/find-donors-who-gave-last-year-but-not-this-year/
-- Match rent payments to tenants: who hasn't paid this month: https://siftdata.app/match-rent-payments-to-tenants/
-- Find tenancies ending in the next 60 days with no renewal: https://siftdata.app/tenancies-ending-without-renewal/
-- Lapsed memberships: who didn't renew in the last 30 days: https://siftdata.app/lapsed-memberships-who-didnt-renew/
-- Find gym or clinic members with no visit in 30 days: https://siftdata.app/members-no-visit-in-30-days/
-- Get a bank export ready for Xero's statement import: https://siftdata.app/bank-export-into-xero-import-layout/
-- Get a supplier's product list into Shopify's product CSV: https://siftdata.app/supplier-products-into-shopify-csv/
-- Tidy expense categories before your accountant sees them: https://siftdata.app/tidy-expense-categories-for-your-accountant/
-- Flag big refunds and orders for review, with an undo: https://siftdata.app/flag-big-refunds-for-review/
 
 ## Guides
 
@@ -141,8 +115,6 @@ All guides: https://siftdata.app/guides/
 - Find which emails in one list are already in another (compare two lists, free, nothing uploaded): https://siftdata.app/emails-already-in-another-list/
 - Should you paste your contact list into ChatGPT to clean it: https://siftdata.app/chatgpt-csv-cleaning/
 - Is Sift GDPR-compliant? How browser-based cleaning keeps customer data on your device: https://siftdata.app/is-sift-gdpr-compliant/
-- How to clean customer data without breaking GDPR (the practical rules): https://siftdata.app/gdpr-compliant-data-cleaning/
-- Local vs cloud data cleaners, the privacy difference: https://siftdata.app/local-vs-cloud-data-cleaner/
 - Flatfile / Insycle / OpenRefine alternatives (honest comparisons): https://siftdata.app/flatfile-alternative/ (and sibling alternative pages)
 - Fix Salesforce REQUIRED_FIELD_MISSING: https://siftdata.app/salesforce-required-field-missing/
 - Fix Salesforce import errors (restricted picklist, DUPLICATES_DETECTED, INVALID_EMAIL_ADDRESS, Data Loader date format, MALFORMED_ID): https://siftdata.app/salesforce-restricted-picklist-error/ (and sibling Salesforce error pages)
@@ -153,12 +125,10 @@ All guides: https://siftdata.app/guides/
 - Remove duplicates from a CSV, and find fuzzy duplicates Excel can't: https://siftdata.app/remove-duplicates-csv/
 - Convert phone numbers to E.164 for a CRM import: https://siftdata.app/phone-numbers-e164-crm/
 - CSV date format for a CRM import (dd/mm vs mm/dd): https://siftdata.app/csv-date-format-crm-import/
-- Format UK and Canadian postcodes in a CSV: https://siftdata.app/format-uk-postcodes/
 - Standardize country names for a picklist ('USA' is not a valid Country): https://siftdata.app/standardize-country-names/
 - Split a full name into first and last name: https://siftdata.app/split-full-names/
 - Clean an Apollo, ZoomInfo or Sales Navigator export: https://siftdata.app/clean-apollo-zoominfo-sales-navigator-export/
 - Import Zoom webinar attendees (fix the CSV first): https://siftdata.app/import-zoom-webinar-attendees/
-- The CRM list upload checklist: https://siftdata.app/crm-list-upload-checklist/
 - Free alternative to DemandTools and Cloudingo (pre-import cleanup): https://siftdata.app/demandtools-cloudingo-alternative/
 - Email verification vs list cleaning (honest scope, Sift fixes format not deliverability): https://siftdata.app/email-verification-vs-list-cleaning/
 - Dedupe contacts into a golden record: https://siftdata.app/dedupe-contacts-golden-record/

@@ -41,6 +41,346 @@
       "source": "/find-retail-customers-who-stopped-ordering/",
       "destination": "/guides/",
       "permanent": true
+    },
+    {
+      "source": "/bank-export-into-xero-import-layout",
+      "destination": "/what-sift-can-do/",
+      "permanent": true
+    },
+    {
+      "source": "/bank-export-into-xero-import-layout/",
+      "destination": "/what-sift-can-do/",
+      "permanent": true
+    },
+    {
+      "source": "/bulk-change-prices-with-undo",
+      "destination": "/how-sift-changes-a-file-safely/",
+      "permanent": true
+    },
+    {
+      "source": "/bulk-change-prices-with-undo/",
+      "destination": "/how-sift-changes-a-file-safely/",
+      "permanent": true
+    },
+    {
+      "source": "/change-value-where-condition-is-true",
+      "destination": "/how-sift-changes-a-file-safely/",
+      "permanent": true
+    },
+    {
+      "source": "/change-value-where-condition-is-true/",
+      "destination": "/how-sift-changes-a-file-safely/",
+      "permanent": true
+    },
+    {
+      "source": "/convert-mixed-date-formats-csv",
+      "destination": "/csv-date-format-crm-import/",
+      "permanent": true
+    },
+    {
+      "source": "/convert-mixed-date-formats-csv/",
+      "destination": "/csv-date-format-crm-import/",
+      "permanent": true
+    },
+    {
+      "source": "/crm-list-upload-checklist",
+      "destination": "/prepare-a-list-for-crm-import/",
+      "permanent": true
+    },
+    {
+      "source": "/crm-list-upload-checklist/",
+      "destination": "/prepare-a-list-for-crm-import/",
+      "permanent": true
+    },
+    {
+      "source": "/fill-blank-cells-in-csv",
+      "destination": "/how-sift-changes-a-file-safely/",
+      "permanent": true
+    },
+    {
+      "source": "/fill-blank-cells-in-csv/",
+      "destination": "/how-sift-changes-a-file-safely/",
+      "permanent": true
+    },
+    {
+      "source": "/find-active-accounts-not-ordering",
+      "destination": "/audit-crm-export-with-ai-agent/",
+      "permanent": true
+    },
+    {
+      "source": "/find-active-accounts-not-ordering/",
+      "destination": "/audit-crm-export-with-ai-agent/",
+      "permanent": true
+    },
+    {
+      "source": "/find-and-replace-with-a-lookup-table",
+      "destination": "/how-sift-changes-a-file-safely/",
+      "permanent": true
+    },
+    {
+      "source": "/find-and-replace-with-a-lookup-table/",
+      "destination": "/how-sift-changes-a-file-safely/",
+      "permanent": true
+    },
+    {
+      "source": "/find-donors-who-gave-last-year-but-not-this-year",
+      "destination": "/guides/",
+      "permanent": true
+    },
+    {
+      "source": "/find-donors-who-gave-last-year-but-not-this-year/",
+      "destination": "/guides/",
+      "permanent": true
+    },
+    {
+      "source": "/find-event-no-shows",
+      "destination": "/guides/",
+      "permanent": true
+    },
+    {
+      "source": "/find-event-no-shows/",
+      "destination": "/guides/",
+      "permanent": true
+    },
+    {
+      "source": "/find-staff-missing-from-timesheets",
+      "destination": "/guides/",
+      "permanent": true
+    },
+    {
+      "source": "/find-staff-missing-from-timesheets/",
+      "destination": "/guides/",
+      "permanent": true
+    },
+    {
+      "source": "/find-stock-not-sold-in-90-days",
+      "destination": "/guides/",
+      "permanent": true
+    },
+    {
+      "source": "/find-stock-not-sold-in-90-days/",
+      "destination": "/guides/",
+      "permanent": true
+    },
+    {
+      "source": "/find-unused-software-licences",
+      "destination": "/compare-two-excel-files/",
+      "permanent": true
+    },
+    {
+      "source": "/find-unused-software-licences/",
+      "destination": "/compare-two-excel-files/",
+      "permanent": true
+    },
+    {
+      "source": "/fix-phone-numbers-with-receipt-and-undo",
+      "destination": "/phone-numbers-e164-crm/",
+      "permanent": true
+    },
+    {
+      "source": "/fix-phone-numbers-with-receipt-and-undo/",
+      "destination": "/phone-numbers-e164-crm/",
+      "permanent": true
+    },
+    {
+      "source": "/flag-big-refunds-for-review",
+      "destination": "/what-sift-can-do/",
+      "permanent": true
+    },
+    {
+      "source": "/flag-big-refunds-for-review/",
+      "destination": "/what-sift-can-do/",
+      "permanent": true
+    },
+    {
+      "source": "/format-uk-postcodes",
+      "destination": "/prepare-a-list-for-crm-import/",
+      "permanent": true
+    },
+    {
+      "source": "/format-uk-postcodes/",
+      "destination": "/prepare-a-list-for-crm-import/",
+      "permanent": true
+    },
+    {
+      "source": "/gdpr-compliant-data-cleaning",
+      "destination": "/is-sift-gdpr-compliant/",
+      "permanent": true
+    },
+    {
+      "source": "/gdpr-compliant-data-cleaning/",
+      "destination": "/is-sift-gdpr-compliant/",
+      "permanent": true
+    },
+    {
+      "source": "/how-to-clean-a-csv-for-dynamics-365",
+      "destination": "/dynamics-365-source-data-not-in-required-format/",
+      "permanent": true
+    },
+    {
+      "source": "/how-to-clean-a-csv-for-dynamics-365/",
+      "destination": "/dynamics-365-source-data-not-in-required-format/",
+      "permanent": true
+    },
+    {
+      "source": "/how-to-clean-a-csv-for-pipedrive",
+      "destination": "/pipedrive-import-skipped/",
+      "permanent": true
+    },
+    {
+      "source": "/how-to-clean-a-csv-for-pipedrive/",
+      "destination": "/pipedrive-import-skipped/",
+      "permanent": true
+    },
+    {
+      "source": "/how-to-clean-a-csv-for-zoho-crm",
+      "destination": "/prepare-a-list-for-crm-import/",
+      "permanent": true
+    },
+    {
+      "source": "/how-to-clean-a-csv-for-zoho-crm/",
+      "destination": "/prepare-a-list-for-crm-import/",
+      "permanent": true
+    },
+    {
+      "source": "/lapsed-memberships-who-didnt-renew",
+      "destination": "/guides/",
+      "permanent": true
+    },
+    {
+      "source": "/lapsed-memberships-who-didnt-renew/",
+      "destination": "/guides/",
+      "permanent": true
+    },
+    {
+      "source": "/local-vs-cloud-data-cleaner",
+      "destination": "/is-sift-gdpr-compliant/",
+      "permanent": true
+    },
+    {
+      "source": "/local-vs-cloud-data-cleaner/",
+      "destination": "/is-sift-gdpr-compliant/",
+      "permanent": true
+    },
+    {
+      "source": "/match-csv-against-excel",
+      "destination": "/compare-two-excel-files/",
+      "permanent": true
+    },
+    {
+      "source": "/match-csv-against-excel/",
+      "destination": "/compare-two-excel-files/",
+      "permanent": true
+    },
+    {
+      "source": "/match-rent-payments-to-tenants",
+      "destination": "/reconcile-invoices-and-payments/",
+      "permanent": true
+    },
+    {
+      "source": "/match-rent-payments-to-tenants/",
+      "destination": "/reconcile-invoices-and-payments/",
+      "permanent": true
+    },
+    {
+      "source": "/members-no-visit-in-30-days",
+      "destination": "/guides/",
+      "permanent": true
+    },
+    {
+      "source": "/members-no-visit-in-30-days/",
+      "destination": "/guides/",
+      "permanent": true
+    },
+    {
+      "source": "/monthly-business-health-from-orders-export",
+      "destination": "/what-sift-can-do/",
+      "permanent": true
+    },
+    {
+      "source": "/monthly-business-health-from-orders-export/",
+      "destination": "/what-sift-can-do/",
+      "permanent": true
+    },
+    {
+      "source": "/pdf-to-rows-when-its-not-a-table",
+      "destination": "/convert-pdf-table-to-csv/",
+      "permanent": true
+    },
+    {
+      "source": "/pdf-to-rows-when-its-not-a-table/",
+      "destination": "/convert-pdf-table-to-csv/",
+      "permanent": true
+    },
+    {
+      "source": "/remove-currency-symbols-from-csv-column",
+      "destination": "/how-sift-changes-a-file-safely/",
+      "permanent": true
+    },
+    {
+      "source": "/remove-currency-symbols-from-csv-column/",
+      "destination": "/how-sift-changes-a-file-safely/",
+      "permanent": true
+    },
+    {
+      "source": "/reshape-a-file-into-a-booking-form",
+      "destination": "/what-sift-can-do/",
+      "permanent": true
+    },
+    {
+      "source": "/reshape-a-file-into-a-booking-form/",
+      "destination": "/what-sift-can-do/",
+      "permanent": true
+    },
+    {
+      "source": "/revenue-at-stake-stalled-accounts",
+      "destination": "/audit-crm-export-with-ai-agent/",
+      "permanent": true
+    },
+    {
+      "source": "/revenue-at-stake-stalled-accounts/",
+      "destination": "/audit-crm-export-with-ai-agent/",
+      "permanent": true
+    },
+    {
+      "source": "/stop-emailing-lost-and-unsubscribed-contacts",
+      "destination": "/check-who-you-should-not-email/",
+      "permanent": true
+    },
+    {
+      "source": "/stop-emailing-lost-and-unsubscribed-contacts/",
+      "destination": "/check-who-you-should-not-email/",
+      "permanent": true
+    },
+    {
+      "source": "/supplier-products-into-shopify-csv",
+      "destination": "/what-sift-can-do/",
+      "permanent": true
+    },
+    {
+      "source": "/supplier-products-into-shopify-csv/",
+      "destination": "/what-sift-can-do/",
+      "permanent": true
+    },
+    {
+      "source": "/tenancies-ending-without-renewal",
+      "destination": "/guides/",
+      "permanent": true
+    },
+    {
+      "source": "/tenancies-ending-without-renewal/",
+      "destination": "/guides/",
+      "permanent": true
+    },
+    {
+      "source": "/tidy-expense-categories-for-your-accountant",
+      "destination": "/guides/",
+      "permanent": true
+    },
+    {
+      "source": "/tidy-expense-categories-for-your-accountant/",
+      "destination": "/guides/",
+      "permanent": true
     }
   ],
   "headers": [

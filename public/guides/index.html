@@ -7,14 +7,14 @@
     <title>Sift guides: count, match, fix and import your business files</title>
     <meta
       name="description"
-      content="Every Sift guide in one place: count, match and fix invoices, stock, bookings and customer lists, fix failed CRM imports, and clean a CSV for HubSpot or Salesforce. All free."
+      content="Every Sift guide in one place: count, match and fix customer lists, CRM exports and invoices, fix failed CRM imports, and clean a CSV for HubSpot or Salesforce. All free."
     />
     <link rel="canonical" href="https://siftdata.app/guides/" />
     <meta name="robots" content="index, follow, max-snippet:-1" />
     <meta property="og:type" content="website" />
     <meta property="og:url" content="https://siftdata.app/guides/" />
     <meta property="og:title" content="Sift guides: count, match, fix and import your business files" />
-    <meta property="og:description" content="Count, match and fix customer lists, invoices, stock, bookings and price lists. Fix failed CRM imports and files Excel mangled. Free and private." />
+    <meta property="og:description" content="Count, match and fix customer lists, CRM exports and invoices. Fix failed CRM imports and files Excel mangled. Free and private." />
     <link rel="stylesheet" href="/site.css" />
     <link rel="stylesheet" href="/page.css" />
     <link rel="icon" href="/favicon.ico" sizes="any" />
@@ -30,7 +30,7 @@
       "@type": "CollectionPage",
       "name": "Sift guides",
       "url": "https://siftdata.app/guides/",
-      "description": "Guides to counting, matching, fixing and importing business files with Sift: customer lists, invoices, stock, bookings, price lists, Excel, PDF and more.",
+      "description": "Guides to counting, matching, fixing and importing business files with Sift: customer lists, CRM exports, invoices, Excel, PDF and more.",
       "isPartOf": { "@type": "WebSite", "name": "Sift", "url": "https://siftdata.app/" }
     }
     </script>
@@ -46,8 +46,7 @@
       <p class="eyebrow">Library</p>
       <h1>Guides</h1>
       <p class="lede">
-        Every guide in one place. Count, match and fix customer lists, invoices, stock, bookings and
-        price lists, with an AI agent or by hand. Fix failed CRM imports and files Excel mangled.
+        Every guide in one place. Count, match and fix customer lists, CRM exports and invoices, with an AI agent or by hand. Fix failed CRM imports and files Excel mangled.
         Everything here is free, and your file stays on your machine.
       </p>
 
@@ -64,15 +63,13 @@
           type="search"
           id="guide-search"
           class="guide-search"
-          placeholder="Search guides, e.g. duplicates, salesforce, dates, postcodes"
+          placeholder="Search guides, e.g. duplicates, salesforce, dates, phones"
           aria-label="Search guides"
           autocomplete="off"
         />
         <div class="guide-chips" id="guide-chips" aria-label="Filter guides by topic">
           <button type="button" class="chip is-active" data-cat="all" aria-pressed="true">All</button>
           <button type="button" class="chip" data-cat="agents" aria-pressed="false">For agents</button>
-          <button type="button" class="chip" data-cat="jobs" aria-pressed="false">Beyond customer lists</button>
-          <button type="button" class="chip" data-cat="columns" aria-pressed="false">Fix any column</button>
           <button type="button" class="chip" data-cat="formats" aria-pressed="false">Other formats</button>
           <button type="button" class="chip" data-cat="start" aria-pressed="false">Start here</button>
           <button type="button" class="chip" data-cat="crm" aria-pressed="false">By CRM</button>
@@ -96,23 +93,18 @@
         <div class="related">
           <a href="/docs/">Add Sift to your agent: install, connect Claude, the tools</a>
           <a href="/audit-crm-export-with-ai-agent/">Audit a CRM export with your AI agent, without pasting the data</a>
-          <a href="/find-active-accounts-not-ordering/">Find paying accounts that stopped ordering</a>
-          <a href="/stop-emailing-lost-and-unsubscribed-contacts/">Check who you are emailing that you should not be</a>
-          <a href="/fix-phone-numbers-with-receipt-and-undo/">Fix phone numbers with a receipt and an undo</a>
+          <a href="/check-who-you-should-not-email/">Check who you are emailing that you should not be</a>
           <a href="/write-a-rules-file-for-your-crm/">Write a rules file for your CRM</a>
-          <a href="/revenue-at-stake-stalled-accounts/">Put a number on revenue at stake from stalled accounts</a>
+          <a href="/reconcile-invoices-and-payments/">Find unpaid invoices: match invoices to payments</a>
           <a href="/why-your-agent-shouldnt-clean-a-big-csv/">Why your AI agent should not clean a big CSV by itself</a>
           <a href="/ai-agent-customer-csv-without-seeing-rows/">Let an AI agent work on a customer CSV without seeing the rows</a>
           <a href="/check-ai-csv-count/">ChatGPT gave the wrong count from my CSV: how to check it</a>
           <a href="/csv-too-big-for-chatgpt/">My CSV is too big for ChatGPT, Claude or Gemini</a>
           <a href="/reconcile-invoices-and-payments/">Find unpaid invoices: match invoices to payments</a>
-          <a href="/bulk-change-prices-with-undo/">Change prices across a list, with a dry run and an undo</a>
-          <a href="/reshape-a-file-into-a-booking-form/">Get a supplier's file into your booking form's layout</a>
           <a href="/what-sift-can-do/">What Sift can do: every job, with a guide for each</a>
           <a href="/add-sift-to-claude-code/">Add Sift to Claude Code as an MCP server</a>
           <a href="/how-sift-changes-a-file-safely/">Dry run, receipt and undo: how Sift changes a file safely</a>
           <a href="/measure-email-campaign-with-control-group/">Did my email campaign actually work? Measure it with a control group</a>
-          <a href="/monthly-business-health-from-orders-export/">Monthly business health from an orders export</a>
           <a href="/clean-prospect-list-before-sending-tool/">Clean a prospect list before it goes into your sending tool</a>
           <a href="/check-crm-import-landed/">Did my CRM import actually land? Check it against a fresh export</a>
           <a href="/check-a-csv-every-night/">Check a CSV every night automatically (n8n, cron or GitHub Actions)</a>
@@ -120,45 +112,11 @@
         </div>
       </section>
 
-      <section class="guide-section" id="jobs" data-cat="jobs">
-        <h2>Beyond customer lists</h2>
-        <div class="related">
-          <a href="/reconcile-invoices-and-payments/">Find unpaid invoices: match invoices to payments</a>
-          <a href="/bulk-change-prices-with-undo/">Change prices across a list, with a dry run and an undo</a>
-          <a href="/reshape-a-file-into-a-booking-form/">Get a supplier's file into your booking form's layout</a>
-          <a href="/pdf-to-rows-when-its-not-a-table/">Turn a PDF into rows when it isn't a table</a>
-          <a href="/find-stock-not-sold-in-90-days/">Find stock that hasn&#x27;t sold in 90 days</a>
-          <a href="/find-unused-software-licences/">Find software licences nobody uses</a>
-          <a href="/find-event-no-shows/">See who signed up but didn&#x27;t turn up</a>
-          <a href="/find-staff-missing-from-timesheets/">Find staff on the payroll missing from the timesheet export</a>
-          <a href="/find-donors-who-gave-last-year-but-not-this-year/">Find donors who gave last year but not this year</a>
-          <a href="/match-rent-payments-to-tenants/">Match rent payments to tenants: who hasn&#x27;t paid this month</a>
-          <a href="/tenancies-ending-without-renewal/">Find tenancies ending in the next 60 days with no renewal</a>
-          <a href="/lapsed-memberships-who-didnt-renew/">Lapsed memberships: who didn&#x27;t renew in the last 30 days</a>
-          <a href="/members-no-visit-in-30-days/">Find gym or clinic members with no visit in 30 days</a>
-          <a href="/bank-export-into-xero-import-layout/">Get a bank export ready for Xero&#x27;s statement import</a>
-          <a href="/supplier-products-into-shopify-csv/">Get a supplier&#x27;s product list into Shopify&#x27;s product CSV</a>
-          <a href="/tidy-expense-categories-for-your-accountant/">Tidy expense categories before your accountant sees them</a>
-          <a href="/flag-big-refunds-for-review/">Flag big refunds and orders for review, with an undo</a>
-        </div>
-      </section>
-
-      <section class="guide-section" id="columns" data-cat="columns">
-        <h2>Fix any column</h2>
-        <div class="related">
-          <a href="/remove-currency-symbols-from-csv-column/">Remove currency symbols from a CSV column</a>
-          <a href="/convert-mixed-date-formats-csv/">Convert mixed date formats to YYYY-MM-DD in a CSV</a>
-          <a href="/fill-blank-cells-in-csv/">Fill blank cells in a CSV with a value</a>
-          <a href="/find-and-replace-with-a-lookup-table/">Find and replace many values at once with a lookup table</a>
-          <a href="/change-value-where-condition-is-true/">Change a column's value where a condition is true</a>
-        </div>
-      </section>
 
       <section class="guide-section" id="formats" data-cat="formats">
         <h2>Excel, JSON, Parquet, PDF and databases</h2>
         <div class="related">
           <a href="/compare-two-excel-files/">Compare two Excel files and find what&#x27;s missing</a>
-          <a href="/match-csv-against-excel/">Match a CSV against an Excel sheet without converting either</a>
           <a href="/countifs-sumifs-file-too-big-for-excel/">COUNTIFS and SUMIFS on a file too big for Excel</a>
           <a href="/see-whats-in-a-parquet-or-json-file/">See what&#x27;s in a Parquet or JSON file without writing code</a>
           <a href="/ai-agent-count-postgres-mysql-table-read-only/">Let an AI agent count a Postgres or MySQL table without write access</a>
@@ -179,9 +137,6 @@
         <div class="related">
           <a href="/how-to-clean-a-csv-for-hubspot/">Clean a CSV before importing into HubSpot</a>
           <a href="/how-to-clean-a-csv-for-salesforce/">Clean a CSV before importing into Salesforce</a>
-          <a href="/how-to-clean-a-csv-for-pipedrive/">Clean a CSV before importing into Pipedrive</a>
-          <a href="/how-to-clean-a-csv-for-zoho-crm/">Clean a CSV before importing into Zoho CRM</a>
-          <a href="/how-to-clean-a-csv-for-dynamics-365/">Clean a CSV before importing into Dynamics 365</a>
         </div>
       </section>
 
@@ -230,7 +185,6 @@
         <div class="related">
           <a href="/phone-numbers-e164-crm/">Convert phone numbers to E.164 for your CRM</a>
           <a href="/csv-date-format-crm-import/">CSV date format for a CRM import (dd/mm vs mm/dd)</a>
-          <a href="/format-uk-postcodes/">Format UK postcodes in a CSV (Canadian too)</a>
           <a href="/standardize-country-names/">Standardize country names ('USA' is not a valid Country)</a>
           <a href="/split-full-names/">Split a full name into first and last name</a>
           <a href="/fix-all-caps-names/">Fix ALL CAPS contact names before importing</a>
@@ -242,7 +196,6 @@
         <div class="related">
           <a href="/clean-apollo-zoominfo-sales-navigator-export/">Clean an Apollo, ZoomInfo, or Sales Navigator export</a>
           <a href="/import-zoom-webinar-attendees/">Import Zoom webinar attendees (fix the CSV first)</a>
-          <a href="/crm-list-upload-checklist/">The CRM list upload checklist</a>
         </div>
       </section>
 
@@ -270,8 +223,6 @@
         <h2>Privacy and GDPR</h2>
         <div class="related">
           <a href="/is-sift-gdpr-compliant/">Is Sift GDPR-compliant? How browser-based cleaning works</a>
-          <a href="/gdpr-compliant-data-cleaning/">How to clean customer data without breaking GDPR</a>
-          <a href="/local-vs-cloud-data-cleaner/">Local vs cloud data cleaners: the privacy difference</a>
           <a href="/proof/">Proof: verify Sift yourself</a>
           <a href="/privacy/">Privacy policy: your files never leave your browser</a>
           <a href="/terms/">Terms of service</a>
@@ -279,6 +230,7 @@
       </section>
 
       <footer class="foot">
+<p class="contact">Questions or a bug? Email <a href="mailto:hello@heyife.io">hello@heyife.io</a> or <a href="https://github.com/heyifebuilds/sift/issues">open an issue on GitHub</a>.</p>
 <a class="by" href="https://heyife.io" aria-label="By heyife">by <svg class="hm" viewBox="80 80 520 180" role="img" aria-label="heyife" shape-rendering="crispEdges"><g class="lh" fill="#ecebe6"><rect x="80" y="80" width="20" height="20"/><rect x="80" y="100" width="20" height="20"/><rect x="80" y="120" width="60" height="20"/><rect x="80" y="140" width="20" height="20"/><rect x="140" y="140" width="20" height="20"/><rect x="80" y="160" width="20" height="20"/><rect x="140" y="160" width="20" height="20"/><rect x="80" y="180" width="20" height="20"/><rect x="140" y="180" width="20" height="20"/><rect x="80" y="200" width="20" height="20"/><rect x="140" y="200" width="20" height="20"/></g><g class="lo" fill="#ecebe6"><rect x="460" y="80" width="40" height="20"/><rect x="440" y="100" width="20" height="20"/><rect x="200" y="120" width="40" height="20"/><rect x="280" y="120" width="20" height="20"/><rect x="340" y="120" width="20" height="20"/><rect x="420" y="120" width="80" height="20"/><rect x="540" y="120" width="40" height="20"/><rect x="180" y="140" width="20" height="20"/><rect x="240" y="140" width="20" height="20"/><rect x="280" y="140" width="20" height="20"/><rect x="340" y="140" width="20" height="20"/><rect x="440" y="140" width="20" height="20"/><rect x="520" y="140" width="20" height="20"/><rect x="580" y="140" width="20" height="20"/><rect x="180" y="160" width="80" height="20"/><rect x="280" y="160" width="20" height="20"/><rect x="340" y="160" width="20" height="20"/><rect x="440" y="160" width="20" height="20"/><rect x="520" y="160" width="80" height="20"/><rect x="180" y="180" width="20" height="20"/><rect x="280" y="180" width="20" height="20"/><rect x="340" y="180" width="20" height="20"/><rect x="440" y="180" width="20" height="20"/><rect x="520" y="180" width="20" height="20"/><rect x="200" y="200" width="60" height="20"/><rect x="300" y="200" width="60" height="20"/><rect x="440" y="200" width="20" height="20"/><rect x="540" y="200" width="60" height="20"/><rect x="340" y="220" width="20" height="20"/><rect x="300" y="240" width="40" height="20"/></g><g class="li" fill="#ecebe6"><rect x="380" y="120" width="20" height="20"/><rect x="380" y="140" width="20" height="20"/><rect x="380" y="160" width="20" height="20"/><rect x="380" y="180" width="20" height="20"/><rect x="380" y="200" width="20" height="20"/><g class="ld" fill="#ff7a45"><rect x="380" y="80" width="20" height="20"/></g></g></svg></a>
 <span class="end"><span class="links"><a href="/llms.txt">llms.txt</a><a href="/privacy/">Privacy</a><a href="/terms/">Terms</a></span><span class="social"><a href="https://www.linkedin.com/in/michael-ukaegbu/" aria-label="LinkedIn" rel="me"><svg viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path d="M20.45 20.45h-3.55v-5.57c0-1.33-.03-3.04-1.85-3.04-1.85 0-2.14 1.45-2.14 2.94v5.67H9.35V9h3.41v1.56h.05c.48-.9 1.64-1.83 3.37-1.83 3.6 0 4.27 2.37 4.27 4.46v6.26ZM5.34 7.43a2.06 2.06 0 1 1 0-4.13 2.06 2.06 0 0 1 0 4.13ZM7.12 20.45H3.56V9h3.56v11.45ZM22.22 0H1.77C.79 0 0 .77 0 1.73v20.54C0 23.23.79 24 1.77 24h20.45c.98 0 1.78-.77 1.78-1.73V1.73C24 .77 23.2 0 22.22 0Z"/></svg></a><a href="https://x.com/heyife_" aria-label="X" rel="me"><svg viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path d="M18.9 1.15h3.68l-8.04 9.19L24 22.85h-7.41l-5.8-7.59-6.64 7.59H.47l8.6-9.83L0 1.15h7.59l5.24 6.93ZM17.61 20.64h2.04L6.49 3.24H4.3Z"/></svg></a><a href="https://github.com/heyifebuilds/sift" aria-label="GitHub"><svg viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path d="M12 .3a12 12 0 0 0-3.8 23.38c.6.12.82-.26.82-.57v-2.04c-3.34.72-4.04-1.61-4.04-1.61-.55-1.39-1.33-1.76-1.33-1.76-1.09-.74.08-.73.08-.73 1.2.08 1.84 1.24 1.84 1.24 1.07 1.83 2.81 1.3 3.5 1 .1-.78.42-1.31.76-1.61-2.67-.3-5.47-1.33-5.47-5.93 0-1.31.47-2.38 1.24-3.22-.14-.3-.54-1.52.1-3.18 0 0 1.01-.32 3.3 1.23a11.5 11.5 0 0 1 6 0c2.28-1.55 3.29-1.23 3.29-1.23.64 1.66.24 2.88.12 3.18a4.65 4.65 0 0 1 1.23 3.22c0 4.61-2.8 5.63-5.48 5.92.43.37.81 1.1.81 2.22v3.29c0 .32.21.69.82.57A12 12 0 0 0 12 .3Z"/></svg></a></span></span>
 </footer>
