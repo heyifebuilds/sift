@@ -32,7 +32,7 @@ describe("status dry run on the fake CRM", () => {
     expect(d.flagReasons).toEqual(key.flags);
   });
 
-  it("every move from one stage to another matches the key", () => {
+  it("every move from one status to another matches the key", () => {
     const moves = Object.fromEntries(d.moves.map((m) => [`${m.from} to ${m.to}`, m.rows]));
     expect(moves).toEqual(key.moves);
   });
@@ -61,13 +61,13 @@ describe("status dry run: rules and edge cases", () => {
   const dir = mkdtempSync(join(tmpdir(), "sift-status-"));
   afterAll(() => rmSync(dir, { recursive: true, force: true }));
   writeFileSync(join(dir, "crm.csv"), [
-    "record_id,customer_id,stage",
-    "R1,C1,Active", // C1 ordered 10 days ago: Active, already right
-    "R2,C2,Active", // C2 ordered 100 days ago: Sleeping
-    "R3,C2,Lost", //   same customer twice: both rows get Sleeping
-    "R4,,New", //      no customer ID: flagged
-    "R5,C9,New", //    not in the source: flagged
-    "R6,C3,Active", // C3 has an unreadable date: no rule fits, flagged
+    "record_id,customer_id,status",
+    "R1,C1,Paying", //    C1 ordered 10 days ago: Paying, already right
+    "R2,C2,Paying", //    C2 ordered 100 days ago: Paused
+    "R3,C2,Cancelled", // same customer twice: both rows get Paused
+    "R4,,Trial", //       no customer ID: flagged
+    "R5,C9,Trial", //     not in the source: flagged
+    "R6,C3,Paying", //    C3 has an unreadable date: no rule fits, flagged
   ].join("\n") + "\n");
   writeFileSync(join(dir, "orders.csv"), [
     "id,last_order",
@@ -81,30 +81,30 @@ describe("status dry run: rules and edge cases", () => {
     return p;
   };
   const statuses = [
-    { status: "Sleeping", where: { field: "right.last_order", op: "older_than_days", value: 60 } },
-    { status: "Active", where: { field: "right.last_order", op: "within_days", value: 60 } },
+    { status: "Paused", where: { field: "right.last_order", op: "older_than_days", value: 60 } },
+    { status: "Paying", where: { field: "right.last_order", op: "within_days", value: 60 } },
   ];
   const good = write("status.json", {
-    as_of: "2026-11-01", field: "stage", key: "customer_id",
+    as_of: "2026-11-01", field: "status", key: "customer_id",
     source: { file: "orders.csv", key: "id" }, statuses,
   });
-  const r = { row_id_field: "record_id", allowed_stages: ["New", "Active", "Sleeping", "Lost"] };
+  const r = { row_id_field: "record_id", allowed_stages: ["Trial", "Paying", "Paused", "Cancelled"] };
 
   it("first rule wins; repeated customers get the same status; flags say why", () => {
     const d = dryRunStatus(join(dir, "crm.csv"), good, r);
-    expect(d.statuses).toEqual({ Active: 1, Sleeping: 2 });
+    expect(d.statuses).toEqual({ Paying: 1, Paused: 2 });
     expect(d.wouldChange).toBe(2);
     expect(d.alreadyRight).toBe(1);
     expect(d.flagReasons).toEqual({ "no customer ID": 1, "no record in the source file": 1, "no rule fits": 1 });
     expect(d.flaggedRows.map((f) => f.recordId)).toEqual(["R4", "R5", "R6"]);
-    expect(d.moves).toEqual([{ from: "Active", to: "Sleeping", rows: 1, kind: "move" }, { from: "Lost", to: "Sleeping", rows: 1, kind: "move" }]);
+    expect(d.moves).toEqual([{ from: "Cancelled", to: "Paused", rows: 1, kind: "move" }, { from: "Paying", to: "Paused", rows: 1, kind: "move" }]);
     expect(d.warnings.join(" ")).toMatch(/1 value\(s\).*right\.last_order.*not readable dates/);
   });
 
   it("the dry run ID changes when the status rules change", () => {
     const a = dryRunStatus(join(dir, "crm.csv"), good, r).dryRunId;
     const other = write("status2.json", {
-      as_of: "2026-11-01", field: "stage", key: "customer_id",
+      as_of: "2026-11-01", field: "status", key: "customer_id",
       source: { file: "orders.csv", key: "id" }, statuses: [...statuses].reverse(),
     });
     expect(dryRunStatus(join(dir, "crm.csv"), other, r).dryRunId).not.toBe(a);
@@ -112,14 +112,14 @@ describe("status dry run: rules and edge cases", () => {
 
   it("plain errors for rules that can't be trusted", () => {
     const run = (body: unknown, rr: object = r) => () => dryRunStatus(join(dir, "crm.csv"), write("bad.json", body), rr);
-    const base = { as_of: "2026-11-01", field: "stage", key: "customer_id", source: { file: "orders.csv", key: "id" } };
+    const base = { as_of: "2026-11-01", field: "status", key: "customer_id", source: { file: "orders.csv", key: "id" } };
     expect(run({ ...base, statuses: [{ status: "Gone", where: { matched: true } }] })).toThrow(/Gone.*allowed/);
     expect(run({ ...base, statuses })( )).toBeTruthy();
-    expect(run({ ...base, statuses }, { ...r, hands_off: ["stage"] })).toThrow(/hands-off/);
-    expect(run({ ...base, field: "status", statuses })).toThrow(/no column called status/);
+    expect(run({ ...base, statuses }, { ...r, hands_off: ["status"] })).toThrow(/hands-off/);
+    expect(run({ ...base, field: "state", statuses })).toThrow(/no column called state/);
     expect(run({ ...base, statuses: [] })).toThrow(/at least one/);
     expect(run({ ...base, as_of: undefined, statuses })).toThrow(/as_of/);
-    expect(run({ ...base, statuses: [{ status: "Active", where: { field: "right.nope", op: "blank" } }] })).toThrow(/nope/);
+    expect(run({ ...base, statuses: [{ status: "Paying", where: { field: "right.nope", op: "blank" } }] })).toThrow(/nope/);
   });
 
   it("wrote nothing in the folder", () => {
@@ -177,10 +177,10 @@ describe("status apply, receipt and undo", () => {
   it("the receipt names the rules it used and every old and new value", () => {
     const receipt = JSON.parse(readFileSync(receiptPath, "utf8"));
     expect(receipt.fix).toBe("status");
-    expect(receipt.column).toBe("stage");
+    expect(receipt.column).toBe("status");
     expect(receipt.statusRules).toMatchObject({ path: statusPath, sha256: expect.stringMatching(/^[0-9a-f]{64}$/) });
     expect(receipt.changes.length).toBe(597);
-    expect(receipt.changes[0]).toMatchObject({ column: "stage", old: expect.any(String), new: expect.any(String) });
+    expect(receipt.changes[0]).toMatchObject({ column: "status", old: expect.any(String), new: expect.any(String) });
   });
 
   it("undo gives the original back byte for byte", () => {

@@ -12,7 +12,7 @@ export type PromptDef = {
   text: (args: Record<string, string>) => string;
 };
 
-const ONBOARD = (a: Record<string, string>) => `You are setting up Sift for this person's data. The aim is a rules file they have approved: their key fields, the values they allow, the fields nobody may edit, and what their own words mean ("active", "lapsed", "qualified"). You draft. They approve. Never the other way round.
+const ONBOARD = (a: Record<string, string>) => `You are setting up Sift for this person's data. The aim is a rules file they have approved: their key fields, the values they allow, the fields nobody may edit, and what their own words mean ("paying", "cancelled", "qualified"). You draft. They approve. Never the other way round.
 
 ${a.folder ? `Their data is in: ${a.folder}\n\n` : ""}Work through these steps in order. Stop and ask whenever the person's answer is needed.
 
@@ -47,7 +47,7 @@ Conditions use the sift_count grammar: eq, neq, in, not_in, blank, not_blank, gt
 
 Only propose a definition the person or their document stated. If a term could mean two things, ask which. If a definition is too involved for these conditions, say so plainly and leave it out.
 
-4. Try every proposed definition on the real data: sift_count with proposals set to the proposals file and where { "proposed": "<name>" }. A definition that tests a date needs asOf (YYYY-MM-DD): ask the person which day counts as today. Then tell the person each one in a line: the name, what it means in plain words, and the number, like "active: ordered in the last 90 days. 1,010 of 2,400 companies." Ask whether each number looks right. A number that surprises them means the definition is wrong: fix the proposal and count again.
+4. Try every proposed definition on the real data: sift_count with proposals set to the proposals file and where { "proposed": "<name>" }. A definition that tests a date needs asOf (YYYY-MM-DD): ask the person which day counts as today. Then tell the person each one in a line: the name, what it means in plain words, and the number, like "paying: on a paid plan. 1,010 of 2,400 accounts." Ask whether each number looks right. A number that surprises them means the definition is wrong: fix the proposal and count again.
 
 5. Do not write or edit the rules file. Approving is the person's job. Give them this command to run in their own terminal, with the real paths filled in:
 

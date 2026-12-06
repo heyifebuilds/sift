@@ -87,16 +87,16 @@ describe("DuckDB sources are read-only", () => {
       "SELECT * FROM read_csv('/tmp/x.csv')",
       "SELECT * FROM '/tmp/x.csv'",
       "SELECT * FROM crm, '/tmp/x.csv'",
-      "SELECT getenv('HOME') AS stage FROM crm",
+      "SELECT getenv('HOME') AS status FROM crm",
       "SELECT * FROM glob('/*')",
       "WITH x AS (FROM '/tmp/x.csv') SELECT * FROM x",
       'SELECT * FROM "/tmp/creds.json"',
-      'SELECT content AS stage FROM "read_text"(\'/etc/hosts\')',
+      'SELECT content AS status FROM "read_text"(\'/etc/hosts\')',
       "SELECT * FROM crm, LATERAL (SELECT * FROM '/tmp/x.csv')",
       "FROM crm UNION ALL FROM '/tmp/x.csv'",
-      'SELECT "getenv"(\'HOME\') AS stage FROM crm',
-      "SELECT name AS stage FROM duckdb_settings()",
-      "WITH x AS (SELECT stage FROM crm) PIVOT x ON stage USING count(*)",
+      'SELECT "getenv"(\'HOME\') AS status FROM crm',
+      "SELECT name AS status FROM duckdb_settings()",
+      "WITH x AS (SELECT status FROM crm) PIVOT x ON status USING count(*)",
     ]) {
       await expect(duckProfile({ type: "duckdb", path: dbFile, query }, rules), query).rejects.toThrow(/only read tables/);
     }
@@ -106,7 +106,7 @@ describe("DuckDB sources are read-only", () => {
     expect(r.rows).toBeGreaterThan(0);
   });
   it("still allows text literals in a query", async () => {
-    const r = await duckProfile({ type: "duckdb", path: dbFile, query: "SELECT *, '' AS note FROM crm WHERE stage <> 'read_text(x)'" }, rules);
+    const r = await duckProfile({ type: "duckdb", path: dbFile, query: "SELECT *, '' AS note FROM crm WHERE status <> 'read_text(x)'" }, rules);
     expect(r.rows).toBeGreaterThan(0);
   });
   it("names a table that does not exist", async () => {
@@ -130,27 +130,27 @@ describe("a query can't give a personal field another name", () => {
   const q = (query: string) => duckProfile({ type: "duckdb", path: dbFile, query }, {}, { topValues: 5 });
   it("refuses an alias, a column list, a star rename and a UNION that hide one", async () => {
     for (const query of [
-      "SELECT email AS stage FROM crm",
-      "SELECT lower(email) AS stage FROM crm",
-      "SELECT stage FROM (SELECT email AS stage FROM crm)",
-      "WITH c AS (SELECT email AS stage FROM crm) SELECT stage FROM c",
-      "WITH c(stage) AS (SELECT email FROM crm) SELECT stage FROM c",
+      "SELECT email AS status FROM crm",
+      "SELECT lower(email) AS status FROM crm",
+      "SELECT status FROM (SELECT email AS status FROM crm)",
+      "WITH c AS (SELECT email AS status FROM crm) SELECT status FROM c",
+      "WITH c(status) AS (SELECT email FROM crm) SELECT status FROM c",
       "SELECT * FROM crm AS x(a, b, c)",
-      "SELECT * RENAME (email AS stage) FROM crm",
-      "SELECT * REPLACE (email AS stage) FROM crm",
-      "SELECT stage FROM crm UNION ALL SELECT email FROM crm",
-      "SELECT stage FROM crm UNION ALL SELECT * FROM (SELECT email FROM crm)",
+      "SELECT * RENAME (email AS status) FROM crm",
+      "SELECT * REPLACE (email AS status) FROM crm",
+      "SELECT status FROM crm UNION ALL SELECT email FROM crm",
+      "SELECT status FROM crm UNION ALL SELECT * FROM (SELECT email FROM crm)",
     ]) {
       await expect(q(query), query).rejects.toThrow(/gives a personal field another name.*Nothing was read/s);
     }
   });
   it("still runs a query that keeps the name, counts the field, or renames a field that isn't personal", async () => {
     for (const query of [
-      "SELECT email, stage FROM crm",
-      "SELECT stage, count(email) AS contacts FROM crm GROUP BY stage",
-      "SELECT stage AS pipeline_stage FROM crm",
+      "SELECT email, status FROM crm",
+      "SELECT status, count(email) AS contacts FROM crm GROUP BY status",
+      "SELECT status AS plan_status FROM crm",
       "SELECT email AS contact_email FROM crm",
-      "SELECT stage FROM crm UNION ALL SELECT stage FROM crm",
+      "SELECT status FROM crm UNION ALL SELECT status FROM crm",
       "SELECT * FROM crm UNION ALL SELECT * FROM crm",
     ]) {
       const r = await q(query);

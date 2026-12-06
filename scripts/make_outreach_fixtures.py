@@ -66,19 +66,19 @@ def once(records, col):
     return {e for e, n in count.items() if n == 1 and e and e == e.strip().lower()}
 crm_once = once(crm, "email")
 comms_once = once(comms, "contact_email")
-crm_lost = sorted(r["email"] for r in crm if r["email"] in crm_once and r["stage"] == "Lost")
-crm_active = sorted(r["email"] for r in crm if r["email"] in crm_once and r["stage"] == "Active")
+crm_cancelled = sorted(r["email"] for r in crm if r["email"] in crm_once and r["status"] == "Cancelled")
+crm_paying = sorted(r["email"] for r in crm if r["email"] in crm_once and r["status"] == "Paying")
 unsub = sorted(r["contact_email"] for r in comms
-               if r["contact_email"] in comms_once and r["subscribed"] == "no" and r["contact_email"] not in set(crm_lost) and r["contact_email"] not in set(crm_active))
+               if r["contact_email"] in comms_once and r["subscribed"] == "no" and r["contact_email"] not in set(crm_cancelled) and r["contact_email"] not in set(crm_paying))
 
 order = list(range(800))
 rng.shuffle(order)
 take = lambda n: [order.pop() for _ in range(n)]
 
 # Rows that will stay standard and unique: the overlap targets come from these.
-for i, e in zip(take(20), rng.sample(crm_lost, 20)):
+for i, e in zip(take(20), rng.sample(crm_cancelled, 20)):
     rows[i]["email"] = e
-for i, e in zip(take(10), rng.sample(crm_active, 10)):
+for i, e in zip(take(10), rng.sample(crm_paying, 10)):
     rows[i]["email"] = e
 for i, e in zip(take(12), rng.sample(unsub, 12)):
     rows[i]["email"] = e

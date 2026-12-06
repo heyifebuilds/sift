@@ -37,24 +37,24 @@
 <h2>Ask your agent</h2>
 <p class="quiet">With Sift connected (<a href="/docs/">setup takes three steps</a>), paste this and swap in your own paths.</p>
 <div class="code-head"><button type="button" class="ghost small" data-copy="prompt">Copy prompt</button></div>
-<p class="quote" id="prompt">Use Sift to sample 20 customers with stage New created in the last year from /path/to/crm.csv, and 10 with a first order in the last 90 days from /path/to/product.csv, seed audit-2026-11, as of 2026-11-01. Trace them through crm.csv, product.csv, comms.csv and orders.csv on the customer ID, showing stage, owner, first order date, order count, subscribed and journey.</p>
+<p class="quote" id="prompt">Use Sift to sample 20 customers with status Trial created in the last year from /path/to/crm.csv, and 10 with a first order in the last 90 days from /path/to/product.csv, seed audit-2026-11, as of 2026-11-01. Trace them through crm.csv, product.csv, comms.csv and orders.csv on the customer ID, showing status, owner, first order date, order count, subscribed and journey.</p>
 
 <h2>What Sift sends back</h2>
 <div class="panel">
-<div class="row"><span class="k wide">New: eligible, sampled</span><span class="v">82, 20</span></div>
+<div class="row"><span class="k wide">Trial: eligible, sampled</span><span class="v">82, 20</span></div>
 <div class="row"><span class="k wide">Won: eligible, sampled</span><span class="v">135, 10</span></div>
 <div class="row"><span class="k wide">In both samples</span><span class="v">1 (CUS-00479)</span></div>
-<div class="row"><span class="k wide">Found in the CRM</span><span class="v">20 of 20 new, 10 of 10 won</span></div>
-<div class="row"><span class="k wide">Found in the product</span><span class="v">19 of 20 new, 10 of 10 won</span></div>
-<div class="row"><span class="k wide">Found in comms</span><span class="v">18 of 20 new, 9 of 10 won</span></div>
-<div class="row"><span class="k wide">Found in orders</span><span class="v">16 of 20 new, 10 of 10 won</span></div>
+<div class="row"><span class="k wide">Found in the CRM</span><span class="v">20 of 20 trial, 10 of 10 won</span></div>
+<div class="row"><span class="k wide">Found in the product</span><span class="v">19 of 20 trial, 10 of 10 won</span></div>
+<div class="row"><span class="k wide">Found in comms</span><span class="v">18 of 20 trial, 9 of 10 won</span></div>
+<div class="row"><span class="k wide">Found in orders</span><span class="v">16 of 20 trial, 10 of 10 won</span></div>
 </div>
-<p class="quiet" style="margin-top: 12px">For each customer and file: found or missing, how many rows, and up to five values for each field named. The first new customer, CUS-00479, is stage New in the CRM, with a first order on 2026-08-26 and 21 orders since.</p>
+<p class="quiet" style="margin-top: 12px">For each customer and file: found or missing, how many rows, and up to five values for each field named. The first trial customer, CUS-00479, has status Trial in the CRM, with a first order on 2026-08-26 and 21 orders since.</p>
 
 <h2>What to do next</h2>
 <ul class="plain">
 <li>Missing is the finding. A won customer with no comms record was dropped at a handover: find out where.</li>
-<li>CUS-00479 is still New in the CRM after 21 orders. Its stage was never moved on.</li>
+<li>CUS-00479 is still on Trial in the CRM after 21 orders. Its status was never moved on.</li>
 <li>Write the seed in the audit. Anyone can run the same sample again and get the same 30 customers, whatever order the rows are in.</li>
 <li>Ask Sift to write the trace as a CSV next to the file, as evidence.</li>
 </ul>
@@ -70,7 +70,7 @@
 <div class="cards">
 <a class="card" href="/audit-crm-export-with-ai-agent/"><span class="mono">Guide <span class="arr" aria-hidden="true">→</span></span><span class="v">Audit a CRM export with your AI agent</span></a>
 <a class="card" href="/ai-agent-customer-csv-without-seeing-rows/"><span class="mono">Guide <span class="arr" aria-hidden="true">→</span></span><span class="v">Let an AI agent work on a customer CSV without seeing the rows</span></a>
-<a class="card" href="/find-active-accounts-not-ordering/"><span class="mono">Guide <span class="arr" aria-hidden="true">→</span></span><span class="v">Find Active accounts that stopped ordering</span></a>
+<a class="card" href="/find-active-accounts-not-ordering/"><span class="mono">Guide <span class="arr" aria-hidden="true">→</span></span><span class="v">Find paying accounts that stopped ordering</span></a>
 </div>
 
 <footer class="foot">

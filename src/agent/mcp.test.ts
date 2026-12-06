@@ -77,8 +77,8 @@ describe("slice 3 through MCP: the agent gets the right numbers", () => {
       checks: [
         { name: "never ordered", rows: "right", where: { field: "right.order_count", op: "eq", value: 0 } },
         { name: "never ordered, in CRM", rows: "right", where: { all: [{ field: "right.order_count", op: "eq", value: 0 }, { matched: true }] } },
-        { name: "active, stale", rows: "left", where: { all: [
-          { field: "left.stage", op: "eq", value: "Active" },
+        { name: "paying, stale", rows: "left", where: { all: [
+          { field: "left.status", op: "eq", value: "Paying" },
           { any: [{ field: "right.last_order_date", op: "blank" }, { field: "right.last_order_date", op: "older_than_days", value: 90 }] },
         ] } },
       ],
@@ -98,7 +98,7 @@ describe("slice 3 through MCP: the agent gets the right numbers", () => {
       right: { file: at("comms_contacts.csv"), key: "customer_id" },
       rules: RULES,
       checks: [
-        { name: "sent 30d, Lost", rows: "right", where: { all: [{ field: "right.last_sent_date", op: "within_days", value: 30 }, { field: "left.stage", op: "eq", value: "Lost" }] } },
+        { name: "sent 30d, Cancelled", rows: "right", where: { all: [{ field: "right.last_sent_date", op: "within_days", value: 30 }, { field: "left.status", op: "eq", value: "Cancelled" }] } },
         { name: "sent 30d, unsubscribed", rows: "right", where: { all: [{ field: "right.last_sent_date", op: "within_days", value: 30 }, { field: "right.subscribed", op: "eq", value: "no" }] } },
       ],
     });
@@ -161,7 +161,7 @@ describe("the other tools through MCP", () => {
     const p = call("sift_profile", { file, rules: RULES }).structuredContent!;
     expect([p.rows, p.formats.phone.fixable, p.formats.phone.flagOnly]).toEqual([1200, 260, 15]);
     const c = call("sift_count", { file, rules: RULES }).structuredContent!;
-    expect([c.duplicates.exact.duplicateRows, c.duplicates.normalised.duplicateRows, c.invalid.stage.invalid]).toEqual([27, 37, 9]);
+    expect([c.duplicates.exact.duplicateRows, c.duplicates.normalised.duplicateRows, c.invalid.status.invalid]).toEqual([27, 37, 9]);
   });
 
   it("dry run, stop at the guardrail, apply with the raised limit, undo", () => {
@@ -190,7 +190,7 @@ describe("other formats and the DuckDB engine through MCP", () => {
     const reply = (await handleMessage({ jsonrpc: "2.0", id: 51, method: "tools/call", params: { name: "sift_count", arguments: { file: at("crm_companies.csv"), rules: RULES, engine: "duckdb" } } })) as any;
     const c = reply.result.structuredContent;
     expect(c.engine).toBe("duckdb");
-    expect([c.duplicates.exact.duplicateRows, c.duplicates.normalised.duplicateRows, c.invalid.stage.invalid]).toEqual([27, 37, 9]);
+    expect([c.duplicates.exact.duplicateRows, c.duplicates.normalised.duplicateRows, c.invalid.status.invalid]).toEqual([27, 37, 9]);
   });
   it("matches an Excel file to a JSON file", async () => {
     const reply = (await handleMessage({ jsonrpc: "2.0", id: 52, method: "tools/call", params: { name: "sift_match", arguments: {
@@ -216,7 +216,7 @@ describe("preparing an import and checking limits through MCP", () => {
       list: { file: at("outreach_prospects.csv"), key: "email" },
       against: [
         { label: "already in the sending tool", file: at("sending_tool_existing.csv"), key: "email" },
-        { label: "Lost in the CRM", file: at("crm_companies.csv"), key: "email", where: { field: "right.stage", op: "eq", value: "Lost" } },
+        { label: "Cancelled in the CRM", file: at("crm_companies.csv"), key: "email", where: { field: "right.status", op: "eq", value: "Cancelled" } },
         { label: "unsubscribed", file: at("comms_contacts.csv"), key: "contact_email", where: { field: "right.subscribed", op: "eq", value: "no" } },
       ],
       rules: CONTACTS,

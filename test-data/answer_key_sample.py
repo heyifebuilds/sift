@@ -41,14 +41,14 @@ comms = read("comms_contacts.csv")
 orders = read("orders.csv")
 
 groups = {
-    "new": sorted({r["customer_id"].strip() for r in crm
-                   if r["customer_id"].strip() and r["stage"] == "New" and within(r["created_date"], 365)}),
+    "trial": sorted({r["customer_id"].strip() for r in crm
+                   if r["customer_id"].strip() and r["status"] == "Trial" and within(r["created_date"], 365)}),
     "won": sorted({r["account_id"].strip() for r in product
                    if r["account_id"].strip() and within(r["first_order_date"], 90)}),
 }
-sizes = {"new": 20, "won": 10}
+sizes = {"trial": 20, "won": 10}
 traces = {
-    "CRM": (crm, "customer_id", ["stage", "owner", "last_activity_date"]),
+    "CRM": (crm, "customer_id", ["status", "owner", "last_activity_date"]),
     "product": (product, "account_id", ["signup_date", "first_order_date", "order_count"]),
     "comms": (comms, "customer_id", ["subscribed", "journey", "last_sent_date"]),
     "orders": (orders, "account_id", ["order_date"]),

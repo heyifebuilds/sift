@@ -69,7 +69,7 @@ describe("an output folder", () => {
     const s = await sampleAndTrace({
       seed: "audit-2026-11", asOf: "2026-11-01", write: true, outputDir: outDir,
       groups: [{ name: "new", file: at("crm_companies.csv"), key: "customer_id", size: 5 }],
-      trace: [{ label: "CRM", file: at("crm_companies.csv"), key: "customer_id", fields: ["stage"] }],
+      trace: [{ label: "CRM", file: at("crm_companies.csv"), key: "customer_id", fields: ["status"] }],
     }, rules);
     expect(s.samplePath!.startsWith(outDir + "/")).toBe(true);
   });

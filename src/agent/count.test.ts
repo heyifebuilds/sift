@@ -41,22 +41,22 @@ describe("count: duplicates on email", () => {
 });
 
 describe("count: missing key fields", () => {
-  it("blank customer_id 112, owner 45, stage 9, email 0", () => {
+  it("blank customer_id 112, owner 45, status 9, email 0", () => {
     const c = countFile(CRM, rules);
-    expect(c.missing).toEqual({ customer_id: 112, owner: 45, stage: 9, email: 0 });
+    expect(c.missing).toEqual({ customer_id: 112, owner: 45, status: 9, email: 0 });
   });
 });
 
 describe("count: invalid values against an allowed list", () => {
-  it("9 stage values not in New, Active, Sleeping or Lost", () => {
+  it("9 status values not in Trial, Paying, Paused or Cancelled", () => {
     const c = countFile(CRM, rules);
-    const stage = c.invalid.stage;
-    expect(stage.allowed).toEqual(["New", "Active", "Sleeping", "Lost"]);
-    expect(stage.invalid).toBe(9);
+    const status = c.invalid.status;
+    expect(status.allowed).toEqual(["Trial", "Paying", "Paused", "Cancelled"]);
+    expect(status.invalid).toBe(9);
     // Blanks are counted under missing, not here, so the two never double up.
-    expect(stage.blank).toBe(9);
-    expect(stage.invalid + stage.blank + stage.valid).toBe(1200);
-    expect(stage.values.reduce((n, v) => n + v.count, 0)).toBe(9);
+    expect(status.blank).toBe(9);
+    expect(status.invalid + status.blank + status.valid).toBe(1200);
+    expect(status.values.reduce((n, v) => n + v.count, 0)).toBe(9);
   });
 
   it("accepts an explicit allowed list for any field", () => {

@@ -4,8 +4,9 @@ Python, not with Sift's code. Writes test-data/open-asks-key.json.
   python3 test-data/answer_key_open_asks.py
 
 1. Status moves by kind: each change in status-key.json's moves is a real
-   move (from an allowed stage), a cleared invalid value (from anything
-   else) or a filled blank. Allowed stages come from rules.companies.json.
+   move (from an allowed status), a cleared invalid value (from anything
+   else) or a filled blank. Allowed statuses come from allowed_stages in
+   rules.companies.json.
 2. A match of crm_companies.csv customer_id to orders.csv account_id, with
    rows counted, distinct customers counted, and customers whose key is on
    more than one orders row. Exact keys, and trimmed and lowercased keys.
@@ -78,12 +79,12 @@ def match(steps):
             count += 1
             customers.add(k)
     repeats = sum(1 for k in left_keys if len(by_right.get(k, [])) > 1)
-    active_rows = [k for r, k in zip(crm, left) if r["stage"] == "Active"]
+    paying_rows = [k for r, k in zip(crm, left) if r["status"] == "Paying"]
     return {
         "matched": matched,
         "left_distinct": len(left_keys),
         "ordered_in_90_days": {"rows": count, "customers": len(customers), "customers_of": len(left_keys), "other_side_repeats": repeats},
-        "stage_active": {"rows": len(active_rows), "customers": len({k for k in active_rows if k is not None}), "other_side_repeats": 0},
+        "status_paying": {"rows": len(paying_rows), "customers": len({k for k in paying_rows if k is not None}), "other_side_repeats": 0},
     }
 
 
@@ -101,7 +102,7 @@ def top(column, n=5):
     }
 
 
-key["top_values"] = {"stage": top("stage"), "owner": top("owner")}
+key["top_values"] = {"status": top("status"), "owner": top("owner")}
 email = top("email")
 key["top_values"]["email"] = {"distinct": email["distinct"], "onlyOnce": email["onlyOnce"], "top": [], "withheld": True}
 

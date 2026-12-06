@@ -76,7 +76,7 @@ measuring a lifecycle programme. They are off unless you set
 `SIFT_LIFECYCLE_TOOLS=1` in Sift's env, so a normal install lists eleven.
 `sift_verify` is listed once you turn on the ledger.
 
-**Your own definitions.** Write what "active" means once, in the rules file,
+**Your own definitions.** Write what "paying" means once, in the rules file,
 and the agent asks for it by name instead of writing its own version. An
 agent can propose rules; only you approve them, in your terminal
 or on [the rules page](https://siftdata.app/app/rules/). With the

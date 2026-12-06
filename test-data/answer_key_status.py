@@ -22,13 +22,13 @@ def status_for(p):
     """The sample rules, in order. None when no rule fits."""
     age = days_ago(p["last_order_date"])
     if age is not None and age > 180:
-        return "Lost"
+        return "Cancelled"
     if age is not None and age > 60:
-        return "Sleeping"
+        return "Paused"
     if age is not None and 0 <= age <= 60:
-        return "Active"
+        return "Paying"
     if p["order_count"].strip() != "" and int(p["order_count"]) == 0:
-        return "New"
+        return "Trial"
     return None
 
 
@@ -50,9 +50,9 @@ def main():
             flags["no rule fits"] += 1
             continue
         new_status[s] += 1
-        if row["stage"] != s:
+        if row["status"] != s:
             changes += 1
-            moves[(row["stage"] or "(blank)", s)] += 1
+            moves[(row["status"] or "(blank)", s)] += 1
     out = {
         "rows": len(crm),
         "statuses": dict(sorted(new_status.items())),

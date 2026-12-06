@@ -17,7 +17,7 @@ describe("profile: crm_companies.csv against the answer key", () => {
     expect(p.rows).toBe(1200);
     expect(p.columns).toBe(10);
     expect(p.columnNames).toEqual([
-      "record_id", "company_name", "customer_id", "owner", "stage",
+      "record_id", "company_name", "customer_id", "owner", "status",
       "email", "phone", "postcode", "created_date", "last_activity_date",
     ]);
   });
@@ -25,7 +25,7 @@ describe("profile: crm_companies.csv against the answer key", () => {
   it("counts blanks per column", () => {
     expect(p.blanks.customer_id).toBe(112);
     expect(p.blanks.owner).toBe(45);
-    expect(p.blanks.stage).toBe(9);
+    expect(p.blanks.status).toBe(9);
     expect(p.blanks.record_id).toBe(0);
     expect(p.blanks.email).toBe(0);
   });

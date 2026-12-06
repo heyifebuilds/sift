@@ -55,7 +55,7 @@ export function loadStatusRules(path: string): StatusRules {
     throw new Error("source is required in the status rules, with file and key.");
   }
   if (!Array.isArray(d.statuses) || d.statuses.length === 0) {
-    throw new Error("statuses must list at least one rule, like { \"status\": \"Lost\", \"where\": { ... } }.");
+    throw new Error("statuses must list at least one rule, like { \"status\": \"Cancelled\", \"where\": { ... } }.");
   }
   d.statuses.forEach((s: any, i: number) => {
     if (typeof s?.status !== "string" || s.status.trim() === "") throw new Error(`statuses[${i}].status must be a name.`);
@@ -91,8 +91,8 @@ export type StatusPlan = {
 
 /**
  * What a change of status means. A move goes from one real stage to another
- * ("Active to Lost"). cleared_invalid replaces a value that isn't a stage at
- * all ("TBC to New"), and filled_blank fills an empty one. The real stages are
+ * ("Paying to Cancelled"). cleared_invalid replaces a value that isn't a stage at
+ * all ("TBC to Trial"), and filled_blank fills an empty one. The real stages are
  * the rules file's allowed_stages, else the statuses the status rules name.
  */
 export type MoveKind = "move" | "cleared_invalid" | "filled_blank";

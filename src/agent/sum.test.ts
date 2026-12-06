@@ -23,9 +23,9 @@ describe("sum and average: product total_value across the CRM join", () => {
       { name: "ordered", rows: "right", sum, where: { field: "right.order_count", op: "gt", value: 0 } },
       { name: "not in the CRM", rows: "right", sum, where: { matched: false } },
       {
-        name: "Lost, ordered in 90 days", rows: "right", sum,
+        name: "Cancelled, ordered in 90 days", rows: "right", sum,
         where: { all: [
-          { field: "left.stage", op: "eq", value: "Lost" },
+          { field: "left.status", op: "eq", value: "Cancelled" },
           { field: "right.last_order_date", op: "within_days", value: 90 },
         ] },
       },
@@ -53,10 +53,10 @@ describe("sum and average: product total_value across the CRM join", () => {
     expect(check("not in the CRM").sum?.average).toBe(5166.14);
   });
 
-  it("Lost in the CRM but ordered in 90 days: 39, sum 247,532.91, average 6,347.00", () => {
-    expect(check("Lost, ordered in 90 days").count).toBe(39);
-    expect(check("Lost, ordered in 90 days").sum?.total).toBe(247532.91);
-    expect(check("Lost, ordered in 90 days").sum?.average).toBe(6347);
+  it("Cancelled in the CRM but ordered in 90 days: 39, sum 247,532.91, average 6,347.00", () => {
+    expect(check("Cancelled, ordered in 90 days").count).toBe(39);
+    expect(check("Cancelled, ordered in 90 days").sum?.total).toBe(247532.91);
+    expect(check("Cancelled, ordered in 90 days").sum?.average).toBe(6347);
   });
 
   it("never ordered: 290, sum 0, average 0", () => {
