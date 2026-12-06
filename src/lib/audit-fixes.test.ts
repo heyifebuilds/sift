@@ -68,6 +68,15 @@ describe("toTitleCase mixed-case preservation", () => {
     expect(toTitleCase("vp of sales")).toBe("VP of Sales");
   });
 
+  it("gives the same result when run twice on a value it changes", () => {
+    // Found by the property test: one pass left "AAA A!", a second gave "Aaa A!".
+    for (const v of ["AAA a!", "ACME b", "IBM x y", "Senior AE", "CEO AAA x"]) {
+      const once = toTitleCase(v);
+      expect(toTitleCase(once)).toBe(once);
+    }
+    expect(toTitleCase("Senior AE")).toBe("Senior AE");
+  });
+
   it("is idempotent on the preserved forms", () => {
     for (const v of ["Head of RevOps", "McDonald", "iPhone Sales", "VP of Sales", "O'Brien"]) {
       expect(toTitleCase(toTitleCase(v))).toBe(toTitleCase(v));
