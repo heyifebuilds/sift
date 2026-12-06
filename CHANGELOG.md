@@ -17,7 +17,7 @@ list stayed at fourteen from 0.8.0; from 0.9.0 three of them are off
 unless you turn them on, so a normal install lists eleven. Every install line pins a version, so nothing changes for you
 until you change it.
 
-## Unreleased
+## 0.11.2, 6 Dec 2026
 
 - **`allowed_stages` also works on a `status` column.** It used to apply
   only to a column named `stage`. Now it applies to `stage` when there is
@@ -29,6 +29,9 @@ until you change it.
   word in capitals and one lowercase letter ("AAA a!") came out as
   "AAA A!", and a second pass changed it again to "Aaa A!". It now stops
   at a result that a second pass leaves alone.
+- The npm package description now starts "CI for agent data.", matching
+  the MCP registry.
+- 1,048 tests.
 
 ## 0.11.1, 6 Dec 2026
 
