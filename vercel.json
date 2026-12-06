@@ -33,16 +33,6 @@
       "permanent": true
     },
     {
-      "source": "/find-wholesale-customers-who-stopped-ordering",
-      "destination": "/guides/",
-      "permanent": true
-    },
-    {
-      "source": "/find-wholesale-customers-who-stopped-ordering/",
-      "destination": "/guides/",
-      "permanent": true
-    },
-    {
       "source": "/bank-export-into-xero-import-layout",
       "destination": "/what-sift-can-do/",
       "permanent": true

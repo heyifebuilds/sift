@@ -415,7 +415,7 @@ describe("lead scoring", () => {
     expect(res.dataset.rows[0][res.dataset.columns.indexOf("Score reasons")]).toContain("Target account");
   });
 
-  it("scores numeric ranges and date windows (B2C/lifecycle signals)", async () => {
+  it("scores numeric ranges and date windows (B2C/recency signals)", async () => {
     const { applyScoring } = await import("./scoring");
     const refMs = Date.parse("2026-06-30T00:00:00Z");
     const ds: Dataset = {
