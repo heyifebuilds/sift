@@ -916,7 +916,7 @@ export const TOOLS: ToolDef[] = [
     description:
       "Before a report, dashboard or message with numbers goes out, check each figure against the ledger of results Sift gave. " +
       "Every Sift result carries a resultId when the ledger is on. Put it after the figure in the report, like 1,010 [sift:r_3f9a2c81d0], or name the figure with 64 [sift:r_3f9a2c81d0#checks.active stale.count]; in HTML use <span data-sift=\"r_3f9a2c81d0\">1,010</span>. " +
-      "Pass report (the file) or claims (a list). Each figure comes back as a match, a mismatch with what Sift recorded, or an unknown result, and says when the file or a definition has changed since. A rounded figure matches (44.5% for 0.4451, 1.2k for 1,204). " +
+      "Pass report (the file) or claims (a list). Each figure comes back as a match, a mismatch with what Sift recorded, or an unknown result, and says when the file, a definition or the day it was counted against has changed since. A rounded figure matches (44.5% for 0.4451, 1.2k for 1,204). " +
       "With a report, each figure comes back by its line, not its text, and Sift also counts the numbers that carry no result. A report is a .md, .txt or .html file up to 2 MB; a data file is refused. Fix the report to match Sift; never the other way round. Read-only.",
     inputSchema: {
       type: "object",
@@ -936,6 +936,7 @@ export const TOOLS: ToolDef[] = [
             required: ["value", "resultId"],
           },
         },
+        asOf: { type: "string", description: "Optional. The day the report is for, YYYY-MM-DD. A figure that tested dates against another day is stale." },
       },
       additionalProperties: false,
     },
@@ -945,7 +946,8 @@ export const TOOLS: ToolDef[] = [
       if (!ledger) throw new Error("the ledger is off, so there is nothing to check against. To turn it on, set SIFT_LEDGER to the full path of a file in the env of Sift's entry in your MCP config, then restart it.");
       const report = optAbs(args, "report");
       if ((report === undefined) === (args.claims === undefined)) throw new Error("Pass report or claims, one of the two.");
-      return report ? verifyReport(ledger, report) : verifyClaims(ledger, args.claims as Claim[]);
+      const options = { asOf: str(args, "asOf", false) };
+      return report ? verifyReport(ledger, report, false, options) : verifyClaims(ledger, args.claims as Claim[], options);
     },
   },
 ];

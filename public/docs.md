@@ -94,7 +94,7 @@ rest are in [test-data/ANSWERS.md](https://github.com/heyifebuilds/sift/blob/mai
 | `sift_summary` | Summary figures for every complete month: order share, activation, repeat, return | Only a history file, when asked |
 | `sift_control` | Picks a control group by seed, or tops one up, and writes the list for the email tool | A control list |
 | `sift_compare` | Difference against the control over a window: each group, the difference, a 95% range, and the same before the start | Only a history file, when asked |
-| `sift_verify` | For each figure in a report: whether it matches what Sift recorded, and whether the file or a definition has changed since | No |
+| `sift_verify` | For each figure in a report: whether it matches what Sift recorded, and whether the file, a definition or the day has changed since | No |
 
 Every tool takes file paths or a database table, never rows. Results are
 counts, flagged row IDs, file paths and receipt IDs.
@@ -512,12 +512,18 @@ FAIL            540  r_3f9a2c81d0  Sift recorded 534 for where.count.  (line 5)
 STALE         44.5%  r_3f9a2c81d0  where.share  (line 6)
        /Users/you/crm.csv has changed since this result.
 Note: 2 other numbers carry no Sift result, e.g. £9,400, 12.
-Result: Fail: 1 of 3 figures did not pass, and 1 matches a result whose file or definition has changed since. 2 other numbers in the report carry no Sift result.
+Result: Fail: 1 of 3 figures did not pass, and 1 matches a result whose file, definition or day has changed since. 2 other numbers in the report carry no Sift result.
 ```
 
 Each figure is a match, a mismatch with what Sift recorded, or an ID the
 ledger doesn't have. A match is marked stale when the file has changed since,
-or a definition it used has. A figure that leans on the rules file's settings
+or a definition it used has. A figure that tested a date ("no login in 90
+days") is true of one day, and its match says which: `where.count, as of
+2026-11-01`. It is stale when that day came from the rules file's `as_of` and
+the rules file now says another day. To hold a whole report to one day, say
+which: `--as-of 2026-12-01` on the command line, or `asOf` to `sift_verify`.
+Any figure that tested dates against another day is then stale; a count that
+tests no date is the same on any day and is left alone. A figure that leans on the rules file's settings
 (blank, not allowed, duplicates) is stale when that file changes at all. A
 rounded figure matches when it is close: 44.5% for 0.4451, 1.2k for 1,204,
 but not 1 for 0.5. A percentage only matches a share, and a zero must name
@@ -534,8 +540,9 @@ its line, never its text. For an agent a report must be a `.md`, `.txt` or
 What it can't do: it checks that a tagged figure is the number Sift recorded.
 It can't tell whether the sentence around it describes that number rightly,
 and it only counts the numbers that carry no tag: a report with no tagged
-figure has nothing to check and exits 0. A date condition counted against a
-different `as_of` is not marked stale, so keep the day in the report. A file over 100 MB is
+figure has nothing to check and exits 0. A day given in the call (`asOf`), not taken from the rules
+file, is only held to a day when you pass one with `--as-of`. A result
+recorded by 0.11.0 carries no day, so its day is never checked. A file over 100 MB is
 compared by size and modified time, not by its bytes. The ledger is a plain
 file on your machine: it catches a mistake or a made-up figure, not someone
 who edits the ledger itself. Keep it somewhere your agent's file tools can't

@@ -67,7 +67,7 @@ agent's name, a random ID per run; never anything from your files). See
 | `sift_summary` | Summary figures for every complete month: order share, activation, repeat, return | Only a history file, when asked |
 | `sift_control` | Picks a control group by seed, or tops one up, and writes the list for the email tool | A control list |
 | `sift_compare` | Difference against the control over a window: each group, the difference, a 95% range, and the same before the start | Only a history file, when asked |
-| `sift_verify` | For each figure in a report: whether it matches what Sift recorded, and whether the file or a definition has changed since | No |
+| `sift_verify` | For each figure in a report: whether it matches what Sift recorded, and whether the file, a definition or the day has changed since | No |
 <!-- /docs.md:tools -->
 
 Most work uses profile, count, match, prepare, check and the fixes.
