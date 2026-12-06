@@ -32,7 +32,7 @@
         { "@type": "Question", "name": "How do I convert phone numbers to E.164 in Excel?", "acceptedAnswer": { "@type": "Answer", "text": "The common Excel answer is a nested SUBSTITUTE formula that strips brackets, spaces, dots, and dashes, but it is written for US numbers and only prepends +1, so it mangles anything international. It is also fragile: the moment you save and reopen the CSV, Excel reads the leading + as a formula or drops it, so the E.164 prefix vanishes. Sift avoids the round-trip: open the CSV, let it detect the phone column, and it normalizes each number to an E.164-style form in your browser, keeping any existing + prefix and adding the + to an 11-digit North American number written with its leading 1 set apart, like 1 (268) 822-6332. It does not invent a country code for a bare national number." } },
         { "@type": "Question", "name": "Why do my phone numbers not import into HubSpot or Salesforce?", "acceptedAnswer": { "@type": "Answer", "text": "Most CRMs and click-to-call or SMS integrations expect E.164: a leading + then the country code then the national number, with no spaces, brackets, or dots. Inconsistent shapes like (522) 382-8559 or 449.977.1729 x282 either fail validation or dial incorrectly. Sift normalizes the shapes to an E.164-style form and keeps extensions so the numbers are consistent before you import." } },
         { "@type": "Question", "name": "Does Excel remove the plus sign from phone numbers?", "acceptedAnswer": { "@type": "Answer", "text": "Yes. A cell beginning with + is treated as the start of a formula, so Excel either errors or silently drops the +, and reopening a saved CSV strips it again. That is why an E.164 column built in Excel keeps losing its country-code prefix. Clean the file outside Excel and import it directly, so the + survives." } },
-        { "@type": "Question", "name": "Will Sift guess the country code for a phone number that has none?", "acceptedAnswer": { "@type": "Answer", "text": "No, and that is deliberate. If a number already has a + prefix Sift keeps it, and for an 11-digit North American number starting with 1 it produces +1 followed by the rest. But for a bare national number with no country context, Sift leaves the digits as they are rather than inventing a country code, because guessing would silently corrupt the data. Supply the country, or map to a CRM template that expects the national format." } }
+        { "@type": "Question", "name": "Will Sift guess the country code for a phone number that has none?", "acceptedAnswer": { "@type": "Answer", "text": "No, and that is deliberate. If a number already has a + prefix Sift keeps it. For an 11-digit North American number written with its leading 1 set apart, like 1 (268) 822-6332, it writes +1 and the rest. A bare national number keeps its digits, with the punctuation removed, and gets no country code, because guessing would silently corrupt the data. One exception is opt-in: if a column mixes +1 numbers with bare 10-digit ones, Sift offers to add +1 to the bare ones." } }
       ]
     }
     </script>
@@ -94,8 +94,7 @@
 
       <div class="note">
         Nothing is uploaded: your file is processed entirely on your device and
-        never uploaded. Once the page has loaded it even works offline, so you can disconnect from
-        the network and watch it keep working, an easy way to verify the privacy claim for yourself.
+        never uploaded. Once you have loaded a file it even works offline, so you can disconnect from the network, load it again and watch it keep working, an easy way to verify the privacy claim for yourself.
       </div>
 
       <h2>What Sift can't fix</h2>
@@ -109,6 +108,14 @@
         format. Sift also cannot restore digits that Excel already discarded to scientific notation
         or a stripped +; for that, go back to the source export.
       </p>
+
+      <h2>Questions</h2>
+      <div class="panel">
+      <div class="row"><span class="v"><strong>How do I convert phone numbers to E.164 in Excel?</strong><br>The common Excel answer is a nested SUBSTITUTE formula that strips brackets, spaces, dots, and dashes, but it is written for US numbers and only prepends +1, so it mangles anything international. It is also fragile: the moment you save and reopen the CSV, Excel reads the leading + as a formula or drops it, so the E.164 prefix vanishes. Sift avoids the round-trip: open the CSV, let it detect the phone column, and it normalizes each number to an E.164-style form in your browser, keeping any existing + prefix and adding the + to an 11-digit North American number written with its leading 1 set apart, like 1 (268) 822-6332. It does not invent a country code for a bare national number.</span></div>
+      <div class="row"><span class="v"><strong>Why do my phone numbers not import into HubSpot or Salesforce?</strong><br>Most CRMs and click-to-call or SMS integrations expect E.164: a leading + then the country code then the national number, with no spaces, brackets, or dots. Inconsistent shapes like (522) 382-8559 or 449.977.1729 x282 either fail validation or dial incorrectly. Sift normalizes the shapes to an E.164-style form and keeps extensions so the numbers are consistent before you import.</span></div>
+      <div class="row"><span class="v"><strong>Does Excel remove the plus sign from phone numbers?</strong><br>Yes. A cell beginning with + is treated as the start of a formula, so Excel either errors or silently drops the +, and reopening a saved CSV strips it again. That is why an E.164 column built in Excel keeps losing its country-code prefix. Clean the file outside Excel and import it directly, so the + survives.</span></div>
+      <div class="row"><span class="v"><strong>Will Sift guess the country code for a phone number that has none?</strong><br>No, and that is deliberate. If a number already has a + prefix Sift keeps it. For an 11-digit North American number written with its leading 1 set apart, like 1 (268) 822-6332, it writes +1 and the rest. A bare national number keeps its digits, with the punctuation removed, and gets no country code, because guessing would silently corrupt the data. One exception is opt-in: if a column mixes +1 numbers with bare 10-digit ones, Sift offers to add +1 to the bare ones.</span></div>
+      </div>
 
       <section class="next-step" aria-label="Next step">
       <p class="ns-k">Next step</p>

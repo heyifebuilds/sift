@@ -33,7 +33,7 @@
         { "@type": "Question", "name": "Is a local data cleaner safer than a cloud one?", "acceptedAnswer": { "@type": "Answer", "text": "For privacy and compliance, yes. Because a local, in-browser cleaner never uploads your file, there is no third-party processor to vet, no data processing agreement to chase, no international transfer to justify, and no server holding a copy of your list that could be breached. A cloud tool can be run responsibly, but it carries all of those obligations that a local tool simply does not create." } },
         { "@type": "Question", "name": "When does a cloud data cleaner still make sense?", "acceptedAnswer": { "@type": "Answer", "text": "A cloud tool can make sense when you need many people to collaborate on the same dataset, when a job is too heavy for a browser and needs server-side compute, or when you want the tool to connect directly to other systems through server-side integrations. If those matter more than keeping the data on your device, and you have vetted the vendor and signed a DPA, a cloud tool is a reasonable choice." } },
         { "@type": "Question", "name": "Can a browser-based tool handle large files?", "acceptedAnswer": { "@type": "Answer", "text": "Modern browsers can handle a lot. Sift processes files in a background worker and has a large-file mode powered by in-browser DuckDB for hundreds of thousands of rows, all without uploading anything. Very large or continuously updated datasets are still where server-side compute has an edge, but for most contact and lead lists a local tool is more than enough." } },
-        { "@type": "Question", "name": "Does a local cleaner mean I lose an audit trail?", "acceptedAnswer": { "@type": "Answer", "text": "No. A good local tool keeps the audit trail on your device. Sift records every change deterministically and lets you export a cell-level change log, so you keep the accountability record without the data ever leaving your machine." } }
+        { "@type": "Question", "name": "Does a local cleaner mean I lose an audit trail?", "acceptedAnswer": { "@type": "Answer", "text": "No. A good local tool keeps the audit trail on your device. Sift lets you export a cell-level change log of every fix you apply: row, column, before, after, and which fix did it. Reshape steps such as splitting a column or merging duplicates are listed on screen but are not in that log. The data never leaves your machine." } }
       ]
     }
     </script>
@@ -70,7 +70,7 @@
         <div class="ba-row"><span class="ba-before">You trust their retention and deletion</span><span class="ba-arrow">→</span><span class="ba-after">Nothing stored, so nothing to retain or delete</span></div>
         <div class="ba-row"><span class="ba-before">Possible cross-border transfer</span><span class="ba-arrow">→</span><span class="ba-after">No transfer, data does not move</span></div>
         <div class="ba-row"><span class="ba-before">Server breach could expose your list</span><span class="ba-arrow">→</span><span class="ba-after">No server copy to breach</span></div>
-        <div class="ba-row"><span class="ba-before">Works only while online</span><span class="ba-arrow">→</span><span class="ba-after">Works offline once the page has loaded</span></div>
+        <div class="ba-row"><span class="ba-before">Works only while online</span><span class="ba-arrow">→</span><span class="ba-after">Works offline once you have loaded a file</span></div>
       </div>
 
       <h2>Where local clearly wins</h2>
@@ -108,8 +108,7 @@
       </p>
       <ul>
         <li>Processes the whole file on your device, nothing uploaded. A content-security
-          policy limits connections to this site, cookieless analytics and the feedback form, and
-          the cleaner works offline once loaded.</li>
+          policy limits connections to this site, cookieless analytics and the feedback form, and once you have loaded a file the cleaner keeps working offline.</li>
         <li>Cleans, dedupes exactly and fuzzily, normalizes phones, countries, and postcodes, maps to
           your CRM's template, and runs an import pre-flight, all with deterministic rules you approve.</li>
         <li>Handles large files in-browser through a background worker and a DuckDB-powered large-file
@@ -121,6 +120,15 @@
         It produces an import-ready file that you import. For a single person preparing a contact or
         lead list where the data should stay private, that is usually exactly the right shape.
       </p>
+
+      <h2>Questions</h2>
+      <div class="panel">
+      <div class="row"><span class="v"><strong>What is the difference between a local and a cloud data cleaner?</strong><br>A cloud data cleaner uploads your file to the vendor's servers, processes it there, and sends the result back. A local, browser-based cleaner processes the file on your own device, so it never leaves your machine. They can produce similar cleaned files, but the data path is completely different: with a cloud tool your personal data is handled by a third party, and with a local tool it is not.</span></div>
+      <div class="row"><span class="v"><strong>Is a local data cleaner safer than a cloud one?</strong><br>For privacy and compliance, yes. Because a local, in-browser cleaner never uploads your file, there is no third-party processor to vet, no data processing agreement to chase, no international transfer to justify, and no server holding a copy of your list that could be breached. A cloud tool can be run responsibly, but it carries all of those obligations that a local tool simply does not create.</span></div>
+      <div class="row"><span class="v"><strong>When does a cloud data cleaner still make sense?</strong><br>A cloud tool can make sense when you need many people to collaborate on the same dataset, when a job is too heavy for a browser and needs server-side compute, or when you want the tool to connect directly to other systems through server-side integrations. If those matter more than keeping the data on your device, and you have vetted the vendor and signed a DPA, a cloud tool is a reasonable choice.</span></div>
+      <div class="row"><span class="v"><strong>Can a browser-based tool handle large files?</strong><br>Modern browsers can handle a lot. Sift processes files in a background worker and has a large-file mode powered by in-browser DuckDB for hundreds of thousands of rows, all without uploading anything. Very large or continuously updated datasets are still where server-side compute has an edge, but for most contact and lead lists a local tool is more than enough.</span></div>
+      <div class="row"><span class="v"><strong>Does a local cleaner mean I lose an audit trail?</strong><br>No. A good local tool keeps the audit trail on your device. Sift lets you export a cell-level change log of every fix you apply: row, column, before, after, and which fix did it. Reshape steps such as splitting a column or merging duplicates are listed on screen but are not in that log. The data never leaves your machine.</span></div>
+      </div>
 
       <section class="next-step" aria-label="Next step">
       <p class="ns-k">Next step</p>

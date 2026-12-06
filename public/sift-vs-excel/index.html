@@ -7,7 +7,7 @@
     <title>Cleaning a contact list in Excel vs Sift: an honest comparison</title>
     <meta
       name="description"
-      content="Excel can clean a contact list, up to a point: Remove Duplicates only catches exact matches, PROPER() breaks names like McDonald, and the fixes un-fix themselves when the CSV is reopened. Here is what Excel does well, where it breaks, and when a browser-based cleaner is the better tool."
+      content="Excel can clean a contact list, up to a point: Remove Duplicates ignores capital letters but nothing else, PROPER() breaks names like McDonald, and the fixes un-fix themselves when the CSV is reopened. Here is what Excel does well, where it breaks, and when a browser-based cleaner is the better tool."
     />
     <link rel="canonical" href="https://siftdata.app/sift-vs-excel/" />
     <meta name="robots" content="index, follow, max-snippet:-1" />
@@ -29,9 +29,9 @@
       "@context": "https://schema.org",
       "@type": "FAQPage",
       "mainEntity": [
-        { "@type": "Question", "name": "Can I remove duplicates from a contact list in Excel?", "acceptedAnswer": { "@type": "Answer", "text": "Yes, but Excel's Remove Duplicates only deletes rows that match exactly. It keeps 'Jon Smith' and 'Jonathan Smith' with the same phone number, 'ACME LTD' and 'Acme, Ltd.', and the same email with different casing unless you pre-normalize every column first. It also deletes the duplicate row outright rather than merging the best values from both rows into one record." } },
+        { "@type": "Question", "name": "Can I remove duplicates from a contact list in Excel?", "acceptedAnswer": { "@type": "Answer", "text": "Yes, but only for rows that already match. Excel's Remove Duplicates ignores capital letters but nothing else. It keeps 'Jon Smith' and 'Jonathan Smith' with the same phone number, 'ACME LTD' and 'Acme, Ltd.', and the same email with a trailing space unless you pre-normalize every column first. It also deletes the duplicate row outright rather than merging the best values from both rows into one record." } },
         { "@type": "Question", "name": "Why do my Excel fixes break again when I reopen the CSV?", "acceptedAnswer": { "@type": "Answer", "text": "A CSV stores no formatting, so every time Excel opens one it re-guesses each column's type. Leading zeros get stripped again, long phone numbers flip back to scientific notation, and dates get reinterpreted. The fix only sticks while the file stays open. Cleaning the file outside Excel, then never reopening it in Excel before import, avoids the loop." } },
-        { "@type": "Question", "name": "Is Sift better than Excel for cleaning a contact list?", "acceptedAnswer": { "@type": "Answer", "text": "For a CRM import, usually yes: Sift does fuzzy dedupe with golden-record merging, name-safe casing, phone and country normalization, and a pre-flight check against your CRM's import template, none of which Excel does natively. For general spreadsheet work, calculations, and pivot analysis, Excel remains the right tool. Sift is free and runs in your browser with nothing uploaded." } }
+        { "@type": "Question", "name": "Is Sift better than Excel for cleaning a contact list?", "acceptedAnswer": { "@type": "Answer", "text": "For a CRM import, usually yes. Sift merges duplicates into one record per key, matching on one column and ignoring case, punctuation, spacing and word order. It also does name-safe casing, phone and country normalization, and a pre-flight check against your CRM's import template. Excel does none of these natively. Sift does not match typos. For general spreadsheet work, calculations, and pivot analysis, Excel remains the right tool. Sift is free and runs in your browser, and the file is never uploaded." } }
       ]
     }
     </script>
@@ -48,7 +48,7 @@
       <h1>Cleaning a contact list in Excel vs Sift</h1>
       <p class="lede">
         Excel can clean a contact list, and for small, simple jobs it's fine. But three things make
-        it the wrong tool for a CRM import: Remove Duplicates only catches exact matches, the
+        it the wrong tool for a CRM import: Remove Duplicates ignores capital letters but nothing else, the
         formulas break on real names, and the fixes un-fix themselves the next time anyone opens the
         CSV. Here's an honest account of both sides.
       </p>
@@ -70,7 +70,8 @@
       <p>
         The duplicates that actually pollute a CRM are never exact. The same person appears as
         "Jon Smith" and "Jonathan Smith" on one phone number, the same company as "ACME LTD" and
-        "Acme, Ltd.", the same email in two casings. Excel keeps them all.
+        "Acme, Ltd.", the same email with a trailing space. Excel keeps them all. Excel's Remove
+        Duplicates ignores capital letters but nothing else.
       </p>
       <p>
         And when Excel does find a duplicate, it deletes the row. It can't merge two half-complete
@@ -79,8 +80,9 @@
 
       <h3>2. The formulas break on real data</h3>
       <p>
-        <strong>PROPER()</strong> turns McDonald into Mcdonald, O'BRIEN into O'Brien only by luck,
-        and van der Berg into Van Der Berg. <strong>Text to Columns</strong> splits "Mary Jane van
+        <strong>PROPER()</strong> turns McDonald into Mcdonald and van der Berg into Van Der Berg.
+        It gets O'Brien right only because it capitalizes after any punctuation, which also gives
+        you Smith'S. <strong>Text to Columns</strong> splits "Mary Jane van
         der Berg" and "Smith, John Jr." wrong. The E.164 phone-number formula circulating on forums
         is a five-deep SUBSTITUTE chain that only works for US numbers. Each fix needs another fix.
       </p>
@@ -89,8 +91,10 @@
       <p>
         A CSV stores no formatting, so Excel re-guesses every column's type each time the file is
         opened. Fix the leading zeros in your postcodes, save, reopen, and they're stripped again.
-        Long phone numbers flip to scientific notation. UK dates get reread as US dates. It's
-        not a bug you can turn off; it's how Excel opens CSVs.
+        Long phone numbers flip to scientific notation. UK dates get reread as US dates. Newer
+        Excel (Microsoft 365 and 2024) has switches for some of this under File, Options, Data, but
+        they are set per computer, so the next person to open the CSV can still undo your fix. Day
+        and month order still follows each computer's region.
         <a href="/excel-ruined-my-csv/">We wrote a full breakdown of this failure mode.</a>
       </p>
 
@@ -120,8 +124,7 @@
 
       <div class="note">
         Privacy note: nothing is uploaded. Your file is processed entirely on
-        your device, which you can verify by disconnecting your internet after the page loads; the
-        cleaning still works. The opposite of pasting your customer list into a web tool or ChatGPT.
+        your device, which you can verify: load a file once, disconnect your internet, then load it again. The cleaning still works. The opposite of pasting your customer list into a web tool or ChatGPT.
       </div>
 
       <h2>When Excel is still the right tool</h2>
@@ -134,6 +137,13 @@
         The honest workflow most ops people land on: Excel for analysis, Sift for the
         clean-dedupe-map-check step right before an import.
       </p>
+
+      <h2>Questions</h2>
+      <div class="panel">
+      <div class="row"><span class="v"><strong>Can I remove duplicates from a contact list in Excel?</strong><br>Yes, but only for rows that already match. Excel's Remove Duplicates ignores capital letters but nothing else. It keeps 'Jon Smith' and 'Jonathan Smith' with the same phone number, 'ACME LTD' and 'Acme, Ltd.', and the same email with a trailing space unless you pre-normalize every column first. It also deletes the duplicate row outright rather than merging the best values from both rows into one record.</span></div>
+      <div class="row"><span class="v"><strong>Why do my Excel fixes break again when I reopen the CSV?</strong><br>A CSV stores no formatting, so every time Excel opens one it re-guesses each column's type. Leading zeros get stripped again, long phone numbers flip back to scientific notation, and dates get reinterpreted. The fix only sticks while the file stays open. Cleaning the file outside Excel, then never reopening it in Excel before import, avoids the loop.</span></div>
+      <div class="row"><span class="v"><strong>Is Sift better than Excel for cleaning a contact list?</strong><br>For a CRM import, usually yes. Sift merges duplicates into one record per key, matching on one column and ignoring case, punctuation, spacing and word order. It also does name-safe casing, phone and country normalization, and a pre-flight check against your CRM's import template. Excel does none of these natively. Sift does not match typos. For general spreadsheet work, calculations, and pivot analysis, Excel remains the right tool. Sift is free and runs in your browser, and the file is never uploaded.</span></div>
+      </div>
 
       <section class="next-step" aria-label="Next step">
       <p class="ns-k">Next step</p>

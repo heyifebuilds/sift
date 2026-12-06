@@ -14,7 +14,7 @@
     <meta property="og:type" content="article" />
     <meta property="og:url" content="https://siftdata.app/insycle-alternative/" />
     <meta property="og:title" content="Insycle alternative, free and browser-based: Sift" />
-    <meta property="og:description" content="Insycle cleans records already living in your CRM on a schedule via API. Sift is a free, browser-based tool that cleans the file before import, with nothing uploaded. When each one fits." />
+    <meta property="og:description" content="Insycle works inside your CRM, at import and on a schedule, through its API. Sift is a free, browser-based tool that cleans the file before import, with nothing uploaded. When each one fits." />
     <link rel="stylesheet" href="/site.css" />
     <link rel="stylesheet" href="/page.css" />
     <link rel="icon" href="/favicon.ico" sizes="any" />
@@ -29,10 +29,10 @@
       "@context": "https://schema.org",
       "@type": "FAQPage",
       "mainEntity": [
-        { "@type": "Question", "name": "Is there a free Insycle alternative?", "acceptedAnswer": { "@type": "Answer", "text": "Sift is free, but it solves a different half of the problem. Insycle connects to your CRM and cleans records already in it on a schedule. Sift cleans the file before it ever reaches the CRM: trim, casing, email repair, phone and country normalization, fuzzy dedupe with golden-record merging, mapping to your CRM's import template, and a pre-flight check. If your goal is a clean one-off import rather than ongoing in-CRM hygiene, Sift does that job for nothing, entirely in your browser, with no file uploaded." } },
+        { "@type": "Question", "name": "Is there a free Insycle alternative?", "acceptedAnswer": { "@type": "Answer", "text": "Sift is free. Insycle needs a CRM connection and a subscription. Sift cleans the file with neither. It cleans the file before it reaches the CRM: trim, casing, email repair, phone and country normalization, duplicate merging into one record per key, mapping to your CRM's import template, and a pre-flight check. Duplicates are matched on one column, ignoring case, punctuation, spacing and word order. It does not match typos. If your goal is a clean one-off import, Sift does that job free, in your browser, with no file uploaded." } },
         { "@type": "Question", "name": "How much does Insycle cost?", "acceptedAnswer": { "@type": "Answer", "text": "Insycle prices by the number of records under management, so the cost scales with the size of your CRM database rather than being a flat fee. Check Insycle's pricing page for current figures. Sift has no pricing tiers because it never connects to your CRM or counts your records; it cleans the file on your own device for free." } },
-        { "@type": "Question", "name": "What does Insycle do that Sift does not?", "acceptedAnswer": { "@type": "Answer", "text": "Insycle connects directly to your live CRM through its API and continuously dedupes, standardizes, and merges records that already exist inside HubSpot or Salesforce, including bulk operations across the whole database on a schedule. Sift does none of that. Sift never connects to or writes to your live CRM. It works on a file, or reads a database table read-only, and its command line check can run on a schedule. Every change to a file is approved by you with a before-and-after diff." } },
-        { "@type": "Question", "name": "Does Sift upload my data anywhere?", "acceptedAnswer": { "@type": "Answer", "text": "No. Nothing is uploaded. Your file is processed entirely on your own device and nothing is ever uploaded. You can verify this by disconnecting your internet after the page loads; the cleaning still works offline. That is the opposite of connecting a tool to your live CRM or pasting a customer list into a web service." } }
+        { "@type": "Question", "name": "What does Insycle do that Sift does not?", "acceptedAnswer": { "@type": "Answer", "text": "Insycle connects directly to your live CRM through its API and continuously dedupes, standardizes, and merges records that already exist inside HubSpot, Salesforce, Pipedrive and others, including bulk operations across the whole database on a schedule. Its import module also checks a CSV against the CRM as it loads. Sift does none of that. Sift never connects to or writes to your live CRM. It works on a file, or reads a database table read-only, and its command line check can run on a schedule. You approve each suggested fix after seeing a before-and-after diff, and reshape steps such as merging duplicates can be undone." } },
+        { "@type": "Question", "name": "Does Sift upload my data anywhere?", "acceptedAnswer": { "@type": "Answer", "text": "No. Your file is processed on your own device and is never uploaded. Sift does send anonymous, cookieless usage counts, such as a row count and which features were used, never cell values or column names. Private mode turns that off. The feedback form sends only what you type. You can check this: load a CSV once, disconnect your internet, then load it again. It still works." } }
       ]
     }
     </script>
@@ -48,11 +48,11 @@
       <p class="eyebrow">Comparison</p>
       <h1>Looking for a free Insycle alternative?</h1>
       <p class="lede">
-        Insycle is the closest real competitor to Sift, and the honest answer is that they do
-        different halves of the same job. Insycle connects to your live CRM and cleans the records
-        already living inside it, on a schedule, through its API, priced by how many records you have.
+        Insycle is the closest real competitor to Sift. Insycle works inside your CRM. It dedupes,
+        standardizes and merges the records already there, and its import module checks a CSV against
+        the CRM as it loads. It connects through the CRM's API and is priced by how many records you have.
         Sift cleans the file before it ever enters the CRM, for free, entirely in your browser, with
-        nothing uploaded. If you want ongoing in-CRM hygiene, Insycle is built for that. If you want a
+        nothing uploaded and no CRM connection. If you want ongoing in-CRM hygiene, Insycle is built for that. If you want a
         clean import without paying a per-record subscription, that is what Sift is for.
       </p>
       <p><a class="btn primary cta" href="/app/">Clean your file in Sift, free →</a></p>
@@ -63,8 +63,8 @@
         genuinely good at the thing it is built for.
       </p>
       <ul>
-        <li><strong>Connects to your live CRM.</strong> Insycle links to HubSpot or Salesforce through its API and operates on the data already inside it.</li>
-        <li><strong>Cleans records already in the database.</strong> It dedupes, standardizes, and merges contacts and companies that are already living in your CRM, not a file on your desk.</li>
+        <li><strong>Connects to your live CRM.</strong> Insycle links to HubSpot, Salesforce, Pipedrive and others through its API and operates on the data already inside it.</li>
+        <li><strong>Works inside the CRM.</strong> Insycle works inside your CRM. It dedupes, standardizes and merges the records already there, and its import module checks a CSV against the CRM as it loads.</li>
         <li><strong>Runs on a schedule.</strong> You can set ongoing, recurring hygiene so new mess gets cleaned up automatically over time.</li>
         <li><strong>Bulk operations across the whole database.</strong> It acts on large swaths of records at once, org-wide.</li>
         <li><strong>Subscription by record count.</strong> Pricing scales with how many records you manage, which is how it can afford to run continuously against your CRM.</li>
@@ -93,7 +93,7 @@
         <div class="ba-row ba-head"><span>Insycle</span><span></span><span>Sift</span></div>
         <div class="ba-row"><span class="ba-before">Runs inside your live CRM via API</span><span class="ba-arrow">→</span><span class="ba-after">Runs in your browser, on your file</span></div>
         <div class="ba-row"><span class="ba-before">Priced by record count</span><span class="ba-arrow">→</span><span class="ba-after">Free, no record limits</span></div>
-        <div class="ba-row"><span class="ba-before">Acts after import, on a schedule</span><span class="ba-arrow">→</span><span class="ba-after">Acts before import, on demand</span></div>
+        <div class="ba-row"><span class="ba-before">Acts inside the CRM, at import and on a schedule</span><span class="ba-arrow">→</span><span class="ba-after">Acts before import, on demand</span></div>
         <div class="ba-row"><span class="ba-before">Data sits in your CRM, reached over the API</span><span class="ba-arrow">→</span><span class="ba-after">Data stays on your device, nothing uploaded</span></div>
       </div>
 
@@ -108,8 +108,7 @@
 
       <div class="note">
         Privacy note: nothing is uploaded. Your file is processed entirely on
-        your device, which you can verify by disconnecting your internet after the page loads; the
-        cleaning still works offline. Nothing is ever uploaded, and Sift never connects to your CRM.
+        your device, which you can verify: load a file once, disconnect your internet, then load it again. The cleaning still works. Nothing is ever uploaded, and Sift never connects to your CRM.
       </div>
 
       <h2>When Insycle is the better tool</h2>
@@ -124,8 +123,16 @@
       <p>
         The honest split most teams land on: Sift for the clean-dedupe-map-check step right before an
         import, and a connected tool like Insycle when they need standing hygiene on the records
-        already inside the CRM. Sift is for the file. Insycle is for the database.
+        already inside the CRM. Sift works on the file, with no CRM connection. Insycle works inside the CRM.
       </p>
+
+      <h2>Questions</h2>
+      <div class="panel">
+      <div class="row"><span class="v"><strong>Is there a free Insycle alternative?</strong><br>Sift is free. Insycle needs a CRM connection and a subscription. Sift cleans the file with neither. It cleans the file before it reaches the CRM: trim, casing, email repair, phone and country normalization, duplicate merging into one record per key, mapping to your CRM's import template, and a pre-flight check. Duplicates are matched on one column, ignoring case, punctuation, spacing and word order. It does not match typos. If your goal is a clean one-off import, Sift does that job free, in your browser, with no file uploaded.</span></div>
+      <div class="row"><span class="v"><strong>How much does Insycle cost?</strong><br>Insycle prices by the number of records under management, so the cost scales with the size of your CRM database rather than being a flat fee. Check Insycle's pricing page for current figures. Sift has no pricing tiers because it never connects to your CRM or counts your records; it cleans the file on your own device for free.</span></div>
+      <div class="row"><span class="v"><strong>What does Insycle do that Sift does not?</strong><br>Insycle connects directly to your live CRM through its API and continuously dedupes, standardizes, and merges records that already exist inside HubSpot, Salesforce, Pipedrive and others, including bulk operations across the whole database on a schedule. Its import module also checks a CSV against the CRM as it loads. Sift does none of that. Sift never connects to or writes to your live CRM. It works on a file, or reads a database table read-only, and its command line check can run on a schedule. You approve each suggested fix after seeing a before-and-after diff, and reshape steps such as merging duplicates can be undone.</span></div>
+      <div class="row"><span class="v"><strong>Does Sift upload my data anywhere?</strong><br>No. Your file is processed on your own device and is never uploaded. Sift does send anonymous, cookieless usage counts, such as a row count and which features were used, never cell values or column names. Private mode turns that off. The feedback form sends only what you type. You can check this: load a CSV once, disconnect your internet, then load it again. It still works.</span></div>
+      </div>
 
       <section class="next-step" aria-label="Next step">
       <p class="ns-k">Next step</p>

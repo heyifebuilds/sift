@@ -7,14 +7,14 @@
     <title>Fix "incorrect number of columns" on a HubSpot import, free</title>
     <meta
       name="description"
-      content="HubSpot &quot;incorrect number of columns&quot; means a row has more or fewer fields than the header, almost always a quoting problem. Fix it free in your browser, nothing uploaded: Sift re-parses the CSV and re-exports with correct quoting so every row has the header&#x27;s column count. Check any row that was split for shifted values."
+      content="HubSpot &quot;incorrect number of columns&quot; means the file has at least one column without a header, and the data in those columns was not imported. An unquoted comma or a trailing comma is a common cause. Fix it free in your browser, nothing uploaded: Sift re-parses the CSV and re-exports with correct quoting so every row has the header&#x27;s column count. Check any row that was split for shifted values."
     />
     <link rel="canonical" href="https://siftdata.app/hubspot-incorrect-number-of-columns/" />
     <meta name="robots" content="index, follow, max-snippet:-1" />
     <meta property="og:type" content="article" />
     <meta property="og:url" content="https://siftdata.app/hubspot-incorrect-number-of-columns/" />
     <meta property="og:title" content="Fix &quot;incorrect number of columns&quot; on a HubSpot import" />
-    <meta property="og:description" content="A row has more or fewer fields than the header, almost always unquoted commas or line breaks. Here is the manual fix and how to fix it free in your browser, nothing uploaded." />
+    <meta property="og:description" content="The file has at least one column without a header, and that data was not imported. Unquoted commas and trailing commas are common causes. Here is the manual fix and how to fix it free in your browser, nothing uploaded." />
     <link rel="stylesheet" href="/site.css" />
     <link rel="stylesheet" href="/page.css" />
     <link rel="icon" href="/favicon.ico" sizes="any" />
@@ -29,10 +29,10 @@
       "@context": "https://schema.org",
       "@type": "FAQPage",
       "mainEntity": [
-        { "@type": "Question", "name": "What does \"incorrect number of columns\" mean on a HubSpot import?", "acceptedAnswer": { "@type": "Answer", "text": "HubSpot counted a different number of fields in a row than in the header row. A CSV separates columns with commas, so if a value contains a comma that isn't wrapped in double quotes, HubSpot reads it as two columns and the row ends up with more fields than the header. A line break inside a cell can do the opposite and split one row into two. It is a file-structure problem, not a data problem." } },
+        { "@type": "Question", "name": "What does \"incorrect number of columns\" mean on a HubSpot import?", "acceptedAnswer": { "@type": "Answer", "text": "HubSpot says this error means the file has at least one column without a header, and the data in those columns was not imported. An unquoted comma or a trailing comma is a common way to get values past the last header. A CSV separates columns with commas, so if a value contains a comma that isn't wrapped in double quotes, HubSpot reads it as two columns and the row ends up with more fields than the header. A line break inside a cell can do the opposite and split one row into two. It is a file-structure problem, not a data problem." } },
         { "@type": "Question", "name": "Why does my CSV have more columns than the header?", "acceptedAnswer": { "@type": "Answer", "text": "The most common cause is an unquoted comma inside a field, like a company name written Acme, Inc without surrounding double quotes. The comma splits that one value into two columns, so the row has one more field than the header. Stray trailing commas, mixed delimiters, and line breaks inside a cell cause the same class of mismatch." } },
-        { "@type": "Question", "name": "How do I fix incorrect number of columns in HubSpot?", "acceptedAnswer": { "@type": "Answer", "text": "Open the raw CSV, find the rows whose field count differs from the header, wrap any comma-containing fields in double quotes, remove in-cell line breaks, and re-save as UTF-8 CSV. Or drop the file into Sift, which re-parses the CSV robustly and re-exports with correct quoting so every row has exactly the header's column count. It's free and runs in your browser, so the file is never uploaded." } },
-        { "@type": "Question", "name": "Is fixing my CSV in Sift private?", "acceptedAnswer": { "@type": "Answer", "text": "Yes. Sift runs entirely in your browser. Your file is never uploaded to a server, so nothing leaves your machine while you fix the column-count mismatch." } }
+        { "@type": "Question", "name": "How do I fix incorrect number of columns in HubSpot?", "acceptedAnswer": { "@type": "Answer", "text": "Open the raw CSV, find the rows whose field count differs from the header, wrap any comma-containing fields in double quotes, remove in-cell line breaks, and re-save as UTF-8 CSV. Sift can help with part of this: it pads short rows and exports with correct quoting, so every row has the same number of columns. It does not repair a row that an unquoted comma has split. That row keeps its shifted values and Sift adds an extra column, so fix those rows by hand first. It's free and runs in your browser, so the file is never uploaded." } },
+        { "@type": "Question", "name": "Is fixing my CSV in Sift private?", "acceptedAnswer": { "@type": "Answer", "text": "Yes. Sift runs in your browser and your file is never uploaded to a server. Sift does send anonymous, cookieless usage counts, such as how many rows a file had and which fixes were ticked. It never sends cell values or column names. Private mode turns that off." } }
       ]
     }
     </script>
@@ -48,8 +48,8 @@
       <p class="eyebrow">HubSpot import errors</p>
       <h1>Fix "incorrect number of columns" on a HubSpot import</h1>
       <p class="lede">
-        This error means HubSpot counted a different number of fields in a row than in the header
-        row. A CSV marks each column with a comma, so almost always this is a quoting problem: a
+        HubSpot says this error means the file has at least one column without a header, and the data in those columns was not imported. An unquoted comma or a trailing comma is a common way to get values past the last header.
+        A CSV marks each column with a comma, so often this is a quoting problem: a
         value contains a comma or a line break that wasn't wrapped in double quotes, and the row
         splits into the wrong number of fields. Fix the structure and the import runs clean.
       </p>
@@ -105,6 +105,14 @@
         not flag the row, and a human still has to decide what the intended value was. It can make
         the column counts match; it can't invent the data that should have been in them.
       </p>
+
+      <h2>Questions</h2>
+      <div class="panel">
+      <div class="row"><span class="v"><strong>What does "incorrect number of columns" mean on a HubSpot import?</strong><br>HubSpot says this error means the file has at least one column without a header, and the data in those columns was not imported. An unquoted comma or a trailing comma is a common way to get values past the last header. A CSV separates columns with commas, so if a value contains a comma that isn't wrapped in double quotes, HubSpot reads it as two columns and the row ends up with more fields than the header. A line break inside a cell can do the opposite and split one row into two. It is a file-structure problem, not a data problem.</span></div>
+      <div class="row"><span class="v"><strong>Why does my CSV have more columns than the header?</strong><br>The most common cause is an unquoted comma inside a field, like a company name written Acme, Inc without surrounding double quotes. The comma splits that one value into two columns, so the row has one more field than the header. Stray trailing commas, mixed delimiters, and line breaks inside a cell cause the same class of mismatch.</span></div>
+      <div class="row"><span class="v"><strong>How do I fix incorrect number of columns in HubSpot?</strong><br>Open the raw CSV, find the rows whose field count differs from the header, wrap any comma-containing fields in double quotes, remove in-cell line breaks, and re-save as UTF-8 CSV. Sift can help with part of this: it pads short rows and exports with correct quoting, so every row has the same number of columns. It does not repair a row that an unquoted comma has split. That row keeps its shifted values and Sift adds an extra column, so fix those rows by hand first. It's free and runs in your browser, so the file is never uploaded.</span></div>
+      <div class="row"><span class="v"><strong>Is fixing my CSV in Sift private?</strong><br>Yes. Sift runs in your browser and your file is never uploaded to a server. Sift does send anonymous, cookieless usage counts, such as how many rows a file had and which fixes were ticked. It never sends cell values or column names. Private mode turns that off.</span></div>
+      </div>
 
       <section class="next-step" aria-label="Next step">
       <p class="ns-k">Next step</p>

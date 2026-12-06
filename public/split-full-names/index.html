@@ -7,14 +7,14 @@
     <title>Split a full name into first and last name for a CRM import</title>
     <meta
       name="description"
-      content="Split a full name into first and last name for a CRM import: choose a delimiter, split the Name column into First and Last, keep McDonald and O'Brien correctly cased, and approve every change with a before/after diff. Free, in your browser, nothing uploaded."
+      content="Split a full name into first and last name for a CRM import: choose a delimiter, split the Name column into First and Last, keep McDonald and O'Brien correctly cased, and preview the split before it runs. Free, in your browser, nothing uploaded."
     />
     <link rel="canonical" href="https://siftdata.app/split-full-names/" />
     <meta name="robots" content="index, follow, max-snippet:-1" />
     <meta property="og:type" content="article" />
     <meta property="og:url" content="https://siftdata.app/split-full-names/" />
     <meta property="og:title" content="Split a full name into first and last name for a CRM import" />
-    <meta property="og:description" content="Split a Name column into First and Last on a delimiter, keep McDonald and O'Brien cased right, and approve every split with a diff. Free, in your browser." />
+    <meta property="og:description" content="Split a Name column into First and Last on a delimiter, keep McDonald and O'Brien cased right, and preview the split before it runs. Free, in your browser." />
     <link rel="stylesheet" href="/site.css" />
     <link rel="stylesheet" href="/page.css" />
     <link rel="icon" href="/favicon.ico" sizes="any" />
@@ -29,10 +29,10 @@
       "@context": "https://schema.org",
       "@type": "FAQPage",
       "mainEntity": [
-        { "@type": "Question", "name": "How do I split a full name into first and last name for a CRM import?", "acceptedAnswer": { "@type": "Answer", "text": "Open the CSV in Sift, pick the Name column, choose the delimiter (a space, or a comma) and how many target columns you want, and split it into First and Last. The last target column receives whatever remains, so a middle name lands with the surname unless you handle it. Sift shows every split as a before/after diff so you can approve the clean ones and correct the irregular names yourself, then export. Sift runs in your browser, so the file is never uploaded." } },
+        { "@type": "Question", "name": "How do I split a full name into first and last name for a CRM import?", "acceptedAnswer": { "@type": "Answer", "text": "Open the CSV in Sift, pick the Name column, choose the delimiter (a space or a comma, for example) and how many new columns you want, and split it into First and Last. The last new column receives whatever remains, so a middle name lands with the surname. Sift previews the split on the first row, then applies it to every row and adds the new columns. You can undo it. Check the irregular names in the result and correct them in your source file. Then export. Sift runs in your browser, so the file is never uploaded." } },
         { "@type": "Question", "name": "Why does Excel's PROPER function break names like McDonald and O'Brien?", "acceptedAnswer": { "@type": "Answer", "text": "Excel's PROPER() capitalizes the first letter after every space or non-letter and lowercases the rest, so MCDONALD becomes Mcdonald and O'BRIEN becomes O'Brien only by accident of the apostrophe. It has no idea a name has an internal capital. Sift's casing fix keeps a name already written McDonald, handles O'Brien and van der, and keeps mixed-case words like RevOps intact. From an all-caps value it cannot know where the second capital goes, so MCDONALD still becomes Mcdonald." } },
-        { "@type": "Question", "name": "Can I split a name column without breaking compound surnames like van der Berg?", "acceptedAnswer": { "@type": "Answer", "text": "No automatic tool can do this reliably, and Sift does not claim to. A delimiter split cannot know that 'van der Berg' is one surname, and it cannot reorder a last-name-first entry like 'Smith, John'. Sift's honest approach is to split on your chosen delimiter, then show you every result as a diff and list the rows that need your eyes, so you approve or correct the irregular names rather than trusting a guess." } },
-        { "@type": "Question", "name": "Can Sift combine first and last name back into one column?", "acceptedAnswer": { "@type": "Answer", "text": "Yes. Sift can combine columns as well as split them, so if your CRM wants a single Name field instead of separate First and Last, you can join the columns back together. As with splitting, every change is shown as a before/after diff before you export." } }
+        { "@type": "Question", "name": "Can I split a name column without breaking compound surnames like van der Berg?", "acceptedAnswer": { "@type": "Answer", "text": "No automatic tool can do this reliably, and Sift does not claim to. A delimiter split cannot know that 'van der Berg' is one surname, and it cannot reorder a last-name-first entry like 'Smith, John'. Sift splits on your chosen delimiter and puts everything left over in the last column, so nothing is lost. It does not list the irregular names for you. Check them yourself after the split. You can undo it." } },
+        { "@type": "Question", "name": "Can Sift combine first and last name back into one column?", "acceptedAnswer": { "@type": "Answer", "text": "Yes. Sift can combine columns as well as split them, so if your CRM wants a single Name field, you can join First and Last into a new column. Sift shows a preview first, and you can undo the step." } }
       ]
     }
     </script>
@@ -51,8 +51,7 @@
         Most CRMs want separate First name and Last name fields, but your list has a single Name
         column, so it has to be split. The naive tools get real names wrong: Excel's Text to Columns
         mangles "Mary Jane van der Berg" and "Smith, John Jr.", and PROPER() turns McDonald into
-        Mcdonald. In Sift you split the column on a delimiter, keep the casing right, and approve
-        every split with a before/after diff before you export. It runs in your browser, so nothing
+        Mcdonald. In Sift you split the column on a delimiter, keep the casing right, and preview the split on the first row before it runs on every row. It runs in your browser, so nothing
         is uploaded.
       </p>
       <p><a class="btn primary cta" href="/app/">Split your name column in Sift, free →</a></p>
@@ -90,13 +89,12 @@
         <li><strong>Choose the delimiter and split.</strong> Pick the Name column, choose the delimiter (a space, or a comma) and how many target columns you want, and split it into First and Last. The last target column receives the remainder, so you decide where the leftover words go.</li>
         <li><strong>Fix the casing.</strong> Sift's casing fix keeps names already written in mixed case, like McDonald and RevOps, and handles O'Brien and van der. An ALL-CAPS list gets title-cased too, but Sift cannot know where the second capital goes, so MCDONALD becomes Mcdonald: check Mc and Mac names after (<a href="/fix-all-caps-names/">fix ALL CAPS names</a>).</li>
         <li><strong>Combine columns back if you need to.</strong> If your CRM wants a single Name field instead of First and Last, Sift can join the columns back into one.</li>
-        <li><strong>Review every split with a before/after diff.</strong> Every change is shown as a diff, so you can approve the clean splits and catch the irregular ones before you export.</li>
+        <li><strong>Preview the split, then check the irregular names in the result. You can undo it.</strong> Sift shows a preview of the split, not a diff of every row, so check the irregular names in the result before you export.</li>
       </ol>
 
       <div class="note">
         Privacy note: nothing is uploaded. Your file is processed entirely on
-        your device, which you can verify by disconnecting your internet after the page loads; the
-        splitting still works. The opposite of pasting your contact list into a web tool or ChatGPT.
+        your device, which you can verify: load a file once, disconnect your internet, then load it again. The splitting still works. The opposite of pasting your contact list into a web tool or ChatGPT.
       </div>
 
       <h2>What Sift can't fix</h2>
@@ -111,6 +109,14 @@
         right where it can be, and honest where it can't, instead of one that guesses silently and
         leaves you to find the mistakes inside your CRM.
       </p>
+
+      <h2>Questions</h2>
+      <div class="panel">
+      <div class="row"><span class="v"><strong>How do I split a full name into first and last name for a CRM import?</strong><br>Open the CSV in Sift, pick the Name column, choose the delimiter (a space or a comma, for example) and how many new columns you want, and split it into First and Last. The last new column receives whatever remains, so a middle name lands with the surname. Sift previews the split on the first row, then applies it to every row and adds the new columns. You can undo it. Check the irregular names in the result and correct them in your source file. Then export. Sift runs in your browser, so the file is never uploaded.</span></div>
+      <div class="row"><span class="v"><strong>Why does Excel's PROPER function break names like McDonald and O'Brien?</strong><br>Excel's PROPER() capitalizes the first letter after every space or non-letter and lowercases the rest, so MCDONALD becomes Mcdonald and O'BRIEN becomes O'Brien only by accident of the apostrophe. It has no idea a name has an internal capital. Sift's casing fix keeps a name already written McDonald, handles O'Brien and van der, and keeps mixed-case words like RevOps intact. From an all-caps value it cannot know where the second capital goes, so MCDONALD still becomes Mcdonald.</span></div>
+      <div class="row"><span class="v"><strong>Can I split a name column without breaking compound surnames like van der Berg?</strong><br>No automatic tool can do this reliably, and Sift does not claim to. A delimiter split cannot know that 'van der Berg' is one surname, and it cannot reorder a last-name-first entry like 'Smith, John'. Sift splits on your chosen delimiter and puts everything left over in the last column, so nothing is lost. It does not list the irregular names for you. Check them yourself after the split. You can undo it.</span></div>
+      <div class="row"><span class="v"><strong>Can Sift combine first and last name back into one column?</strong><br>Yes. Sift can combine columns as well as split them, so if your CRM wants a single Name field, you can join First and Last into a new column. Sift shows a preview first, and you can undo the step.</span></div>
+      </div>
 
       <section class="next-step" aria-label="Next step">
       <p class="ns-k">Next step</p>
