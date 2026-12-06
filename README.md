@@ -160,7 +160,7 @@ install it.
 ## Licence
 
 MIT. What changed in each version is in [CHANGELOG.md](CHANGELOG.md).
-Part of [Constellations](https://github.com/heyifebuilds), a library of tools by heyife.
+Built by [heyife](https://github.com/heyifebuilds).
 
 ## Security
 
