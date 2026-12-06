@@ -17,7 +17,7 @@ list stayed at fourteen from 0.8.0; from 0.9.0 three of them are off
 unless you turn them on, so a normal install lists eleven. Every install line pins a version, so nothing changes for you
 until you change it.
 
-## Unreleased
+## 0.11.1, 6 Dec 2026
 
 - **The report check notices a changed day.** A count that tests a date
   ("no login in 90 days") is only true of the day it was counted against.
@@ -29,6 +29,7 @@ until you change it.
   left alone.
 - A count whose day comes from the rules file gets a new result ID when
   that day changes, so the old and new counts are recorded apart.
+- 1,047 tests.
 
 ## 0.11.0, 5 Dec 2026
 
