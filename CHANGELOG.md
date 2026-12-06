@@ -25,6 +25,10 @@ until you change it.
 - The test data and examples now use subscription labels (Trial, Paying,
   Paused, Cancelled) in place of customer stages. No answer-key number
   changed.
+- **Title-casing gives the same result run twice.** A value with a short
+  word in capitals and one lowercase letter ("AAA a!") came out as
+  "AAA A!", and a second pass changed it again to "Aaa A!". It now stops
+  at a result that a second pass leaves alone.
 
 ## 0.11.1, 6 Dec 2026
 
