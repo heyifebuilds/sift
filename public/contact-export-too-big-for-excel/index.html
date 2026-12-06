@@ -135,7 +135,7 @@
           that match in every column after cleaning. The same email on two rows with different
           phone numbers stays as two rows, and two rows that differ only in the capitals of an email
           are kept apart unless Standardise casing is on. For duplicates by email or
-          fuzzy matches on name and company, use the normal flow on a file under 150MB (see
+          fuzzy matches on a name or company column, use the normal flow on a file under 150MB (see
           <a href="/remove-duplicates-csv/">remove duplicates from a CSV</a>).</li>
         <li><strong>Dates, fuzzy merging and the readiness check</strong> are in the normal flow
           only, along with its other tools. Splitting the cleaned file into pieces under 150MB is
@@ -153,6 +153,14 @@
         gives exact counts with <code>sift_profile</code> and <code>sift_count</code>, including
         duplicates by email. <a href="/docs/">Set up Sift for agents</a>.
       </p>
+
+      <h2>Questions</h2>
+      <div class="panel">
+      <div class="row"><span class="v"><strong>What happens when I open a CSV with more than 1,048,576 rows in Excel?</strong><br>Excel loads the first 1,048,576 rows, including the header, and leaves the rest out. It warns that the data set is too large for the grid, and if you save over the file, the rows it did not load are gone. On a 1.2 million row test file, that is 151,425 rows missing.</span></div>
+      <div class="row"><span class="v"><strong>How do I clean a CSV that is too big for Excel?</strong><br>Either split it into pieces under the row limit and clean each one, load it with Power Query to count and summarise it, or clean the whole file in one go with a tool built for big files. Sift's Large file mode (beta) reads CSV and TSV files in your browser, trims spaces, blanks out placeholders like N/A, normalises phone numbers, drops empty and duplicate rows, and downloads a cleaned CSV. Nothing is uploaded.</span></div>
+      <div class="row"><span class="v"><strong>Can I remove duplicates from a CSV with over a million rows?</strong><br>Yes. In Sift's Large file mode, Remove duplicate rows drops rows that are identical in every column after cleaning, and Preview changes tells you how many rows will go before you download. It does not match the same person across different rows, such as one email on two rows with different phone numbers. For that, split the file and use the normal flow, or count duplicates by email with Sift for agents.</span></div>
+      <div class="row"><span class="v"><strong>Is it safe to clean a large customer export in an online tool?</strong><br>With Sift there is no upload. Large file mode reads the file inside your browser tab with an in-browser SQL engine, so the contacts never leave your device. Its size limit is your browser's memory.</span></div>
+      </div>
 
       <section class="next-step" aria-label="Next step">
       <p class="ns-k">Next step</p>

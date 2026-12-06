@@ -29,10 +29,10 @@
       "@context": "https://schema.org",
       "@type": "FAQPage",
       "mainEntity": [
-        { "@type": "Question", "name": "How do I remove duplicates from a CSV online for free?", "acceptedAnswer": { "@type": "Answer", "text": "Open the CSV in Sift, pick a match key (email, phone, or a name), choose exact or fuzzy matching, review the duplicate clusters with a before and after diff, and merge each cluster into one record. Then export the clean file. Sift is free and runs entirely in your browser, so the file is never uploaded." } },
-        { "@type": "Question", "name": "How do I remove duplicate emails from a mailing list?", "acceptedAnswer": { "@type": "Answer", "text": "Load the list into Sift and dedupe on the email column. Exact matching catches identical addresses, including the same address in two casings. Matching on a name column instead also catches the same person under two addresses. Mailchimp hard-rejects duplicate rows, so cleaning the list first is required before you import." } },
-        { "@type": "Question", "name": "Does Excel Remove Duplicates catch all duplicates?", "acceptedAnswer": { "@type": "Answer", "text": "No. Excel's Remove Duplicates and Google Sheets UNIQUE only catch exact, character-for-character matches. They keep Bob and Robert, Jon Smith and Jonathan Smith, and the same email in two casings. They also delete the duplicate row rather than merging two half-complete rows into one record." } },
-        { "@type": "Question", "name": "Is it safe to dedupe a contact list in an online tool?", "acceptedAnswer": { "@type": "Answer", "text": "With Sift there is no online upload: it runs 100% in your browser, so your list never leaves your device. You can verify this by disconnecting your internet after the page loads; the dedupe still works. That makes it safe for customer data you could not paste into a web tool or an AI chatbot." } }
+        { "@type": "Question", "name": "How do I remove duplicates from a CSV online for free?", "acceptedAnswer": { "@type": "Answer", "text": "Open the CSV in Sift and pick a match column (email, phone, or a name). Choose exact matching, or matching that ignores case, punctuation, spacing and word order. It does not match typos. Sift shows how many duplicate groups it found. Review the groups whose rows disagree, pick which values to keep, and merge. You can undo the merge. Then export the clean file. Sift is free and runs in your browser, so the file is never uploaded." } },
+        { "@type": "Question", "name": "How do I remove duplicate emails from a mailing list?", "acceptedAnswer": { "@type": "Answer", "text": "Load the list into Sift and dedupe on the email column. Exact matching catches identical addresses, including the same address in two casings. Matching on a name column instead also catches the same person under two addresses. Mailchimp adds a repeated address only once, so dedupe first if you want to choose which row wins." } },
+        { "@type": "Question", "name": "Does Excel Remove Duplicates catch all duplicates?", "acceptedAnswer": { "@type": "Answer", "text": "No. Excel's Remove Duplicates and Google Sheets' Remove duplicates only catch matches that are identical apart from capital letters. They keep Bob and Robert, Jon Smith and Jonathan Smith, and an email with a stray space. They also delete the duplicate row rather than merging two half-complete rows into one record." } },
+        { "@type": "Question", "name": "Is it safe to dedupe a contact list in an online tool?", "acceptedAnswer": { "@type": "Answer", "text": "With Sift there is no online upload: it runs 100% in your browser, so your list never leaves your device. You can verify this: load a file once, disconnect your internet, then load it again. The dedupe still works. That makes it safe for customer data you could not paste into a web tool or an AI chatbot." } }
       ]
     }
     </script>
@@ -59,14 +59,14 @@
       <p>
         Excel and Google Sheets both have a built-in way to strip duplicate rows, and for a truly
         clean list they work. In Excel it's <strong>Data → Remove Duplicates</strong>: pick the
-        columns to compare on, and it deletes any row that repeats. In Google Sheets the equivalent
-        is <strong>=UNIQUE(range)</strong>, which returns only the distinct rows.
+        columns to compare on, and it deletes any row that repeats. In Google Sheets it's
+        <strong>Data, Data cleanup, Remove duplicates</strong>, or <strong>=UNIQUE(range)</strong>, which returns only the distinct rows.
       </p>
       <p>
-        Both share the same two limits. First, they only catch <strong>exact, character-for-character
-        matches</strong>. The duplicates that actually pollute a mailing list are rarely exact: the
+        Both share the same two limits. First, they only catch <strong>matches that are identical apart
+        from capital letters</strong>. Excel's Remove Duplicates ignores capital letters but nothing else. The duplicates that actually pollute a mailing list are rarely exact: the
         same person shows up as "Bob" and "Robert", as "Jon Smith" and "Jonathan Smith" on the same
-        phone number, and the same email in two different casings. Exact-match dedupe keeps every one
+        phone number, and the same email with a trailing space. Exact-match dedupe keeps every one
         of them.
       </p>
       <p>
@@ -79,7 +79,7 @@
         <div class="ba-row ba-head"><span>What exact-match dedupe keeps</span><span></span><span>What you actually wanted merged</span></div>
         <div class="ba-row"><span class="ba-before">Bob Jones / Robert Jones (2 rows kept)</span><span class="ba-arrow">→</span><span class="ba-after">One record for Robert Jones</span></div>
         <div class="ba-row"><span class="ba-before">Jon Smith / Jonathan Smith, same phone</span><span class="ba-arrow">→</span><span class="ba-after">One record, phone and title kept</span></div>
-        <div class="ba-row"><span class="ba-before">jane@acme.com / JANE@ACME.COM</span><span class="ba-arrow">→</span><span class="ba-after">One record, one email</span></div>
+        <div class="ba-row"><span class="ba-before">jane@acme.com / jane@acme.com with a trailing space</span><span class="ba-arrow">→</span><span class="ba-after">One record, one email</span></div>
         <div class="ba-row"><span class="ba-before">Row A has phone, Row B has job title</span><span class="ba-arrow">→</span><span class="ba-after">One record with phone and job title</span></div>
       </div>
 
@@ -95,14 +95,13 @@
 
       <div class="note">
         Privacy note: nothing is uploaded. Your file is processed entirely on
-        your device and is never uploaded, and it keeps working offline once the page has loaded. You
-        can verify this by disconnecting your internet after the page loads; the dedupe still runs.
+        your device and is never uploaded, and once you have loaded a file it keeps working offline. You can verify this: load a file once, disconnect your internet, then load it again. The dedupe still runs.
       </div>
 
       <h2>When a simple exact-match tool is enough</h2>
       <p>Not every list needs fuzzy matching or survivorship. Reach for Excel's Remove Duplicates or Google Sheets UNIQUE when:</p>
       <ul>
-        <li>The duplicates really are exact, character-for-character copies of the same row.</li>
+        <li>The duplicates really are exact copies of the same row, apart from capital letters.</li>
         <li>The list is small enough that you can eyeball it and confirm nothing is being lost.</li>
         <li>You don't need to merge fields from two rows; deleting one of them is fine.</li>
       </ul>
@@ -111,6 +110,14 @@
         exact-match tool stops short. That's the point where fuzzy dedupe and golden-record merging
         earn their place.
       </p>
+
+      <h2>Questions</h2>
+      <div class="panel">
+      <div class="row"><span class="v"><strong>How do I remove duplicates from a CSV online for free?</strong><br>Open the CSV in Sift and pick a match column (email, phone, or a name). Choose exact matching, or matching that ignores case, punctuation, spacing and word order. It does not match typos. Sift shows how many duplicate groups it found. Review the groups whose rows disagree, pick which values to keep, and merge. You can undo the merge. Then export the clean file. Sift is free and runs in your browser, so the file is never uploaded.</span></div>
+      <div class="row"><span class="v"><strong>How do I remove duplicate emails from a mailing list?</strong><br>Load the list into Sift and dedupe on the email column. Exact matching catches identical addresses, including the same address in two casings. Matching on a name column instead also catches the same person under two addresses. Mailchimp adds a repeated address only once, so dedupe first if you want to choose which row wins.</span></div>
+      <div class="row"><span class="v"><strong>Does Excel Remove Duplicates catch all duplicates?</strong><br>No. Excel's Remove Duplicates and Google Sheets' Remove duplicates only catch matches that are identical apart from capital letters. They keep Bob and Robert, Jon Smith and Jonathan Smith, and an email with a stray space. They also delete the duplicate row rather than merging two half-complete rows into one record.</span></div>
+      <div class="row"><span class="v"><strong>Is it safe to dedupe a contact list in an online tool?</strong><br>With Sift there is no online upload: it runs 100% in your browser, so your list never leaves your device. You can verify this: load a file once, disconnect your internet, then load it again. The dedupe still works. That makes it safe for customer data you could not paste into a web tool or an AI chatbot.</span></div>
+      </div>
 
       <section class="next-step" aria-label="Next step">
       <p class="ns-k">Next step</p>

@@ -30,7 +30,7 @@
       "@type": "FAQPage",
       "mainEntity": [
         { "@type": "Question", "name": "How do I clean a CSV before importing into HubSpot?", "acceptedAnswer": { "@type": "Answer", "text": "Open the CSV in Sift, approve the suggested fixes (trim, casing, fix emails, normalize phones and countries), dedupe contacts by email, map your columns to HubSpot's contact properties, and run the import-readiness check for required fields. Then export a clean CSV and import it into HubSpot. Sift runs in your browser, so the file is never uploaded." } },
-        { "@type": "Question", "name": "Why does my HubSpot import fail or create duplicates?", "acceptedAnswer": { "@type": "Answer", "text": "Common causes are duplicate email addresses, a required property left blank, a value that does not match a HubSpot dropdown option, or a wrong date or number format. Sift's readiness check flags these before you import, and its dedupe merges duplicate contacts into one record." } },
+        { "@type": "Question", "name": "Why does my HubSpot import fail or create duplicates?", "acceptedAnswer": { "@type": "Answer", "text": "Common causes are duplicate email addresses, a required property left blank, a value that does not match a HubSpot dropdown option, or a wrong date or number format. With the built-in HubSpot template, Sift's readiness check flags repeated emails, rows with no first name, last name or email, and values with spaces at the start or end. It checks dropdown values only if you load a HubSpot export with sample rows as the template. Its dedupe merges duplicate contacts into one record." } },
         { "@type": "Question", "name": "Is it safe to clean HubSpot contact data in an online tool?", "acceptedAnswer": { "@type": "Answer", "text": "With Sift there is no online upload: it runs 100% in your browser, so contact data never leaves your device. That makes it safe for customer data you could not paste into a web tool or an AI chatbot." } }
       ]
     }
@@ -71,13 +71,20 @@
         <li><strong>Dedupe</strong> contacts by email (exact or fuzzy) to avoid duplicate records in HubSpot.</li>
         <li><strong>Map columns</strong> to HubSpot's contact properties (First name, Last name, Email, Phone number, Lifecycle stage, etc.), or pick the built-in HubSpot template in Sift.</li>
         <li><strong>Check readiness:</strong> Sift flags required fields left empty. Drop in your own HubSpot export with sample rows and it also flags wrong types and values outside an allowed set. Fix them before importing.</li>
-        <li><strong>Export</strong> a clean CSV and import it into HubSpot (Contacts → Import).</li>
+        <li><strong>Export</strong> a clean CSV and start an import in HubSpot.</li>
       </ol>
 
       <div class="note">
         Tip: if you're importing companies too, generate a deduped accounts file in Sift and import
         it first; Sift rewrites each contact's company to the canonical name, so HubSpot can match
         contacts to the right company on import.
+      </div>
+
+      <h2>Questions</h2>
+      <div class="panel">
+      <div class="row"><span class="v"><strong>How do I clean a CSV before importing into HubSpot?</strong><br>Open the CSV in Sift, approve the suggested fixes (trim, casing, fix emails, normalize phones and countries), dedupe contacts by email, map your columns to HubSpot's contact properties, and run the import-readiness check for required fields. Then export a clean CSV and import it into HubSpot. Sift runs in your browser, so the file is never uploaded.</span></div>
+      <div class="row"><span class="v"><strong>Why does my HubSpot import fail or create duplicates?</strong><br>Common causes are duplicate email addresses, a required property left blank, a value that does not match a HubSpot dropdown option, or a wrong date or number format. With the built-in HubSpot template, Sift's readiness check flags repeated emails, rows with no first name, last name or email, and values with spaces at the start or end. It checks dropdown values only if you load a HubSpot export with sample rows as the template. Its dedupe merges duplicate contacts into one record.</span></div>
+      <div class="row"><span class="v"><strong>Is it safe to clean HubSpot contact data in an online tool?</strong><br>With Sift there is no online upload: it runs 100% in your browser, so contact data never leaves your device. That makes it safe for customer data you could not paste into a web tool or an AI chatbot.</span></div>
       </div>
 
       <section class="next-step" aria-label="Next step">

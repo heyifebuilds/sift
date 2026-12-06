@@ -27,7 +27,7 @@
       "@type": "FAQPage",
       "mainEntity": [
         { "@type": "Question", "name": "How do I clean a CSV before importing into Dynamics 365?", "acceptedAnswer": { "@type": "Answer", "text": "Open the CSV in Sift, approve the suggested fixes, dedupe by email, generate a deduped accounts file to import first, map your columns to Dynamics contact fields with the built-in template, and run the readiness check. Sift runs in your browser, so the file is never uploaded." } },
-        { "@type": "Question", "name": "Why do my Dynamics 365 contacts import without a company?", "acceptedAnswer": { "@type": "Answer", "text": "The Company Name lookup only resolves if the account already exists with exactly that name. Import the accounts file first; Sift generates it from your contacts and makes both files agree on one canonical spelling per company." } },
+        { "@type": "Question", "name": "Why do my Dynamics 365 contacts import without a company?", "acceptedAnswer": { "@type": "Answer", "text": "Import accounts first so the Company Name lookup can find them. Sift generates the accounts file from your contacts and makes both files agree on one canonical spelling per company." } },
         { "@type": "Question", "name": "Is it safe to clean Dynamics data in an online tool?", "acceptedAnswer": { "@type": "Answer", "text": "With Sift there is no upload: it runs 100% in your browser, so your customer data never leaves your device." } }
       ]
     }
@@ -49,7 +49,7 @@
       <h2>Why Dynamics 365 imports go wrong</h2>
       <p>Most failed or messy Dynamics 365 imports come down to a handful of issues:</p>
       <ul>
-        <li><strong>Contacts before accounts</strong>, a contact's Company Name lookup fails if the account doesn't exist yet.</li>
+        <li><strong>Contacts before accounts</strong>, import accounts first so the Company Name lookup can find them.</li>
         <li><strong>Duplicate detection rules</strong>, duplicate emails in the file trip Dynamics' own duplicate rules mid-import.</li>
         <li><strong>Option set mismatches</strong>, a value that isn't a valid option set entry.</li>
         <li><strong>Format noise</strong>, inconsistent phones, countries, dates, casing and whitespace.</li>
@@ -62,10 +62,17 @@
         <li><strong>Dedupe</strong> by email, keeping the most complete record per person.</li>
         <li><strong>Generate accounts:</strong> in Export, build a deduped accounts file and import it first; Sift rewrites each contact's company to the canonical account name.</li>
         <li><strong>Map columns:</strong> pick the built-in <em>Dynamics 365 &middot; Contacts</em> template in Match &amp; check.</li>
-        <li><strong>Check readiness</strong>, export, and import accounts then contacts (Settings → Data management → Imports).</li>
+        <li><strong>Check readiness</strong>, export, and import accounts then contacts (Power Platform admin center, Environments, your environment, Settings, Data management, Data import wizard).</li>
       </ol>
 
-      <div class="note">Tip: the Company Name column is a lookup that resolves against your existing accounts, so the accounts file and the contacts file must agree on each company's spelling. Sift guarantees that by rewriting both from the same canonical name.</div>
+      <div class="note">Tip: the Company Name column is a lookup to your accounts, so it helps when the accounts file and the contacts file agree on each company's spelling. Sift guarantees that by rewriting both from the same canonical name.</div>
+
+      <h2>Questions</h2>
+      <div class="panel">
+      <div class="row"><span class="v"><strong>How do I clean a CSV before importing into Dynamics 365?</strong><br>Open the CSV in Sift, approve the suggested fixes, dedupe by email, generate a deduped accounts file to import first, map your columns to Dynamics contact fields with the built-in template, and run the readiness check. Sift runs in your browser, so the file is never uploaded.</span></div>
+      <div class="row"><span class="v"><strong>Why do my Dynamics 365 contacts import without a company?</strong><br>Import accounts first so the Company Name lookup can find them. Sift generates the accounts file from your contacts and makes both files agree on one canonical spelling per company.</span></div>
+      <div class="row"><span class="v"><strong>Is it safe to clean Dynamics data in an online tool?</strong><br>With Sift there is no upload: it runs 100% in your browser, so your customer data never leaves your device.</span></div>
+      </div>
 
       <section class="next-step" aria-label="Next step">
       <p class="ns-k">Next step</p>

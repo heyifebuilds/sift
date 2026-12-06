@@ -30,7 +30,7 @@
       "@type": "FAQPage",
       "mainEntity": [
         { "@type": "Question", "name": "Why did Pipedrive skip rows on import?", "acceptedAnswer": { "@type": "Answer", "text": "Pipedrive imports the rows it can read and writes the rest to a skip file, with a reason for each skipped row. Most reasons are file problems: a blank name, a dollar symbol where a currency code like USD is expected, a date it cannot parse, or a non-numeric value in an ID column. Open the skip file, fix each reason, and re-import only the skipped rows." } },
-        { "@type": "Question", "name": "What is the Pipedrive skip file?", "acceptedAnswer": { "@type": "Answer", "text": "The skip file is a download Pipedrive produces after an import that lists every row it did not import and the reason it was skipped. Common reasons include Name must be given (blank name or organization), Please provide valid currency (a currency symbol instead of a code), an invalid date, and ID must be an integer. It is the map of exactly what to fix before you re-import." } },
+        { "@type": "Question", "name": "What is the Pipedrive skip file?", "acceptedAnswer": { "@type": "Answer", "text": "The skip file is a download Pipedrive produces after an import that lists every row it did not import and the reason it was skipped. Common reasons include Name must be given (a person with no name) or Organization name must be given (an organization with no name), Please provide valid currency (a currency symbol instead of a code), and ID must be an integer. Rows with a date format Pipedrive can't read may be skipped. It is the map of exactly what to fix before you re-import." } },
         { "@type": "Question", "name": "How do I fix rows Pipedrive did not import?", "acceptedAnswer": { "@type": "Answer", "text": "Read the reason column in the skip file and fix each one: fill blank name fields, replace currency symbols like the dollar sign with a code such as USD, standardize ambiguous or unparseable dates, and correct non-numeric values in ID columns. Then re-import just the skipped rows so they come through clean." } },
         { "@type": "Question", "name": "Can Sift fix a Pipedrive skip file?", "acceptedAnswer": { "@type": "Answer", "text": "Sift catches most skip-file reasons before you import: it counts blank required name fields, strips currency symbols so amounts parse, standardizes dates and previews ambiguous ones, and flags values that are not numbers in a numeric column. It runs in your browser and nothing is uploaded. It cannot fix reasons that are not about the file, like a permission or plan limit, or a not-found reference to a record that must already exist in Pipedrive." } }
       ]
@@ -59,9 +59,10 @@
       <h2>What the skip file says</h2>
       <div class="ba">
         <div class="ba-row ba-head"><span>Skip reason</span><span></span><span>What it means</span></div>
-        <div class="ba-row"><span class="ba-before">Name must be given</span><span class="ba-arrow">→</span><span class="ba-after">A row has a blank name or organization</span></div>
+        <div class="ba-row"><span class="ba-before">Name must be given</span><span class="ba-arrow">→</span><span class="ba-after">A person with no name</span></div>
+        <div class="ba-row"><span class="ba-before">Organization name must be given</span><span class="ba-arrow">→</span><span class="ba-after">An organization with no name</span></div>
         <div class="ba-row"><span class="ba-before">Please provide valid currency</span><span class="ba-arrow">→</span><span class="ba-after">A $ symbol where a currency code like USD is expected</span></div>
-        <div class="ba-row"><span class="ba-before">Invalid date</span><span class="ba-arrow">→</span><span class="ba-after">A date that is unparseable or ambiguous</span></div>
+        <div class="ba-row"><span class="ba-before">A date it can't read</span><span class="ba-arrow">→</span><span class="ba-after">Rows with a date format Pipedrive can't read may be skipped.</span></div>
         <div class="ba-row"><span class="ba-before">ID must be an integer</span><span class="ba-arrow">→</span><span class="ba-after">A non-numeric value in an ID column</span></div>
       </div>
       <p>
@@ -72,9 +73,9 @@
 
       <h2>Why it happens</h2>
       <ul>
-        <li><strong>Blank names.</strong> A person or organization row with no name has nothing to key on, so Pipedrive reports "Name must be given" and skips it.</li>
+        <li><strong>Blank names.</strong> A row with no name has nothing to key on, so Pipedrive skips it with "Name must be given" (a person with no name) or "Organization name must be given" (an organization with no name).</li>
         <li><strong>Currency symbols instead of codes.</strong> A deal value written as a $ symbol is not a currency, so Pipedrive asks for a valid currency, a code like USD, rather than a symbol.</li>
-        <li><strong>Dates it cannot parse.</strong> An unparseable or ambiguous date (is 03/04 March 4 or April 3?) gets skipped as invalid rather than guessed at.</li>
+        <li><strong>Dates it cannot parse.</strong> Rows with a date format Pipedrive can't read may be skipped.</li>
         <li><strong>Wrong type in an ID column.</strong> An ID column expects an integer, so a non-numeric value there triggers "ID must be an integer".</li>
         <li><strong>Reasons that are not the file.</strong> Some rows are skipped for permission or plan limits, or a "not found" reference to a record that must already exist. Those are fixed in Pipedrive, not in the CSV.</li>
       </ul>
@@ -82,9 +83,9 @@
       <h2>The manual fix</h2>
       <ol>
         <li>Open the skip file Pipedrive gave you and read the reason next to each skipped row.</li>
-        <li>For "Name must be given", fill the blank name or organization fields.</li>
+        <li>For "Name must be given" (a person with no name) or "Organization name must be given" (an organization with no name), fill the blank name fields.</li>
         <li>For "Please provide valid currency", replace the currency symbol with a code like USD.</li>
-        <li>For invalid dates, standardize them to one clear, unambiguous format.</li>
+        <li>For dates Pipedrive could not read, standardize them to one clear, unambiguous format.</li>
         <li>For "ID must be an integer", correct the ID values so the column holds whole numbers only.</li>
         <li>Re-import only the skipped rows, so you don't duplicate the ones that already came through.</li>
       </ol>
@@ -111,6 +112,14 @@
         fixed inside Pipedrive, by adjusting access or your plan, or by creating the referenced record
         first, not in the file Sift touches.
       </p>
+
+      <h2>Questions</h2>
+      <div class="panel">
+      <div class="row"><span class="v"><strong>Why did Pipedrive skip rows on import?</strong><br>Pipedrive imports the rows it can read and writes the rest to a skip file, with a reason for each skipped row. Most reasons are file problems: a blank name, a dollar symbol where a currency code like USD is expected, a date it cannot parse, or a non-numeric value in an ID column. Open the skip file, fix each reason, and re-import only the skipped rows.</span></div>
+      <div class="row"><span class="v"><strong>What is the Pipedrive skip file?</strong><br>The skip file is a download Pipedrive produces after an import that lists every row it did not import and the reason it was skipped. Common reasons include Name must be given (a person with no name) or Organization name must be given (an organization with no name), Please provide valid currency (a currency symbol instead of a code), and ID must be an integer. Rows with a date format Pipedrive can't read may be skipped. It is the map of exactly what to fix before you re-import.</span></div>
+      <div class="row"><span class="v"><strong>How do I fix rows Pipedrive did not import?</strong><br>Read the reason column in the skip file and fix each one: fill blank name fields, replace currency symbols like the dollar sign with a code such as USD, standardize ambiguous or unparseable dates, and correct non-numeric values in ID columns. Then re-import just the skipped rows so they come through clean.</span></div>
+      <div class="row"><span class="v"><strong>Can Sift fix a Pipedrive skip file?</strong><br>Sift catches most skip-file reasons before you import: it counts blank required name fields, strips currency symbols so amounts parse, standardizes dates and previews ambiguous ones, and flags values that are not numbers in a numeric column. It runs in your browser and nothing is uploaded. It cannot fix reasons that are not about the file, like a permission or plan limit, or a not-found reference to a record that must already exist in Pipedrive.</span></div>
+      </div>
 
       <section class="next-step" aria-label="Next step">
       <p class="ns-k">Next step</p>

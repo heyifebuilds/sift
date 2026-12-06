@@ -29,10 +29,10 @@
       "@context": "https://schema.org",
       "@type": "FAQPage",
       "mainEntity": [
-        { "@type": "Question", "name": "How do I clean an Apollo export CSV before importing it?", "acceptedAnswer": { "@type": "Answer", "text": "Open the export in Sift, fix the ALL-CAPS names with name-safe casing that keeps acronyms like CTO and LLC, keeps a name already written McDonald, and cases O'Brien right, split a single full-name column into first and last, dedupe, normalize phones, then map to your CRM template and run the readiness check. Sift re-parses the file with a robust CSV reader, so quoting is written cleanly on export. It runs in your browser, so the file is never uploaded." } },
-        { "@type": "Question", "name": "Why does Apollo say 'Illegal quoting in line 1' or 'Most rows need a valid full name'?", "acceptedAnswer": { "@type": "Answer", "text": "Illegal quoting means a field's quote characters are unbalanced or mis-escaped, often from a name or title that contains a comma or a stray quote. 'Most rows need a valid full name' means the importer can't find a first and last name, common when the export has one combined name column. Sift re-parses the file with a robust CSV reader and can split a full-name column into first and last, so the file writes back cleanly." } },
+        { "@type": "Question", "name": "How do I clean an Apollo export CSV before importing it?", "acceptedAnswer": { "@type": "Answer", "text": "Open the export in Sift, fix the ALL-CAPS names with name-safe casing that keeps acronyms like CTO and LLC, keeps a name already written McDonald, and cases O'Brien right, split a single full-name column into first and last, dedupe, normalize phones, then map to your CRM template and run the readiness check. Sift writes every field with correct quoting on export. Check the row count after loading: a quote that is opened and never closed can swallow the rows after it. It runs in your browser, so the file is never uploaded." } },
+        { "@type": "Question", "name": "Why does Apollo say 'Illegal quoting in line 1' or 'Most rows need a valid full name'?", "acceptedAnswer": { "@type": "Answer", "text": "Uploading a list into Apollo can fail with 'Most rows need a valid full name' or 'Illegal quoting in line 1' when the file has one combined name column or unbalanced quotes. Illegal quoting means a field's quote characters are unbalanced or mis-escaped, often from a name or title that contains a comma or a stray quote. 'Most rows need a valid full name' means the importer can't find a first and last name, common when the file has one combined name column. Sift keeps a stray quote inside a field as text and writes it back correctly quoted, and it can split a full-name column into first and last. If a quote is opened and never closed, rows can run together, so check the row count after loading." } },
         { "@type": "Question", "name": "Can Sift fix the bounce rate on a ZoomInfo or Sales Navigator export?", "acceptedAnswer": { "@type": "Answer", "text": "No. Contacts in any export go stale. Sift fixes the format of an address, casing, whitespace, and dedupe, but it does not verify deliverability or refresh outdated data. For bounce risk, run the cleaned file through an email-verification service before you send." } },
-        { "@type": "Question", "name": "Is it safe to clean a sales export in an online tool?", "acceptedAnswer": { "@type": "Answer", "text": "With Sift there is no upload: it runs 100% in your browser, so the export never leaves your device. You can verify this by disconnecting your internet after the page loads; the cleaning still works." } }
+        { "@type": "Question", "name": "Is it safe to clean a sales export in an online tool?", "acceptedAnswer": { "@type": "Answer", "text": "With Sift there is no upload: the file is read in your browser, so the export never leaves your device. You can check this: load a file once, disconnect from the internet, then load it again. The cleaning still works." } }
       ]
     }
     </script>
@@ -48,20 +48,21 @@
       <p class="eyebrow">Sales exports</p>
       <h1>Clean an Apollo, ZoomInfo, or Sales Navigator export before a CRM import</h1>
       <p class="lede">
-        Exports from Apollo, ZoomInfo, and Sales Navigator are prospecting data, not import-ready
-        files. They carry ALL-CAPS names, "Inc" and "LLC" suffixes on company names, job-title
+        Exports from Apollo and ZoomInfo, and Sales Navigator lists pulled out by a third-party tool,
+        are prospecting data, not import-ready files. They carry ALL-CAPS names, "Inc" and "LLC" suffixes on company names, job-title
         clutter, name columns that are either split or joined the wrong way, and CSV quoting errors
         that make an importer choke on line 1. Whole paid tools exist just to tidy this up. Sift
         cleans the format for free, in your browser, with nothing uploaded.
       </p>
       <p><a class="btn primary cta" href="/app/">Clean your export in Sift, free →</a></p>
 
-      <h2>What comes out of these tools</h2>
+      <h2>What goes wrong with these files</h2>
       <p>
-        Apollo throws verbatim errors like "Most rows need a valid full name" and "Illegal quoting
-        in line 1" when the file has a single combined name column or unbalanced quotes. Its field
-        mapping is case-sensitive. ZoomInfo exports carry contacts that have gone stale. Sales Navigator hands you names in caps and a
-        full name jammed into one column. There is a reason paid cleaners like Evaboot exist solely
+        Uploading a list into Apollo can fail with "Most rows need a valid full name" or "Illegal
+        quoting in line 1" when the file has one combined name column or unbalanced quotes.
+        ZoomInfo exports carry contacts that have gone stale. Sales Navigator has no export of its
+        own, so lists come out through a third-party tool or a CRM sync, often with names in caps and
+        a full name in one column. There is a reason paid cleaners like Evaboot exist
         to strip "Inc." and "LLC" from company names, format job titles, and split full names.
       </p>
 
@@ -98,8 +99,7 @@
 
       <div class="note">
         Privacy note: nothing is uploaded. Your export is processed entirely on
-        your device, which you can verify by disconnecting your internet after the page loads; the
-        cleaning still works. The opposite of pasting a prospect list into a web tool or ChatGPT.
+        your device, which you can verify: load a file once, disconnect your internet, then load it again. The cleaning still works. The opposite of pasting a prospect list into a web tool or ChatGPT.
       </div>
 
       <h2>What Sift can't fix</h2>
@@ -112,6 +112,14 @@
         cleaned file through an email-verification service before you send. Sift gets the file into
         shape; a verifier tells you which addresses are still live.
       </p>
+
+      <h2>Questions</h2>
+      <div class="panel">
+      <div class="row"><span class="v"><strong>How do I clean an Apollo export CSV before importing it?</strong><br>Open the export in Sift, fix the ALL-CAPS names with name-safe casing that keeps acronyms like CTO and LLC, keeps a name already written McDonald, and cases O'Brien right, split a single full-name column into first and last, dedupe, normalize phones, then map to your CRM template and run the readiness check. Sift writes every field with correct quoting on export. Check the row count after loading: a quote that is opened and never closed can swallow the rows after it. It runs in your browser, so the file is never uploaded.</span></div>
+      <div class="row"><span class="v"><strong>Why does Apollo say 'Illegal quoting in line 1' or 'Most rows need a valid full name'?</strong><br>Uploading a list into Apollo can fail with 'Most rows need a valid full name' or 'Illegal quoting in line 1' when the file has one combined name column or unbalanced quotes. Illegal quoting means a field's quote characters are unbalanced or mis-escaped, often from a name or title that contains a comma or a stray quote. 'Most rows need a valid full name' means the importer can't find a first and last name, common when the file has one combined name column. Sift keeps a stray quote inside a field as text and writes it back correctly quoted, and it can split a full-name column into first and last. If a quote is opened and never closed, rows can run together, so check the row count after loading.</span></div>
+      <div class="row"><span class="v"><strong>Can Sift fix the bounce rate on a ZoomInfo or Sales Navigator export?</strong><br>No. Contacts in any export go stale. Sift fixes the format of an address, casing, whitespace, and dedupe, but it does not verify deliverability or refresh outdated data. For bounce risk, run the cleaned file through an email-verification service before you send.</span></div>
+      <div class="row"><span class="v"><strong>Is it safe to clean a sales export in an online tool?</strong><br>With Sift there is no upload: the file is read in your browser, so the export never leaves your device. You can check this: load a file once, disconnect from the internet, then load it again. The cleaning still works.</span></div>
+      </div>
 
       <section class="next-step" aria-label="Next step">
       <p class="ns-k">Next step</p>

@@ -107,6 +107,14 @@
           own messages as well.</li>
       </ul>
 
+      <h2>Questions</h2>
+      <div class="panel">
+      <div class="row"><span class="v"><strong>Can an AI agent analyse customer data without seeing it?</strong><br>Yes, if the agent works through a tool that reads the file on your machine and returns only results. Sift is an MCP server that does this: its tools return counts, record IDs, dry runs and receipts, never the rows. You also need to stop the agent opening the file with its own tools; in Claude Code, a deny rule in .claude/settings.json does that for your exports folder.</span></div>
+      <div class="row"><span class="v"><strong>Is redacting PII before sending it to the model enough?</strong><br>Redaction keeps names and emails out of the prompt, but the model still reads every other row, and its counts and changes on a big file are still worked out by reading. Keeping the rows out entirely, and letting a tool count and change them, solves both.</span></div>
+      <div class="row"><span class="v"><strong>Does Sift send my data anywhere?</strong><br>Sift for agents makes no network calls, apart from a live database connection or a usage ping you turn on yourself. The ping, if on, sends tool names and a row band, never anything from your files. Your agent receives counts and record IDs. sift_sample returns values from single records, so it refuses personal fields unless you allow them.</span></div>
+      <div class="row"><span class="v"><strong>Does this work with Cursor or ChatGPT?</strong><br>Sift is an MCP server, built and tested with Claude Code, and it connects to Claude Desktop too. Other MCP clients should work. The settings that block the agent's own file reads are specific to Claude Code.</span></div>
+      </div>
+
       <section class="next-step" aria-label="Next step">
       <p class="ns-k">Next step</p>
       <p class="ns-t">Add Sift to your agent</p>
