@@ -1,6 +1,6 @@
 # Sift
 
-The data tool your agent can't fudge.
+CI for agent data.
 
 Sift audits, cleans and reshapes customer data and the other files a business
 runs on: CSV, Excel, JSON and Parquet files, and read-only database tables. It works two ways:
@@ -45,7 +45,7 @@ are in [docs/agents.md](docs/agents.md).
 
 Sift sends nothing unless you ask it to. Set `SIFT_TELEMETRY=1` to share
 which tools you use (tool name, version, worked or not, a row band, your
-agent's name; never anything from your files). See
+agent's name, a random ID per run; never anything from your files). See
 [what leaves your machine](https://siftdata.app/docs/#privacy).
 
 ## The tools
@@ -78,7 +78,8 @@ measuring a email programme. They are off unless you set
 
 **Your own definitions.** Write what "active" means once, in the rules file,
 and the agent asks for it by name instead of writing its own version. An
-agent can propose rules; only you approve them, in your terminal. With the
+agent can propose rules; only you approve them, in your terminal
+or on [the rules page](https://siftdata.app/app/rules/). With the
 ledger on, every number carries a result ID, and `sift_verify` checks a
 report's figures against what Sift recorded.
 [How it works](docs/agents.md#your-own-definitions).
@@ -153,7 +154,7 @@ install it.
   page, or the [release feed](https://github.com/heyifebuilds/sift/releases.atom).
 - **Tell me how you use it:** a post in [Show and tell](https://github.com/heyifebuilds/sift/discussions/categories/show-and-tell) (public), or
   [a message on LinkedIn](https://www.linkedin.com/in/michael-ukaegbu/) (private). Never paste customer data.
-- **The tool list is frozen for now.** The work is on keeping these correct.
+- **The tool list stays short.** The work is on keeping these correct.
   New tools will come from what people ask for.
 
 ## Licence

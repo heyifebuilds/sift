@@ -89,7 +89,7 @@
       <h2>The Sift fix</h2>
       <ol>
         <li>Drop your CSV or Excel file into <a href="/">Sift</a>. It runs in your browser; the file is never uploaded.</li>
-        <li>Run the dedupe pass. Sift finds duplicates with an exact and fuzzy match on an email, phone, and name plus company fingerprint, so Jon and Jonathan or ACME and Acme Ltd land in the same cluster.</li>
+        <li>Run the dedupe pass. Pick one column to match on: email, phone, or a name. Fuzzy matching ignores case, punctuation, spacing and word order, so "ACME LTD" and "Acme, Ltd." land in the same cluster. Jon and Jonathan land together only when you match on a phone or email they share.</li>
         <li>Merge each cluster into one <strong>golden record</strong> with survivorship, keeping the best value per field, instead of importing two rows that would trip the rule.</li>
         <li>Review each cluster with a diff before you accept it, so nothing is merged behind your back.</li>
         <li>Export a clean, deduped file. Far fewer rows now match each other, so far fewer rows trip the duplicate rule when you import.</li>

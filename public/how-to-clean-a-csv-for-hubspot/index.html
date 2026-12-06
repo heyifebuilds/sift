@@ -29,7 +29,7 @@
       "@context": "https://schema.org",
       "@type": "FAQPage",
       "mainEntity": [
-        { "@type": "Question", "name": "How do I clean a CSV before importing into HubSpot?", "acceptedAnswer": { "@type": "Answer", "text": "Open the CSV in Sift, approve the suggested fixes (trim, casing, fix emails, normalize phones and countries), dedupe contacts by email, map your columns to HubSpot's contact properties, and run the import-readiness check for required fields and value formats. Then export a clean CSV and import it into HubSpot. Sift runs in your browser, so the file is never uploaded." } },
+        { "@type": "Question", "name": "How do I clean a CSV before importing into HubSpot?", "acceptedAnswer": { "@type": "Answer", "text": "Open the CSV in Sift, approve the suggested fixes (trim, casing, fix emails, normalize phones and countries), dedupe contacts by email, map your columns to HubSpot's contact properties, and run the import-readiness check for required fields. Then export a clean CSV and import it into HubSpot. Sift runs in your browser, so the file is never uploaded." } },
         { "@type": "Question", "name": "Why does my HubSpot import fail or create duplicates?", "acceptedAnswer": { "@type": "Answer", "text": "Common causes are duplicate email addresses, a required property left blank, a value that does not match a HubSpot dropdown option, or a wrong date or number format. Sift's readiness check flags these before you import, and its dedupe merges duplicate contacts into one record." } },
         { "@type": "Question", "name": "Is it safe to clean HubSpot contact data in an online tool?", "acceptedAnswer": { "@type": "Answer", "text": "With Sift there is no online upload: it runs 100% in your browser, so contact data never leaves your device. That makes it safe for customer data you could not paste into a web tool or an AI chatbot." } }
       ]
@@ -49,7 +49,7 @@
       <p class="lede">
         To clean a CSV for HubSpot: open it in Sift, approve the suggested fixes, dedupe contacts by
         email, normalize phone numbers and countries, map your columns to HubSpot's contact
-        properties, and run the readiness check for required fields and value formats. Then export a
+        properties, and run the readiness check for required fields. Then export a
         clean CSV and import it. Sift runs entirely in your browser, so the file is never uploaded.
       </p>
       <p><a class="btn primary cta" href="/app/">Clean your CSV in Sift →</a></p>
@@ -67,10 +67,10 @@
       <h2>Step by step</h2>
       <ol>
         <li><strong>Load the CSV</strong> into Sift. It profiles every column in your browser.</li>
-        <li><strong>Clean:</strong> approve trim, casing, fix-emails, normalize-phones, and standardize-countries, each with a before/after diff.</li>
+        <li><strong>Clean:</strong> approve trim, casing, Fix broken emails, Normalise phone numbers, and Standardise country names, each with a before/after diff.</li>
         <li><strong>Dedupe</strong> contacts by email (exact or fuzzy) to avoid duplicate records in HubSpot.</li>
         <li><strong>Map columns</strong> to HubSpot's contact properties (First name, Last name, Email, Phone number, Lifecycle stage, etc.), or pick the built-in HubSpot template in Sift.</li>
-        <li><strong>Check readiness:</strong> Sift flags required fields left empty, wrong types, and values outside an allowed set, fix them before importing.</li>
+        <li><strong>Check readiness:</strong> Sift flags required fields left empty. Drop in your own HubSpot export with sample rows and it also flags wrong types and values outside an allowed set. Fix them before importing.</li>
         <li><strong>Export</strong> a clean CSV and import it into HubSpot (Contacts → Import).</li>
       </ol>
 

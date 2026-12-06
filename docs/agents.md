@@ -416,6 +416,8 @@ npx @heyife/siftdata@0.11.0 review sift.proposals.json --rules rules.json --data
 ```
 
 ```
+Sift review: 4 proposals for rules.json, counted on crm.csv
+
 1. definition:lost  [new]
    "lost" means: stage is "Lost".
    On your file: 165 of 1,200 rows meet it (13.8%)
@@ -429,7 +431,7 @@ npx @heyife/siftdata@0.11.0 approve sift.proposals.json --rules rules.json --dat
 ```
 
 It shows each one the same way and asks yes or no. What you accept moves into
-the rules file, dated, and out of the proposals file. There is no flag that
+the rules file and out of the proposals file. A definition is dated. There is no flag that
 says yes to everything, and it refuses to run when nobody is at a terminal,
 so an agent that only has Sift can't approve for you. If either file changes
 while you are answering, or the merged rules file would be broken, nothing is
@@ -506,11 +508,13 @@ npx @heyife/siftdata@0.11.0 verify report.md --ledger /Users/you/sift/ledger.jso
 ```
 
 ```
-match           534  r_3f9a2c81d0  where.count
-FAIL            540  r_3f9a2c81d0  Sift recorded 534 for where.count.
-STALE         44.5%  r_3f9a2c81d0  where.share
+Sift verify: 3 figures checked against /Users/you/sift/ledger.jsonl
+match           534  r_3f9a2c81d0  where.count  (line 3)
+FAIL            540  r_3f9a2c81d0  Sift recorded 534 for where.count.  (line 5)
+STALE         44.5%  r_3f9a2c81d0  where.share  (line 6)
        /Users/you/crm.csv has changed since this result.
 Note: 2 other numbers carry no Sift result, e.g. £9,400, 12.
+Result: Fail: 1 of 3 figures did not pass, and 1 matches a result whose file or definition has changed since. 2 other numbers in the report carry no Sift result.
 ```
 
 Each figure is a match, a mismatch with what Sift recorded, or an ID the
@@ -519,8 +523,8 @@ or a definition it used has. A figure that leans on the rules file's settings
 (blank, not allowed, duplicates) is stale when that file changes at all. A
 rounded figure matches when it is close: 44.5% for 0.4451, 1.2k for 1,204,
 but not 1 for 0.5. A percentage only matches a share, and a zero must name
-its figure. A match says which file it was counted on, and says so when the
-condition was written for that call. A figure that came from a proposed definition nobody had approved
+its figure. For an agent, and with `--json`, a match says which file it was counted on.
+Every match says so when the condition was written for that call. A figure that came from a proposed definition nobody had approved
 fails, even when the number is right. Exit code 0 when every tagged figure
 matches and nothing is stale, 1 otherwise, 2 when Sift could not run.
 
@@ -531,7 +535,9 @@ its line, never its text. For an agent a report must be a `.md`, `.txt` or
 
 What it can't do: it checks that a tagged figure is the number Sift recorded.
 It can't tell whether the sentence around it describes that number rightly,
-and it only counts the numbers that carry no tag. A file over 100 MB is
+and it only counts the numbers that carry no tag: a report with no tagged
+figure has nothing to check and exits 0. A date condition counted against a
+different `as_of` is not marked stale, so keep the day in the report. A file over 100 MB is
 compared by size and modified time, not by its bytes. The ledger is a plain
 file on your machine: it catches a mistake or a made-up figure, not someone
 who edits the ledger itself. Keep it somewhere your agent's file tools can't
@@ -554,7 +560,7 @@ sleeping customer get a task. `sift_sample` picks them and does the following.
 - **For each customer and file:** found or missing, how many rows, and up to
   five values for each field you name. Missing is the finding: a won customer
   with no comms record was dropped.
-- **Personal fields stay out.** This is the one tool that returns values from single records, so
+- **Personal fields stay out.** It returns values from single records, so
   it refuses email, phone, names and addresses unless you allow them.
 - **Evidence.** With `write`, the trace is saved as a CSV next to the file.
 
@@ -766,6 +772,8 @@ Next to the input, or in the output folder you set, for `crm_companies.csv`:
 | `prospects.sift-held-<id>.csv` | Rows held back, with a `sift_reason` column |
 | `crm_companies.sift-sample-<id>.csv` | A sample's trace, from `sift_sample` with `write` |
 | `customers.sift-control-<id>.csv` | A control list, from `sift_control` |
+| `crm_companies.sift-<fix>-<id>.flagged.csv` | Every flagged row, from a dry run with `flaggedFile` |
+| `.sift/ledger.jsonl` | The ledger, in the project folder, when `init` turned it on |
 
 The receipt and changes file hold real values from your file. Treat them like
 the data.
@@ -820,14 +828,17 @@ gone, so is its undo.
 
 - **Sift for agents: nothing, unless you turn on the usage ping.** No
   network calls apart from a live database you turn on yourself, and the
-  ping below. Your agent gets counts and record IDs, not rows. Two things
-  return values from single records: `sift_sample`, and a fix dry run with
-  `showValues` (the value before and after on each changed row). Both leave
-  out personal fields; `sift_sample` shows them only if you allow it.
+  ping below. Your agent gets counts and record IDs, not rows. Four things
+  can return values from cells: the values in a column that are not on its
+  allowed list (up to ten, each with a count), a column's common values
+  (`topValues`), `sift_sample`, and a fix dry run with `showValues` (the
+  value before and after on each changed row). Fields Sift recognises as
+  personal, by column name, are left out unless you allow them.
 - **The usage ping is off unless you set `SIFT_TELEMETRY=1`.** It tells us
   which tools get used, so we know what to improve. Each call sends the
   tool's name, Sift's version, whether it worked, the row count in a band
-  (such as 1k-5k) and your agent's name (such as claude-code). Nothing from
+  (such as 1k-5k), your agent's name (such as claude-code) and a random ID
+  made fresh each time Sift starts. Nothing from
   your files: no paths, column names or values. It never slows a call and
   works offline. `DO_NOT_TRACK=1` turns it off whatever else is set. To turn
   it on, add this to Sift's entry in your MCP config:

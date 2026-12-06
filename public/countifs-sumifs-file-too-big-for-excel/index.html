@@ -30,7 +30,7 @@
 <a class="hdr-cta hdr-cta-agent" href="/docs/#install">Add to Claude</a>
 </header>
 <main class="wrap">
-<p class="mono" style="margin: 32px 0 0"><a href="/guides/#agents" style="color: inherit; text-decoration: none">Guides</a> · For agents</p>
+<p class="mono" style="margin: 32px 0 0"><a href="/guides/#formats" style="color: inherit; text-decoration: none">Guides</a> · Excel, JSON, Parquet, PDF and databases</p>
 <h1 style="margin-top: 12px">COUNTIFS and SUMIFS on a file too big for Excel</h1>
 <div class="byline mono"><span>Tools: sift_count</span><span>Works with Claude Code</span></div>
 <p class="lead">Ask Sift to count the rows that meet your conditions and add up one column over them. That is COUNTIFS and SUMIFS in one call, read straight from the CSV, however many rows it has. In the test file, 8 of 24 sales lines are North and paid, worth 1,910.98.</p>
@@ -38,7 +38,7 @@
 <h2>Ask your agent</h2>
 <p class="quiet">With Sift connected (<a href="/docs/">setup takes three steps</a>), paste this and swap in your own paths.</p>
 <div class="code-head"><button type="button" class="ghost small" data-copy="prompt">Copy prompt</button></div>
-<p class="quote" id="prompt">Use Sift to count the rows in /path/to/sales_lines.csv where region is North and status is paid, and total the amount column. Then do the same for status refunded in any region.</p>
+<p class="quote" id="prompt">Use Sift to count the rows in /path/to/regional_sales_lines.csv where region is North and status is paid, and total the amount column. Then do the same for status refunded in any region.</p>
 
 <h2>What Sift sends back</h2>
 <div class="panel">

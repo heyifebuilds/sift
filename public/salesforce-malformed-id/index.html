@@ -59,7 +59,7 @@
       <h2>What the error looks like</h2>
       <div class="ba">
         <div class="ba-row ba-head"><span>Your ID</span><span></span><span>What Excel did to it</span></div>
-        <div class="ba-row"><span class="ba-before">0015000000abcDEF</span><span class="ba-arrow">→</span><span class="ba-after">1.5E+15 (rewritten in scientific notation)</span></div>
+        <div class="ba-row"><span class="ba-before">447911123456 (all-digit ID)</span><span class="ba-arrow">→</span><span class="ba-after">4.47911E+11 (rewritten in scientific notation)</span></div>
         <div class="ba-row"><span class="ba-before">0000627 (leading-zero ID)</span><span class="ba-arrow">→</span><span class="ba-after">627 (zeros stripped, wrong length)</span></div>
         <div class="ba-row"><span class="ba-before">a1B2c000000XyZ</span><span class="ba-arrow">→</span><span class="ba-after">14 characters, not 15 or 18 (wrong length)</span></div>
       </div>
@@ -88,7 +88,7 @@
       <ol>
         <li>Drop your CSV or Excel file into <a href="/">Sift</a>. It runs in your browser; the file is never uploaded.</li>
         <li>Sift <strong>detects scientific notation in every column</strong> and re-expands the values where every digit is still present, restoring them losslessly (for example 4.47911123456E+11 back to 447911123456).</li>
-        <li>Anything it cannot safely restore, a display-truncated ID or a stripped-zero value of unknown width, goes on the <strong>needs-your-eyes list</strong> instead of being guessed at.</li>
+        <li>A display-truncated value it cannot safely restore goes on the <strong>needs-your-eyes list</strong> instead of being guessed at. Sift does not detect leading zeros stripped from an ID column, so check ID lengths yourself.</li>
         <li>Review every change with a before/after diff, then export the clean file straight to the Salesforce import screen.</li>
       </ol>
 

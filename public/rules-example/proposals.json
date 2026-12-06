@@ -5,47 +5,47 @@
       "where": {
         "all": [
           {
-            "definition": "active"
+            "definition": "paying"
           },
           {
-            "field": "last_activity_date",
+            "field": "last_login_date",
             "op": "within_days",
             "value": 90
           }
         ]
       },
-      "note": "Active, and touched in the last 90 days",
+      "note": "Paying, and logged in during the last 90 days",
       "source": "Team glossary, \"Engaged account\""
     },
-    "new": {
+    "trial": {
       "where": {
-        "field": "created_date",
+        "field": "signup_date",
         "op": "within_days",
         "value": 30
       },
-      "note": "Created in the last 30 days",
+      "note": "Signed up in the last 30 days",
       "source": "The agent's reading of the column name"
     },
-    "lost": {
+    "cancelled": {
       "where": {
-        "field": "stage",
+        "field": "status",
         "op": "in",
         "value": [
-          "Lost",
+          "Cancelled",
           "Churned?"
         ]
       },
-      "note": "Stage is Lost, or the older label Churned?",
+      "note": "Status is Cancelled, or the older label Churned?",
       "source": "You, in chat"
     },
-    "sleeping": {
+    "paused": {
       "where": {
-        "field": "stage",
+        "field": "status",
         "op": "eq",
-        "value": "Sleeping"
+        "value": "Paused"
       },
-      "note": "Stage is Sleeping",
-      "source": "Team glossary, \"Sleeping account\""
+      "note": "Status is Paused",
+      "source": "Team glossary, \"Paused account\""
     }
   },
   "row_rules": [
@@ -55,14 +55,14 @@
         "field": "owner",
         "op": "not_blank"
       },
-      "note": "Every company has someone looking after it"
+      "note": "Every account has someone looking after it"
     }
   ],
   "settings": {
     "key_fields": [
       "customer_id",
       "owner",
-      "stage",
+      "status",
       "email"
     ]
   }

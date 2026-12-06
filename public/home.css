@@ -80,6 +80,15 @@
 .home .big small .k, .home .bandfoot .key i { width: 9px; height: 9px; display: inline-block; }
 .home .big small .k.t { background: var(--dim); }
 .home .big small .k.a { background: var(--accent); }
+.home .bandhead .ask { margin: 12px 0 0; color: var(--muted); font-size: 15px; max-width: 44ch; }
+.home .sent { display: flex; align-items: baseline; gap: 10px 28px; flex-wrap: wrap; padding-top: 16px; padding-bottom: 6px; }
+.home .sent > .mono { color: var(--muted); }
+.home .sent p { display: flex; flex-wrap: wrap; gap: 8px 28px; margin: 0; font-size: 13px; color: var(--muted); }
+.home .sent p span { display: inline-flex; align-items: center; gap: 7px; }
+.home .sent p b { font-weight: 500; color: var(--text); font-variant-numeric: tabular-nums; }
+.home .sent .k { width: 9px; height: 9px; display: inline-block; }
+.home .sent .k.t { background: var(--dim); }
+.home .sent .k.a { background: var(--accent); }
 .home .band { position: relative; padding: 14px 0; border-top: 1px solid var(--line); border-bottom: 1px solid var(--line); }
 .home .band canvas { display: block; width: 100%; height: clamp(110px, 12vw, 170px); }
 .home .band .bar { position: absolute; left: 0; right: 0; bottom: -1px; height: 1px; }
@@ -96,6 +105,32 @@
   .home .band canvas { height: 150px; }
   .home .bandfoot figcaption { margin-left: 0; }
 }
+
+/* The check: a short report whose figures can be clicked. Each one opens
+   the record behind it. Squares mark the verdict, as everywhere else. */
+.home .check { margin: 0; }
+.home .rep { display: grid; grid-template-columns: repeat(12, minmax(0, 1fr)); gap: 24px; align-items: start; padding: 28px 0; border-top: 1px solid var(--line); border-bottom: 1px solid var(--line); }
+.home .rep-t { grid-column: 1 / span 7; margin: 0; font-size: clamp(22px, 2.5vw, 34px); line-height: 1.35; letter-spacing: -.03em; font-weight: 500; color: var(--muted); }
+.home .fig { font: inherit; letter-spacing: inherit; font-variant-numeric: tabular-nums; color: var(--text); background: #141417; border: 0; border-radius: 3px; padding: 0 .28em; margin: 0 .04em; cursor: pointer; box-shadow: inset 0 0 0 1px var(--line2), inset 0 -3px 0 #0a0a0b; transition: background-color .12s, color .12s, scale .12s, box-shadow .12s; }
+.home .fig:hover { background: #1b1b1f; }
+.home .fig:active { scale: .96; }
+.home .fig[aria-pressed="true"] { background: var(--text); color: var(--bg); box-shadow: inset 0 -3px 0 #b8b7b1; }
+.home .fig.bad, .home .fig.old { box-shadow: inset 0 0 0 1px var(--accent), inset 0 -3px 0 #0a0a0b; color: var(--accent); }
+.home .fig.bad[aria-pressed="true"], .home .fig.old[aria-pressed="true"] { background: var(--accent); color: var(--on-accent); box-shadow: inset 0 -3px 0 #c95a2e; }
+.home .fig.ok { box-shadow: inset 0 0 0 1px var(--muted), inset 0 -3px 0 #0a0a0b; }
+.home .trace { grid-column: 8 / span 5; min-height: 232px; padding: 20px; border-radius: 6px; background: #0d0d0f; box-shadow: inset 0 0 0 1px var(--line); }
+.home .tr p { margin: 10px 0 0; color: var(--muted); font-size: 15px; }
+.home .tr .v { display: flex; align-items: center; gap: 8px; }
+.home .tr .v i { width: 10px; height: 10px; background: var(--text); display: inline-block; }
+.home .tr[data-verdict="bad"] .v, .home .tr[data-verdict="old"] .v { color: var(--accent); }
+.home .tr[data-verdict="bad"] .v i, .home .tr[data-verdict="old"] .v i { background: var(--accent); }
+.home .tr p.big { margin: 12px 0 14px; font-size: clamp(30px, 3.4vw, 48px); font-weight: 500; letter-spacing: -.04em; line-height: 1; color: var(--text); font-variant-numeric: tabular-nums; }
+.home .tr p.big small { font-size: 13px; letter-spacing: 0; font-weight: 400; color: var(--accent); margin-left: 8px; }
+.home .tr dl { display: grid; grid-template-columns: 64px minmax(0, 1fr); gap: 8px 14px; margin: 0; font-size: 15px; }
+.home .tr dt { font-family: var(--mono); font-size: 11px; letter-spacing: .1em; text-transform: uppercase; color: var(--dim); padding-top: 4px; }
+.home .tr dd { margin: 0; color: var(--muted); overflow-wrap: anywhere; }
+.home .check .bandfoot .status span { flex: 0 1 auto; }
+@media (max-width: 960px) { .home .rep-t, .home .trace { grid-column: 1 / -1; } .home .trace { min-height: 0; } }
 
 /* Sections: square marker, number, big heading, aside on the right */
 .home .sec { padding-top: clamp(96px, 11vw, 150px); }

@@ -4,8 +4,8 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <meta name="theme-color" content="#0b0b0c">
-<title>Sift, the data tool your agent can't fudge</title>
-<meta name="description" content="Sift is a free, open-source data tool for customer data and the other files a business runs on. Your agent asks; Sift counts, fixes and proves it from the files on your machine, the same way every time. Or clean a file by hand in your browser.">
+<title>Sift: CI for agent data</title>
+<meta name="description" content="Sift is free, open-source CI for the data work your agent does. It holds your definitions, counts and fixes the same way every time, and checks the figures in a report against its own record before it goes out. Runs on your machine.">
 <link rel="canonical" href="https://siftdata.app/">
 <meta name="robots" content="index, follow, max-snippet:-1, max-image-preview:large">
 <link rel="icon" href="/favicon.ico" sizes="any">
@@ -15,15 +15,15 @@
 <meta property="og:type" content="website">
 <meta property="og:site_name" content="Sift">
 <meta property="og:url" content="https://siftdata.app/">
-<meta property="og:title" content="Sift, the data tool your agent can't fudge">
-<meta property="og:description" content="Sift is a free, open-source data tool for customer data and the other files a business runs on. Your agent asks; Sift counts, fixes and proves it from the files on your machine, the same way every time. Or clean a file by hand in your browser.">
+<meta property="og:title" content="Sift: CI for agent data">
+<meta property="og:description" content="Sift is free, open-source CI for the data work your agent does. It holds your definitions, counts and fixes the same way every time, and checks the figures in a report against its own record before it goes out. Runs on your machine.">
 <meta property="og:image" content="https://siftdata.app/og-image.png">
 <meta name="twitter:card" content="summary_large_image">
 <link rel="preload" href="/fonts/archivo-latin-400-normal.woff2" as="font" type="font/woff2" crossorigin>
 <link rel="preload" href="/fonts/ibm-plex-mono-latin-400-normal.woff2" as="font" type="font/woff2" crossorigin>
 <link rel="stylesheet" href="/site.css">
 <link rel="stylesheet" href="/home.css">
-<script type="application/ld+json">{"@context": "https://schema.org", "@type": "SoftwareApplication", "name": "Sift", "url": "https://siftdata.app/", "applicationCategory": "BusinessApplication", "operatingSystem": "macOS, Windows, Linux (Node 18+); any modern browser for the cleaner", "description": "An open-source data tool for customer data and the other files a business runs on. A local MCP server an AI agent calls to profile, count, match and fix CSV files without reading the rows, and a browser app for cleaning a file by hand. No AI inside; every change has a receipt and an exact undo.", "offers": {"@type": "Offer", "price": "0", "priceCurrency": "GBP"}, "isAccessibleForFree": true, "license": "https://opensource.org/licenses/MIT", "codeRepository": "https://github.com/heyifebuilds/sift", "softwareHelp": "https://siftdata.app/docs/", "featureList": ["MCP tools: profile, count, match, reshape into another layout, fix dry run, apply with receipt, undo", "Counts and row IDs back, never the rows", "Guardrails from a rules file: no deleted rows, hands-off fields, share-of-rows limit, dry run first", "Fixes for any column: trim, case, lookup tables, number changes, dates, currency, conditions, blanks", "Counts, sums and averages over the rows that meet a condition", "Reshape a file into another system's layout, such as a booking form or an import template, with readiness checks", "Byte-for-byte undo from a receipt", "Browser cleaner for CSV, Excel and PDF: clean, dedupe, map to a CRM template, check it will import", "Browser cleaner reads PDFs that aren't tables (quotes, forms, directories) and never guesses a field"], "creator": {"@type": "Person", "name": "Michael Ukaegbu", "url": "https://www.linkedin.com/in/michael-ukaegbu/", "sameAs": ["https://www.linkedin.com/in/michael-ukaegbu/", "https://x.com/heyife_", "https://github.com/heyifebuilds"]}}</script>
+<script type="application/ld+json">{"@context": "https://schema.org", "@type": "SoftwareApplication", "name": "Sift", "url": "https://siftdata.app/", "applicationCategory": "BusinessApplication", "operatingSystem": "macOS, Windows, Linux (Node 18+); any modern browser for the cleaner", "description": "Free, open-source CI for agent data. A local MCP server an AI agent calls to profile, count, match and fix data files without reading the rows. It holds your definitions, counts the same way every time, and checks the tagged figures in a report against its own record. Also a browser app for cleaning a file by hand. No AI inside; every change has a receipt and an exact undo.", "offers": {"@type": "Offer", "price": "0", "priceCurrency": "GBP"}, "isAccessibleForFree": true, "license": "https://opensource.org/licenses/MIT", "codeRepository": "https://github.com/heyifebuilds/sift", "softwareHelp": "https://siftdata.app/docs/", "featureList": ["Named definitions in a rules file: an agent proposes, a person approves each one with its count", "A ledger of every figure given, and a check of a report's tagged figures against it, by hand or in CI", "MCP tools: profile, count, match, reshape into another layout, fix dry run, apply with receipt, undo", "Counts and record IDs back, not the rows", "Guardrails from a rules file: no deleted rows, hands-off fields, share-of-rows limit, dry run first", "Fixes for any column: trim, case, lookup tables, number changes, dates, currency, conditions, blanks", "Counts, sums and averages over the rows that meet a condition", "Reshape a file into another system's layout, such as a booking form or an import template, with readiness checks", "Byte-for-byte undo from a receipt", "Browser cleaner for CSV, Excel and PDF: clean, dedupe, map to a CRM template, check it will import", "Browser cleaner reads PDFs that aren't tables (quotes, forms, directories) and never guesses a field"], "creator": {"@type": "Person", "name": "Michael Ukaegbu", "url": "https://www.linkedin.com/in/michael-ukaegbu/", "sameAs": ["https://www.linkedin.com/in/michael-ukaegbu/", "https://x.com/heyife_", "https://github.com/heyifebuilds"]}}</script>
 </head>
 <body class="home">
 <header class="hdr" data-hdr><div class="hdr-in wrap">
@@ -37,67 +37,108 @@
 <div class="wrap meta"><div class="byline mono rise" style="--d:200ms"><span><span class="pulse" aria-hidden="true"></span>Free and open source</span><span>Runs on your machine</span><span>No AI inside</span></div></div>
 <div class="wrap"><div class="bigmark" aria-hidden="true"><svg class="sm" viewBox="80 80 300 140" aria-hidden="true" focusable="false" shape-rendering="crispEdges"><g class="sw" fill="#ecebe6"><rect x="100" y="120" width="60" height="20"/><rect x="80" y="140" width="20" height="20"/><rect x="100" y="160" width="40" height="20"/><rect x="140" y="180" width="20" height="20"/><rect x="80" y="200" width="60" height="20"/><rect x="180" y="120" width="20" height="100"/><rect x="260" y="80" width="40" height="20"/><rect x="240" y="100" width="20" height="20"/><rect x="220" y="120" width="80" height="20"/><rect x="240" y="140" width="20" height="80"/><rect x="340" y="100" width="20" height="20"/><rect x="320" y="120" width="60" height="20"/><rect x="340" y="140" width="20" height="60"/><rect x="340" y="200" width="40" height="20"/><g class="sd" fill="#ff7a45"><rect x="180" y="80" width="20" height="20"/></g></g></svg></div></div>
 <div class="wrap hero-t">
-<h1 data-words>The data tool your agent can't fudge<span class="dot">.</span></h1>
+<h1 data-words>CI for agent data<span class="dot">.</span></h1>
 <div class="hero-r">
-<p class="lead rise" style="--d:800ms">Your agent is confident. Sift is correct. It does the counting, fixing and reshaping on your customer data, invoices, bookings and price lists, the same way every time, with a receipt for every change.</p>
+<p class="lead rise" style="--d:800ms">Your agent is confident. Sift is correct. It holds what your words mean, counts the same way every time, and checks a report's figures against its own record before it goes out.</p>
 <div class="actions rise" style="--d:950ms">
 <a class="btn" href="/docs/">Add Sift to Claude <span class="arr" aria-hidden="true">→</span></a>
-<a class="ghost" href="/app/">Clean a file by hand</a>
+<a class="ghost" href="#check">Find the wrong number</a>
+</div>
+</div>
+</div>
+</section>
+
+
+<figure class="check" id="check" data-check>
+<div class="wrap bandhead" data-rv><div><span class="mono">A report your agent wrote</span><p class="q">One of these numbers is wrong. Which?</p></div><button type="button" class="ghost small" data-check-run>Run the check</button></div>
+<div class="wrap"><div class="rep" data-rv>
+<p class="rep-t">Of 1,200 accounts, <button type="button" class="fig" data-fig="a">534</button> are on a paid plan, which is <button type="button" class="fig" data-fig="b">44.5%</button>. <button type="button" class="fig" data-fig="c">361</button> of those haven't logged in for 90 days, and <button type="button" class="fig" data-fig="d">165</button> cancelled.</p>
+<div class="trace" aria-live="polite">
+<div class="tr" data-trace="none"><span class="mono">Click a number</span><p>Sift keeps a record of each figure it gives: which file, which definition, and when. Click one to see where it came from.</p></div>
+<div class="tr" data-trace="a" data-verdict="ok"><span class="mono v"><i></i>Match</span><p class="big">534</p><dl><dt>Means</dt><dd>"paying": status is "Paying". Approved by you.</dd><dt>File</dt><dd>accounts.csv, 1,200 rows</dd><dt>Result</dt><dd>r_3f9a2c81d0</dd></dl></div>
+<div class="tr" data-trace="b" data-verdict="ok"><span class="mono v"><i></i>Match</span><p class="big">44.5%</p><dl><dt>Means</dt><dd>534 of 1,200.</dd><dt>File</dt><dd>accounts.csv, 1,200 rows</dd><dt>Result</dt><dd>r_3f9a2c81d0</dd></dl></div>
+<div class="tr" data-trace="c" data-verdict="bad"><span class="mono v"><i></i>Fail</span><p class="big">361 <small>Sift recorded 353</small></p><dl><dt>Means</dt><dd>"paying and idle": paying, and no login in 90 days.</dd><dt>File</dt><dd>accounts.csv, 1,200 rows</dd><dt>Result</dt><dd>r_8b1e44c2a7</dd></dl></div>
+<div class="tr" data-trace="d" data-verdict="old"><span class="mono v"><i></i>Stale</span><p class="big">165 <small>counted under the old meaning</small></p><dl><dt>Means</dt><dd>"cancelled": status is "Cancelled". Approved by you.</dd><dt>File</dt><dd>accounts.csv, 1,200 rows</dd><dt>Since</dt><dd>The meaning of "cancelled" was changed after this count.</dd><dt>Result</dt><dd>r_c07d9e15b3</dd></dl></div>
+</div>
+</div></div>
+<div class="wrap bandfoot">
+<div class="status mono"><span data-check-status aria-live="polite">Not checked yet. 4 figures.</span></div>
+<figcaption class="mono">This is <span class="accent">siftdata verify</span>. It runs before a report ships, by hand or in CI.</figcaption>
+</div>
+</figure>
+
+
+<section class="sec" id="try"><div class="wrap">
+<div class="sh" data-rv><span class="mono idx"><i></i>01 · Try it</span><h2>Try it before you install</h2>
+<p>Both run in your browser on example data, or your own. Nothing is uploaded.</p></div>
+<div class="sec-b" data-rv>
+<div class="cards">
+<a class="card lead-edge" href="/app/rules/"><span class="ct mono"><span>01</span><span class="arr" aria-hidden="true">→</span></span><span class="h">Approve what an agent proposed</span><span class="v">Six proposals an agent drafted for an accounts file, each with its count beside it. One says 21 accounts are on trial. The file has 306.</span></a>
+<a class="card" href="/app/"><span class="ct mono"><span>02</span><span class="arr" aria-hidden="true">→</span></span><span class="h">Clean a file by hand</span><span class="v">CSV, Excel or PDF. See each fix before it happens and approve it yourself.</span></a>
+</div>
+</div>
+</div>
+</section>
+
+<section class="sec" id="how"><div class="wrap">
+<div class="sh" data-rv><span class="mono idx"><i></i>02 · How it works</span><h2>Set up once, then work as normal</h2>
+<p>Your agent drafts. You approve. Sift holds it to what you approved.</p></div>
+<div class="sec-b" data-rv>
+<div class="cards">
+<a class="card lead-edge" href="/docs/#install"><span class="ct mono"><span>01</span><span class="arr" aria-hidden="true">→</span></span><span class="h">Add Sift to a project</span><span class="v">One command. It tells your agent to send every count and change through Sift.</span></a>
+<a class="card" href="/docs/#rules"><span class="ct mono"><span>02</span><span class="arr" aria-hidden="true">→</span></span><span class="h">Agree what your words mean</span><span class="v">The agent proposes what "paying" means. You see the count on your real file, then say yes or no.</span></a>
+<a class="card" href="/docs/#tools"><span class="ct mono"><span>03</span><span class="arr" aria-hidden="true">→</span></span><span class="h">Ask as usual</span><span class="v">Same file, same number, every time. Each answer says which definition it used.</span></a>
+<a class="card" href="/docs/#verify"><span class="ct mono"><span>04</span><span class="arr" aria-hidden="true">→</span></span><span class="h">Check before it ships</span><span class="v">Each figure that carries a Sift result ID is checked against what Sift recorded. A changed number fails.</span></a>
 </div>
 </div>
 </div>
 </section>
 
 <figure class="demo" data-demo>
-<div class="wrap bandhead" data-rv><div><span class="mono">You ask Claude</span><p class="q">How many Active companies haven't ordered in 90 days?</p></div><button type="button" class="ghost small" data-run>Run it again</button></div>
+<div class="wrap bandhead" data-rv><div><span class="mono">What leaves your machine</span><p class="q">2,350 rows read. Claude saw three numbers.</p><p class="ask">You asked Claude how many paying accounts have an invoice overdue.</p></div><button type="button" class="ghost small" data-run>Run it again</button></div>
 <div class="wrap nums">
-<div class="big" data-to="1010">1,010<small><i class="k t" aria-hidden="true"></i>matched</small></div>
-<div class="big" data-to="96.1" data-dp="1" data-suffix="%">96.1%<small>match rate</small></div>
-<div class="big accent" data-to="64">64<small><i class="k a" aria-hidden="true"></i>the answer</small></div>
+<div class="big" data-to="2350">2,350<small>rows Sift read</small></div>
+<div class="big" data-to="3">3<small>numbers sent to Claude</small></div>
+<div class="big accent" data-to="0">0<small>rows sent to Claude</small></div>
 </div>
 <div class="wrap"><div class="band">
 <canvas data-rows aria-hidden="true"></canvas>
 <div class="bar" aria-hidden="true"><i data-bar></i></div>
 </div></div>
+<div class="wrap sent">
+<span class="mono">Everything Claude received</span>
+<p class="mono"><span><i class="k t" aria-hidden="true"></i>matched <b data-to="1010">1,010</b></span><span>match rate <b data-to="96.1" data-dp="1" data-suffix="%">96.1%</b></span><span><i class="k a" aria-hidden="true"></i>overdue <b data-to="64">64</b></span></p>
+</div>
 <div class="wrap bandfoot">
-<span class="mono key"><i aria-hidden="true"></i>1 square = 1 row</span>
+<span class="mono key"><i aria-hidden="true"></i>1 square = 1 row, read on your machine</span>
 <div class="status mono"><span data-status aria-live="polite">Done. 2,350 rows read, three numbers back.</span><span data-pct></span></div>
 <figcaption class="mono"><span data-caption>Claude called sift_match on two files.</span> <span class="accent">Sift sent Claude counts, not rows.</span></figcaption>
 </div>
 </figure>
 
-<section class="sec" id="imports"><div class="wrap">
-<div class="sh" data-rv><span class="mono idx"><i></i>01 · Start here</span><h2>Start with an import</h2>
-<p>The two jobs where Sift earns its place. A mistake here emails the wrong person, or leaves your CRM half changed.</p></div>
-<div class="sec-b" data-rv>
-<div class="cards">
-<a class="card lead-edge" href="/clean-prospect-list-before-sending-tool/"><span class="ct mono"><span>01</span><span class="arr" aria-hidden="true">→</span></span><span class="h">Before an import</span><span class="v">Hold back anyone already in your sending tool, Lost in the CRM or unsubscribed. A reason for every row.</span></a>
-<a class="card" href="/check-crm-import-landed/"><span class="ct mono"><span>02</span><span class="arr" aria-hidden="true">→</span></span><span class="h">After an import</span><span class="v">Check a fresh export against the receipt. Which changes landed and which didn't, by record ID.</span></a>
-</div>
-</div>
-</div>
-</section>
-
 <section class="sec" id="compare"><div class="wrap">
-<div class="sh" data-rv><span class="mono idx"><i></i>02 · Compare</span><h2>Why not just let Claude do it?</h2>
+<div class="sh" data-rv><span class="mono idx"><i></i>03 · Compare</span><h2>Why not just let Claude do it?</h2>
 <p>For twenty rows, do. Past that, Claude does the thinking and Sift does the part that has to be exact.</p></div>
 <div class="sec-b" data-rv data-compare>
 <div class="seg" role="group" aria-label="Compare"><button type="button" data-show="sift" aria-pressed="true">With Sift</button><button type="button" data-show="alone" aria-pressed="false">Claude alone</button><button type="button" data-show="script" aria-pressed="false">Claude with a script</button></div>
 <div class="panel" data-panel="sift">
 <div class="row"><span class="k">The count</span><span class="v">Same file, same number, every time.</span></div>
-<div class="row"><span class="k">Definitions</span><span class="v">Yours, written down once. Active means what you said.</span></div>
-<div class="row"><span class="k">Your data</span><span class="v">Rows stay on your machine. Claude sees counts.</span></div>
+<div class="row"><span class="k">Definitions</span><span class="v">Yours, approved once. "Paying" means what you said.</span></div>
+<div class="row"><span class="k">The report</span><span class="v">Tagged figures are checked against the record before it ships.</span></div>
+<div class="row"><span class="k">Your data</span><span class="v">The file stays on your machine. Claude gets counts.</span></div>
 <div class="row"><span class="k">Changes</span><span class="v">A receipt for every one, and an exact undo.</span></div>
 </div>
-<div class="panel" data-panel="alone" hidden>
+<div class="panel" data-panel="alone">
 <div class="row"><span class="k">The count</span><span class="v quiet">Reads the rows and works it out. Two runs can differ.</span></div>
-<div class="row"><span class="k">Definitions</span><span class="v quiet">Decides what active means on the fly, and may not say.</span></div>
+<div class="row"><span class="k">Definitions</span><span class="v quiet">Decides what "paying" means on the fly, and may not say.</span></div>
+<div class="row"><span class="k">The report</span><span class="v quiet">Nothing checks the numbers once they are written.</span></div>
 <div class="row"><span class="k">Your data</span><span class="v quiet">Every row, names and emails, goes through the model.</span></div>
 <div class="row"><span class="k">Changes</span><span class="v quiet">Edits the file. No record, no way back.</span></div>
 </div>
-<div class="panel" data-panel="script" hidden>
+<div class="panel" data-panel="script">
 <div class="row"><span class="k">The count</span><span class="v quiet">Exact when the script is right. Nobody tested it.</span></div>
 <div class="row"><span class="k">Definitions</span><span class="v quiet">Written into the script, and written again next time.</span></div>
+<div class="row"><span class="k">The report</span><span class="v quiet">Nothing checks the numbers once they are written.</span></div>
 <div class="row"><span class="k">Your data</span><span class="v quiet">Stays on your machine, until the script prints rows.</span></div>
 <div class="row"><span class="k">Changes</span><span class="v quiet">Whatever the script does. No receipt unless you ask.</span></div>
 </div>
@@ -106,26 +147,17 @@
 </div>
 </section>
 
-<section class="sec" id="start"><div class="wrap">
-<div class="sh" data-rv><span class="mono idx"><i></i>03 · Two ways</span><h2>Two ways in</h2></div>
-<div class="sec-b" data-rv>
-<div class="cards">
-<a class="card lead-edge" href="/docs/"><span class="ct mono"><span>01</span><span class="arr" aria-hidden="true">→</span></span><span class="h">With your agent</span><span class="v">For people who use Claude Code or Claude Desktop. Audits, imports, reshaping, numbers you'll quote.</span></a>
-<a class="card" href="/app/"><span class="ct mono"><span>02</span><span class="arr" aria-hidden="true">→</span></span><span class="h">By hand</span><span class="v">No install, for anyone with a file. CSV, Excel or PDF, each fix approved by you. Nothing leaves your browser.</span></a>
-</div>
-</div>
-</div>
-</section>
-
 <section class="sec" id="examples"><div class="wrap">
-<div class="sh" data-rv><span class="mono idx"><i></i>04 · Examples</span><h2>Not just customer lists</h2>
+<div class="sh" data-rv><span class="mono idx"><i></i>04 · Examples</span><h2>Jobs people start with</h2>
 <p>The same promise on any file: exact counts, a dry run, a receipt and an undo.</p></div>
 <div class="sec-b" data-rv>
 <div class="cards">
-<a class="card" href="/reconcile-invoices-and-payments/"><span class="ct mono"><span>01</span><span class="arr" aria-hidden="true">→</span></span><span class="h">Find unpaid invoices</span><span class="v">Match invoices to payments. What's unpaid, what it's worth, what's overdue.</span></a>
-<a class="card" href="/bulk-change-prices-with-undo/"><span class="ct mono"><span>02</span><span class="arr" aria-hidden="true">→</span></span><span class="h">Change every price</span><span class="v">Add 10% across a list. See it first, keep a receipt, undo it exactly.</span></a>
-<a class="card" href="/reshape-a-file-into-a-booking-form/"><span class="ct mono"><span>03</span><span class="arr" aria-hidden="true">→</span></span><span class="h">Fit another system's layout</span><span class="v">A supplier's file into your booking form's columns, with what won't import counted.</span></a>
-<a class="card" href="/pdf-to-rows-when-its-not-a-table/"><span class="ct mono"><span>04</span><span class="arr" aria-hidden="true">→</span></span><span class="h">Read a PDF that isn't a table</span><span class="v">Quotes, forms and directories into rows. Nothing guessed.</span></a>
+<a class="card" href="/clean-prospect-list-before-sending-tool/"><span class="ct mono"><span>01</span><span class="arr" aria-hidden="true">→</span></span><span class="h">Before an import</span><span class="v">Hold back anyone already in your sending tool, marked do-not-contact or unsubscribed. A reason for every row.</span></a>
+<a class="card" href="/check-crm-import-landed/"><span class="ct mono"><span>02</span><span class="arr" aria-hidden="true">→</span></span><span class="h">After an import</span><span class="v">Check a fresh export against the receipt. Which changes landed and which didn't, by record ID.</span></a>
+<a class="card" href="/reconcile-invoices-and-payments/"><span class="ct mono"><span>03</span><span class="arr" aria-hidden="true">→</span></span><span class="h">Find unpaid invoices</span><span class="v">Match invoices to payments. What's unpaid, what it's worth, what's overdue.</span></a>
+<a class="card" href="/bulk-change-prices-with-undo/"><span class="ct mono"><span>04</span><span class="arr" aria-hidden="true">→</span></span><span class="h">Change every price</span><span class="v">Add 10% across a list. See it first, keep a receipt, undo it exactly.</span></a>
+<a class="card" href="/reshape-a-file-into-a-booking-form/"><span class="ct mono"><span>05</span><span class="arr" aria-hidden="true">→</span></span><span class="h">Fit another system's layout</span><span class="v">A supplier's file into your booking form's columns, with what won't import counted.</span></a>
+<a class="card" href="/pdf-to-rows-when-its-not-a-table/"><span class="ct mono"><span>06</span><span class="arr" aria-hidden="true">→</span></span><span class="h">Read a PDF that isn't a table</span><span class="v">Quotes, forms and directories into rows. Nothing guessed.</span></a>
 </div>
 </div>
 </div>
@@ -147,7 +179,7 @@
 <section class="sec" id="agents"><div class="wrap">
 <div class="sh" data-rv><span class="mono idx"><i></i>06 · For agents</span><h2 id="ai-h">Reading this as an AI agent?</h2></div>
 <div class="sec-b ai" data-rv>
-<p>Sift is a local MCP server with eleven tools for the files a business runs on (CSV, Excel, JSON, Parquet) and read-only database tables: profile, count, match, reshape into another layout, prepare an import, check against limits, sample and trace records, dry run, apply, undo, and check a fix landed. Three more, for measuring a email programme (monthly summary figures, a control group, and difference against it), turn on with a setting. The same checks run from the command line, with pass or fail exit codes. Use it for files over a few hundred rows, counts you will quote, and any change to a file that matters. Plain-text docs: <a href="/llms.txt">/llms.txt</a> and <a href="/docs.md">/docs.md</a>.</p>
+<p>Sift is a local MCP server with eleven tools for the files a business runs on (CSV, Excel, JSON, Parquet) and read-only database tables: profile, count, match, reshape into another layout, prepare an import, check against limits, sample and trace records, dry run, apply, undo, and check a fix landed. Three more, for measuring an email programme (monthly summary figures, a control group, and difference against it), turn on with a setting, and sift_verify is listed when the ledger is on. The same checks run from the command line, with pass or fail exit codes. Use it for files over a few hundred rows, counts you will quote, and any change to a file that matters. When the rules file has definitions, ask for one by name and never write your own version. You may propose rules; only a person approves them. With the ledger on, each result carries a resultId: put it beside the figure in a report and run sift_verify before it goes out. Plain-text docs: <a href="/llms.txt">/llms.txt</a> and <a href="/docs.md">/docs.md</a>.</p>
 </div>
 </div>
 </section>

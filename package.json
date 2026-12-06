@@ -3,7 +3,7 @@
   "private": true,
   "version": "0.1.0",
   "type": "module",
-  "description": "Sift — a privacy-first spreadsheet cleaner. Audit your data, approve each fix, download a clean file. Nothing ever leaves your browser.",
+  "description": "Sift: CI for agent data. A local MCP server and a browser cleaner for the files a business runs on.",
   "scripts": {
     "dev": "vite",
     "build": "tsc -b && vite build",

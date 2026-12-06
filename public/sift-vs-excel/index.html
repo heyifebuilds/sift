@@ -29,7 +29,7 @@
       "@context": "https://schema.org",
       "@type": "FAQPage",
       "mainEntity": [
-        { "@type": "Question", "name": "Can I remove duplicates from a contact list in Excel?", "acceptedAnswer": { "@type": "Answer", "text": "Yes, but Excel's Remove Duplicates only deletes rows that match exactly. It keeps 'Jon Smith' and 'Jonathan Smith' with the same phone number, 'ACME' and 'Acme Ltd', and the same email with different casing unless you pre-normalize every column first. It also deletes the duplicate row outright rather than merging the best values from both rows into one record." } },
+        { "@type": "Question", "name": "Can I remove duplicates from a contact list in Excel?", "acceptedAnswer": { "@type": "Answer", "text": "Yes, but Excel's Remove Duplicates only deletes rows that match exactly. It keeps 'Jon Smith' and 'Jonathan Smith' with the same phone number, 'ACME LTD' and 'Acme, Ltd.', and the same email with different casing unless you pre-normalize every column first. It also deletes the duplicate row outright rather than merging the best values from both rows into one record." } },
         { "@type": "Question", "name": "Why do my Excel fixes break again when I reopen the CSV?", "acceptedAnswer": { "@type": "Answer", "text": "A CSV stores no formatting, so every time Excel opens one it re-guesses each column's type. Leading zeros get stripped again, long phone numbers flip back to scientific notation, and dates get reinterpreted. The fix only sticks while the file stays open. Cleaning the file outside Excel, then never reopening it in Excel before import, avoids the loop." } },
         { "@type": "Question", "name": "Is Sift better than Excel for cleaning a contact list?", "acceptedAnswer": { "@type": "Answer", "text": "For a CRM import, usually yes: Sift does fuzzy dedupe with golden-record merging, name-safe casing, phone and country normalization, and a pre-flight check against your CRM's import template, none of which Excel does natively. For general spreadsheet work, calculations, and pivot analysis, Excel remains the right tool. Sift is free and runs in your browser with nothing uploaded." } }
       ]
@@ -69,8 +69,8 @@
       <h3>1. Remove Duplicates only sees exact matches</h3>
       <p>
         The duplicates that actually pollute a CRM are never exact. The same person appears as
-        "Jon Smith" and "Jonathan Smith", the same company as "ACME" and "Acme Ltd", the same email
-        in two casings. Excel keeps them all.
+        "Jon Smith" and "Jonathan Smith" on one phone number, the same company as "ACME LTD" and
+        "Acme, Ltd.", the same email in two casings. Excel keeps them all.
       </p>
       <p>
         And when Excel does find a duplicate, it deletes the row. It can't merge two half-complete
@@ -103,7 +103,7 @@
 
       <div class="ba">
         <div class="ba-row ba-head"><span>What Excel leaves</span><span></span><span>What a CRM needs</span></div>
-        <div class="ba-row"><span class="ba-before">Jon Smith / Jonathan Smith (2 rows)</span><span class="ba-arrow">→</span><span class="ba-after">One merged record with both fields</span></div>
+        <div class="ba-row"><span class="ba-before">Jon Smith / Jonathan Smith (2 rows, same phone)</span><span class="ba-arrow">→</span><span class="ba-after">One merged record with both fields</span></div>
         <div class="ba-row"><span class="ba-before">McDonald → Mcdonald (PROPER)</span><span class="ba-arrow">→</span><span class="ba-after">McDonald (kept as written)</span></div>
         <div class="ba-row"><span class="ba-before">1 (268) 822-6332</span><span class="ba-arrow">→</span><span class="ba-after">+12688226332</span></div>
         <div class="ba-row"><span class="ba-before">USA</span><span class="ba-arrow">→</span><span class="ba-after">United States (picklist-valid)</span></div>
@@ -113,8 +113,8 @@
       <ol>
         <li><strong>Drop the file in.</strong> Sift profiles every column in your browser; nothing is uploaded.</li>
         <li><strong>Approve the cleanups</strong> with a before/after diff: trim, name-safe casing, email repair, phones put into one consistent shape (a country code is never invented), countries and postcodes standardized.</li>
-        <li><strong>Dedupe fuzzily</strong>, matching on email, phone, or a name-and-company fingerprint, and merge duplicates into one golden record with survivorship rules instead of deleting rows.</li>
-        <li><strong>Map to your CRM's template</strong> (HubSpot, Salesforce, Pipedrive, Dynamics 365, Mailchimp) and run the import pre-flight: required fields, types, and allowed values, flagged before you import.</li>
+        <li><strong>Dedupe fuzzily</strong>, matching on email, phone, or a name (one column you choose), and merge duplicates into one golden record with survivorship rules instead of deleting rows.</li>
+        <li><strong>Map to your CRM's template</strong> (HubSpot, Salesforce, Pipedrive, Dynamics 365, Mailchimp) and run the import pre-flight. The built-in templates check column names and required fields. Drop in your own CRM export with sample rows to check types and allowed values too.</li>
         <li><strong>Export</strong> a clean file that Excel never touches again on its way to the CRM.</li>
       </ol>
 
