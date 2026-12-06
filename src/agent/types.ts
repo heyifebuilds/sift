@@ -49,9 +49,9 @@ export type Rules = {
   /** Saved layouts for sift_reshape: {name: {columns, mapping}}. */
   mappings?: Record<string, { columns: string[]; mapping: Record<string, string | null | { value: string }>; template?: string }>;
   recency?: { active_needs_order_within_days?: number };
-  /** What the team's own words mean ("active", "lapsed"), each a name and a
+  /** What the team's own words mean ("paying", "cancelled"), each a name and a
    * condition on one file's columns. A condition asks for one by name with
-   * {"definition": "active"}, so every count uses the same meaning. */
+   * {"definition": "paying"}, so every count uses the same meaning. */
   definitions?: Record<string, Definition>;
   /** The team's own rules every row must meet, checked by sift_check. */
   row_rules?: RowRule[];
@@ -62,7 +62,7 @@ export type Rules = {
     duplicates?: number;
     /** Blank cells, per field. */
     missing?: Record<string, number>;
-    /** Values outside the allowed list, per field (stage uses allowed_stages). */
+    /** Values outside the allowed list, per field (stage or status uses allowed_stages). */
     invalid?: Record<string, number>;
     /** Values not in standard form, per column in rules.formats. */
     not_standard?: Record<string, number>;

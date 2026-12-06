@@ -4,8 +4,8 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <meta name="theme-color" content="#0b0b0c">
-<title>Find Active accounts that stopped ordering | Sift</title>
-<meta name="description" content="Match your CRM to your product data with Sift and find accounts marked Active that have not ordered in 90 days or ever. Counts from your files, not guesses.">
+<title>Find paying accounts that stopped ordering | Sift</title>
+<meta name="description" content="Match your CRM to your product data with Sift and find accounts marked Paying that have not ordered in 90 days or ever. Counts from your files, not guesses.">
 <link rel="canonical" href="https://siftdata.app/find-active-accounts-not-ordering/">
 <meta name="robots" content="index, follow, max-snippet:-1, max-image-preview:large">
 <link rel="icon" href="/favicon.ico" sizes="any">
@@ -15,13 +15,13 @@
 <meta property="og:type" content="article">
 <meta property="og:site_name" content="Sift">
 <meta property="og:url" content="https://siftdata.app/find-active-accounts-not-ordering/">
-<meta property="og:title" content="Find Active accounts that stopped ordering | Sift">
-<meta property="og:description" content="Match your CRM to your product data with Sift and find accounts marked Active that have not ordered in 90 days or ever. Counts from your files, not guesses.">
+<meta property="og:title" content="Find paying accounts that stopped ordering | Sift">
+<meta property="og:description" content="Match your CRM to your product data with Sift and find accounts marked Paying that have not ordered in 90 days or ever. Counts from your files, not guesses.">
 <meta property="og:image" content="https://siftdata.app/og-image.png">
 <meta name="twitter:card" content="summary_large_image">
 <link rel="preload" href="/fonts/archivo-latin-400-normal.woff2" as="font" type="font/woff2" crossorigin>
 <link rel="stylesheet" href="/site.css">
-<script type="application/ld+json">{"@context": "https://schema.org", "@graph": [{"@type": "Article", "headline": "Find Active accounts that stopped ordering", "description": "Match your CRM to your product data with Sift and find accounts marked Active that have not ordered in 90 days or ever. Counts from your files, not guesses.", "url": "https://siftdata.app/find-active-accounts-not-ordering/", "author": {"@type": "Person", "name": "Michael Ukaegbu", "url": "https://www.linkedin.com/in/michael-ukaegbu/", "sameAs": ["https://www.linkedin.com/in/michael-ukaegbu/", "https://x.com/heyife_", "https://github.com/heyifebuilds"]}, "about": {"@type": "SoftwareApplication", "name": "Sift", "url": "https://siftdata.app/", "codeRepository": "https://github.com/heyifebuilds/sift"}}, {"@type": "FAQPage", "mainEntity": [{"@type": "Question", "name": "Why does the date come from the rules file?", "acceptedAnswer": {"@type": "Answer", "text": "So the count is repeatable. Sift never uses today's clock: the same files and the same as_of date always give 64."}}, {"@type": "Question", "name": "Can it check other windows, like 30 or 180 days?", "acceptedAnswer": {"@type": "Answer", "text": "Yes. The condition takes any number of days, and can also compare two dates in the same row."}}]}]}</script>
+<script type="application/ld+json">{"@context": "https://schema.org", "@graph": [{"@type": "Article", "headline": "Find paying accounts that stopped ordering", "description": "Match your CRM to your product data with Sift and find accounts marked Paying that have not ordered in 90 days or ever. Counts from your files, not guesses.", "url": "https://siftdata.app/find-active-accounts-not-ordering/", "author": {"@type": "Person", "name": "Michael Ukaegbu", "url": "https://www.linkedin.com/in/michael-ukaegbu/", "sameAs": ["https://www.linkedin.com/in/michael-ukaegbu/", "https://x.com/heyife_", "https://github.com/heyifebuilds"]}, "about": {"@type": "SoftwareApplication", "name": "Sift", "url": "https://siftdata.app/", "codeRepository": "https://github.com/heyifebuilds/sift"}}, {"@type": "FAQPage", "mainEntity": [{"@type": "Question", "name": "Why does the date come from the rules file?", "acceptedAnswer": {"@type": "Answer", "text": "So the count is repeatable. Sift never uses today's clock: the same files and the same as_of date always give 64."}}, {"@type": "Question", "name": "Can it check other windows, like 30 or 180 days?", "acceptedAnswer": {"@type": "Answer", "text": "Yes. The condition takes any number of days, and can also compare two dates in the same row."}}]}]}</script>
 </head>
 <body>
 <header class="hdr wrap">
@@ -31,20 +31,20 @@
 </header>
 <main class="wrap">
 <p class="mono" style="margin: 32px 0 0"><a href="/guides/#agents" style="color: inherit; text-decoration: none">Guides</a> · For agents</p>
-<h1 style="margin-top: 12px">Find Active accounts that stopped ordering</h1>
+<h1 style="margin-top: 12px">Find paying accounts that stopped ordering</h1>
 <div class="byline mono"><span>Tools: sift_match</span><span>Works with Claude Code</span></div>
-<p class="lead">Join the CRM to your order data on the customer ID, then count the Active accounts whose last order is more than 90 days old, or who never ordered. In the test files, that is 64 companies.</p>
+<p class="lead">Join the CRM to your order data on the customer ID, then count the Paying accounts whose last order is more than 90 days old, or who never ordered. In the test files, that is 64 companies.</p>
 
 <h2>Ask your agent</h2>
 <p class="quiet">With Sift connected (<a href="/docs/">setup takes three steps</a>), paste this and swap in your own paths.</p>
 <div class="code-head"><button type="button" class="ghost small" data-copy="prompt">Copy prompt</button></div>
-<p class="quote" id="prompt">Use Sift to match /path/to/crm_companies.csv on customer_id to /path/to/product_accounts.csv on account_id. How many Active companies have a product account but no order in the last 90 days, including ones that never ordered? Use the as_of date in /path/to/rules.companies.json.</p>
+<p class="quote" id="prompt">Use Sift to match /path/to/crm_companies.csv on customer_id to /path/to/product_accounts.csv on account_id. How many Paying companies have a product account but no order in the last 90 days, including ones that never ordered? Use the as_of date in /path/to/rules.companies.json.</p>
 
 <h2>What Sift sends back</h2>
 <div class="panel">
 <div class="row"><span class="k wide">CRM IDs found in the product file</span><span class="v">1,010 (96.1%)</span></div>
 <div class="row"><span class="k wide">CRM only / product only</span><span class="v">41 / 140</span></div>
-<div class="row"><span class="k wide">Active, has a product account, no order in 90 days</span><span class="v">64</span></div>
+<div class="row"><span class="k wide">Paying, has a product account, no order in 90 days</span><span class="v">64</span></div>
 <div class="row"><span class="k wide">of which never ordered</span><span class="v">20</span></div>
 <div class="row"><span class="k wide">Accounts that never ordered at all</span><span class="v">290, 250 of them in the CRM</span></div>
 </div>
@@ -52,7 +52,7 @@
 
 <h2>What to do next</h2>
 <ul class="plain">
-<li>Word the question carefully. Counting every Active CRM row with no recent order gives 129: the 64, plus 46 rows with no customer ID and 19 whose ID isn&#x27;t in the product file.</li>
+<li>Word the question carefully. Counting every Paying CRM row with no recent order gives 129: the 64, plus 46 rows with no customer ID and 19 whose ID isn&#x27;t in the product file.</li>
 <li>Those 65 extra rows are a different problem: missing or broken IDs. Fix them in the CRM, then rerun.</li>
 <li>Hand the 64 to the account owners as a list of record IDs, not a CSV of customer data.</li>
 </ul>

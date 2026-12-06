@@ -3,7 +3,7 @@ import { hasHiddenCharacters } from "./describe";
 import { prefixFields, type Condition, type Side } from "./conditions";
 import type { Rules } from "./types";
 
-// Named definitions: what "active" or "lapsed" means to one team, written
+// Named definitions: what "paying" or "cancelled" means to one team, written
 // once in the rules file and asked for by name.
 //
 //   "definitions": { "active": { "where": { "field": "last_order_date", "op": "within_days", "value": 90 } } }
@@ -89,7 +89,7 @@ export function validateDefinitions(block: unknown, at = "rules.definitions", al
     if (name in Object.prototype) throw new Error(`${at}: a definition can't be called "${name}". Pick another name.`);
     if (!isObject(d)) throw new Error(`${here} must be an object like {"where": <condition>, "note": "..."}.`);
     if (!isObject(d.where)) {
-      throw new Error(`${here} needs a "where" condition on the file's columns, as in sift_count, e.g. {"field": "status", "op": "eq", "value": "Active"}.`);
+      throw new Error(`${here} needs a "where" condition on the file's columns, as in sift_count, e.g. {"field": "status", "op": "eq", "value": "Paying"}.`);
     }
     if (d.note !== undefined && typeof d.note !== "string") throw new Error(`${here}.note must be text.`);
     if (d.source !== undefined && typeof d.source !== "string") throw new Error(`${here}.source must be text.`);

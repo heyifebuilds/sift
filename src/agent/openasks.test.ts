@@ -85,7 +85,7 @@ describe("a fix needs a rules file with a share limit", () => {
   });
 });
 
-describe("the status dry run tells a cleared invalid stage from a real move", () => {
+describe("the status dry run tells a cleared invalid status from a real move", () => {
   const d = dryRunStatus(CRM, root("status.sample.json"), rules);
   it("rows per kind", () => {
     expect(d.moveKinds).toEqual(key.status_move_kinds);
@@ -93,17 +93,17 @@ describe("the status dry run tells a cleared invalid stage from a real move", ()
   });
   it("each move says its kind", () => {
     const kind = (from: string, to: string) => d.moves.find((m) => m.from === from && m.to === to)!.kind;
-    expect(kind("TBC", "New")).toBe("cleared_invalid");
-    expect(kind("active customer", "New")).toBe("cleared_invalid");
-    expect(kind("(blank)", "New")).toBe("filled_blank");
-    expect(kind("Active", "Lost")).toBe("move");
+    expect(kind("TBC", "Trial")).toBe("cleared_invalid");
+    expect(kind("paying customer", "Trial")).toBe("cleared_invalid");
+    expect(kind("(blank)", "Trial")).toBe("filled_blank");
+    expect(kind("Paying", "Cancelled")).toBe("move");
   });
 });
 
 describe("match: customers as well as rows, normalised keys, repeats on the other side", () => {
   const checks: MatchCheck[] = [
     { name: "ordered in 90 days", rows: "left", where: { field: "right.order_date", op: "within_days", value: 90 } },
-    { name: "stage Active", rows: "left", where: { field: "left.stage", op: "eq", value: "Active" } },
+    { name: "status Paying", rows: "left", where: { field: "left.status", op: "eq", value: "Paying" } },
   ];
   const request = (steps: Array<"trim" | "lowercase">) => ({
     left: { file: CRM, key: "customer_id" }, right: { file: at("orders.csv"), key: "account_id" },
@@ -111,14 +111,14 @@ describe("match: customers as well as rows, normalised keys, repeats on the othe
   });
   const expectKey = (r: any, k: any) => {
     expect([r.matched, r.left.distinctKeys]).toEqual([k.matched, k.left_distinct]);
-    const [ordered, active] = r.checks;
+    const [ordered, paying] = r.checks;
     expect([ordered.count, ordered.customers, ordered.customersOf, ordered.otherSideRepeats]).toEqual([
       k.ordered_in_90_days.rows, k.ordered_in_90_days.customers, k.ordered_in_90_days.customers_of, k.ordered_in_90_days.other_side_repeats,
     ]);
-    expect([active.count, active.customers, active.otherSideRepeats]).toEqual([k.stage_active.rows, k.stage_active.customers, 0]);
+    expect([paying.count, paying.customers, paying.otherSideRepeats]).toEqual([k.status_paying.rows, k.status_paying.customers, 0]);
     expect(ordered.warnings.join(" ")).toMatch(/575 rows meet this, for 553 customers/);
     expect(ordered.warnings.join(" ")).toMatch(/760 customer\(s\) here match more than one row in .*orders\.csv/);
-    expect(active.warnings.join(" ")).not.toMatch(/more than one row in/);
+    expect(paying.warnings.join(" ")).not.toMatch(/more than one row in/);
   };
   it("memory engine, exact keys", () => {
     const r = matchFiles(request([]), rules);
@@ -144,9 +144,9 @@ describe("match: customers as well as rows, normalised keys, repeats on the othe
 });
 
 describe("profile: the most common values in a column", () => {
-  const req = { topValues: 5, columns: ["stage", "owner", "email"] };
+  const req = { topValues: 5, columns: ["status", "owner", "email"] };
   const expectValues = (v: any) => {
-    expect(v.stage).toEqual(key.top_values.stage);
+    expect(v.status).toEqual(key.top_values.status);
     expect(v.owner).toEqual(key.top_values.owner);
     expect([v.email.distinct, v.email.onlyOnce, v.email.top]).toEqual([key.top_values.email.distinct, key.top_values.email.onlyOnce, []]);
     expect(v.email.withheld).toMatch(/personal field/);
@@ -167,9 +167,9 @@ describe("profile: the most common values in a column", () => {
     expect(v.top.every((t) => t.rows >= 2)).toBe(true);
   });
   it("a wrong column or count fails loudly", () => {
-    expect(() => profileFile(CRM, rules, { topValues: 5, columns: ["stagee"] })).toThrow(/no column stagee/);
+    expect(() => profileFile(CRM, rules, { topValues: 5, columns: ["statuss"] })).toThrow(/no column statuss/);
     expect(() => profileFile(CRM, rules, { topValues: 0 })).toThrow(/1 to 20/);
-    expect(call("sift_profile", { file: CRM, columns: ["stage"] }).isError).toBe(true);
+    expect(call("sift_profile", { file: CRM, columns: ["status"] }).isError).toBe(true);
   });
 });
 

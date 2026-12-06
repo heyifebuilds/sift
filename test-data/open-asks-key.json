@@ -14,7 +14,7 @@
       "customers_of": 1051,
       "other_side_repeats": 760
     },
-    "stage_active": {
+    "status_paying": {
       "rows": 534,
       "customers": 470,
       "other_side_repeats": 0
@@ -29,31 +29,31 @@
       "customers_of": 1051,
       "other_side_repeats": 760
     },
-    "stage_active": {
+    "status_paying": {
       "rows": 534,
       "customers": 470,
       "other_side_repeats": 0
     }
   },
   "top_values": {
-    "stage": {
+    "status": {
       "distinct": 8,
       "onlyOnce": 2,
       "top": [
         {
-          "value": "Active",
+          "value": "Paying",
           "rows": 534
         },
         {
-          "value": "New",
+          "value": "Trial",
           "rows": 306
         },
         {
-          "value": "Sleeping",
+          "value": "Paused",
           "rows": 177
         },
         {
-          "value": "Lost",
+          "value": "Cancelled",
           "rows": 165
         },
         {

@@ -29,31 +29,31 @@ async function browserRead(path: string): Promise<Dataset> {
   return out.dataset;
 }
 
-const ACTIVE: Condition = { field: "stage", op: "eq", value: "Active" };
-const QUIET: Condition = { field: "last_activity_date", op: "older_than_days", value: 90 };
+const PAYING: Condition = { field: "status", op: "eq", value: "Paying" };
+const INACTIVE: Condition = { field: "last_activity_date", op: "older_than_days", value: 90 };
 
 const RULES: Rules = {
   as_of: AS_OF,
   row_id_field: "record_id",
-  allowed_stages: ["New", "Active", "Sleeping", "Lost"],
+  allowed_stages: ["Trial", "Paying", "Paused", "Cancelled"],
   definitions: {
-    active: { where: ACTIVE, note: "Stage is Active", approved: "2026-12-01" },
-    lost: { where: { field: "stage", op: "eq", value: "Lost" } },
+    paying: { where: PAYING, note: "Status is Paying", approved: "2026-12-01" },
+    cancelled: { where: { field: "status", op: "eq", value: "Cancelled" } },
   },
-  row_rules: [{ name: "has a stage", must: { field: "stage", op: "not_blank" } }],
-  value_maps: { stages: { won: "Active" } },
+  row_rules: [{ name: "has a status", must: { field: "status", op: "not_blank" } }],
+  value_maps: { statuses: { won: "Paying" } },
 };
 
 const PROPOSALS: Proposals = {
   kind: "sift-proposals",
   definitions: {
-    "active and quiet": { where: { all: [{ definition: "active" }, QUIET] }, source: "the team glossary" },
+    "paying but inactive": { where: { all: [{ definition: "paying" }, INACTIVE] }, source: "the team glossary" },
     new: { where: { field: "created_date", op: "within_days", value: 30 }, note: "Created in the last 30 days" },
-    lost: { where: { field: "stage", op: "in", value: ["Lost", "Churned?"] } },
-    active: { where: ACTIVE },
+    cancelled: { where: { field: "status", op: "in", value: ["Cancelled", "Cancelled?"] } },
+    paying: { where: PAYING },
   },
   row_rules: [{ name: "has an owner", must: { field: "owner", op: "not_blank" } }],
-  settings: { key_fields: ["customer_id", "owner"], allowed_stages: ["New", "Active", "Sleeping", "Lost"] },
+  settings: { key_fields: ["customer_id", "owner"], allowed_stages: ["Trial", "Paying", "Paused", "Cancelled"] },
 };
 
 const loaded = async (over: Partial<Loaded> = {}): Promise<Loaded> => ({
@@ -63,14 +63,14 @@ const num = (c: unknown) => (c as Count).count;
 
 describe("the page counts what the agent tool counts", () => {
   const CONDITIONS: Condition[] = [
-    ACTIVE,
-    { all: [ACTIVE, QUIET] },
+    PAYING,
+    { all: [PAYING, INACTIVE] },
     { not: { field: "owner", op: "not_blank" } },
-    { field: "stage", op: "in", value: ["Lost", "Churned?"] },
+    { field: "status", op: "in", value: ["Cancelled", "Cancelled?"] },
     { field: "created_date", op: "within_days", value: 30 },
-    { any: [{ field: "stage", op: "blank" }, { field: "email", op: "blank" }] },
+    { any: [{ field: "status", op: "blank" }, { field: "email", op: "blank" }] },
     { days_between: ["created_date", "last_activity_date"], op: "gt", value: 365 },
-    { field: "stage", op: "neq", value: "active" },
+    { field: "status", op: "neq", value: "paying" },
   ];
   it("on the CRM answer-key file, condition by condition", async () => {
     const ds = await browserRead(CRM);
@@ -90,19 +90,19 @@ describe("the page counts what the agent tool counts", () => {
   });
   it("gives the answer-key numbers", async () => {
     const ds = await browserRead(CRM);
-    expect(num(countRows(ds, ACTIVE, null))).toBe(534);
-    expect(num(countRows(ds, { all: [ACTIVE, QUIET] }, AS_OF))).toBe(353);
+    expect(num(countRows(ds, PAYING, null))).toBe(534);
+    expect(num(countRows(ds, { all: [PAYING, INACTIVE] }, AS_OF))).toBe(353);
   });
   it("says why there is no number, and never returns zero for a mistake", async () => {
     const ds = await browserRead(CRM);
-    expect(countRows(ds, { field: "stagee", op: "eq", value: "Active" }, null)).toMatchObject({ why: "error", message: expect.stringMatching(/no column called stagee/) });
-    expect(countRows(ds, QUIET, null)).toMatchObject({ why: "needs_date" });
+    expect(countRows(ds, { field: "statuss", op: "eq", value: "Paying" }, null)).toMatchObject({ why: "error", message: expect.stringMatching(/no column called statuss/) });
+    expect(countRows(ds, INACTIVE, null)).toMatchObject({ why: "needs_date" });
   });
   it("notes values that only match when capitals are ignored", async () => {
-    const ds: Dataset = { columns: ["stage"], rows: [["Active"], ["active"], [" Active"], ["Lost"]] };
-    const c = countRows(ds, ACTIVE, null) as Count;
+    const ds: Dataset = { columns: ["status"], rows: [["Paying"], ["paying"], [" Paying"], ["Cancelled"]] };
+    const c = countRows(ds, PAYING, null) as Count;
     expect(c.count).toBe(1);
-    expect(c.notes).toEqual(["2 values in stage match only when capitals or spaces are ignored, so they are not counted."]);
+    expect(c.notes).toEqual(["2 values in status match only when capitals or spaces are ignored, so they are not counted."]);
   });
 });
 
@@ -110,12 +110,12 @@ describe("rows: the rules file against what is proposed", () => {
   it("lists every rule once, with its status", async () => {
     const rows = buildRows(await loaded());
     expect(rows.map((r) => [r.ref, r.status])).toEqual([
-      ["definition:active and quiet", "new"],
+      ["definition:paying but inactive", "new"],
       ["definition:new", "new"],
-      ["definition:lost", "changes"],
-      ["definition:active", "approved"], // proposed exactly as approved: nothing to decide
+      ["definition:cancelled", "changes"],
+      ["definition:paying", "approved"], // proposed exactly as approved: nothing to decide
       ["rule:has an owner", "new"],
-      ["rule:has a stage", "approved"],
+      ["rule:has a status", "approved"],
       ["setting:key_fields", "new"],
       ["setting:allowed_stages", "approved"],
       ["setting:as_of", "approved"],
@@ -124,21 +124,21 @@ describe("rows: the rules file against what is proposed", () => {
   });
   it("counts each side on the file", async () => {
     const rows = Object.fromEntries(buildRows(await loaded()).map((r) => [r.ref, r]));
-    expect(num(rows["definition:active"].now!.count)).toBe(534);
-    expect(num(rows["definition:active and quiet"].next!.count)).toBe(353);
-    expect(num(rows["definition:lost"].now!.count)).toBe(165);
-    expect(num(rows["definition:lost"].next!.count)).toBe(168);
-    expect(rows["definition:lost"].moved).toBeCloseTo(3 / 1200);
+    expect(num(rows["definition:paying"].now!.count)).toBe(534);
+    expect(num(rows["definition:paying but inactive"].next!.count)).toBe(353);
+    expect(num(rows["definition:cancelled"].now!.count)).toBe(165);
+    expect(num(rows["definition:cancelled"].next!.count)).toBe(168);
+    expect(rows["definition:cancelled"].moved).toBeCloseTo(3 / 1200);
     expect(num(rows["rule:has an owner"].next!.count)).toBe(45); // rows that break it
-    expect(num(rows["rule:has a stage"].now!.count)).toBe(9);
+    expect(num(rows["rule:has a status"].now!.count)).toBe(9);
     expect(num(rows["setting:allowed_stages"].now!.count)).toBe(9);
-    expect(rows["definition:active"].approvedOn).toBe("2026-12-01");
-    expect(rows["definition:active and quiet"].next!.text).toBe('meets "active" and last_activity_date is more than 90 days ago');
+    expect(rows["definition:paying"].approvedOn).toBe("2026-12-01");
+    expect(rows["definition:paying but inactive"].next!.text).toBe('meets "paying" and last_activity_date is more than 90 days ago');
   });
   it("a proposal that builds on a proposed change is counted with that change", async () => {
     const l = await loaded();
-    l.proposals.definitions!["not lost"] = { where: { not: { definition: "lost" } } };
-    const row = buildRows(l).find((r) => r.ref === "definition:not lost")!;
+    l.proposals.definitions!["not cancelled"] = { where: { not: { definition: "cancelled" } } };
+    const row = buildRows(l).find((r) => r.ref === "definition:not cancelled")!;
     expect(num(row.next!.count)).toBe(1200 - 168);
   });
   it("without a data file or a date, says so on the row", async () => {
@@ -146,7 +146,7 @@ describe("rows: the rules file against what is proposed", () => {
     expect(none.find((r) => r.ref === "definition:new")!.next!.count).toMatchObject({ why: "no_file" });
     const noDate = buildRows(await loaded({ asOf: null }));
     expect(noDate.find((r) => r.ref === "definition:new")!.next!.count).toMatchObject({ why: "needs_date" });
-    expect(isCount(noDate.find((r) => r.ref === "definition:lost")!.next!.count)).toBe(true);
+    expect(isCount(noDate.find((r) => r.ref === "definition:cancelled")!.next!.count)).toBe(true);
   });
   it("a definition on a column the file doesn't have gets a message, not a zero", async () => {
     const l = await loaded();
@@ -155,19 +155,19 @@ describe("rows: the rules file against what is proposed", () => {
   });
   it("groups by the column tested", async () => {
     const groups = byColumn(buildRows(await loaded()));
-    expect(groups.map((g) => [g.group, g.rows.length])).toEqual([["stage", 3], ["created_date", 1], ["owner", 1], ["Several columns", 1], ["Settings", 4]]);
+    expect(groups.map((g) => [g.group, g.rows.length])).toEqual([["status", 3], ["created_date", 1], ["owner", 1], ["Several columns", 1], ["Settings", 4]]);
   });
   it("puts the biggest move first among what is waiting", async () => {
     const l = await loaded();
-    l.proposals.definitions!.active = { where: { field: "stage", op: "in", value: ["Active", "New"] } };
+    l.proposals.definitions!.paying = { where: { field: "status", op: "in", value: ["Paying", "Trial"] } };
     const order = bySurprise(buildRows(l).filter(isPending)).map((r) => r.ref);
-    expect(order.slice(0, 2)).toEqual(["definition:active", "definition:lost"]);
-    expect(order.slice(2)).toEqual(["definition:active and quiet", "definition:new", "rule:has an owner", "setting:key_fields"]);
+    expect(order.slice(0, 2)).toEqual(["definition:paying", "definition:cancelled"]);
+    expect(order.slice(2)).toEqual(["definition:paying but inactive", "definition:new", "rule:has an owner", "setting:key_fields"]);
   });
   it("finds rows by name, wording, note or source", async () => {
     const rows = buildRows(await loaded());
-    expect(search(rows, "glossary").map((r) => r.name)).toEqual(["active and quiet"]);
-    expect(search(rows, "CHURNED").map((r) => r.name)).toEqual(["lost"]);
+    expect(search(rows, "glossary").map((r) => r.name)).toEqual(["paying but inactive"]);
+    expect(search(rows, "CANCELLED?").map((r) => r.name)).toEqual(["cancelled"]);
     expect(search(rows, "  ").length).toBe(rows.length);
   });
   it("names the settings it has no words for, and keeps them", async () => {
@@ -178,21 +178,21 @@ describe("rows: the rules file against what is proposed", () => {
 describe("the editor", () => {
   it("round-trips the common shapes", () => {
     for (const c of [
-      ACTIVE,
+      PAYING,
       { field: "value", op: "eq", value: 0 },
       { field: "owner", op: "blank" },
-      { all: [ACTIVE, QUIET] },
-      { any: [{ field: "stage", op: "in", value: ["Lost", "Churned?"] }, { field: "score", op: "not_in", value: [1, 2] }] },
+      { all: [PAYING, INACTIVE] },
+      { any: [{ field: "status", op: "in", value: ["Cancelled", "Cancelled?"] }, { field: "score", op: "not_in", value: [1, 2] }] },
     ]) expect(fromSimple(toSimple(c)!)).toEqual(c);
   });
   it("leaves anything more involved to be edited as written", () => {
-    expect(toSimple({ not: ACTIVE })).toBeNull();
-    expect(toSimple({ all: [ACTIVE, { any: [QUIET, ACTIVE] }] })).toBeNull();
-    expect(toSimple({ definition: "active" })).toBeNull();
+    expect(toSimple({ not: PAYING })).toBeNull();
+    expect(toSimple({ all: [PAYING, { any: [INACTIVE, PAYING] }] })).toBeNull();
+    expect(toSimple({ definition: "paying" })).toBeNull();
     expect(toSimple({ days_between: ["a", "b"], op: "gt", value: 3 })).toBeNull();
   });
   it("a value typed fresh is text; one that was a number stays a number", () => {
-    expect(fromSimple({ join: "all", tests: [{ field: "stage", op: "eq", text: "7" }] })).toEqual({ field: "stage", op: "eq", value: "7" });
+    expect(fromSimple({ join: "all", tests: [{ field: "status", op: "eq", text: "7" }] })).toEqual({ field: "status", op: "eq", value: "7" });
     expect(fromSimple({ join: "all", tests: [{ field: "n", op: "eq", text: "7", was: 3 }] })).toEqual({ field: "n", op: "eq", value: 7 });
   });
   it("says what is missing", () => {
@@ -202,7 +202,7 @@ describe("the editor", () => {
   });
   it("an edit becomes a proposal that still needs approving", async () => {
     const l = await loaded();
-    const p = proposeCondition(l, "definition:new", { field: "stage", op: "eq", value: "New" });
+    const p = proposeCondition(l, "definition:new", { field: "status", op: "eq", value: "Trial" });
     const row = buildRows({ ...l, proposals: p }).find((r) => r.ref === "definition:new")!;
     expect(row.status).toBe("new");
     expect(num(row.next!.count)).toBe(306);
@@ -211,36 +211,36 @@ describe("the editor", () => {
   });
   it("editing an approved definition proposes a change to it", async () => {
     const l = await loaded();
-    const p = proposeCondition(l, "definition:active", { field: "stage", op: "in", value: ["Active", "New"] });
-    const row = buildRows({ ...l, proposals: p }).find((r) => r.ref === "definition:active")!;
+    const p = proposeCondition(l, "definition:paying", { field: "status", op: "in", value: ["Paying", "Trial"] });
+    const row = buildRows({ ...l, proposals: p }).find((r) => r.ref === "definition:paying")!;
     expect([row.status, num(row.now!.count), num(row.next!.count)]).toEqual(["changes", 534, 840]);
   });
   it("refuses an edit that would not load", async () => {
     const l = await loaded();
     expect(() => proposeCondition(l, "definition:new", { definition: "nope" })).toThrow(/"nope"/);
-    expect(() => proposeCondition(l, "definition:active", { definition: "active and quiet" })).toThrow(/never ends/);
+    expect(() => proposeCondition(l, "definition:paying", { definition: "paying but inactive" })).toThrow(/never ends/);
   });
   it("checks a new name", async () => {
     const rows = buildRows(await loaded());
     expect(nameProblem("", "definition", rows)).toBe("Give it a name.");
-    expect(nameProblem("active", "definition", rows)).toMatch(/already a definition/);
-    expect(nameProblem("active", "rule", rows)).toBeNull();
+    expect(nameProblem("paying", "definition", rows)).toMatch(/already a definition/);
+    expect(nameProblem("paying", "rule", rows)).toBeNull();
   });
 });
 
 describe("saving", () => {
   it("moves approved into the rules file, drops rejected, leaves the rest waiting", async () => {
     const l = await loaded();
-    const out = save(l, { "definition:lost": "yes", "definition:new": "no", "setting:key_fields": "yes" }, "2026-12-05");
-    expect(out.approved).toEqual(["definition:lost", "setting:key_fields"]);
-    expect(out.rules.definitions!.lost).toEqual({ where: { field: "stage", op: "in", value: ["Lost", "Churned?"] }, approved: "2026-12-05" });
+    const out = save(l, { "definition:cancelled": "yes", "definition:new": "no", "setting:key_fields": "yes" }, "2026-12-05");
+    expect(out.approved).toEqual(["definition:cancelled", "setting:key_fields"]);
+    expect(out.rules.definitions!.cancelled).toEqual({ where: { field: "status", op: "in", value: ["Cancelled", "Cancelled?"] }, approved: "2026-12-05" });
     expect(out.rules.key_fields).toEqual(["customer_id", "owner"]);
-    expect(Object.keys(out.proposals.definitions!)).toEqual(["active and quiet", "active"]);
-    expect(out.proposals.settings).toEqual({ allowed_stages: ["New", "Active", "Sleeping", "Lost"] });
+    expect(Object.keys(out.proposals.definitions!)).toEqual(["paying but inactive", "paying"]);
+    expect(out.proposals.settings).toEqual({ allowed_stages: ["Trial", "Paying", "Paused", "Cancelled"] });
     expect(out.proposals.row_rules).toHaveLength(1);
     // The rest of the rules file is as it was, settings the page has no words for included.
     expect(out.rules.value_maps).toEqual(RULES.value_maps);
-    expect(out.rules.definitions!.active).toEqual(RULES.definitions!.active);
+    expect(out.rules.definitions!.paying).toEqual(RULES.definitions!.paying);
     expect(JSON.parse(out.rulesText)).toEqual(out.rules);
     expect(out.rulesText.endsWith("}\n")).toBe(true);
     // Nothing passed in was changed.
@@ -249,23 +249,23 @@ describe("saving", () => {
   });
   it("the saved rules file loads in the agent tool and counts the same", async () => {
     const l = await loaded();
-    const out = save(l, { "definition:active and quiet": "yes", "definition:lost": "yes" }, "2026-12-05");
+    const out = save(l, { "definition:paying but inactive": "yes", "definition:cancelled": "yes" }, "2026-12-05");
     const { mkdtempSync, writeFileSync } = await import("node:fs");
     const { tmpdir } = await import("node:os");
     const path = `${mkdtempSync(`${tmpdir()}/sift-rules-page-`)}/rules.json`;
     writeFileSync(path, out.rulesText);
     const rules = loadRules(path);
     const { expandCondition } = await import("../agent/definitions");
-    const x = expandCondition({ definition: "active and quiet" }, rules, "single");
+    const x = expandCondition({ definition: "paying but inactive" }, rules, "single");
     const tool = (await countTable(CRM, rules, { where: x.condition, missing: [], invalid: [], duplicates: { fields: [] } })).where!;
     expect(tool.count).toBe(353);
-    expect(x.basis.definitions[0].id).toBe(conditionId({ all: [ACTIVE, QUIET] }));
+    expect(x.basis.definitions[0].id).toBe(conditionId({ all: [PAYING, INACTIVE] }));
   });
   it("a row rule keeps the definition it names, as written", async () => {
     const l = await loaded();
-    l.proposals.row_rules!.push({ name: "live ones have an owner", must: { any: [{ not: { definition: "active" } }, { field: "owner", op: "not_blank" }] } as unknown as Condition });
+    l.proposals.row_rules!.push({ name: "live ones have an owner", must: { any: [{ not: { definition: "paying" } }, { field: "owner", op: "not_blank" }] } as unknown as Condition });
     const out = save(l, { "rule:live ones have an owner": "yes" }, "2026-12-05");
-    expect(JSON.stringify(out.rules.row_rules)).toContain('{"definition":"active"}');
+    expect(JSON.stringify(out.rules.row_rules)).toContain('{"definition":"paying"}');
   });
   it("approving something that leans on an unapproved definition is refused, and nothing changes", async () => {
     const l = await loaded();
@@ -274,9 +274,9 @@ describe("saving", () => {
     expect(save(l, { "definition:keen": "yes", "definition:new": "yes" }, "2026-12-05").approved).toHaveLength(2);
   });
   it("ignores a decision on something that is not waiting", async () => {
-    const out = save(await loaded(), { "definition:active": "no", "setting:nope": "yes" }, "2026-12-05");
+    const out = save(await loaded(), { "definition:paying": "no", "setting:nope": "yes" }, "2026-12-05");
     expect([out.approved, out.rejected]).toEqual([[], []]);
-    expect(out.rules.definitions!.active).toBeDefined();
+    expect(out.rules.definitions!.paying).toBeDefined();
   });
 });
 
@@ -289,9 +289,9 @@ describe("opening files", () => {
     expect(() => readJsonFile('{"kind":"sift-result"}', "ledger.json")).toThrow(/ledger/);
   });
   it("keeps the rules as written, so a row rule's definition is not swapped out on save", () => {
-    const rules = { definitions: { active: { where: ACTIVE } }, row_rules: [{ name: "r", must: { definition: "active" } }] };
+    const rules = { definitions: { paying: { where: PAYING } }, row_rules: [{ name: "r", must: { definition: "paying" } }] };
     const opened = readJsonFile(JSON.stringify(rules), "rules.json");
-    expect(opened.is === "rules" && opened.rules.row_rules![0].must).toEqual({ definition: "active" });
+    expect(opened.is === "rules" && opened.rules.row_rules![0].must).toEqual({ definition: "paying" });
   });
   it("runs the tool's own checks on both files", () => {
     expect(() => readJsonFile('{"as_of":"tomorrow"}', "rules.json")).toThrow(/as_of/);

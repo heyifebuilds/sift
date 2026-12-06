@@ -473,7 +473,7 @@ function Editor({ kind, start, columns, loaded, naming, rows, onKind, onUse, onC
             <option value="definition">New definition</option>
             <option value="rule">New row rule</option>
           </select>
-          <input className="field val" placeholder={kind === "rule" ? "A short name, like: has an owner" : "The word your team uses, like: active"}
+          <input className="field val" placeholder={kind === "rule" ? "A short name, like: has an owner" : "The word your team uses, like: paying"}
             value={name} onChange={(e) => setName(e.target.value)} aria-label="Name" autoFocus />
           <span className="mono">{kind === "rule" ? "every row must have" : "means"}</span>
         </div>

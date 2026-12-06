@@ -12,8 +12,8 @@ Sift must hit these numbers every time. All data is fake.
 | Columns | 10 |
 | Blank customer_id | 112 |
 | Blank owner | 45 |
-| Blank stage | 9 |
-| Invalid stage (not New, Active, Sleeping or Lost) | 9 |
+| Blank status | 9 |
+| Invalid status (not Trial, Paying, Paused or Cancelled) | 9 |
 | Phone not in standard form (+44 then 10 digits) | 275 |
 | Phone fixable | 260 |
 | Phone too short to fix, flag only | 15 |
@@ -39,7 +39,7 @@ Join: `customer_id` to `account_id`.
 | Match rate, share of CRM IDs found in the product | 96.1% |
 | Accounts that never ordered | 290 |
 | Never ordered and in the CRM | 250 |
-| Stage is Active, has a product account, but no order in the last 90 days or ever | 64 |
+| Status is Paying, has a product account, but no order in the last 90 days or ever | 64 |
 
 ## crm_companies.csv matched to comms_contacts.csv
 
@@ -49,7 +49,7 @@ Join: `customer_id` to `customer_id`.
 | --- | --- |
 | Comms rows | 975 |
 | Comms customer IDs not in the CRM | 75 |
-| Sent to in the last 30 days, CRM stage is Lost | 23 |
+| Sent to in the last 30 days, CRM status is Cancelled | 23 |
 | Sent to in the last 30 days, unsubscribed | 12 |
 
 ## After the phone fix (slices 4 and 5)
@@ -76,7 +76,7 @@ Join: `crm_companies.csv` `customer_id` to `product_accounts.csv` `account_id`. 
 | Every product row | 1,150 | 5,702,327.58 | 4,958.55 |
 | Ordered at least once (`order_count` above 0) | 860 | 5,702,327.58 | 6,630.61 |
 | Not in the CRM | 140 | 723,259.49 | 5,166.14 |
-| CRM stage is Lost, ordered in the last 90 days | 39 | 247,532.91 | 6,347.00 |
+| CRM status is Cancelled, ordered in the last 90 days | 39 | 247,532.91 | 6,347.00 |
 | Never ordered | 290 | 0.00 | 0.00 |
 
 Messy values: a blank, `n/a` or any value that isn't a number is skipped and counted as skipped, never as 0. `1,200.50`, `£1,200.50` and `-12.5` are numbers. With no numbers to add, the sum is 0 and the average is empty.
@@ -133,25 +133,25 @@ Every other month is printed by the script, and the tests check all 34.
 
 ## Status fix (fix mode, from slice 1)
 
-`status.sample.json` sets `stage` on each `crm_companies.csv` row from its product record, through `customer_id` to `account_id`. Four rules, first match wins: Lost (last order more than 180 days before today), Sleeping (more than 60), Active (0 to 60), New (never ordered). "Today" is 2026-11-01. Worked out by `answer_key_status.py` in plain Python, not with Sift's code, which also writes `status-key.json`.
+`status.sample.json` sets `status` on each `crm_companies.csv` row from its product record, through `customer_id` to `account_id`. Four rules, first match wins: Cancelled (last order more than 180 days before today), Paused (more than 60), Paying (0 to 60), Trial (never ordered). "Today" is 2026-11-01. Worked out by `answer_key_status.py` in plain Python, not with Sift's code, which also writes `status-key.json`.
 
 | Check | Answer |
 | --- | --- |
 | Rows | 1,200 |
 | Given a status | 1,047 |
-| Active | 400 |
-| Sleeping | 239 |
-| Lost | 146 |
-| New | 262 |
+| Paying | 400 |
+| Paused | 239 |
+| Cancelled | 146 |
+| Trial | 262 |
 | Flagged, no customer ID | 112 |
 | Flagged, no record in the product file | 41 |
 | Would change | 597 |
 | Already right | 450 |
 | Share of rows that would change | 49.8%, over the 20% guardrail |
-| Marked Lost but never ordered, so New by these rules | 59 |
-| Marked Active but last ordered more than 60 days ago, so Sleeping | 143 |
+| Marked Cancelled but never ordered, so Trial by these rules | 59 |
+| Marked Paying but last ordered more than 60 days ago, so Paused | 143 |
 
-Flagged rows keep the stage they have. Sift never guesses a status.
+Flagged rows keep the status they have. Sift never guesses a status.
 
 ## Fill blank customer IDs (fix mode, from slice 4)
 
@@ -240,7 +240,7 @@ a row can have more than one reason.
 | Blank email | 14 | 14 |
 | Email not usable (for review only) | 21 | 21 |
 | Already in the sending tool (`sending_tool_existing.csv`) | 56 | 56 |
-| Lost in the CRM (`crm_companies.csv`, stage Lost) | 21 | 21 |
+| Cancelled in the CRM (`crm_companies.csv`, status Cancelled) | 21 | 21 |
 | Unsubscribed (`comms_contacts.csv`, subscribed no) | 16 | 16 |
 | Same email as an earlier row on the list | 26 | 27 |
 | Rows held, any reason | 148 | 149 |
@@ -269,7 +269,7 @@ from 26 to 27.
 
 ## Sample and trace customers across files
 
-An audit traces 20 new and 10 won customers through every tool. Worked out by `answer_key_sample.py` in plain Python, not with
+An audit traces 20 trial and 10 won customers through every tool. Worked out by `answer_key_sample.py` in plain Python, not with
 Sift's code. "Today" is 2026-11-01, the seed is `audit-2026-11`.
 
 A sample is repeatable: each eligible customer ID is ranked by the SHA-256 of
@@ -278,10 +278,10 @@ whatever order the rows are in. A new seed gives a fresh sample.
 
 | Group | Who is eligible | Eligible | Sampled |
 | --- | --- | --- | --- |
-| new | CRM stage New, created in the last 365 days | 82 | 20 |
+| trial | CRM status Trial, created in the last 365 days | 82 | 20 |
 | won | Product first order in the last 90 days | 135 | 10 |
 
-The new sample, in rank order: CUS-00479 CUS-00831 CUS-00334 CUS-00010
+The trial sample, in rank order: CUS-00479 CUS-00831 CUS-00334 CUS-00010
 CUS-00861 CUS-01025 CUS-01113 CUS-01092 CUS-00277 CUS-01028 CUS-00274
 CUS-00770 CUS-00326 CUS-00615 CUS-01020 CUS-00540 CUS-01117 CUS-00971
 CUS-00661 CUS-00751.
@@ -291,7 +291,7 @@ CUS-00146 CUS-00997 CUS-00896 CUS-00008. CUS-00479 is in both samples.
 
 Traced through four files, matched on the customer ID:
 
-| Found in | new (of 20) | won (of 10) |
+| Found in | trial (of 20) | won (of 10) |
 | --- | --- | --- |
 | CRM (`crm_companies.csv`) | 20 | 10 |
 | Product (`product_accounts.csv`) | 19 | 10 |
@@ -302,10 +302,10 @@ What the trace shows for the first of each:
 
 | Customer | CRM | Product | Comms | Orders |
 | --- | --- | --- | --- | --- |
-| CUS-00479 | stage New, owner Chris Doyle, last activity 2026-08-22 | signed up 2026-07-17, first order 2026-08-26, 21 orders | subscribed, Event invite, last sent 2026-10-23 | 21 rows |
-| CUS-00494 | stage Active, owner Pat Nolan, last activity 2026-09-16 | signed up 2026-04-21, first order 2026-10-04, 43 orders | subscribed, Newsletter, last sent 2026-07-11 | 43 rows |
+| CUS-00479 | status Trial, owner Chris Doyle, last activity 2026-08-22 | signed up 2026-07-17, first order 2026-08-26, 21 orders | subscribed, Event invite, last sent 2026-10-23 | 21 rows |
+| CUS-00494 | status Paying, owner Pat Nolan, last activity 2026-09-16 | signed up 2026-04-21, first order 2026-10-04, 43 orders | subscribed, Newsletter, last sent 2026-07-11 | 43 rows |
 
-Two findings an audit would write down: CUS-00479 is still New in the CRM after
+Two findings an audit would write down: CUS-00479 is still Trial in the CRM after
 21 orders, and one won customer has no comms record at all.
 
 ## More fixes: postcode, company name casing, mark duplicates

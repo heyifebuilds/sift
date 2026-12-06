@@ -123,7 +123,7 @@
 
 <h2 id="import">Before an import</h2>
 <p>For a list headed into a sending tool, one prompt does the whole run:</p>
-<p class="quote">Use Sift with rules.contacts.json on prospects.csv. Dry run the email fix and apply it if it's under the limit. Then prepare the fixed file for import, holding back anyone already in sending_tool_export.csv, Lost in crm.csv, or unsubscribed in comms.csv. Write the ready and held files and check the ready file against the limits.</p>
+<p class="quote">Use Sift with rules.contacts.json on prospects.csv. Dry run the email fix and apply it if it's under the limit. Then prepare the fixed file for import, holding back anyone already in sending_tool_export.csv, Cancelled in crm.csv, or unsubscribed in comms.csv. Write the ready and held files and check the ready file against the limits.</p>
 <div class="panel">
 <div class="row"><span class="k">Email fix</span><span class="v quiet">Capitals, spaces, mailto:, a name around the address. A missing @ or a typo like gmial.com is flagged, never guessed</span></div>
 <div class="row"><span class="k">Hold back</span><span class="v quiet">Blank or unusable emails, repeats, and anyone in the files you name, each with its reason</span></div>
@@ -170,8 +170,8 @@
 <div class="code-head"><button type="button" class="ghost small" data-copy="cmd-rules">Copy rules</button></div>
 <pre class="code small" id="cmd-rules">{
   "as_of": "2026-11-01",
-  "key_fields": ["customer_id", "owner", "stage", "email"],
-  "allowed_stages": ["New", "Active", "Sleeping", "Lost"],
+  "key_fields": ["customer_id", "owner", "status", "email"],
+  "allowed_stages": ["Trial", "Paying", "Paused", "Cancelled"],
   "hands_off": ["record_id", "customer_id", "created_date"],
   "guardrails": {
     "stop_if_share_of_rows_changed_over": 0.2,
@@ -227,7 +227,7 @@ npx @heyife/siftdata@0.11.1 clean /Users/you/sift-output --yes</pre>
 <div class="row"><span class="k">Per customer</span><span class="v quiet">Found or missing in each file, how many rows, and up to five values per field you name</span></div>
 <div class="row"><span class="k">Private</span><span class="v quiet">Returns values from single records, so it refuses email, phone, names and addresses unless you allow them</span></div>
 </div>
-<p class="quiet">On the test files: one won customer has no comms record, and one is still New in the CRM after 21 orders.</p>
+<p class="quiet">On the test files: one won customer has no comms record, and one is still on Trial in the CRM after 21 orders.</p>
 
 <h2 id="formatfixes">Format fixes and duplicates</h2>
 <div class="panel">

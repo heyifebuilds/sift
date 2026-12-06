@@ -646,8 +646,9 @@ export async function duckCount(src: Source, rules: Rules = {}, request: CountRe
       missing[field] = n(count);
     }
 
+    const stageField = ["stage", "status"].find((f) => colIndex(t, f) !== -1);
     const invalidAsk = request.invalid
-      ?? (rules.allowed_stages && colIndex(t, "stage") !== -1 ? [{ field: "stage", allowed: rules.allowed_stages }] : []);
+      ?? (rules.allowed_stages && stageField ? [{ field: stageField, allowed: rules.allowed_stages }] : []);
     const invalid: Record<string, InvalidCount> = {};
     for (const { field, allowed } of invalidAsk) {
       const c = needCol(t, field);

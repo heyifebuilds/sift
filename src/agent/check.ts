@@ -152,7 +152,7 @@ export async function checkSource(req: CheckRequest, rules: Rules = {}): Promise
   for (const [field, max] of Object.entries(limits.missing ?? {})) add(`missing.${field}`, c.missing[field], max);
   for (const [field, max] of Object.entries(limits.invalid ?? {})) {
     const inv = c.invalid[field];
-    if (!inv) throw new Error(`limits.invalid.${field}: Sift only knows an allowed list for stage (allowed_stages in the rules file).`);
+    if (!inv) throw new Error(`limits.invalid.${field}: Sift only knows an allowed list for stage or status (allowed_stages in the rules file).`);
     add(`invalid.${field}`, inv.invalid, max);
   }
   for (const [column, max] of Object.entries(limits.not_standard ?? {})) {

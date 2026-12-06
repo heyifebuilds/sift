@@ -64,9 +64,9 @@ describe("eq and in read numbers the way gt and sum do", () => {
 });
 
 describe("a misspelt argument is refused, not dropped", () => {
-  const p = file("small.csv", "id,stage\n1,Active\n2,Lost\n");
+  const p = file("small.csv", "id,status\n1,Paying\n2,Cancelled\n");
   it("at the top level, with a suggestion", () => {
-    const r = call("sift_count", { file: p, whre: { field: "stage", op: "eq", value: "Active" } });
+    const r = call("sift_count", { file: p, whre: { field: "status", op: "eq", value: "Paying" } });
     expect(r.isError).toBe(true);
     expect(r.content[0].text).toMatch(/whre \(did you mean where\?\), which Sift doesn't know/);
   });
@@ -84,7 +84,7 @@ describe("a misspelt argument is refused, not dropped", () => {
 });
 
 describe("tools that promise counts never return personal values", () => {
-  const p = file("people.csv", "id,email,contact,addr1,stage\n1,a@x.com,b@y.com,1 High St,Active\n2,c@x.com,b@y.com,1 High St,Lost\n3,d@x.com,e@y.com,2 Low Rd,Active\n");
+  const p = file("people.csv", "id,email,contact,addr1,status\n1,a@x.com,b@y.com,1 High St,Paying\n2,c@x.com,b@y.com,1 High St,Cancelled\n3,d@x.com,e@y.com,2 Low Rd,Paying\n");
   it("count invalid: counts only for a personal field", () => {
     const r = countFile(p, {}, { invalid: [{ field: "email", allowed: [] }] });
     expect(r.invalid.email.invalid).toBe(3);
@@ -92,11 +92,11 @@ describe("tools that promise counts never return personal values", () => {
     expect(r.invalid.email.withheld).toMatch(/personal/);
   });
   it("count invalid: values that look like emails are withheld whatever the column is called", () => {
-    const q = file("odd.csv", "id,stage\n1,a@x.com\n2,b@x.com\n");
-    expect(countFile(q, {}, { invalid: [{ field: "stage", allowed: ["Active"] }] }).invalid.stage.values).toEqual([]);
+    const q = file("odd.csv", "id,status\n1,a@x.com\n2,b@x.com\n");
+    expect(countFile(q, {}, { invalid: [{ field: "status", allowed: ["Paying"] }] }).invalid.status.values).toEqual([]);
   });
   it("count invalid: ordinary bad values are still listed", () => {
-    expect(countFile(p, {}, { invalid: [{ field: "stage", allowed: ["Active"] }] }).invalid.stage.values).toEqual([{ value: "Lost", count: 1 }]);
+    expect(countFile(p, {}, { invalid: [{ field: "status", allowed: ["Paying"] }] }).invalid.status.values).toEqual([{ value: "Cancelled", count: 1 }]);
   });
   it("profile top values: contact and addr1 are withheld", () => {
     const v = profileFile(p, {}, { topValues: 3, columns: ["contact", "addr1"] }).values!;

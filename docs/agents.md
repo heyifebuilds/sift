@@ -189,7 +189,7 @@ and point Sift at the file.
 
 Give a `table` or one SELECT `query`. Databases are opened read-only, and
 anything but a single SELECT is refused. So is a query that gives a personal
-field another name, such as `SELECT email AS stage`: Sift hides personal
+field another name, such as `SELECT email AS status`: Sift hides personal
 fields by name, so the name has to stay.
 
 A live database is the one thing Sift reaches over the network, so it is off
@@ -229,7 +229,7 @@ For a list headed into a sending tool, one prompt does the whole run:
 
 > Use Sift with rules.contacts.json on prospects.csv. Dry run the email fix and
 > apply it if it's under the limit. Then prepare the fixed file for import,
-> holding back anyone already in sending_tool_export.csv, Lost in crm.csv, or
+> holding back anyone already in sending_tool_export.csv, Cancelled in crm.csv, or
 > unsubscribed in comms.csv. Write the ready and held files and check the
 > ready file against the limits.
 
@@ -340,14 +340,14 @@ npx @heyife/siftdata@0.11.1 check --source '{"type":"duckdb","path":"/abs/wareho
 
 ## Your own definitions
 
-"Active" means something different in every company. Write what it means
+"Paying" means something different in every company. Write what it means
 once, in the rules file, and every count uses that meaning:
 
 ```json
 "definitions": {
-  "active": { "where": { "field": "stage", "op": "eq", "value": "Active" }, "note": "Stage is Active" },
-  "quiet": { "where": { "field": "last_activity_date", "op": "older_than_days", "value": 90 } },
-  "active but quiet": { "where": { "all": [{ "definition": "active" }, { "definition": "quiet" }] } }
+  "paying": { "where": { "field": "status", "op": "eq", "value": "Paying" }, "note": "Status is Paying" },
+  "inactive": { "where": { "field": "last_activity_date", "op": "older_than_days", "value": 90 } },
+  "paying but inactive": { "where": { "all": [{ "definition": "paying" }, { "definition": "inactive" }] } }
 }
 ```
 
@@ -359,20 +359,20 @@ Ask for one by name wherever a condition goes: `sift_count`'s `where`, a
 `sift_match` check, a row rule's `must`, the `set_if` fix.
 
 ```json
-{ "definition": "active" }
+{ "definition": "paying" }
 ```
 
 Across two files, say which file it reads:
-`{"definition": "active", "on": "left"}`.
+`{"definition": "paying", "on": "left"}`.
 
-On the test CRM file, `active` counts 534 rows and `active but quiet` 353, the
+On the test CRM file, `paying` counts 534 rows and `paying but inactive` 353, the
 same as the conditions written out, on both engines.
 
 When the rules file has definitions, every count says where its condition
 came from:
 
 ```json
-"basis": { "definitions": [{ "name": "active", "id": "bfe7bcbfd80f" }], "writtenForThisCall": false }
+"basis": { "definitions": [{ "name": "paying", "id": "f2848016165a" }], "writtenForThisCall": false }
 ```
 
 `id` is a fingerprint of what the definition meant at the time, so a later
@@ -393,7 +393,7 @@ file, which Sift never enforces:
 ```json
 {
   "kind": "sift-proposals",
-  "definitions": { "lost": { "where": { "field": "stage", "op": "eq", "value": "Lost" }, "source": "the team glossary" } },
+  "definitions": { "cancelled": { "where": { "field": "status", "op": "eq", "value": "Cancelled" }, "source": "the team glossary" } },
   "row_rules": [{ "name": "has an owner", "must": { "field": "owner", "op": "not_blank" } }],
   "settings": { "key_fields": ["customer_id", "email"], "hands_off": ["record_id"] }
 }
@@ -405,8 +405,8 @@ file, which Sift never enforces:
 `keep_capitals` and `record_type`.
 
 The agent can try a proposed definition, to show you its number: `sift_count`
-with `proposals` (the file's path) and `where` `{"proposed": "lost"}`. The
-result is marked `unapproved`. Asked for as `{"definition": "lost"}`, it is
+with `proposals` (the file's path) and `where` `{"proposed": "cancelled"}`. The
+result is marked `unapproved`. Asked for as `{"definition": "cancelled"}`, it is
 refused until you approve it.
 
 Read the proposals in plain English, each with its count on your file:
@@ -418,8 +418,8 @@ npx @heyife/siftdata@0.11.1 review sift.proposals.json --rules rules.json --data
 ```
 Sift review: 4 proposals for rules.json, counted on crm.csv
 
-1. definition:lost  [new]
-   "lost" means: stage is "Lost".
+1. definition:cancelled  [new]
+   "cancelled" means: status is "Cancelled".
    On your file: 165 of 1,200 rows meet it (13.8%)
    From: the team glossary
 ```
@@ -462,7 +462,7 @@ against what is proposed, each with its count on your file.
 The page runs in your browser and uploads nothing. It uses the same code as
 the command line to read, check and count, so the two always agree.
 
-The number is the check. If "active" comes back as 12 companies and you have
+The number is the check. If "paying" comes back as 12 companies and you have
 about a thousand, the definition is wrong, and you have caught it before it
 was used.
 
@@ -493,7 +493,7 @@ and names. It never holds a value from a cell.
 In the report, put the ID after each figure:
 
 ```
-534 [sift:r_3f9a2c81d0] of 1,200 [sift:r_3f9a2c81d0#where.of] companies are active.
+534 [sift:r_3f9a2c81d0] of 1,200 [sift:r_3f9a2c81d0#where.of] companies are paying.
 ```
 
 `#where.of` names which figure of the result is meant; without it, the number
@@ -554,12 +554,12 @@ write if that matters to you.
 
 An audit follows a handful of real customers through every tool, end to end:
 did anyone get dropped at a handover, is every touch on the record, did each
-sleeping customer get a task. `sift_sample` picks them and does the following.
+paused account get a task. `sift_sample` picks them and does the following.
 
-> Use Sift to sample 20 customers with stage New created in the last year from
+> Use Sift to sample 20 customers with status Trial created in the last year from
 > crm.csv, and 10 with a first order in the last 90 days from product.csv, seed
 > audit-2026-11. Trace them through crm.csv, product.csv, comms.csv and
-> orders.csv on the customer ID, showing stage, owner, journey and the dates.
+> orders.csv on the customer ID, showing status, owner, journey and the dates.
 
 - **Repeatable.** Each eligible ID is ranked by the SHA-256 of the seed and the
   ID, and the lowest are taken. The same seed gives the same customers,
@@ -571,9 +571,9 @@ sleeping customer get a task. `sift_sample` picks them and does the following.
   it refuses email, phone, names and addresses unless you allow them.
 - **Evidence.** With `write`, the trace is saved as a CSV next to the file.
 
-On the test files: 82 eligible new customers and 135 won, 20 and 10 sampled.
-One won customer has no comms record, and one is still New in the CRM after
-21 orders.
+On the test files: 82 eligible trial customers and 135 won, 20 and 10 sampled.
+One won customer has no comms record, and one is still on Trial in the CRM
+after 21 orders.
 
 ## Format fixes and duplicates
 
@@ -666,9 +666,9 @@ change reached the CRM. Both need a second rules file, passed as `fixRules`.
 - **status** sets each record's status from rules you agree once, written in
   the same conditions as `sift_match`, first rule that fits wins. Records no
   rule fits, or with no matching account, are flagged and left as they are.
-  The dry run says what kind each change is: a real `move` between stages
-  ("Active to Lost"), a `cleared_invalid` value that was never a stage ("TBC
-  to New"), or a `filled_blank`, so a sales team can see the real moves.
+  The dry run says what kind each change is: a real `move` between statuses
+  ("Paying to Cancelled"), a `cleared_invalid` value that was never a status
+  ("TBC to Trial"), or a `filled_blank`, so a team can see the real moves.
   See [status.sample.json](https://github.com/heyifebuilds/sift/blob/main/status.sample.json).
 - **fill_id** fills a blank customer ID by matching another field, such as
   email, to a file that has the ID. It only ever fills blanks, and flags a

@@ -33,7 +33,7 @@ describe("changes-only file and landed check", () => {
     expect(rows[0]).toEqual(["record_id", "field", "old", "new", "row"]);
     expect(rows.length - 1).toBe(597);
     const first = receipt.changes[0];
-    expect(rows[1]).toEqual([first.recordId, "stage", first.old, first.new, String(first.row)]);
+    expect(rows[1]).toEqual([first.recordId, "status", first.old, first.new, String(first.row)]);
     expect(receipt.recordIdColumn).toBe("record_id");
     expect(receipt.changesFile.path).toBe(a.changesPath);
   });
@@ -53,12 +53,12 @@ describe("changes-only file and landed check", () => {
     const header = rows[0];
     const body = rows.slice(1).reverse();
     const idCol = header.indexOf("record_id");
-    const stageCol = header.indexOf("stage");
+    const statusCol = header.indexOf("status");
     const [undone, gone] = [receipt.changes[0], receipt.changes[1]];
-    for (const r of body) if (r[idCol] === undone.recordId) r[stageCol] = undone.old;
+    for (const r of body) if (r[idCol] === undone.recordId) r[statusCol] = undone.old;
     const kept = body.filter((r) => r[idCol] !== gone.recordId);
-    // Move the stage column to the front.
-    const move = (r: string[]) => [r[stageCol], ...r.filter((_, i) => i !== stageCol)];
+    // Move the status column to the front.
+    const move = (r: string[]) => [r[statusCol], ...r.filter((_, i) => i !== statusCol)];
     const exportPath = join(dir, "crm_reexport.csv");
     writeFileSync(exportPath, Papa.unparse([move(header), ...kept.map(move)]) + "\n");
 

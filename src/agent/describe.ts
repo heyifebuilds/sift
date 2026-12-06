@@ -78,7 +78,7 @@ const SETTING_WORDS: Record<string, (v: unknown) => string> = {
   row_id_field: (v) => `Each row is identified by ${String(v)}.`,
   customer_id_field: (v) => `Each customer is identified by ${String(v)}.`,
   key_fields: (v) => `Must not be blank: ${Array.isArray(v) ? v.join(", ") : String(v)}.`,
-  allowed_stages: (v) => `stage must be one of: ${Array.isArray(v) ? v.join(", ") : String(v)}.`,
+  allowed_stages: (v) => `stage (or status) must be one of: ${Array.isArray(v) ? v.join(", ") : String(v)}.`,
   hands_off: (v) => `Sift must never edit: ${Array.isArray(v) ? v.join(", ") : String(v)}.`,
   keep_capitals: (v) => `Company names keep these in capitals: ${Array.isArray(v) ? v.join(", ") : String(v)}.`,
   date_order: (v) => `Dates like 03/04/2026 are read ${v === "month_first" ? "month first" : "day first"}.`,
