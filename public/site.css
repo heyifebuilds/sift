@@ -179,6 +179,8 @@ pre.code.small { font-size: 12px; }
 .foot .social a { display: inline-flex; align-items: center; justify-content: center; width: 28px; height: 28px; border-radius: 4px; }
 .foot .social a:focus-visible { outline: 2px solid var(--accent); outline-offset: 2px; }
 .foot .social svg { width: 15px; height: 15px; fill: currentColor; }
+.foot .contact { flex-basis: 100%; margin: 0 0 6px; font-family: var(--sans); font-size: 14px; letter-spacing: 0; text-transform: none; color: var(--muted); }
+.foot .contact a { color: var(--text); }
 
 /* The two pixel marks */
 .sm .sw, .sm .sd, .hm .lo, .hm .li, .hm .ld { transform-box: view-box; }
