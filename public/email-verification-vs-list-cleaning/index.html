@@ -31,7 +31,7 @@
       "mainEntity": [
         { "@type": "Question", "name": "What is the difference between email verification and list cleaning?", "acceptedAnswer": { "@type": "Answer", "text": "They are two different jobs. List cleaning fixes how an address is written: it repairs a comma typed for a dot in name@gmail,com, trims stray spaces, lowercases the address, and repairs garbled characters. Email verification checks whether the mailbox can actually receive mail by connecting to the mail server, and flags catch-all, disposable, and role addresses. Cleaning fixes the format; verification checks deliverability." } },
         { "@type": "Question", "name": "Do I need email verification, or is cleaning the list enough?", "acceptedAnswer": { "@type": "Answer", "text": "If your addresses are only badly formatted, cleaning is enough and it is free. You need a verifier when the address is written correctly but the mailbox may be dead, for cold outreach, when you have a bounce-rate target, or when a platform will penalize you for bounces. The honest order is to fix the fixable for free first, then pay per verification only if the campaign needs deliverability proof." } },
-        { "@type": "Question", "name": "How do I fix email format problems in a CSV for free?", "acceptedAnswer": { "@type": "Answer", "text": "Drop the file into Sift in your browser. It repairs syntax like a comma typed for a dot and 'at'/'dot' wording, trims stray spaces, lowercases addresses, repairs mojibake, dedupes exact and fuzzy matches, and maps to your CRM's import template. It runs entirely on your device with nothing uploaded, and it is free. Sift does not verify deliverability, so use a verifier after cleaning if you need that." } },
+        { "@type": "Question", "name": "How do I fix email format problems in a CSV for free?", "acceptedAnswer": { "@type": "Answer", "text": "Drop the file into Sift in your browser. It repairs syntax like a comma typed for a dot and 'at'/'dot' wording, trims stray spaces, lowercases addresses, repairs mojibake, merges rows that share an email, and maps to your CRM's import template. It runs on your device, the file is not uploaded, and it is free. Sift does not verify deliverability, so use a verifier after cleaning if you need that." } },
         { "@type": "Question", "name": "Can Sift check whether an email address is real or will bounce?", "acceptedAnswer": { "@type": "Answer", "text": "No. Sift does not and cannot do SMTP verification, catch-all or disposable detection, or bounce-risk scoring. It repairs how an address is written but does not connect to mail servers to confirm the mailbox exists. For that, use a dedicated email verification service after you have cleaned the format." } }
       ]
     }
@@ -102,8 +102,7 @@
 
       <div class="note">
         Privacy note: nothing is uploaded. Your file is processed entirely on
-        your device, which you can verify by disconnecting your internet after the page loads; the
-        cleaning still works. A verifier, by design, has to reach out to mail servers, so it works
+        your device, which you can verify: load a file once, disconnect your internet, then load it again. The cleaning still works. A verifier, by design, has to reach out to mail servers, so it works
         differently; Sift's format-repair step never sends your list anywhere.
       </div>
 
@@ -121,6 +120,14 @@
         Sift's honest lane is the format half: it fixes how the address is written and gets the file
         import-ready, for free. When you need to know whether mail will land, that's a verifier's job.
       </p>
+
+      <h2>Questions</h2>
+      <div class="panel">
+      <div class="row"><span class="v"><strong>What is the difference between email verification and list cleaning?</strong><br>They are two different jobs. List cleaning fixes how an address is written: it repairs a comma typed for a dot in name@gmail,com, trims stray spaces, lowercases the address, and repairs garbled characters. Email verification checks whether the mailbox can actually receive mail by connecting to the mail server, and flags catch-all, disposable, and role addresses. Cleaning fixes the format; verification checks deliverability.</span></div>
+      <div class="row"><span class="v"><strong>Do I need email verification, or is cleaning the list enough?</strong><br>If your addresses are only badly formatted, cleaning is enough and it is free. You need a verifier when the address is written correctly but the mailbox may be dead, for cold outreach, when you have a bounce-rate target, or when a platform will penalize you for bounces. The honest order is to fix the fixable for free first, then pay per verification only if the campaign needs deliverability proof.</span></div>
+      <div class="row"><span class="v"><strong>How do I fix email format problems in a CSV for free?</strong><br>Drop the file into Sift in your browser. It repairs syntax like a comma typed for a dot and 'at'/'dot' wording, trims stray spaces, lowercases addresses, repairs mojibake, merges rows that share an email, and maps to your CRM's import template. It runs on your device, the file is not uploaded, and it is free. Sift does not verify deliverability, so use a verifier after cleaning if you need that.</span></div>
+      <div class="row"><span class="v"><strong>Can Sift check whether an email address is real or will bounce?</strong><br>No. Sift does not and cannot do SMTP verification, catch-all or disposable detection, or bounce-risk scoring. It repairs how an address is written but does not connect to mail servers to confirm the mailbox exists. For that, use a dedicated email verification service after you have cleaned the format.</span></div>
+      </div>
 
       <section class="next-step" aria-label="Next step">
       <p class="ns-k">Next step</p>

@@ -145,8 +145,7 @@
       </p>
       <ol>
         <li><strong>The file never leaves your browser.</strong> Cleaning, deduping, mapping, and
-          export all run on your own device, enforced by a strict security policy, and it works offline
-          once loaded. Nothing to upload, nothing to vet, nothing to transfer.</li>
+          export all run on your own device, enforced by a strict security policy, and once you have loaded a file it keeps working offline. Nothing to upload, nothing to vet, nothing to transfer.</li>
         <li><strong>Every change is a deterministic rule you approve</strong> with a before-and-after
           diff. No AI touches your data, so nothing is altered unpredictably.</li>
         <li><strong>You can export a cell-level change log</strong> for your audit records, and a
@@ -158,6 +157,15 @@
         also cannot make your wider process compliant on its own, that is your organisation's job. What
         it does is take the hardest part, keeping the personal data on your machine, off the table.
       </p>
+
+      <h2>Questions</h2>
+      <div class="panel">
+      <div class="row"><span class="v"><strong>Is cleaning a contact list covered by GDPR?</strong><br>Yes. A contact list of names, emails, and phone numbers is personal data, and cleaning, deduping, or reformatting it all count as processing under GDPR. That does not make list cleaning against the rules, but it does mean the tool you use and where the data goes are compliance decisions, not just convenience ones.</span></div>
+      <div class="row"><span class="v"><strong>Is it a GDPR risk to upload a customer list to an online cleaning tool?</strong><br>It can be. Uploading a list sends personal data to a third party, which usually means you need a data processing agreement with them, confidence in where they store the data, and confidence they delete it when they claim. If any of those is missing, or the tool's servers are outside an allowed region without safeguards, the upload can create a transfer or a processor relationship you have not covered. Processing the file locally, so it never leaves your device, removes the risk entirely.</span></div>
+      <div class="row"><span class="v"><strong>What are the practical rules for GDPR-compliant data cleaning?</strong><br>Handle only the fields you need (data minimization), keep a lawful basis for holding the list in the first place, avoid sending personal data to tools you have not vetted or signed a DPA with, avoid unnecessary international transfers, keep an audit trail of what was changed, and prefer tools that process the data on your own device. Deleting stale and duplicate records during cleaning is itself good GDPR hygiene.</span></div>
+      <div class="row"><span class="v"><strong>Does deduplicating a list help with GDPR?</strong><br>Yes. GDPR expects personal data to be accurate and not kept longer than needed. Removing duplicates and stale records, and merging duplicates into one correct golden record, directly supports the accuracy and storage-limitation principles, as long as the deduplication itself is done somewhere the data is not exposed.</span></div>
+      <div class="row"><span class="v"><strong>What is the safest way to clean personal data?</strong><br>Use a tool that processes the file on your own device with nothing uploaded, apply deterministic rules you can review rather than an AI that might alter data unpredictably, keep a change log for your audit records, and delete the working copies when you are done. A browser-based cleaner like Sift does the first three by default: the file never leaves your browser, every change is a rule you approve with a before-and-after diff, and you can export a cell-level change log.</span></div>
+      </div>
 
       <section class="next-step" aria-label="Next step">
       <p class="ns-k">Next step</p>

@@ -90,7 +90,7 @@
         <li><strong>Blank IDs:</strong> <code>=COUNTBLANK(C2:C1201)</code> on the ID column.</li>
       </ul>
       <p>
-        UNIQUE and FILTER need Excel 365 or Excel 2021. Excel stops at 1,048,576 rows and drops the
+        UNIQUE and FILTER need Excel 365, or Excel 2021 or later. Excel stops at 1,048,576 rows and drops the
         rest of a bigger file, so past that a formula counts the wrong file.
       </p>
 
@@ -124,6 +124,14 @@
         <li><strong>Sums and averages</strong> need the right column and the right rows too. The
           same questions apply: which rows, which column, what about blanks.</li>
       </ul>
+
+      <h2>Questions</h2>
+      <div class="panel">
+      <div class="row"><span class="v"><strong>Why does ChatGPT give a different count from my CSV each time?</strong><br>Usually because the question allows more than one answer and the assistant picks a different one, or because it worked from part of the file. 'How many customers' can mean rows, distinct emails, or distinct customer IDs, and each gives a different number. Ask it to state the rows it read, the column it used, and whether it trimmed spaces and ignored capitals, then check that number another way.</span></div>
+      <div class="row"><span class="v"><strong>How do I count unique emails in a CSV in Excel?</strong><br>Use =COUNTA(UNIQUE(FILTER(F2:F1201, F2:F1201&lt;&gt;""))) for distinct non-blank values. UNIQUE already ignores capital letters but not spaces, so for addresses that differ only by a stray space use =COUNTA(UNIQUE(TRIM(FILTER(F2:F1201, F2:F1201&lt;&gt;"")))). On Sift's public test file, the first gives 1,173 and the second 1,163.</span></div>
+      <div class="row"><span class="v"><strong>How can I get a count from my CSV I can trust?</strong><br>Use a method that gives the same number every time and says how it counted. In Excel, write the formula yourself. With an AI agent, have it call a counting tool instead of reading rows: Sift's sift_count can report duplicates both exactly and after trimming and lowercasing, plus blanks in the fields you name, from the file on disk.</span></div>
+      <div class="row"><span class="v"><strong>Is it safe to upload a customer CSV to ChatGPT to count it?</strong><br>That depends on your plan and your company's rules. Sift counts on your own machine instead: the browser cleaner reads the file inside the tab, and the agent tool hands the model counts, not rows.</span></div>
+      </div>
 
       <section class="next-step" aria-label="Next step">
       <p class="ns-k">Next step</p>

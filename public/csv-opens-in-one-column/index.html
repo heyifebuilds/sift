@@ -119,8 +119,7 @@ Anna;anna@acme.de;Berlin</code></pre>
 
       <div class="note">
         Privacy note: the file stays on your device. It is processed in your browser and nothing is
-        uploaded; you can check by disconnecting from the internet after the page loads, and it
-        still works.
+        uploaded; you can check by loading a file once, disconnecting from the internet, then loading it again, and it still works.
       </div>
 
       <h2>What this can't fix</h2>
@@ -141,6 +140,14 @@ Anna;anna@acme.de;Berlin</code></pre>
           <code>Ã©</code> instead of <code>é</code>, that is a different problem:
           <a href="/fix-garbled-accents-csv/">fix garbled accents in a CSV</a>.</li>
       </ul>
+
+      <h2>Questions</h2>
+      <div class="panel">
+      <div class="row"><span class="v"><strong>Why does my CSV open in one column in Excel?</strong><br>Excel splits CSV files on your computer's list separator, which comes from Windows Region settings. A file separated by semicolons opened on a computer set to commas (or the other way round) puts each whole line in column A. The file is usually fine; Excel is splitting on the wrong character.</span></div>
+      <div class="row"><span class="v"><strong>How do I open a semicolon CSV in Excel properly?</strong><br>Don't double-click it. Open a blank workbook, go to Data, then From Text/CSV in the Get &amp; Transform Data group, pick the file, and choose Semicolon under Delimiter in the preview. If the file is already open in one column, select column A and use Data &gt; Text to Columns with Delimited and Semicolon.</span></div>
+      <div class="row"><span class="v"><strong>Should I change the list separator in Windows?</strong><br>Only if you always work with semicolon files. Microsoft notes that changing the Windows list separator changes it for every program on your computer. For Excel alone, Microsoft describes clearing Use system separators under Excel Options &gt; Advanced and setting the decimal separator to a comma, which makes Excel use a semicolon as the list separator. Importing with From Text/CSV is the per-file fix.</span></div>
+      <div class="row"><span class="v"><strong>Does Sift detect semicolon-separated CSV files?</strong><br>Yes. Sift detects commas, semicolons, tabs, pipes, and the full-width comma, semicolon and ideographic comma used in Chinese and Japanese exports. It does not detect colons. Download .xlsx gives you an Excel file that opens in columns on any computer, and Download CSV always uses commas. The file is processed in your browser; nothing is uploaded.</span></div>
+      </div>
 
       <section class="next-step" aria-label="Next step">
       <p class="ns-k">Next step</p>

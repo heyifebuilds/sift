@@ -27,7 +27,7 @@
       "@type": "FAQPage",
       "mainEntity": [
         { "@type": "Question", "name": "How do I clean a CSV before importing into Zoho CRM?", "acceptedAnswer": { "@type": "Answer", "text": "Open the CSV in Sift, approve the suggested fixes, dedupe by email, map your columns to your Zoho module's fields, and check required fields are filled. Sift runs in your browser, so the file is never uploaded." } },
-        { "@type": "Question", "name": "Why does my Zoho CRM import skip rows?", "acceptedAnswer": { "@type": "Answer", "text": "Usually a required field like Last Name is blank, a value doesn't match a picklist option, or the row duplicates an earlier one by email. Sift surfaces all three before you import." } },
+        { "@type": "Question", "name": "Why does my Zoho CRM import skip rows?", "acceptedAnswer": { "@type": "Answer", "text": "Usually a required field like Last Name is blank, or the row matches an existing record on the unique field you chose, such as Email. A value that isn't in a picklist still imports, but it won't match your list. Sift flags repeated emails. To check required fields and picklist values, drop in your own Zoho export with sample rows, since Sift has no built-in Zoho template." } },
         { "@type": "Question", "name": "Is it safe to clean Zoho CRM data in an online tool?", "acceptedAnswer": { "@type": "Answer", "text": "With Sift there is no upload: it runs 100% in your browser, so your CRM data never leaves your device." } }
       ]
     }
@@ -51,7 +51,7 @@
       <ul>
         <li><strong>Duplicate leads or contacts</strong>, the import wizard matches on a unique field like Email; if the file itself carries duplicates, what gets added, skipped, or updated becomes unpredictable.</li>
         <li><strong>Last Name is required</strong>, blank ones reject the row.</li>
-        <li><strong>Picklist mismatches</strong>, a Lead Source or Industry value that isn't in the picklist.</li>
+        <li><strong>Picklist mismatches</strong>, a Lead Source or Industry value that isn't in the picklist still imports, but it won't match your list.</li>
         <li><strong>Format noise</strong>, inconsistent phones, countries, dates, casing and whitespace.</li>
       </ul>
 
@@ -65,6 +65,13 @@
       </ol>
 
       <div class="note">Tip: export a small sample from Zoho first and drop it into Sift as the target template; with sample rows Sift also learns the picklist values and flags out-of-set values before Zoho does.</div>
+
+      <h2>Questions</h2>
+      <div class="panel">
+      <div class="row"><span class="v"><strong>How do I clean a CSV before importing into Zoho CRM?</strong><br>Open the CSV in Sift, approve the suggested fixes, dedupe by email, map your columns to your Zoho module's fields, and check required fields are filled. Sift runs in your browser, so the file is never uploaded.</span></div>
+      <div class="row"><span class="v"><strong>Why does my Zoho CRM import skip rows?</strong><br>Usually a required field like Last Name is blank, or the row matches an existing record on the unique field you chose, such as Email. A value that isn't in a picklist still imports, but it won't match your list. Sift flags repeated emails. To check required fields and picklist values, drop in your own Zoho export with sample rows, since Sift has no built-in Zoho template.</span></div>
+      <div class="row"><span class="v"><strong>Is it safe to clean Zoho CRM data in an online tool?</strong><br>With Sift there is no upload: it runs 100% in your browser, so your CRM data never leaves your device.</span></div>
+      </div>
 
       <section class="next-step" aria-label="Next step">
       <p class="ns-k">Next step</p>

@@ -7,7 +7,7 @@
     <title>Find fuzzy duplicates in Excel: a free browser fuzzy-match tool, nothing uploaded</title>
     <meta
       name="description"
-      content="Find fuzzy duplicates in Excel that Remove Duplicates misses, like 'Cohen, Abraham' and 'abraham cohen'. A free, in-browser fuzzy-match alternative to the Fuzzy Lookup add-in and Power Query, nothing uploaded, works offline once loaded."
+      content="Find fuzzy duplicates in Excel that Remove Duplicates misses, like 'Cohen, Abraham' and 'abraham cohen'. A free, in-browser fuzzy-match alternative to the Fuzzy Lookup add-in and Power Query, nothing uploaded, works offline once you have loaded a file."
     />
     <link rel="canonical" href="https://siftdata.app/fuzzy-duplicates-excel/" />
     <meta name="robots" content="index, follow, max-snippet:-1" />
@@ -29,10 +29,10 @@
       "@context": "https://schema.org",
       "@type": "FAQPage",
       "mainEntity": [
-        { "@type": "Question", "name": "How do I find fuzzy duplicates in Excel?", "acceptedAnswer": { "@type": "Answer", "text": "Excel's Remove Duplicates only catches exact matches, so 'Cohen, Abraham' and 'abraham cohen' both survive. To find near-duplicates natively you have to install Microsoft's Fuzzy Lookup add-in, build a self-join, and tune a similarity threshold, or write Power Query M code, or buy a paid add-in. Sift does it in your browser instead: load the file, match on email, phone, or a name (one column you choose), review each cluster with a before/after diff, and merge. Nothing is uploaded." } },
-        { "@type": "Question", "name": "What is a fuzzy match alternative to the Fuzzy Lookup add-in?", "acceptedAnswer": { "@type": "Answer", "text": "The Fuzzy Lookup add-in is famously fiddly to install and configure, and a paid finder like Ablebits costs money. Sift is a free, browser-based alternative that needs no add-in and no Power Query M code. It groups rows whose chosen column matches once case, punctuation, spacing and word order are ignored, and shows you each group to review before you merge, so you keep control of what counts as a duplicate." } },
-        { "@type": "Question", "name": "Can Excel find similar names like Jon and Jonathan?", "acceptedAnswer": { "@type": "Answer", "text": "Not with Remove Duplicates, which only deletes rows that are byte-for-byte identical. 'Jon Smith' and 'Jonathan Smith' with the same phone number both stay. Sift catches that pair when you match on the phone column, because both rows share the number. It does not treat Jon and Jonathan as the same name. You review each group, then Sift merges it into one golden record with survivorship rules instead of deleting a row outright." } },
-        { "@type": "Question", "name": "Is it safe to find duplicates in customer data online?", "acceptedAnswer": { "@type": "Answer", "text": "With Sift there is no upload. It is a static web app that runs entirely in your browser, so your contact list never leaves your device. You can verify this by disconnecting your internet after the page loads; the matching still works. That makes it safe for customer data you could not paste into a web tool or an AI chatbot." } }
+        { "@type": "Question", "name": "How do I find fuzzy duplicates in Excel?", "acceptedAnswer": { "@type": "Answer", "text": "Excel's Remove Duplicates ignores capital letters but nothing else, so 'Cohen, Abraham' and 'abraham cohen' both survive. To find near-duplicates natively you have to install Microsoft's Fuzzy Lookup add-in, build a self-join, and tune a similarity threshold, or set up a fuzzy merge in Power Query, or buy a paid add-in. Sift does it in your browser instead: load the file and choose one column to match on, an email, a phone, or a name. Sift tells you how many duplicate groups it found. Review conflicts first lists the groups whose rows disagree on a field, up to 40, and lets you pick the value to keep. Then merge. The file is not uploaded." } },
+        { "@type": "Question", "name": "What is a fuzzy match alternative to the Fuzzy Lookup add-in?", "acceptedAnswer": { "@type": "Answer", "text": "The Fuzzy Lookup add-in is famously fiddly to install and configure, and a paid finder like Ablebits costs money. Sift is a free, browser-based alternative that needs no add-in and no Power Query setup. It groups rows whose chosen column matches once case, punctuation, spacing and word order are ignored. It does not match typos or similar spellings. It tells you how many groups it found, and lists the groups whose rows disagree on a field so you can pick which value to keep before you merge." } },
+        { "@type": "Question", "name": "Can Excel find similar names like Jon and Jonathan?", "acceptedAnswer": { "@type": "Answer", "text": "Not with Remove Duplicates, which only deletes rows that are identical apart from capital letters. 'Jon Smith' and 'Jonathan Smith' with the same phone number both stay. Sift catches that pair when you match on the phone column, because both rows share the number. It does not treat Jon and Jonathan as the same name. Sift merges the pair into one golden record with survivorship rules instead of deleting a row outright, and you can pick which name to keep first." } },
+        { "@type": "Question", "name": "Is it safe to find duplicates in customer data online?", "acceptedAnswer": { "@type": "Answer", "text": "With Sift there is no upload. It is a static web app that reads the file in your browser, so your contact list never leaves your device. You can check: load a file once, disconnect from the internet, then load it again. The matching still works. That makes it safe for customer data you could not paste into a web tool or an AI chatbot." } }
       ]
     }
     </script>
@@ -48,17 +48,17 @@
       <p class="eyebrow">Dedupe</p>
       <h1>Find the fuzzy duplicates Excel can't see</h1>
       <p class="lede">
-        Excel's Remove Duplicates only catches exact matches. So "Cohen, Abraham" and "abraham cohen" both
+        Excel's Remove Duplicates ignores capital letters but nothing else. So "Cohen, Abraham" and "abraham cohen" both
         survive, "Jon Smith" and "Jonathan Smith" with the same phone number both survive, and your
         list stays quietly full of near-duplicates. The duplicates that actually pollute a CRM are
-        the ones a byte-for-byte comparison never sees. Sift finds them in your browser (the second pair by matching on phone), groups them
+        the ones an exact comparison never sees. Sift finds them in your browser (the second pair by matching on phone), groups them
         for review, and merges each group into one record. Nothing is uploaded.
       </p>
       <p><a class="btn primary cta" href="/app/">Find fuzzy duplicates in Sift, free →</a></p>
 
       <h2>The manual fixes (and why they hurt)</h2>
       <p>
-        Excel can do fuzzy matching, but not out of the box. Every native route asks you to build
+        Excel can do fuzzy matching, but it takes setup. Every native route asks you to build
         the matcher yourself before you can use it:
       </p>
       <ul>
@@ -69,9 +69,9 @@
           set up, and the threshold is guesswork on a list you haven't seen yet.
         </li>
         <li>
-          <strong>Power Query M code.</strong> The no-add-in route is to write M, comparing records
-          with a distance function and grouping the matches. That is real code to write, test, and
-          maintain, for a one-off cleanup most people just want done.
+          <strong>Power Query fuzzy merge.</strong> In Excel for Microsoft 365 you can merge a table
+          with itself and tick Use fuzzy matching. No code, but you still build the self-join, tune
+          the threshold, and merge the rows by hand.
         </li>
         <li>
           <strong>A paid add-in like Ablebits.</strong> Ablebits sells a duplicate finder that
@@ -90,18 +90,18 @@
         <div class="ba-row"><span class="ba-before">Cohen, Abraham / abraham cohen</span><span class="ba-arrow">→</span><span class="ba-after">One record for Abraham Cohen</span></div>
         <div class="ba-row"><span class="ba-before">Jon Smith / Jonathan Smith (same phone, matched on phone)</span><span class="ba-arrow">→</span><span class="ba-after">One record, blanks filled from both rows</span></div>
         <div class="ba-row"><span class="ba-before">ACME LTD / Acme, Ltd.</span><span class="ba-arrow">→</span><span class="ba-after">One record for Acme Ltd</span></div>
-        <div class="ba-row"><span class="ba-before">jane@acme.com / Jane@Acme.com</span><span class="ba-arrow">→</span><span class="ba-after">jane@acme.com (one contact)</span></div>
+        <div class="ba-row"><span class="ba-before">jane@acme.com / jane@acme.com with a trailing space</span><span class="ba-arrow">→</span><span class="ba-after">jane@acme.com (one contact)</span></div>
       </div>
 
       <h2>Find fuzzy duplicates in Sift</h2>
       <p>
-        No add-in, no Power Query M code, no threshold to guess at blind. Sift groups similar records
+        No add-in, no Power Query setup, no threshold to guess at blind. Sift groups similar records
         for you and lets you review before anything merges:
       </p>
       <ol>
         <li><strong>Load the file.</strong> Sift profiles every column in your browser; nothing is uploaded.</li>
         <li><strong>Choose what to match on:</strong> email, phone, or a name. You pick one column, whichever is your best identifier.</li>
-        <li><strong>Fuzzy matching catches the near-misses</strong> a byte-for-byte comparison drops: "Cohen, Abraham" and "abraham cohen", "ACME LTD" and "Acme, Ltd.". It ignores case, punctuation, spacing and word order. It does not match spelling variants or short and long forms of a name, so match on phone or email to catch those.</li>
+        <li><strong>Fuzzy matching catches the near-misses</strong> an exact comparison drops: "Cohen, Abraham" and "abraham cohen", "ACME LTD" and "Acme, Ltd.". It ignores case, punctuation, spacing and word order. It does not match spelling variants or short and long forms of a name, so match on phone or email to catch those.</li>
         <li><strong>Review each cluster with a before/after diff.</strong> You see the grouped rows side by side and decide whether they really are the same person or company before anything changes.</li>
         <li><strong>Merge to a golden record</strong> with survivorship rules, keeping the phone from one row and the job title from another, instead of deleting a row and losing data.</li>
         <li><strong>Export</strong> a clean, deduped file ready for your CRM import.</li>
@@ -109,8 +109,7 @@
 
       <div class="note">
         Privacy note: nothing is uploaded. Your file is processed entirely on
-        your device, which you can verify by disconnecting your internet after the page loads; the
-        matching still works. The opposite of pasting your customer list into a web tool or ChatGPT.
+        your device, which you can verify: load a file once, disconnect your internet, then load it again. The matching still works. The opposite of pasting your customer list into a web tool or ChatGPT.
       </div>
 
       <h2>When Excel's exact Remove Duplicates is enough</h2>
@@ -118,10 +117,18 @@
         Fuzzy matching is the wrong tool when your duplicates really are exact. If a list has literal
         copy-paste repeats, the same row entered twice with identical values, then Excel's Remove
         Duplicates handles it in one click and there is nothing to review. Reach for fuzzy matching
-        only when the duplicates are near-misses: casing, punctuation, spacing, or the same name
+        only when the duplicates are near-misses: punctuation, spacing, or the same name
         written in a different word order. Sift does exact dedupe too, so you can start with the safe
         exact pass and only bring in fuzzy matching where the near-duplicates actually live.
       </p>
+
+      <h2>Questions</h2>
+      <div class="panel">
+      <div class="row"><span class="v"><strong>How do I find fuzzy duplicates in Excel?</strong><br>Excel's Remove Duplicates ignores capital letters but nothing else, so 'Cohen, Abraham' and 'abraham cohen' both survive. To find near-duplicates natively you have to install Microsoft's Fuzzy Lookup add-in, build a self-join, and tune a similarity threshold, or set up a fuzzy merge in Power Query, or buy a paid add-in. Sift does it in your browser instead: load the file and choose one column to match on, an email, a phone, or a name. Sift tells you how many duplicate groups it found. Review conflicts first lists the groups whose rows disagree on a field, up to 40, and lets you pick the value to keep. Then merge. The file is not uploaded.</span></div>
+      <div class="row"><span class="v"><strong>What is a fuzzy match alternative to the Fuzzy Lookup add-in?</strong><br>The Fuzzy Lookup add-in is famously fiddly to install and configure, and a paid finder like Ablebits costs money. Sift is a free, browser-based alternative that needs no add-in and no Power Query setup. It groups rows whose chosen column matches once case, punctuation, spacing and word order are ignored. It does not match typos or similar spellings. It tells you how many groups it found, and lists the groups whose rows disagree on a field so you can pick which value to keep before you merge.</span></div>
+      <div class="row"><span class="v"><strong>Can Excel find similar names like Jon and Jonathan?</strong><br>Not with Remove Duplicates, which only deletes rows that are identical apart from capital letters. 'Jon Smith' and 'Jonathan Smith' with the same phone number both stay. Sift catches that pair when you match on the phone column, because both rows share the number. It does not treat Jon and Jonathan as the same name. Sift merges the pair into one golden record with survivorship rules instead of deleting a row outright, and you can pick which name to keep first.</span></div>
+      <div class="row"><span class="v"><strong>Is it safe to find duplicates in customer data online?</strong><br>With Sift there is no upload. It is a static web app that reads the file in your browser, so your contact list never leaves your device. You can check: load a file once, disconnect from the internet, then load it again. The matching still works. That makes it safe for customer data you could not paste into a web tool or an AI chatbot.</span></div>
+      </div>
 
       <section class="next-step" aria-label="Next step">
       <p class="ns-k">Next step</p>

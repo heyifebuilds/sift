@@ -169,5 +169,5 @@ All guides: https://siftdata.app/guides/
 
 - Privacy policy (files never leave your machine or browser, cookieless analytics, no mailing list): https://siftdata.app/privacy/
 - Is Sift GDPR-compliant?: https://siftdata.app/is-sift-gdpr-compliant/
-- Proof, verify it yourself (answer key, guardrails, receipts, the offline test): https://siftdata.app/proof/
+- Proof, verify it yourself (answer key, guardrails, receipts): https://siftdata.app/proof/
 - Terms of service: https://siftdata.app/terms/

@@ -72,7 +72,7 @@
         <li><strong>Some rows really are blank.</strong> A 10,000-row file with 40 missing last names looks full when you scroll it.</li>
         <li><strong>Whitespace-only cells.</strong> A cell containing a single space isn't blank to your eye, but it is to Salesforce after trimming, or worse, it imports as a space.</li>
         <li><strong>Standard requirements you didn't know about.</strong> Leads require Last Name and Company. Contacts require Last Name. Accounts require Account Name. Person fields split across First/Last can leave Last empty when a name was one column in the source.</li>
-        <li><strong>Org-specific required fields.</strong> Admins can mark any field required at the page-layout or validation-rule level, so two orgs reject different files.</li>
+        <li><strong>Org-specific required fields.</strong> Admins can make a field required on the field itself, or with a validation rule, so two orgs reject different files.</li>
       </ul>
 
       <h2>The manual fix</h2>
@@ -101,12 +101,19 @@
 
       <h2>What Sift can't fix</h2>
       <p>
-        Honesty matters here: Sift checks your file, not your org. If a validation rule or
-        page-layout requirement exists only inside Salesforce and isn't in the import template you
+        Honesty matters here: Sift checks your file, not your org. If a field-level requirement or
+        validation rule exists only inside Salesforce and isn't in the import template you
         map against, Sift won't know about it, add those fields to your template to catch them. And
         it can't invent data: rows that genuinely lack a last name still need a human or a better
         source.
       </p>
+
+      <h2>Questions</h2>
+      <div class="panel">
+      <div class="row"><span class="v"><strong>What does REQUIRED_FIELD_MISSING mean in Salesforce?</strong><br>Salesforce rejected a row because a field it requires was blank or not mapped. The error lists the field API names in brackets, for example REQUIRED_FIELD_MISSING: Required fields are missing: [LastName]. Common culprits: Last Name and Company on Leads, Last Name on Contacts, Account Name on Accounts, plus any custom field an admin marked required.</span></div>
+      <div class="row"><span class="v"><strong>Why do I get REQUIRED_FIELD_MISSING when the column has values?</strong><br>Usually the column is not mapped to the Salesforce field, so every row imports as blank even though your file has data. Other causes: a handful of genuinely empty cells you can't see at a glance, values that are only whitespace, or a placeholder like N/A in some rows and nothing in others. Check the mapping first, then hunt the blank cells.</span></div>
+      <div class="row"><span class="v"><strong>How do I find which rows are missing required fields before importing?</strong><br>Open the file in Sift and pick the Salesforce import template (or your own export of the target fields). Sift's readiness check reports how many rows are blank or whitespace in each required field, before you import, so the import runs clean the first time. It's free and runs in your browser, so the file is never uploaded.</span></div>
+      </div>
 
       <section class="next-step" aria-label="Next step">
       <p class="ns-k">Next step</p>

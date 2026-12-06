@@ -115,8 +115,7 @@
 
       <div class="note">
         Privacy note: with Sift the file never goes into the chat. The browser cleaner processes
-        it in your browser and nothing is uploaded; you can check by disconnecting from the
-        internet after the page loads. Sift for agents runs on your machine and returns counts,
+        it in your browser and nothing is uploaded; you can check by loading a file once, disconnecting from the internet, then loading it again. Sift for agents runs on your machine and returns counts,
         not rows. <code>sift_sample</code> returns values from single
         records, so it refuses personal fields unless you allow them.
       </div>
@@ -136,6 +135,14 @@
           that run local tools. It is built and tested with Claude Code; other MCP clients should
           work.</li>
       </ul>
+
+      <h2>Questions</h2>
+      <div class="panel">
+      <div class="row"><span class="v"><strong>What is the file size limit for a CSV in ChatGPT, Claude and Gemini?</strong><br>It differs by assistant and changes over time, so check the vendor's help page for the current figure.</span></div>
+      <div class="row"><span class="v"><strong>Should I split a big CSV to get it into ChatGPT?</strong><br>Only if you are happy to add the answers up yourself. Each upload gets an answer for its own piece, so a total across pieces is your job, and duplicates that sit in two different pieces are never found. For counts and cleaning, it is quicker and more reliable to do the work on your machine and give the assistant the results.</span></div>
+      <div class="row"><span class="v"><strong>How do I analyse a big customer CSV with AI without uploading it?</strong><br>Run the counting and cleaning locally and let the AI work from the results. Sift's browser cleaner reads the file in your tab, and Large file mode (beta) handles CSVs over 150MB. With an agent such as Claude Code, Sift for agents reads the file on your machine and returns counts, not rows, through tools like sift_profile and sift_count.</span></div>
+      <div class="row"><span class="v"><strong>Why does the AI give a different count from my big CSV each time?</strong><br>Often because it read only part of the file, or counted a different thing: rows, distinct emails or distinct customers. Ask it how many rows it read and what it counted, and check the number against a tool that reads the whole file.</span></div>
+      </div>
 
       <section class="next-step" aria-label="Next step">
       <p class="ns-k">Next step</p>

@@ -29,9 +29,9 @@
       "@context": "https://schema.org",
       "@type": "FAQPage",
       "mainEntity": [
-        { "@type": "Question", "name": "How do I format UK postcodes in a CSV?", "acceptedAnswer": { "@type": "Answer", "text": "A UK postcode needs a single space in the right place and consistent casing, so SW1A 1AA rather than sw1a1aa or SW1A1AA. Open the CSV in Sift, which detects the postcode column, reinserts the space before the final three characters, and upper-cases the letters. Review the changes with a before and after diff, then export a clean CSV. Sift runs in your browser, so the file is never uploaded." } },
+        { "@type": "Question", "name": "How do I format UK postcodes in a CSV?", "acceptedAnswer": { "@type": "Answer", "text": "A UK postcode needs a single space in the right place and consistent casing, so SW1A 1AA rather than sw1a1aa or SW1A1AA. Open the CSV in Sift. It picks up the postcode column when the header contains postcode, postal code or zip. A header written Post Code, with a space, is not picked up, so rename it first. Sift reinserts the space before the final three characters and upper-cases the letters. Review the before and after values, then export a clean CSV. Sift runs in your browser, so the file is never uploaded." } },
         { "@type": "Question", "name": "Why does Excel keep mangling my UK postcodes?", "acceptedAnswer": { "@type": "Answer", "text": "A CSV stores no formatting, so Excel re-guesses each column when it opens the file. Postcodes get their spacing and casing stripped or altered, and a numeric-looking code can lose a leading zero. Any formula fix you apply is undone the next time the file is reopened. Cleaning the file outside Excel, once, avoids the round trip." } },
-        { "@type": "Question", "name": "Can I format Canadian postal codes the same way?", "acceptedAnswer": { "@type": "Answer", "text": "Yes. A Canadian postal code follows the pattern K1A 0B1, letter digit letter, a space, then digit letter digit. Sift detects it, inserts the single space in the middle, and upper-cases the letters, the same review-and-export flow as UK postcodes." } },
+        { "@type": "Question", "name": "Can I format Canadian postal codes the same way?", "acceptedAnswer": { "@type": "Answer", "text": "Yes. A Canadian postal code follows the pattern K1A 0B1, letter digit letter, a space, then digit letter digit. In a column whose header contains postcode, postal code or zip, Sift inserts the single space in the middle and upper-cases the letters, with the same review-and-export flow as UK postcodes." } },
         { "@type": "Question", "name": "Will Sift check that a postcode is a real address?", "acceptedAnswer": { "@type": "Answer", "text": "No. Sift standardizes the shape and casing of a postcode so it is consistent and import-ready. It does not check the postcode against an official address database like Royal Mail PAF, and it will not invent a postcode that is missing." } }
       ]
     }
@@ -100,7 +100,7 @@
 
       <div class="note">
         Nothing is uploaded: your file is processed entirely on your device and
-        never uploaded. Once the page has loaded it even works offline, which is an easy way to verify
+        never uploaded. Once you have loaded a file it even works offline, which is an easy way to verify
         the privacy claim for yourself.
       </div>
 
@@ -112,6 +112,14 @@
         row has no postcode, or the wrong one, Sift cannot know that; it makes what is there
         consistent, not correct.
       </p>
+
+      <h2>Questions</h2>
+      <div class="panel">
+      <div class="row"><span class="v"><strong>How do I format UK postcodes in a CSV?</strong><br>A UK postcode needs a single space in the right place and consistent casing, so SW1A 1AA rather than sw1a1aa or SW1A1AA. Open the CSV in Sift. It picks up the postcode column when the header contains postcode, postal code or zip. A header written Post Code, with a space, is not picked up, so rename it first. Sift reinserts the space before the final three characters and upper-cases the letters. Review the before and after values, then export a clean CSV. Sift runs in your browser, so the file is never uploaded.</span></div>
+      <div class="row"><span class="v"><strong>Why does Excel keep mangling my UK postcodes?</strong><br>A CSV stores no formatting, so Excel re-guesses each column when it opens the file. Postcodes get their spacing and casing stripped or altered, and a numeric-looking code can lose a leading zero. Any formula fix you apply is undone the next time the file is reopened. Cleaning the file outside Excel, once, avoids the round trip.</span></div>
+      <div class="row"><span class="v"><strong>Can I format Canadian postal codes the same way?</strong><br>Yes. A Canadian postal code follows the pattern K1A 0B1, letter digit letter, a space, then digit letter digit. In a column whose header contains postcode, postal code or zip, Sift inserts the single space in the middle and upper-cases the letters, with the same review-and-export flow as UK postcodes.</span></div>
+      <div class="row"><span class="v"><strong>Will Sift check that a postcode is a real address?</strong><br>No. Sift standardizes the shape and casing of a postcode so it is consistent and import-ready. It does not check the postcode against an official address database like Royal Mail PAF, and it will not invent a postcode that is missing.</span></div>
+      </div>
 
       <section class="next-step" aria-label="Next step">
       <p class="ns-k">Next step</p>

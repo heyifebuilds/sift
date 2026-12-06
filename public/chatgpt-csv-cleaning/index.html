@@ -32,7 +32,7 @@
         { "@type": "Question", "name": "Is it safe to paste customer data into ChatGPT to clean it?", "acceptedAnswer": { "@type": "Answer", "text": "Pasting a real contact list into ChatGPT sends that data off your device to a third party. For a list of names, emails, and phone numbers you do not own the consent to share, that is a privacy and compliance risk. If you need to keep the data on your machine, use a tool that processes the file locally with nothing uploaded, like Sift." } },
         { "@type": "Question", "name": "Can ChatGPT clean a CSV reliably?", "acceptedAnswer": { "@type": "Answer", "text": "For a one-off reshape of a small, non-sensitive sample, yes. For a real contact list, no: a language model is nondeterministic. It can silently alter values, drop or invent rows, and give a different answer each run, and it gives you no before/after diff to audit. It also cannot guarantee it touched every row of a large file. Deterministic, rule-based cleaning is the safer choice for anything you will import into a CRM." } },
         { "@type": "Question", "name": "What is ChatGPT actually good at for data work?", "acceptedAnswer": { "@type": "Answer", "text": "ChatGPT is good at exploratory analysis, writing you a formula or a script that you then run yourself, explaining a cryptic import error, and reshaping tiny non-sensitive samples on the spot. Those are the cases where a language model is genuinely the better tool." } },
-        { "@type": "Question", "name": "What is a private alternative to cleaning a CSV with ChatGPT?", "acceptedAnswer": { "@type": "Answer", "text": "Sift is a free, browser-based CSV and Excel cleaner. It runs entirely on your device with nothing uploaded, works offline once loaded, and every change is a deterministic rule you approve with a before/after diff. It dedupes, normalizes phones and countries, maps to CRM templates, and runs an import pre-flight, without an AI or a language model touching your data." } }
+        { "@type": "Question", "name": "What is a private alternative to cleaning a CSV with ChatGPT?", "acceptedAnswer": { "@type": "Answer", "text": "Sift is a free, browser-based CSV and Excel cleaner. It runs on your device and the file is not uploaded. Once you have loaded a file in it, it keeps working offline. Every fix is a fixed rule you approve after seeing the before and after values. It merges duplicates, normalizes phones and countries, maps to CRM templates, and runs an import check, with no AI or language model touching your data." } }
       ]
     }
     </script>
@@ -94,13 +94,13 @@
         <div class="ba-row ba-head"><span>Paste into ChatGPT</span><span></span><span>Clean in Sift</span></div>
         <div class="ba-row"><span class="ba-before">Data sent to a third party</span><span class="ba-arrow">→</span><span class="ba-after">Processed on your device, nothing uploaded</span></div>
         <div class="ba-row"><span class="ba-before">Nondeterministic, different each run</span><span class="ba-arrow">→</span><span class="ba-after">Deterministic rules, same result every time</span></div>
-        <div class="ba-row"><span class="ba-before">No before/after diff to audit</span><span class="ba-arrow">→</span><span class="ba-after">Every change is a rule you approve with a diff</span></div>
+        <div class="ba-row"><span class="ba-before">No before/after diff to audit</span><span class="ba-arrow">→</span><span class="ba-after">Every fix is a rule you approve with a diff</span></div>
         <div class="ba-row"><span class="ba-before">May skip rows in a large file</span><span class="ba-arrow">→</span><span class="ba-after">Every row processed, with a change log</span></div>
       </div>
 
       <h2>The same job in Sift</h2>
       <ol>
-        <li><strong>Drop the file in.</strong> Sift profiles every column in your browser; nothing is uploaded and it works offline once loaded.</li>
+        <li><strong>Drop the file in.</strong> Sift profiles every column in your browser; the file is not uploaded, and once you have loaded a file it keeps working offline.</li>
         <li><strong>Approve each cleanup</strong> with a before/after diff: trim, name-safe casing, broken-email repair, mojibake repair, dates standardized, phones normalized to one consistent shape (a country code is never invented), countries and postcodes standardized. Every change is a deterministic rule, no AI.</li>
         <li><strong>Dedupe exactly and fuzzily</strong>, then merge duplicates into one golden record with survivorship rules instead of deleting rows.</li>
         <li><strong>Map to your CRM's template</strong> (HubSpot, Salesforce, Pipedrive, Dynamics 365, Mailchimp) and run the import pre-flight: required fields, types, and allowed values, flagged before you import.</li>
@@ -109,8 +109,7 @@
 
       <div class="note">
         Privacy note: nothing is uploaded. Your file is processed entirely on
-        your device, never uploaded, and it works offline once the page has loaded, which you can
-        verify by disconnecting your internet and watching the cleaning still run.
+        your device, never uploaded. You can check: load a file once, disconnect from the internet, then load it again, and the cleaning still runs.
       </div>
 
       <h2>When ChatGPT is the better tool</h2>
@@ -123,6 +122,14 @@
         The honest split most people land on: ChatGPT to explore and to write the code, a
         deterministic local tool for the actual clean-dedupe-map-check step on real customer data.
       </p>
+
+      <h2>Questions</h2>
+      <div class="panel">
+      <div class="row"><span class="v"><strong>Is it safe to paste customer data into ChatGPT to clean it?</strong><br>Pasting a real contact list into ChatGPT sends that data off your device to a third party. For a list of names, emails, and phone numbers you do not own the consent to share, that is a privacy and compliance risk. If you need to keep the data on your machine, use a tool that processes the file locally with nothing uploaded, like Sift.</span></div>
+      <div class="row"><span class="v"><strong>Can ChatGPT clean a CSV reliably?</strong><br>For a one-off reshape of a small, non-sensitive sample, yes. For a real contact list, no: a language model is nondeterministic. It can silently alter values, drop or invent rows, and give a different answer each run, and it gives you no before/after diff to audit. It also cannot guarantee it touched every row of a large file. Deterministic, rule-based cleaning is the safer choice for anything you will import into a CRM.</span></div>
+      <div class="row"><span class="v"><strong>What is ChatGPT actually good at for data work?</strong><br>ChatGPT is good at exploratory analysis, writing you a formula or a script that you then run yourself, explaining a cryptic import error, and reshaping tiny non-sensitive samples on the spot. Those are the cases where a language model is genuinely the better tool.</span></div>
+      <div class="row"><span class="v"><strong>What is a private alternative to cleaning a CSV with ChatGPT?</strong><br>Sift is a free, browser-based CSV and Excel cleaner. It runs on your device and the file is not uploaded. Once you have loaded a file in it, it keeps working offline. Every fix is a fixed rule you approve after seeing the before and after values. It merges duplicates, normalizes phones and countries, maps to CRM templates, and runs an import check, with no AI or language model touching your data.</span></div>
+      </div>
 
       <section class="next-step" aria-label="Next step">
       <p class="ns-k">Next step</p>

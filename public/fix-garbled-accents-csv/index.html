@@ -118,8 +118,7 @@
 
       <div class="note">
         Privacy note: names and addresses stay on your device. The file is processed in your browser
-        and nothing is uploaded; you can check by disconnecting from the internet after the page
-        loads, and the repair still works.
+        and nothing is uploaded; you can check by loading a file once, disconnecting from the internet, then loading it again, and the repair still works.
       </div>
 
       <h2>What this can't repair</h2>
@@ -148,6 +147,14 @@
         Garbled accents are one of several things Excel does to a CSV. Leading zeros, dates and long
         numbers are covered in <a href="/excel-ruined-my-csv/">Excel ruined your CSV</a>.
       </p>
+
+      <h2>Questions</h2>
+      <div class="panel">
+      <div class="row"><span class="v"><strong>Why does é show as Ã© in my CSV?</strong><br>The file was saved as UTF-8, where é is two bytes, and then read as Windows-1252, which shows each byte as its own character: Ã and ©. The same mix-up turns ü into Ã¼, ö into Ã¶ and a curly apostrophe into â€™. It is called mojibake.</span></div>
+      <div class="row"><span class="v"><strong>How do I open a UTF-8 CSV in Excel without garbled accents?</strong><br>Don't double-click it. On the Data tab, click From Text/CSV, pick the file, and set File Origin to UTF-8 (code page 65001) in the preview. A UTF-8 file without a byte order mark can open garbled. To save a CSV that keeps accents, choose CSV UTF-8 (Comma delimited).</span></div>
+      <div class="row"><span class="v"><strong>Can I fix Ã© if I only have the broken file?</strong><br>Usually, yes. The original bytes are still there, just shown wrongly. In Sift, load the file and approve Repair broken accents on the Clean tab: JosÃ© becomes José, MÃ¼ller becomes Müller, itâ€™s becomes it’s. The file is processed in your browser; nothing is uploaded.</span></div>
+      <div class="row"><span class="v"><strong>What garbled text can't be repaired?</strong><br>Text where the letters were already replaced by ? or by the replacement character �, because the original bytes are gone. Sift also leaves some patterns alone: letters such as ł, ę and đ, and the euro sign, which break into Å, Ä or â‚¬ patterns rather than Ã, Â or â€.</span></div>
+      </div>
 
       <section class="next-step" aria-label="Next step">
       <p class="ns-k">Next step</p>

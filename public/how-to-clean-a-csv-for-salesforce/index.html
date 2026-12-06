@@ -27,8 +27,8 @@
       "@type": "FAQPage",
       "mainEntity": [
         { "@type": "Question", "name": "How do I clean a CSV before importing into Salesforce?", "acceptedAnswer": { "@type": "Answer", "text": "Open the CSV in Sift, approve the suggested fixes (trim, casing, fix emails, normalize phones and countries), dedupe by email, map your columns to Salesforce's contact or lead fields with the built-in template, and run the readiness check. Sift runs in your browser, so the file is never uploaded." } },
-        { "@type": "Question", "name": "Why does my Salesforce import fail or create duplicates?", "acceptedAnswer": { "@type": "Answer", "text": "Common causes: a blank Last Name (required), duplicate emails tripping matching rules, picklist values that don't match, contacts whose Account doesn't exist yet, and wrong date or phone formats. Sift flags these before you import." } },
-        { "@type": "Question", "name": "Does Salesforce need accounts imported before contacts?", "acceptedAnswer": { "@type": "Answer", "text": "Yes. A Contact links to an Account, so the account must exist first. Sift generates a deduped accounts file from your contact list and rewrites each contact's company to the canonical name, so you import accounts first and the links resolve." } }
+        { "@type": "Question", "name": "Why does my Salesforce import fail or create duplicates?", "acceptedAnswer": { "@type": "Answer", "text": "Common causes: a blank Last Name (required), duplicate emails tripping matching rules, picklist values that don't match, contacts whose Account doesn't exist yet, and wrong date or phone formats. With the built-in Salesforce template, Sift flags blank Last Names and repeated emails before you import. It checks picklist values only if you drop in your own Salesforce export with sample rows. It cannot see which Accounts already exist in your org." } },
+        { "@type": "Question", "name": "Does Salesforce need accounts imported before contacts?", "acceptedAnswer": { "@type": "Answer", "text": "A contact links to an account by name, so import accounts first or together with contacts. Sift generates a deduped accounts file from your contact list and rewrites each contact's company to the canonical name, so the links resolve." } }
       ]
     }
     </script>
@@ -49,7 +49,7 @@
       <h2>Why Salesforce imports go wrong</h2>
       <p>Most failed or messy Salesforce imports come down to a handful of issues:</p>
       <ul>
-        <li><strong>Contacts without accounts</strong>, Salesforce links each contact to an Account; importing contacts whose company doesn't exist yet breaks the link.</li>
+        <li><strong>Contacts without accounts</strong>, a contact links to an account by name, so import accounts first or together with contacts.</li>
         <li><strong>Duplicate leads and contacts</strong>, the same person twice trips matching rules or creates two records.</li>
         <li><strong>Last Name is required</strong>, a blank one rejects the row outright.</li>
         <li><strong>Picklist mismatches</strong>, a Lead Source or Industry value that isn't a valid picklist option.</li>
@@ -61,12 +61,19 @@
         <li><strong>Load the CSV</strong> into Sift. It profiles every column in your browser.</li>
         <li><strong>Clean:</strong> approve trim, casing, Fix broken emails, Normalise phone numbers, and Standardise country names, each with a before/after diff.</li>
         <li><strong>Dedupe</strong> by email (exact or fuzzy) so Salesforce matching rules don't fight your import.</li>
-        <li><strong>Generate accounts:</strong> in Export, build a deduped accounts file from your contacts and import it first (Salesforce needs the Account to exist before the Contact).</li>
+        <li><strong>Generate accounts:</strong> in Export, build a deduped accounts file from your contacts and import it first or together with contacts (a contact links to an account by name).</li>
         <li><strong>Map columns:</strong> pick the built-in <em>Salesforce &middot; Contacts</em> or <em>Salesforce &middot; Leads</em> template in Match &amp; check.</li>
         <li><strong>Check readiness</strong> for blank required fields, then export and import via the Data Import Wizard.</li>
       </ol>
 
-      <div class="note">Tip: import the accounts file first (Setup → Data Import Wizard → Accounts), then the contacts file. Sift rewrites each contact's company to the canonical account name so the lookup resolves on import.</div>
+      <div class="note">Tip: a contact links to an account by name, so import the accounts file first (Setup → Data Import Wizard → Accounts) or together with contacts. Sift rewrites each contact's company to the canonical account name so the lookup resolves on import.</div>
+
+      <h2>Questions</h2>
+      <div class="panel">
+      <div class="row"><span class="v"><strong>How do I clean a CSV before importing into Salesforce?</strong><br>Open the CSV in Sift, approve the suggested fixes (trim, casing, fix emails, normalize phones and countries), dedupe by email, map your columns to Salesforce's contact or lead fields with the built-in template, and run the readiness check. Sift runs in your browser, so the file is never uploaded.</span></div>
+      <div class="row"><span class="v"><strong>Why does my Salesforce import fail or create duplicates?</strong><br>Common causes: a blank Last Name (required), duplicate emails tripping matching rules, picklist values that don't match, contacts whose Account doesn't exist yet, and wrong date or phone formats. With the built-in Salesforce template, Sift flags blank Last Names and repeated emails before you import. It checks picklist values only if you drop in your own Salesforce export with sample rows. It cannot see which Accounts already exist in your org.</span></div>
+      <div class="row"><span class="v"><strong>Does Salesforce need accounts imported before contacts?</strong><br>A contact links to an account by name, so import accounts first or together with contacts. Sift generates a deduped accounts file from your contact list and rewrites each contact's company to the canonical name, so the links resolve.</span></div>
+      </div>
 
       <section class="next-step" aria-label="Next step">
       <p class="ns-k">Next step</p>

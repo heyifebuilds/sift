@@ -51,7 +51,7 @@
       <ul>
         <li><strong>Duplicate people</strong>, the same person under two spellings or emails becomes two records.</li>
         <li><strong>Organizations spelled differently</strong>, "Acme Inc" and "Acme, Inc." become two organizations.</li>
-        <li><strong>Custom fields that don't exist yet</strong>, Pipedrive can only map to fields that already exist.</li>
+        <li><strong>Custom fields that don't exist yet</strong>: create them in Pipedrive first or add them in the mapping step.</li>
         <li><strong>Format noise</strong>, inconsistent phones, casing and whitespace make matching and search worse.</li>
       </ul>
 
@@ -65,7 +65,14 @@
         <li><strong>Export</strong> a clean CSV and import it (account menu → Tools and apps → Import data).</li>
       </ol>
 
-      <div class="note">Tip: Pipedrive links People to Organizations by name during import, so run Sift's merge on the organization column first; one canonical spelling per company means one organization per company.</div>
+      <div class="note">Tip: Pipedrive links a person and an organization that are on the same row, so run Sift's merge on the organization column first; one canonical spelling per company means one organization per company.</div>
+
+      <h2>Questions</h2>
+      <div class="panel">
+      <div class="row"><span class="v"><strong>How do I clean a CSV before importing into Pipedrive?</strong><br>Open the CSV in Sift, approve the suggested fixes, merge near-duplicate organization names, dedupe people by email, map your columns to Pipedrive's People fields with the built-in template, then export and import. Sift runs in your browser, nothing is uploaded.</span></div>
+      <div class="row"><span class="v"><strong>Why did my Pipedrive import create duplicate organizations?</strong><br>Because the same company appears under different spellings (Acme Inc, Acme, Inc., ACME INC). Pipedrive treats each spelling as a new organization. Sift's merge collapses them to one canonical spelling before you import.</span></div>
+      <div class="row"><span class="v"><strong>Is it safe to clean Pipedrive data in an online tool?</strong><br>With Sift there is no upload: it runs 100% in your browser, so your pipeline data never leaves your device.</span></div>
+      </div>
 
       <section class="next-step" aria-label="Next step">
       <p class="ns-k">Next step</p>

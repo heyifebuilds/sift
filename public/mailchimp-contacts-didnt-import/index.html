@@ -29,9 +29,9 @@
       "@context": "https://schema.org",
       "@type": "FAQPage",
       "mainEntity": [
-        { "@type": "Question", "name": "Why didn't my Mailchimp contacts import?", "acceptedAnswer": { "@type": "Answer", "text": "Mailchimp skips a row when it can't accept the email or can't read the file. Common causes: an email with a syntax error like john@aol with no .com, a typo domain like gamil.com, a role-based address like info@company.com that Mailchimp removes, a semicolon-delimited European CSV, or the wrong file type such as .xls or .vcf. Fix the file and re-import." } },
-        { "@type": "Question", "name": "Why does Mailchimp say my import failed?", "acceptedAnswer": { "@type": "Answer", "text": "An import fails or drops rows when the file structure is wrong or emails are malformed. Re-save as a comma-delimited UTF-8 CSV (not semicolon-delimited, not .xls or .vcf), fix email syntax and typo domains, remove duplicate rows, and review role-based addresses. Then the import runs clean." } },
-        { "@type": "Question", "name": "Why is my CSV not importing into Mailchimp?", "acceptedAnswer": { "@type": "Answer", "text": "Mailchimp expects a comma-delimited UTF-8 CSV. A European CSV that uses semicolons as separators, a spreadsheet saved as .xls, or a contact card saved as .vcf will not import correctly. Garbled UTF-8 characters (mojibake) in a field and duplicate rows also cause skips. Re-export as a clean CSV and try again." } },
+        { "@type": "Question", "name": "Why didn't my Mailchimp contacts import?", "acceptedAnswer": { "@type": "Answer", "text": "Mailchimp skips a row when it can't accept the email or can't read the file. Common causes: an email with a syntax error like john@aol with no .com, a typo domain like gamil.com, a role-based address like sales@company.com, one of many that Mailchimp removes, a semicolon-delimited European CSV, or the wrong file type such as .xls or .vcf. Fix the file and re-import." } },
+        { "@type": "Question", "name": "Why does Mailchimp say my import failed?", "acceptedAnswer": { "@type": "Answer", "text": "An import fails or drops rows when the file structure is wrong or emails are malformed. Re-save as a comma-delimited UTF-8 CSV (not semicolon-delimited, not .xls or .vcf), fix email syntax and typo domains, and review role-based addresses. Then the import runs clean. Mailchimp adds a repeated address once, so your count comes out lower than your file." } },
+        { "@type": "Question", "name": "Why is my CSV not importing into Mailchimp?", "acceptedAnswer": { "@type": "Answer", "text": "Mailchimp accepts CSV, tab-delimited TXT and .xlsx. It does not accept .xls or .vcf. A European CSV that uses semicolons as separators, a spreadsheet saved as .xls, or a contact card saved as .vcf will not import correctly. Mailchimp can't process non-ASCII characters before the @ in an email address. Mailchimp adds a repeated address once, so your count comes out lower than your file. Re-export as a clean CSV and try again." } },
         { "@type": "Question", "name": "Does cleaning the file make my list safe to email in Mailchimp?", "acceptedAnswer": { "@type": "Answer", "text": "No. Cleaning fixes the file format so it imports, but it does not verify deliverability, and Mailchimp's Acceptable Use Policy prohibits emailing purchased, rented, or third-party lists. No amount of cleaning makes such a list allowed. Whether a mailbox is live is a job for an SMTP verification service, not a file cleaner." } }
       ]
     }
@@ -60,32 +60,31 @@
         <div class="ba-row ba-head"><span>In your file</span><span></span><span>Why Mailchimp skips it</span></div>
         <div class="ba-row"><span class="ba-before">john@aol</span><span class="ba-arrow">→</span><span class="ba-after">Missing .com, so the email syntax is invalid</span></div>
         <div class="ba-row"><span class="ba-before">name@gamil.com</span><span class="ba-arrow">→</span><span class="ba-after">Typo domain (gamil for gmail)</span></div>
-        <div class="ba-row"><span class="ba-before">info@company.com</span><span class="ba-arrow">→</span><span class="ba-after">Role-based address Mailchimp removes</span></div>
-        <div class="ba-row"><span class="ba-before">a;b;c</span><span class="ba-arrow">→</span><span class="ba-after">Semicolon-delimited European CSV, not comma-delimited</span></div>
-        <div class="ba-row"><span class="ba-before">.xls or .vcf</span><span class="ba-arrow">→</span><span class="ba-after">Wrong file type, not a CSV Mailchimp can read</span></div>
+        <div class="ba-row"><span class="ba-before">sales@company.com</span><span class="ba-arrow">→</span><span class="ba-after">One of many role-based addresses Mailchimp removes</span></div>
+        <div class="ba-row"><span class="ba-before">a;b;c</span><span class="ba-arrow">→</span><span class="ba-after">Semicolon delimiters, which can make the import fail</span></div>
+        <div class="ba-row"><span class="ba-before">.xls or .vcf</span><span class="ba-arrow">→</span><span class="ba-after">A file type Mailchimp does not accept</span></div>
       </div>
       <p>
-        Mailchimp publishes a page titled for exactly this query, "contacts didn't import", because
-        so many of these are file problems, not account problems.
+        Mailchimp's own help page, Troubleshooting Contact Imports, lists the same file problems.
       </p>
 
       <h2>Why it happens</h2>
       <ul>
         <li><strong>Email syntax errors.</strong> Addresses like john@aol with no .com aren't valid emails, so the row is dropped.</li>
         <li><strong>Typo domains.</strong> gamil.com or yhoo.com look right at a glance but aren't real mail domains.</li>
-        <li><strong>Role-based addresses.</strong> Mailchimp removes generic mailboxes like info@ and sales@ on import.</li>
-        <li><strong>Semicolon delimiters.</strong> Spreadsheets in many European locales save CSVs with semicolons, which Mailchimp reads as one giant column.</li>
-        <li><strong>Wrong file type.</strong> An .xls workbook or a .vcf contact card isn't a CSV; export as a comma-delimited CSV instead.</li>
-        <li><strong>Garbled UTF-8 characters.</strong> Mojibake in a name or email field (from a bad re-save) breaks the row.</li>
-        <li><strong>Duplicate rows.</strong> Repeated addresses get rejected rather than merged silently.</li>
+        <li><strong>Role-based addresses.</strong> Mailchimp removes many role-based addresses on import, such as sales@, postmaster@, noreply@ and abuse@.</li>
+        <li><strong>Semicolon delimiters.</strong> Spreadsheets in many European locales save CSVs with semicolons, which can make the import fail.</li>
+        <li><strong>Wrong file type.</strong> Mailchimp accepts CSV, tab-delimited TXT and .xlsx. It does not accept .xls or .vcf. Export as a comma-delimited CSV instead.</li>
+        <li><strong>Garbled UTF-8 characters.</strong> Mojibake from a bad re-save garbles names. Mailchimp can't process non-ASCII characters before the @ in an email address.</li>
+        <li><strong>Duplicate rows.</strong> Mailchimp adds a repeated address once, so your count comes out lower than your file.</li>
       </ul>
 
       <h2>The manual fix</h2>
       <ol>
         <li>Fix the email syntax: add the missing .com, correct typo domains, and drop anything that clearly isn't an address.</li>
         <li>Re-save the file as a comma-delimited UTF-8 CSV, not semicolon-delimited, not .xls, not .vcf.</li>
-        <li>Remove duplicate rows so Mailchimp doesn't skip them.</li>
-        <li>Review role-based addresses (info@, sales@) and decide whether to keep them, knowing Mailchimp will remove them.</li>
+        <li>Remove duplicate rows. Mailchimp adds a repeated address once, so your count comes out lower than your file.</li>
+        <li>Review role-based addresses (sales@, noreply@) and decide whether to keep them, knowing Mailchimp removes many of them.</li>
       </ol>
 
       <h2>The Sift fix</h2>
@@ -110,6 +109,14 @@
         or third-party lists, and no amount of cleaning makes such a list allowed. Sift prepares
         records; it does not make a list "email-safe".
       </p>
+
+      <h2>Questions</h2>
+      <div class="panel">
+      <div class="row"><span class="v"><strong>Why didn't my Mailchimp contacts import?</strong><br>Mailchimp skips a row when it can't accept the email or can't read the file. Common causes: an email with a syntax error like john@aol with no .com, a typo domain like gamil.com, a role-based address like sales@company.com, one of many that Mailchimp removes, a semicolon-delimited European CSV, or the wrong file type such as .xls or .vcf. Fix the file and re-import.</span></div>
+      <div class="row"><span class="v"><strong>Why does Mailchimp say my import failed?</strong><br>An import fails or drops rows when the file structure is wrong or emails are malformed. Re-save as a comma-delimited UTF-8 CSV (not semicolon-delimited, not .xls or .vcf), fix email syntax and typo domains, and review role-based addresses. Then the import runs clean. Mailchimp adds a repeated address once, so your count comes out lower than your file.</span></div>
+      <div class="row"><span class="v"><strong>Why is my CSV not importing into Mailchimp?</strong><br>Mailchimp accepts CSV, tab-delimited TXT and .xlsx. It does not accept .xls or .vcf. A European CSV that uses semicolons as separators, a spreadsheet saved as .xls, or a contact card saved as .vcf will not import correctly. Mailchimp can't process non-ASCII characters before the @ in an email address. Mailchimp adds a repeated address once, so your count comes out lower than your file. Re-export as a clean CSV and try again.</span></div>
+      <div class="row"><span class="v"><strong>Does cleaning the file make my list safe to email in Mailchimp?</strong><br>No. Cleaning fixes the file format so it imports, but it does not verify deliverability, and Mailchimp's Acceptable Use Policy prohibits emailing purchased, rented, or third-party lists. No amount of cleaning makes such a list allowed. Whether a mailbox is live is a job for an SMTP verification service, not a file cleaner.</span></div>
+      </div>
 
       <section class="next-step" aria-label="Next step">
       <p class="ns-k">Next step</p>

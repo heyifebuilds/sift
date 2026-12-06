@@ -7,14 +7,14 @@
     <title>Salesforce Data Loader date format: fix invalid dates and off-by-one-day errors</title>
     <meta
       name="description"
-      content="Salesforce Data Loader date format errors happen when a column isn't in the pattern Data Loader expects, and dates land a day early because Data Loader reads them in GMT. Fix the format and the off-by-one-day shift, free, in your browser, with nothing uploaded."
+      content="Salesforce Data Loader date format errors happen when a column isn't in the pattern Data Loader expects, and dates land a day early because of Data Loader's Time Zone setting. Fix the format and the off-by-one-day shift, free, in your browser, with nothing uploaded."
     />
     <link rel="canonical" href="https://siftdata.app/salesforce-data-loader-date-format/" />
     <meta name="robots" content="index, follow, max-snippet:-1" />
     <meta property="og:type" content="article" />
     <meta property="og:url" content="https://siftdata.app/salesforce-data-loader-date-format/" />
     <meta property="og:title" content="Salesforce Data Loader date format: fix invalid dates and off-by-one-day errors" />
-    <meta property="og:description" content="Why Data Loader rejects your dates or shifts them a day back in GMT, the manual fix, and how to standardize the whole column, free, in your browser, nothing uploaded." />
+    <meta property="og:description" content="Why Data Loader rejects your dates or shifts them a day early, the manual fix, and how to standardize the whole column, free, in your browser, nothing uploaded." />
     <link rel="stylesheet" href="/site.css" />
     <link rel="stylesheet" href="/page.css" />
     <link rel="icon" href="/favicon.ico" sizes="any" />
@@ -29,10 +29,10 @@
       "@context": "https://schema.org",
       "@type": "FAQPage",
       "mainEntity": [
-        { "@type": "Question", "name": "What date format does Salesforce Data Loader expect?", "acceptedAnswer": { "@type": "Answer", "text": "Data Loader wants dates in a defined pattern, typically yyyy-MM-dd for date fields or yyyy-MM-ddTHH:mm:ss.SSSZ for date/time fields. A text label like May 7 2026 isn't a recognized format, so Data Loader rejects the row as an invalid date. An ambiguous slash date like 07/05/2026 is read by locale and can land in the wrong month. The durable fix is to standardize the whole column to the exact pattern before you load." } },
-        { "@type": "Question", "name": "Why are my Salesforce Data Loader dates off by one day?", "acceptedAnswer": { "@type": "Answer", "text": "Data Loader interprets date and date/time values in GMT/UTC. A date written as midnight in your local time zone shifts back a day when it is read in UTC, so 2026-05-07 can land in Salesforce as 2026-05-06. This is the classic off-by-one-day gotcha. It is a time zone interpretation setting in Data Loader, not a problem with the text in your file." } },
-        { "@type": "Question", "name": "How do I fix the off-by-one-day date shift in Data Loader?", "acceptedAnswer": { "@type": "Answer", "text": "Two documented options, per xappex guidance: include an explicit time and time zone with each value so there is no midnight-in-UTC ambiguity, or set Data Loader's time zone setting to match the time zone your dates are written in. Getting the file's date format right is necessary but separate: the shift is controlled by how Data Loader reads UTC, not by the text in the column." } },
-        { "@type": "Question", "name": "Can Sift fix Salesforce Data Loader date errors?", "acceptedAnswer": { "@type": "Answer", "text": "Sift standardizes the whole date column to YYYY-MM-DD, leaves values that carry a time of day as they are, and previews the ambiguous rows where day and month are both 12 or under so you decide once. It runs in your browser and nothing is uploaded. Sift fixes the date format in your file; it cannot change how Data Loader reads UTC, so also set Data Loader's time zone or include an explicit time to stop the off-by-one-day shift." } }
+        { "@type": "Question", "name": "What date format does Salesforce Data Loader expect?", "acceptedAnswer": { "@type": "Answer", "text": "Data Loader wants dates in a defined pattern, typically yyyy-MM-dd for date fields or yyyy-MM-ddTHH:mm:ss.SSSZ for date/time fields. A text label like May 7 2026 isn't a recognized format, so Data Loader rejects the row as an invalid date. Data Loader reads 07/05/2026 as month first unless Use European date format is ticked in its Settings, so the same file can import differently on two installs. The durable fix is to standardize the whole column to the exact pattern before you load." } },
+        { "@type": "Question", "name": "Why are my Salesforce Data Loader dates off by one day?", "acceptedAnswer": { "@type": "Answer", "text": "Data Loader reads a date with no time zone in its Time Zone setting, which defaults to your computer's zone. If that zone is east of GMT, the date can land a day early. Salesforce recommends setting the zone to GMT. So 2026-05-07 can land in Salesforce as 2026-05-06. This is the classic off-by-one-day gotcha. It comes from a setting in Data Loader, not from the text in your file." } },
+        { "@type": "Question", "name": "How do I fix the off-by-one-day date shift in Data Loader?", "acceptedAnswer": { "@type": "Answer", "text": "Two options, per Salesforce's Data Loader guide: include an explicit time and time zone with each value so there is no midnight ambiguity, or set Data Loader's Time Zone setting to GMT, which Salesforce recommends. Getting the file's date format right is necessary but separate: the shift is controlled by Data Loader's Time Zone setting, not by the text in the column." } },
+        { "@type": "Question", "name": "Can Sift fix Salesforce Data Loader date errors?", "acceptedAnswer": { "@type": "Answer", "text": "Sift standardizes the date column to YYYY-MM-DD and leaves values that carry a time of day as they are. If another date in the column shows the order, such as 25/12/2026, Sift reads the ambiguous dates the same way and tells you. If nothing shows the order, it offers day-first and month-first and you pick one. It runs in your browser and the file is never uploaded. Sift fixes the date format in your file. It cannot change how Data Loader reads dates, so also set Data Loader's Time Zone to GMT or include an explicit time to stop the off-by-one-day shift." } }
       ]
     }
     </script>
@@ -51,7 +51,9 @@
         Two separate things go wrong with dates in Data Loader. First, it expects a defined format,
         so a text label gets rejected as an invalid date and an ambiguous slash date can land in the
         wrong month. Second, it reads
-        date values in GMT, so a date written at midnight local time can land a day early. The first
+        a date with no time zone in its Time Zone setting, which defaults to your computer's zone.
+        If that zone is east of GMT, the date can land a day early. Salesforce recommends setting
+        the zone to GMT. The first
         is a file problem you fix by standardizing the column; the second is a time zone setting
         inside Data Loader. Knowing which is which saves the guesswork.
       </p>
@@ -60,8 +62,8 @@
       <h2>What goes wrong</h2>
       <div class="ba">
         <div class="ba-row ba-head"><span>In your file</span><span></span><span>What Data Loader does</span></div>
-        <div class="ba-row"><span class="ba-before">07/05/2026 (ambiguous)</span><span class="ba-arrow">→</span><span class="ba-after">Read by locale, lands in the wrong month</span></div>
-        <div class="ba-row"><span class="ba-before">2026-05-07 (midnight local)</span><span class="ba-arrow">→</span><span class="ba-after">Imports as 2026-05-06, shifted back in GMT</span></div>
+        <div class="ba-row"><span class="ba-before">07/05/2026 (ambiguous)</span><span class="ba-arrow">→</span><span class="ba-after">Read as month first unless Use European date format is ticked</span></div>
+        <div class="ba-row"><span class="ba-before">2026-05-07 (midnight local)</span><span class="ba-arrow">→</span><span class="ba-after">Can import as 2026-05-06 if the Time Zone is east of GMT</span></div>
         <div class="ba-row"><span class="ba-before">May 7 2026 (text label)</span><span class="ba-arrow">→</span><span class="ba-after">Rejected, not a recognized date format</span></div>
       </div>
       <p>
@@ -72,15 +74,15 @@
       <h2>Why it happens</h2>
       <ul>
         <li><strong>Data Loader expects a defined format.</strong> Date fields want a pattern like yyyy-MM-dd, and date/time fields want yyyy-MM-ddTHH:mm:ss.SSSZ. Anything outside the pattern is treated as an invalid date.</li>
-        <li><strong>Ambiguous dates are read by locale.</strong> 07/05/2026 could be 7 May or 5 July. Data Loader resolves dd/mm versus mm/dd by the machine's settings, so the same file can import differently on two computers.</li>
-        <li><strong>The off-by-one-day GMT gotcha.</strong> Data Loader interprets date and date/time values in GMT/UTC. A date at midnight in your local time zone shifts back a day when it is read in UTC, so the value you see is not the value that lands in Salesforce.</li>
+        <li><strong>Ambiguous dates depend on a setting.</strong> 07/05/2026 could be 7 May or 5 July. Data Loader reads 07/05/2026 as month first unless Use European date format is ticked in its Settings, so the same file can import differently on two installs.</li>
+        <li><strong>The off-by-one-day gotcha.</strong> Data Loader reads a date with no time zone in its Time Zone setting, which defaults to your computer's zone. If that zone is east of GMT, the date can land a day early. Salesforce recommends setting the zone to GMT. So the value you see is not always the value that lands in Salesforce.</li>
       </ul>
 
       <h2>The manual fix</h2>
       <ol>
         <li>Format the whole date column to the exact pattern Data Loader wants, yyyy-MM-dd for a date field or yyyy-MM-ddTHH:mm:ss.SSSZ for a date/time field, so nothing is rejected as an invalid date.</li>
-        <li>Resolve any ambiguous slash dates before loading, so 07/05 isn't left for the locale to guess.</li>
-        <li>To avoid the day shift, per xappex guidance, either include an explicit time and time zone with each value, or set Data Loader's own time zone setting to match the time zone your dates are written in.</li>
+        <li>Resolve any ambiguous slash dates before loading, so 07/05 isn't left to Data Loader's date setting.</li>
+        <li>To avoid the day shift, per Salesforce's Data Loader guide, either include an explicit time and time zone with each value, or set Data Loader's Time Zone setting to GMT.</li>
         <li>Load a small test batch first and confirm the dates that land in Salesforce match the dates in your file, before running the whole set.</li>
       </ol>
 
@@ -88,13 +90,13 @@
       <ol>
         <li>Drop your CSV or Excel file into <a href="/">Sift</a>. It runs in your browser; the file is never uploaded.</li>
         <li>Sift standardizes the whole date column to YYYY-MM-DD, so text labels and mixed formats become one clean shape. Values that carry a time of day are left as they are.</li>
-        <li>Sift previews the ambiguous rows, the ones where day and month are both 12 or under, so you decide 01/02 once for the whole file instead of leaving it to the locale.</li>
+        <li>Sift previews the ambiguous rows, the ones where day and month are both 12 or under, so you decide 01/02 once for the whole file instead of leaving it to Data Loader's settings.</li>
         <li>Review every change with a before/after diff, then export the clean file straight to Data Loader.</li>
       </ol>
 
       <div class="note">
         Nothing is uploaded: your file is processed entirely on your device and
-        never uploaded. Once the page has loaded it even works offline, which is an easy way to verify
+        never uploaded. Once you have loaded a file it even works offline, which is an easy way to verify
         the privacy claim for yourself.
       </div>
 
@@ -102,11 +104,19 @@
       <p>
         Honesty matters here: Sift fixes the date <em>format</em> in your file, so Data Loader stops
         rejecting rows and stops guessing ambiguous ones. It cannot fix the off-by-one-day shift,
-        because that is a time zone interpretation setting inside Data Loader itself, not something in
-        your file. Sift can't change how Data Loader reads UTC. So alongside a clean format, set Data
-        Loader's time zone correctly or include an explicit time with each value, and the dates that
+        because that comes from the Time Zone setting inside Data Loader itself, not from your file.
+        Sift can't change how Data Loader reads dates. So alongside a clean format, set Data
+        Loader's Time Zone to GMT or include an explicit time with each value, and the dates that
         land in Salesforce will match the ones you exported.
       </p>
+
+      <h2>Questions</h2>
+      <div class="panel">
+      <div class="row"><span class="v"><strong>What date format does Salesforce Data Loader expect?</strong><br>Data Loader wants dates in a defined pattern, typically yyyy-MM-dd for date fields or yyyy-MM-ddTHH:mm:ss.SSSZ for date/time fields. A text label like May 7 2026 isn't a recognized format, so Data Loader rejects the row as an invalid date. Data Loader reads 07/05/2026 as month first unless Use European date format is ticked in its Settings, so the same file can import differently on two installs. The durable fix is to standardize the whole column to the exact pattern before you load.</span></div>
+      <div class="row"><span class="v"><strong>Why are my Salesforce Data Loader dates off by one day?</strong><br>Data Loader reads a date with no time zone in its Time Zone setting, which defaults to your computer's zone. If that zone is east of GMT, the date can land a day early. Salesforce recommends setting the zone to GMT. So 2026-05-07 can land in Salesforce as 2026-05-06. This is the classic off-by-one-day gotcha. It comes from a setting in Data Loader, not from the text in your file.</span></div>
+      <div class="row"><span class="v"><strong>How do I fix the off-by-one-day date shift in Data Loader?</strong><br>Two options, per Salesforce's Data Loader guide: include an explicit time and time zone with each value so there is no midnight ambiguity, or set Data Loader's Time Zone setting to GMT, which Salesforce recommends. Getting the file's date format right is necessary but separate: the shift is controlled by Data Loader's Time Zone setting, not by the text in the column.</span></div>
+      <div class="row"><span class="v"><strong>Can Sift fix Salesforce Data Loader date errors?</strong><br>Sift standardizes the date column to YYYY-MM-DD and leaves values that carry a time of day as they are. If another date in the column shows the order, such as 25/12/2026, Sift reads the ambiguous dates the same way and tells you. If nothing shows the order, it offers day-first and month-first and you pick one. It runs in your browser and the file is never uploaded. Sift fixes the date format in your file. It cannot change how Data Loader reads dates, so also set Data Loader's Time Zone to GMT or include an explicit time to stop the off-by-one-day shift.</span></div>
+      </div>
 
       <section class="next-step" aria-label="Next step">
       <p class="ns-k">Next step</p>

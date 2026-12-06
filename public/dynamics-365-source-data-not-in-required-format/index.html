@@ -31,8 +31,8 @@
       "mainEntity": [
         { "@type": "Question", "name": "What does \"The source data is not in the required format\" mean in Dynamics 365?", "acceptedAnswer": { "@type": "Answer", "text": "Dynamics rejected a value because its format does not match what the field or your org's locale expects. In practice this is almost always a date or a number: a date written dd/mm/yyyy read against an mm/dd/yyyy locale, a comma used as the decimal separator (1.234,56) where a dot is expected, thousands separators like 1,234, a currency symbol in a number column, or a stray non-numeric character in a numeric field." } },
         { "@type": "Question", "name": "Why does Dynamics 365 read my dates in the wrong order on import?", "acceptedAnswer": { "@type": "Answer", "text": "Dynamics parses dates against the locale and format in your personal options, not the format in your file. If your file is dd/mm/yyyy and the org expects mm/dd/yyyy (or the reverse), a value like 07/05/2026 is ambiguous and gets read as the wrong date, or rejected outright when the day number is above 12. The fix is to match your file's date format to the org's locale, or standardize dates to one unambiguous format before importing." } },
-        { "@type": "Question", "name": "How do I fix a decimal separator error in a Dynamics 365 import?", "acceptedAnswer": { "@type": "Answer", "text": "A number like 1.234,56 (European style, comma as the decimal) will not parse where a dot decimal is expected, and 1,234 with a thousands comma can be misread. Remove thousands separators and currency symbols, and use a single decimal separator that matches your org's locale, so each number column parses cleanly. Sift strips thousands separators and currency characters from number columns to do this for the whole file at once." } },
-        { "@type": "Question", "name": "Can Sift fix this Dynamics 365 import error for free?", "acceptedAnswer": { "@type": "Answer", "text": "Sift standardizes dates to an unambiguous format (and previews ambiguous rows) and strips thousands separators and currency cruft from number columns so they parse cleanly. It is free, runs entirely in your browser, and nothing is uploaded. It cannot read your org's locale settings for you, so you still confirm the format your Dynamics org expects." } }
+        { "@type": "Question", "name": "How do I fix a decimal separator error in a Dynamics 365 import?", "acceptedAnswer": { "@type": "Answer", "text": "A number like 1.234,56 (European style, comma as the decimal) will not parse where a dot decimal is expected, and 1,234 with a thousands comma can be misread. Remove thousands separators and currency symbols, and use a single decimal separator that matches your org's locale, so each number column parses cleanly. Sift strips comma thousands separators (1,234 becomes 1234) and the symbols $, £, € and ¥ for a whole column at once. It does not convert a decimal comma, so 1.234,56 is left for you to fix." } },
+        { "@type": "Question", "name": "Can Sift fix this Dynamics 365 import error for free?", "acceptedAnswer": { "@type": "Answer", "text": "Partly. Sift converts dates to YYYY-MM-DD and asks you to choose day-first or month-first when the column does not show which it is. It strips comma thousands separators and currency symbols from number columns. It does not convert decimal commas. It is free, runs in your browser, and the file is not uploaded. It cannot read your org's locale settings, so you still confirm the format your Dynamics org expects." } }
       ]
     }
     </script>
@@ -65,7 +65,7 @@
         <div class="ba-row"><span class="ba-before">approx. 90</span><span class="ba-arrow">→</span><span class="ba-after">A text value sitting in a column mapped to a number field</span></div>
       </div>
       <p>
-        The message is generic on purpose: Dynamics tells you a value is in the wrong format, but
+        The message is generic: Dynamics tells you a value is in the wrong format, but
         not which cell. That is why the fix is to clean the whole column, not hunt one row.
       </p>
 
@@ -108,6 +108,14 @@
         the right fields. And a value that is genuinely the wrong kind of data for the field, a note
         where a number belongs, still needs a human to decide what it should be.
       </p>
+
+      <h2>Questions</h2>
+      <div class="panel">
+      <div class="row"><span class="v"><strong>What does "The source data is not in the required format" mean in Dynamics 365?</strong><br>Dynamics rejected a value because its format does not match what the field or your org's locale expects. In practice this is almost always a date or a number: a date written dd/mm/yyyy read against an mm/dd/yyyy locale, a comma used as the decimal separator (1.234,56) where a dot is expected, thousands separators like 1,234, a currency symbol in a number column, or a stray non-numeric character in a numeric field.</span></div>
+      <div class="row"><span class="v"><strong>Why does Dynamics 365 read my dates in the wrong order on import?</strong><br>Dynamics parses dates against the locale and format in your personal options, not the format in your file. If your file is dd/mm/yyyy and the org expects mm/dd/yyyy (or the reverse), a value like 07/05/2026 is ambiguous and gets read as the wrong date, or rejected outright when the day number is above 12. The fix is to match your file's date format to the org's locale, or standardize dates to one unambiguous format before importing.</span></div>
+      <div class="row"><span class="v"><strong>How do I fix a decimal separator error in a Dynamics 365 import?</strong><br>A number like 1.234,56 (European style, comma as the decimal) will not parse where a dot decimal is expected, and 1,234 with a thousands comma can be misread. Remove thousands separators and currency symbols, and use a single decimal separator that matches your org's locale, so each number column parses cleanly. Sift strips comma thousands separators (1,234 becomes 1234) and the symbols $, £, € and ¥ for a whole column at once. It does not convert a decimal comma, so 1.234,56 is left for you to fix.</span></div>
+      <div class="row"><span class="v"><strong>Can Sift fix this Dynamics 365 import error for free?</strong><br>Partly. Sift converts dates to YYYY-MM-DD and asks you to choose day-first or month-first when the column does not show which it is. It strips comma thousands separators and currency symbols from number columns. It does not convert decimal commas. It is free, runs in your browser, and the file is not uploaded. It cannot read your org's locale settings, so you still confirm the format your Dynamics org expects.</span></div>
+      </div>
 
       <section class="next-step" aria-label="Next step">
       <p class="ns-k">Next step</p>

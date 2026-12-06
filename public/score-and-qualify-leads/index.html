@@ -27,7 +27,7 @@
       "@type": "FAQPage",
       "mainEntity": [
         { "@type": "Question", "name": "How does lead scoring in Sift work?", "acceptedAnswer": { "@type": "Answer", "text": "You build a persona from weighted rules, for example points for seniority tier, for a role keyword in the job title, for an industry, for how recently they signed up, or for being on your target-account list. Sift adds up the points each lead matches, writes a Lead Score column, and writes a Score reasons column explaining every point. It is fully deterministic: no AI, no guessing, so you can defend each number." } },
-        { "@type": "Question", "name": "Is this AI lead scoring?", "acceptedAnswer": { "@type": "Answer", "text": "No, and that is the point. Sift's scoring is a transparent rule engine you control. There is no model, no training data, and nothing is sent anywhere. The same list and the same rules always produce the same scores, and every score comes with its reasons, so it is auditable." } },
+        { "@type": "Question", "name": "Is this AI lead scoring?", "acceptedAnswer": { "@type": "Answer", "text": "No, and that is the point. Sift's scoring is a transparent rule engine you control. There is no model and no training data, and your list and your rules stay in your browser. The same list and the same rules always produce the same scores, and every score comes with its reasons, so it is auditable." } },
         { "@type": "Question", "name": "Can I reuse a scoring persona on next month's list?", "acceptedAnswer": { "@type": "Answer", "text": "Yes. Save a persona and it is stored locally in your browser. Load it on the next list in one click. Sift matches the rules to the new file's columns by name, so the same qualification runs again without rebuilding it." } },
         { "@type": "Question", "name": "How do I get just my best leads out?", "acceptedAnswer": { "@type": "Answer", "text": "After scoring, use Extract by score to keep only the rows in a score range you choose (for example 60 and above). That gives you a shortlist CSV ready to import or hand to sales." } }
       ]
@@ -55,6 +55,14 @@
 
       <h2>The rule types you can combine</h2>
       <ul><li><strong>Seniority</strong>, points per tier (C-suite, VP, Director, Manager, IC) inferred from the job title.</li><li><strong>Role keyword</strong>, points when the title contains any of your terms (revops, growth, procurement).</li><li><strong>Industry / value in a set</strong>, points when a column matches one of your allowed values.</li><li><strong>Numeric range</strong>, points when a number (deal size, company headcount, ARR) falls in a range.</li><li><strong>Recency / date window</strong>, points when a date (signed up, last active) is within N days.</li><li><strong>Target-account list</strong>, points for being on your named-account list, matched exactly or fuzzily.</li></ul>
+
+      <h2>Questions</h2>
+      <div class="panel">
+      <div class="row"><span class="v"><strong>How does lead scoring in Sift work?</strong><br>You build a persona from weighted rules, for example points for seniority tier, for a role keyword in the job title, for an industry, for how recently they signed up, or for being on your target-account list. Sift adds up the points each lead matches, writes a Lead Score column, and writes a Score reasons column explaining every point. It is fully deterministic: no AI, no guessing, so you can defend each number.</span></div>
+      <div class="row"><span class="v"><strong>Is this AI lead scoring?</strong><br>No, and that is the point. Sift's scoring is a transparent rule engine you control. There is no model and no training data, and your list and your rules stay in your browser. The same list and the same rules always produce the same scores, and every score comes with its reasons, so it is auditable.</span></div>
+      <div class="row"><span class="v"><strong>Can I reuse a scoring persona on next month's list?</strong><br>Yes. Save a persona and it is stored locally in your browser. Load it on the next list in one click. Sift matches the rules to the new file's columns by name, so the same qualification runs again without rebuilding it.</span></div>
+      <div class="row"><span class="v"><strong>How do I get just my best leads out?</strong><br>After scoring, use Extract by score to keep only the rows in a score range you choose (for example 60 and above). That gives you a shortlist CSV ready to import or hand to sales.</span></div>
+      </div>
 
       <section class="next-step" aria-label="Next step">
       <p class="ns-k">Next step</p>

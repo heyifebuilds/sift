@@ -29,7 +29,7 @@
       "@context": "https://schema.org",
       "@type": "FAQPage",
       "mainEntity": [
-        { "@type": "Question", "name": "What does MALFORMED_ID mean in a Salesforce import?", "acceptedAnswer": { "@type": "Answer", "text": "Salesforce rejected a row because a Record ID field is not a valid Salesforce ID. A valid ID is exactly 15 or 18 characters, case sensitive, and carries a three-character object prefix. The classic cause is Excel: it reads a long ID as a number and rewrites it in scientific notation, or strips leading zeros, so the value no longer matches a real record." } },
+        { "@type": "Question", "name": "What does MALFORMED_ID mean in a Salesforce import?", "acceptedAnswer": { "@type": "Answer", "text": "Salesforce rejected a row because a Record ID field is not a valid Salesforce ID. A valid ID is 15 characters (case sensitive) or 18 characters (case safe), and carries a three-character object code. The classic cause is Excel: it reads a long ID as a number and rewrites it in scientific notation, or strips leading zeros, so the value no longer matches a real record." } },
         { "@type": "Question", "name": "Why did Excel turn my Salesforce ID into scientific notation?", "acceptedAnswer": { "@type": "Answer", "text": "A CSV stores no column types, so when you open one in Excel it guesses each column. A numeric-looking Salesforce ID gets treated as a number, and a long number is displayed in scientific notation like 1.5E+15. Saving the file bakes that in. If every digit was written out the value is recoverable, but a display-truncated form that only carries a few digits has permanently lost the rest." } },
         { "@type": "Question", "name": "Can I recover a Salesforce ID that Excel converted to scientific notation?", "acceptedAnswer": { "@type": "Answer", "text": "It depends on whether every digit survived. A fully specified value like 4.47911123456E+11 re-expands losslessly to 447911123456. A display-truncated value like 1.5E+15 that only carries a few significant digits is gone in that file, and no tool can restore what is not there. Sift detects scientific notation, re-expands only the complete values, and flags the truncated ones for review instead of guessing. For those, re-export from the source while the original is intact." } },
         { "@type": "Question", "name": "How do I import Salesforce IDs from a CSV without corrupting them?", "acceptedAnswer": { "@type": "Answer", "text": "Never double-click the CSV to open it in Excel. Instead re-export the IDs as text from the source system, then in Excel use Data, From Text/CSV and set the ID column to Text before it loads. Or skip Excel entirely: clean and export the file in Sift, which runs in your browser with nothing uploaded, so Excel never gets a chance to re-guess the column." } }
@@ -49,7 +49,7 @@
       <h1>Fix "MALFORMED_ID" on a Salesforce import</h1>
       <p class="lede">
         MALFORMED_ID means a Record ID field in your file is not a valid Salesforce ID. A real ID is
-        exactly 15 or 18 characters, case sensitive, with a three-character object prefix. The classic
+        15 characters (case sensitive) or 18 characters (case safe), and carries a three-character object code. The classic
         cause is Excel: it reads a long ID as a number and switches it to scientific notation, or
         strips the leading zeros, so the value no longer matches any record. The fix is to restore the
         IDs to their exact original form before you import, not to retype them by hand.
@@ -94,7 +94,7 @@
 
       <div class="note">
         Nothing is uploaded: your file is processed entirely on your device and
-        never uploaded. Once the page has loaded it even works offline, which is an easy way to verify
+        never uploaded. Once you have loaded a file it even works offline, which is an easy way to verify
         the privacy claim for yourself.
       </div>
 
@@ -109,6 +109,14 @@
         Excel, the underlying digits may still be there, so close it without saving and re-export
         rather than overwriting your only good copy.
       </p>
+
+      <h2>Questions</h2>
+      <div class="panel">
+      <div class="row"><span class="v"><strong>What does MALFORMED_ID mean in a Salesforce import?</strong><br>Salesforce rejected a row because a Record ID field is not a valid Salesforce ID. A valid ID is 15 characters (case sensitive) or 18 characters (case safe), and carries a three-character object code. The classic cause is Excel: it reads a long ID as a number and rewrites it in scientific notation, or strips leading zeros, so the value no longer matches a real record.</span></div>
+      <div class="row"><span class="v"><strong>Why did Excel turn my Salesforce ID into scientific notation?</strong><br>A CSV stores no column types, so when you open one in Excel it guesses each column. A numeric-looking Salesforce ID gets treated as a number, and a long number is displayed in scientific notation like 1.5E+15. Saving the file bakes that in. If every digit was written out the value is recoverable, but a display-truncated form that only carries a few digits has permanently lost the rest.</span></div>
+      <div class="row"><span class="v"><strong>Can I recover a Salesforce ID that Excel converted to scientific notation?</strong><br>It depends on whether every digit survived. A fully specified value like 4.47911123456E+11 re-expands losslessly to 447911123456. A display-truncated value like 1.5E+15 that only carries a few significant digits is gone in that file, and no tool can restore what is not there. Sift detects scientific notation, re-expands only the complete values, and flags the truncated ones for review instead of guessing. For those, re-export from the source while the original is intact.</span></div>
+      <div class="row"><span class="v"><strong>How do I import Salesforce IDs from a CSV without corrupting them?</strong><br>Never double-click the CSV to open it in Excel. Instead re-export the IDs as text from the source system, then in Excel use Data, From Text/CSV and set the ID column to Text before it loads. Or skip Excel entirely: clean and export the file in Sift, which runs in your browser with nothing uploaded, so Excel never gets a chance to re-guess the column.</span></div>
+      </div>
 
       <section class="next-step" aria-label="Next step">
       <p class="ns-k">Next step</p>
