@@ -7,7 +7,7 @@
     <title>Fix "incorrect number of columns" on a HubSpot import, free</title>
     <meta
       name="description"
-      content="HubSpot &quot;incorrect number of columns&quot; means a row has more or fewer fields than the header, almost always a quoting problem. Fix it free in your browser, nothing uploaded: Sift re-parses the CSV and re-exports with correct quoting so every row matches the header."
+      content="HubSpot &quot;incorrect number of columns&quot; means a row has more or fewer fields than the header, almost always a quoting problem. Fix it free in your browser, nothing uploaded: Sift re-parses the CSV and re-exports with correct quoting so every row has the header&#x27;s column count. Check any row that was split for shifted values."
     />
     <link rel="canonical" href="https://siftdata.app/hubspot-incorrect-number-of-columns/" />
     <meta name="robots" content="index, follow, max-snippet:-1" />
@@ -89,7 +89,7 @@
         <li>Drop your CSV or Excel file into <a href="/">Sift</a>. It runs in your browser; the file is never uploaded.</li>
         <li>Sift re-parses the CSV robustly and tidies the column headers, so the header row and the data rows line up.</li>
         <li>It re-exports a clean, single-sheet CSV with correct quoting, so every row has exactly the header's column count and the "incorrect number of columns" error goes away.</li>
-        <li>Any row that is genuinely ragged, where the intended value is ambiguous, is flagged to a "needs your eyes" list for you to review instead of being silently guessed.</li>
+        <li>Sift does not flag a row that was split by an unquoted comma. Every row is padded to the widest one, so that row's values sit one column to the right and the overflow lands in an extra column named "Column N". Check that column for stray values and fix those rows before you import.</li>
       </ol>
 
       <div class="note">
@@ -101,9 +101,9 @@
       <p>
         Honesty matters here: Sift fixes structure, not missing intent. If a row is genuinely
         missing a value, or two columns were merged in the source so the data is truly ambiguous,
-        Sift re-parses what's there and flags the row, but a human still has to decide what the
-        intended value was. It can line the columns back up; it can't invent the data that should
-        have been in them.
+        Sift re-parses what's there and gives every row the same number of columns, but it does
+        not flag the row, and a human still has to decide what the intended value was. It can make
+        the column counts match; it can't invent the data that should have been in them.
       </p>
 
       <section class="next-step" aria-label="Next step">

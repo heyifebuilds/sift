@@ -93,7 +93,7 @@
     var doneText = status ? status.textContent : "";
     var runs = 0;
     var running = false;
-    var steps = ["Reading crm_companies.csv and product_accounts.csv", "Matching on customer_id", "Checking last orders against 90 days"];
+    var steps = ["Reading accounts.csv and invoices.csv", "Matching on account_id", "Checking due dates"];
 
     // The band under the numbers: one square per row read, filled in order,
     // so it reads as a count: the answer in orange, the other matches in
@@ -186,7 +186,7 @@
       pct.textContent = "";
       bar.style.width = "100%";
       box.style.opacity = "1";
-      if (runs > 1 && caption) caption.textContent = "Run " + runs + ": same file, same answer.";
+      if (runs > 1 && caption) caption.textContent = "Run " + runs + ": same files, same answer.";
       if (btn) { btn.disabled = false; btn.textContent = "Run it again"; }
       running = false;
     }
@@ -200,10 +200,63 @@
     }
   }
 
+  // The check: click a figure to see the record behind it, or run the check
+  // and each one gets its verdict in turn. Everything shown is in the page.
+  document.querySelectorAll("[data-check]").forEach(function (box) {
+    var figs = Array.prototype.slice.call(box.querySelectorAll("[data-fig]"));
+    var traces = box.querySelectorAll("[data-trace]");
+    var status = box.querySelector("[data-check-status]");
+    var runBtn = box.querySelector("[data-check-run]");
+    var verdictOf = function (f) {
+      var t = box.querySelector('[data-trace="' + f.getAttribute("data-fig") + '"]');
+      return t ? t.getAttribute("data-verdict") : "";
+    };
+    var show = function (f) {
+      var key = f.getAttribute("data-fig");
+      figs.forEach(function (x) { x.setAttribute("aria-pressed", String(x === f)); });
+      traces.forEach(function (t) {
+        var on = t.getAttribute("data-trace") === key;
+        t.hidden = !on;
+        if (on) { t.classList.remove("tick"); void t.offsetWidth; t.classList.add("tick"); }
+      });
+      var v = verdictOf(f);
+      f.classList.add(v);
+      f.setAttribute("title", v === "ok" ? "Match" : v === "bad" ? "Fail" : "Stale");
+      tally();
+    };
+    var tally = function () {
+      var seen = figs.filter(function (f) { return /\b(ok|bad|old)\b/.test(f.className); });
+      if (!status) return;
+      if (seen.length < figs.length) { status.textContent = seen.length + " of " + figs.length + " checked."; return; }
+      status.textContent = "Fail: 1 of 4 figures did not pass, and 1 matches a result whose definition has changed since.";
+    };
+    // Without this script every record stays open and the page reads in full.
+    traces.forEach(function (t) { t.hidden = t.getAttribute("data-trace") !== "none"; });
+    figs.forEach(function (f) {
+      f.setAttribute("aria-pressed", "false");
+      f.addEventListener("click", function () { show(f); });
+    });
+    if (runBtn) runBtn.addEventListener("click", function () {
+      var still = window.matchMedia && window.matchMedia("(prefers-reduced-motion: reduce)").matches;
+      figs.forEach(function (f, i) {
+        setTimeout(function () {
+          f.classList.add(verdictOf(f));
+          tally();
+          if (i === figs.length - 1) {
+            var wrong = figs.filter(function (x) { return verdictOf(x) === "bad"; })[0];
+            if (wrong) show(wrong);
+            runBtn.textContent = "Checked";
+          }
+        }, still ? 0 : 260 * (i + 1));
+      });
+    });
+  });
+
   // The comparison switch: both sides stay in the page; the switch picks one.
   document.querySelectorAll("[data-compare]").forEach(function (wrap) {
     var buttons = wrap.querySelectorAll("[data-show]");
     var panels = wrap.querySelectorAll("[data-panel]");
+    panels.forEach(function (p, i) { p.hidden = i > 0; });
     buttons.forEach(function (b) {
       b.addEventListener("click", function () {
         var which = b.getAttribute("data-show");

@@ -30,8 +30,8 @@
       "@type": "FAQPage",
       "mainEntity": [
         { "@type": "Question", "name": "What is a golden record?", "acceptedAnswer": { "@type": "Answer", "text": "A golden record is the single, best version of a contact or account, built by merging its duplicate rows: one record per person, with the most complete and correct field values kept from across the duplicates." } },
-        { "@type": "Question", "name": "How do I merge duplicate contacts into one record?", "acceptedAnswer": { "@type": "Answer", "text": "In Sift, choose a match key (email, phone, or a fuzzy name/company fingerprint), then set survivorship rules: keep the most complete or most recent record, and fill any blank fields from the duplicates. Sift merges each duplicate group into one golden record. It runs in your browser, so nothing is uploaded." } },
-        { "@type": "Question", "name": "How is fuzzy dedupe different from exact dedupe?", "acceptedAnswer": { "@type": "Answer", "text": "Exact dedupe removes rows that are identical on a key. Fuzzy dedupe also catches near-duplicates, the same person with a differently formatted phone, a typo'd email, or a name in a different case or order, by matching on a normalized fingerprint." } }
+        { "@type": "Question", "name": "How do I merge duplicate contacts into one record?", "acceptedAnswer": { "@type": "Answer", "text": "In Sift, choose a match key (email, phone, or a fuzzy fingerprint of a name or company column), then set survivorship rules: keep the most complete or most recent record, and fill any blank fields from the duplicates. Sift merges each duplicate group into one golden record. It runs in your browser, so nothing is uploaded." } },
+        { "@type": "Question", "name": "How is fuzzy dedupe different from exact dedupe?", "acceptedAnswer": { "@type": "Answer", "text": "Exact dedupe removes rows that are identical on a key. Fuzzy dedupe also catches near-duplicates, the same person with a differently formatted phone, an email in different casing, or a name in a different case or order, by matching on a normalized key." } }
       ]
     }
     </script>

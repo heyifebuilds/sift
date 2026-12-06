@@ -90,8 +90,8 @@
       <ol>
         <li><strong>Drop the file in.</strong> Sift profiles every column in your browser; nothing is uploaded.</li>
         <li><strong>Approve the cleanups</strong> with a before/after diff: trim, name-safe casing, email repair, mojibake fixes, dates, phones put into one consistent shape (a country code is never invented), countries and postcodes standardized.</li>
-        <li><strong>Dedupe fuzzily</strong>, matching on email, phone, or a name-and-company fingerprint, and merge duplicates into one golden record with survivorship rules instead of deleting rows.</li>
-        <li><strong>Map to the Salesforce template</strong> and run the import pre-flight: required fields, types, and allowed values, flagged before you import.</li>
+        <li><strong>Dedupe fuzzily</strong>, matching on email, phone, or a name (one column you choose), and merge duplicates into one golden record with survivorship rules instead of deleting rows.</li>
+        <li><strong>Map to the Salesforce template</strong> and run the import pre-flight. The built-in templates check column names and required fields. Drop in your own CRM export with sample rows to check types and allowed values too.</li>
         <li><strong>Export</strong> a clean file, a deduped accounts file, and a change log, then import a list that's already clean.</li>
       </ol>
 

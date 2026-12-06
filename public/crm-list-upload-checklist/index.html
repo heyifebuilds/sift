@@ -7,7 +7,7 @@
     <title>CRM list upload checklist: run this before you import (free, in-browser)</title>
     <meta
       name="description"
-      content="A CRM list upload checklist to run before you hit import: dedupe, fix emails, catch typo domains, normalize phones and dates, map required fields, match picklists, and decide overwrite vs append. Free, browser-based, nothing uploaded."
+      content="A CRM list upload checklist to run before you hit import: dedupe, fix emails, normalize phones and dates, map required fields, match picklists, and decide overwrite vs append. Free, browser-based, nothing uploaded."
     />
     <link rel="canonical" href="https://siftdata.app/crm-list-upload-checklist/" />
     <meta name="robots" content="index, follow, max-snippet:-1" />
@@ -29,9 +29,9 @@
       "@context": "https://schema.org",
       "@type": "FAQPage",
       "mainEntity": [
-        { "@type": "Question", "name": "What should I check before uploading a list to my CRM?", "acceptedAnswer": { "@type": "Answer", "text": "Before you import, dedupe within the file and pick a survivorship rule, fix casing and stray characters in the email field, catch email syntax errors and typo domains like gmal.com, normalize phones and countries, standardize dates to one format, map every column to the target field and confirm mandatory fields are filled, match picklist values exactly, and decide overwrite vs append. Sift runs this whole checklist in your browser and exports a clean file plus a change log, so nothing is uploaded." } },
+        { "@type": "Question", "name": "What should I check before uploading a list to my CRM?", "acceptedAnswer": { "@type": "Answer", "text": "Before you import, dedupe within the file and pick a survivorship rule, fix casing and stray characters in the email field, catch email syntax errors, normalize phones and countries, standardize dates to one format, map every column to the target field and confirm mandatory fields are filled, match picklist values exactly, and decide overwrite vs append. Sift runs this whole checklist in your browser and exports a clean file plus a change log, so nothing is uploaded." } },
         { "@type": "Question", "name": "How do I stop a CRM import from overwriting existing data?", "acceptedAnswer": { "@type": "Answer", "text": "The overwrite-versus-append choice and never-overwrite field settings live in your CRM's import wizard, not in the file. Decide that setting before you import, and keep a change log of what your file contains so you can prove what changed. Sift hands you a clean file and a change-log receipt; you still make the import-time overwrite choice in the CRM, which is what prevents lost contacts." } },
-        { "@type": "Question", "name": "What is a Marketo or HubSpot list import checklist?", "acceptedAnswer": { "@type": "Answer", "text": "It is the repeatable pre-import discipline marketing-ops teams use for static list uploads: remove weird characters from the email field, fix invalid domains such as gmal.com instead of gmail.com, confirm mandatory versus optional fields, match dropdown values, and respect never-overwrite fields. Sift automates the file-side of that checklist and gives you a diff to approve before export." } },
+        { "@type": "Question", "name": "What is a Marketo or HubSpot list import checklist?", "acceptedAnswer": { "@type": "Answer", "text": "It is the repeatable pre-import discipline marketing-ops teams use for static list uploads: remove weird characters from the email field, fix invalid domains such as gmal.com instead of gmail.com, confirm mandatory versus optional fields, match dropdown values, and respect never-overwrite fields. Sift automates the file-side of that checklist, apart from typo domains, which it does not check, and gives you a diff to approve before export." } },
         { "@type": "Question", "name": "Is it safe to clean a CRM list in a browser tool?", "acceptedAnswer": { "@type": "Answer", "text": "With Sift there is no upload: it runs 100% in your browser, so contact data never leaves your device. That makes it safe for customer lists you could not paste into a web tool or an AI chatbot." } }
       ]
     }
@@ -68,9 +68,10 @@
           break the email field, each shown as a before/after diff.
         </li>
         <li>
-          <strong>Catch email syntax errors and typo domains like gmal.com.</strong><br />
-          In Sift: the email repair step flags invalid syntax and common typo domains (gmal.com
-          instead of gmail.com) so you can correct them before they bounce.
+          <strong>Catch email syntax errors.</strong><br />
+          In Sift: the email repair step fixes mechanical slips such as a doubled @ or a comma typed
+          for a dot, and lists addresses it cannot repair for review. It does not check for typo
+          domains such as gmal.com, so look for those yourself.
         </li>
         <li>
           <strong>Normalize phones and countries.</strong><br />

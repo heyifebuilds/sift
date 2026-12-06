@@ -30,7 +30,7 @@
 <a class="hdr-cta hdr-cta-agent" href="/docs/#install">Add to Claude</a>
 </header>
 <main class="wrap">
-<p class="mono" style="margin: 32px 0 0"><a href="/guides/#agents" style="color: inherit; text-decoration: none">Guides</a> · For agents</p>
+<p class="mono" style="margin: 32px 0 0"><a href="/guides/#formats" style="color: inherit; text-decoration: none">Guides</a> · Excel, JSON, Parquet, PDF and databases</p>
 <h1 style="margin-top: 12px">Compare two Excel files and find what&#x27;s missing</h1>
 <div class="byline mono"><span>Tools: sift_match</span><span>Works with Claude Code</span></div>
 <p class="lead">Give Sift both Excel files and the column they share, such as a SKU. It tells your agent how many items are in both, how many are only in one file, and what the missing ones add up to. In the test sheets, 5 SKUs on record were never counted, 95 units between them.</p>
@@ -38,7 +38,7 @@
 <h2>Ask your agent</h2>
 <p class="quiet">With Sift connected (<a href="/docs/">setup takes three steps</a>), paste this and swap in your own paths.</p>
 <div class="code-head"><button type="button" class="ghost small" data-copy="prompt">Copy prompt</button></div>
-<p class="quote" id="prompt">Use Sift to match /path/to/stock_on_record.xlsx on sku to /path/to/stock_count.xlsx on sku. How many SKUs are in both, only on record, and only in the count? Add up qty_on_record for the SKUs that were not counted.</p>
+<p class="quote" id="prompt">Use Sift to match /path/to/stock_on_record.xlsx on sku to /path/to/stock_count_warehouse.xlsx on sku. How many SKUs are in both, only on record, and only in the count? Add up qty_on_record for the SKUs that were not counted.</p>
 
 <h2>What Sift sends back</h2>
 <div class="panel">

@@ -87,7 +87,7 @@
       <h2>The Sift fix</h2>
       <ol>
         <li>Drop your CSV or Excel file into <a href="/">Sift</a>. It standardizes the whole date column to an unambiguous format like YYYY-MM-DD in one pass.</li>
-        <li>Sift converts Excel serial numbers like 45784 back into real dates automatically.</li>
+        <li>Sift does not convert Excel serial numbers like 45784. In a date column it flags them as not a valid date, so turn them back into dates in Excel before you load the file.</li>
         <li>It previews the ambiguous rows, the ones where day and month are both 12 or under, so you decide once for the whole file instead of guessing row by row.</li>
         <li>Review every change with a diff, then export the cleaned file and import it, picking the matching date format in HubSpot.</li>
       </ol>

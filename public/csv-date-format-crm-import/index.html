@@ -7,14 +7,14 @@
     <title>CSV date format for a CRM import: convert dd/mm to mm/dd, fixed once</title>
     <meta
       name="description"
-      content="CSV date format for a CRM import: convert dd/mm to mm/dd, standardize the whole column to one unambiguous format, turn Excel serial numbers back into dates, and preview the ambiguous rows so you decide 01/02 once. Free, in your browser, nothing uploaded."
+      content="CSV date format for a CRM import: convert dd/mm to mm/dd, standardize the whole column to one unambiguous format, flag Excel serial numbers for review, and preview the ambiguous rows so you decide 01/02 once. Free, in your browser, nothing uploaded."
     />
     <link rel="canonical" href="https://siftdata.app/csv-date-format-crm-import/" />
     <meta name="robots" content="index, follow, max-snippet:-1" />
     <meta property="og:type" content="article" />
     <meta property="og:url" content="https://siftdata.app/csv-date-format-crm-import/" />
     <meta property="og:title" content="CSV date format for a CRM import: convert dd/mm to mm/dd, fixed once" />
-    <meta property="og:description" content="Standardize the whole column to one unambiguous date format, convert Excel serial numbers back, and preview the ambiguous rows. Free, in your browser, nothing uploaded." />
+    <meta property="og:description" content="Standardize the whole column to one unambiguous date format, flag Excel serial numbers for review, and preview the ambiguous rows. Free, in your browser, nothing uploaded." />
     <link rel="stylesheet" href="/site.css" />
     <link rel="stylesheet" href="/page.css" />
     <link rel="icon" href="/favicon.ico" sizes="any" />
@@ -30,7 +30,7 @@
       "@type": "FAQPage",
       "mainEntity": [
         { "@type": "Question", "name": "What date format should a CSV use for a CRM import?", "acceptedAnswer": { "@type": "Answer", "text": "Use one unambiguous format across the whole column, most safely YYYY-MM-DD (for example 2026-05-07), or the exact pattern your CRM's import template specifies. The problem is that a CSV stores no date type, so a value like 07/05/2026 could be read as 7 May or 5 July depending on who or what opens it. Sift standardizes the whole column to one format in your browser, so the file is never uploaded." } },
-        { "@type": "Question", "name": "How do I convert dd/mm to mm/dd in a CSV?", "acceptedAnswer": { "@type": "Answer", "text": "Manually you can rebuild the date with Excel's TEXT and DATE functions, but you have to watch your machine's locale and choose the matching format in the import wizard, and a re-save can flip it back. Sift converts the whole column to an unambiguous format like YYYY-MM-DD (or the mm/dd pattern your CRM needs), turns Excel serial numbers back into dates, and shows you a before/after diff before you export." } },
+        { "@type": "Question", "name": "How do I convert dd/mm to mm/dd in a CSV?", "acceptedAnswer": { "@type": "Answer", "text": "Manually you can rebuild the date with Excel's TEXT and DATE functions, but you have to watch your machine's locale and choose the matching format in the import wizard, and a re-save can flip it back. Sift converts the whole column to YYYY-MM-DD, flags Excel serial numbers for review, and shows you a before/after diff before you export." } },
         { "@type": "Question", "name": "Which rows in an ambiguous date column can actually be trusted?", "acceptedAnswer": { "@type": "Answer", "text": "Any row where the day is 13 or higher is unambiguous, since there is no 13th month, so 13/05/2026 can only be 13 May. The genuinely ambiguous rows are the ones where the day and month are both 12 or under, like 01/02, which could be 1 February or 2 January. Sift previews exactly those rows so you decide once for the whole file, instead of a CRM deciding silently for you." } },
         { "@type": "Question", "name": "Why did my CRM read 07/05/2026 as the wrong date?", "acceptedAnswer": { "@type": "Answer", "text": "Because a CSV carries no date type, the CRM (or Excel) guesses the order of day and month from a locale setting. A UK-entered 07/05/2026 meaning 7 May is read as 5 July under a US default. The durable fix is to convert the column to one clear format before import and to still select the matching date format in the CRM import step. Sift standardizes the column; you set the wizard's format selector." } }
       ]
@@ -68,8 +68,8 @@
         <div class="ba-row"><span class="ba-before">2026/13/01</span><span class="ba-arrow">→</span><span class="ba-after">impossible, a swapped day and month</span></div>
       </div>
       <p>
-        Only the first row is truly undecidable from the value alone. The Excel serial number is fully
-        recoverable, and the impossible date tells you the whole column's day/month order is swapped.
+        Only the first row is truly undecidable from the value alone. The Excel serial number can be
+        turned back into a date in Excel, and the impossible date tells you the whole column's day/month order is swapped.
       </p>
 
       <h2>The manual fix</h2>
@@ -81,8 +81,8 @@
 
       <h2>The Sift fix</h2>
       <ol>
-        <li><strong>Standardize the whole column</strong> to one unambiguous format, either YYYY-MM-DD or the exact pattern your CRM's import template needs, so every row reads the same way.</li>
-        <li><strong>Convert Excel serial numbers back into dates</strong>, so a value like 45784 becomes a real date instead of an integer the CRM rejects.</li>
+        <li><strong>Standardize the whole column</strong> to one unambiguous format, YYYY-MM-DD, so every row reads the same way. The agent tool's <code>date_format</code> fix can write other patterns such as MM/DD/YYYY: see <a href="/convert-mixed-date-formats-csv/">convert mixed date formats</a>.</li>
+        <li><strong>Flag Excel serial numbers for review</strong>, so a value like 45784 in a date column is listed as not a valid date instead of reaching the CRM as an integer. Sift does not convert it. Format the cell as a date in Excel first.</li>
         <li><strong>Preview the ambiguous rows</strong>, the ones where day and month are both 12 or under, like 01/02. Sift shows them to you so you decide the order once, for the whole file, instead of leaving it to whatever locale the CRM happens to use.</li>
         <li><strong>Review with a before/after diff</strong> so you can see exactly what changed in each row before you commit, then export a clean CSV for the import.</li>
       </ol>

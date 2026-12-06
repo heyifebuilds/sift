@@ -35,7 +35,7 @@
 <div class="byline mono"><span>Tools: sift_holdout, sift_lift</span><span>Works with Claude Code</span></div>
 <p class="lead">Hold back a small random group from the emails, then compare: if the people you messaged ordered more than the people you held back, the emails worked. In the test files, 37.7% of messaged customers ordered in the quarter against 28.9% of the hold-out: 8.7 points higher, with a 95% range of 4.6 to 12.6.</p>
 <h2>Step 1: pick the hold-out, the day the emails start</h2>
-<p class="quiet">With Sift connected (<a href="/docs/">setup takes three steps</a>), paste this and swap in your own paths.</p>
+<p class="quiet">With Sift connected (<a href="/docs/">setup takes three steps</a>), paste this and swap in your own paths. These tools are off by default: add &quot;SIFT_LIFECYCLE_TOOLS&quot;: &quot;1&quot; to the env of Sift&#x27;s entry in your MCP config and restart.</p>
 <div class="code-head"><button type="button" class="ghost small" data-copy="prompt">Copy prompt</button></div>
 <p class="quote" id="prompt">Use Sift to pick a hold-out group from /path/to/customers.csv on customer_id, share 0.15, seed lift-2026-07. Write the list to /path/to/evidence so I can add it to the email tool&#x27;s suppression list.</p>
 <div class="panel">
