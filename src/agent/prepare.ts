@@ -16,7 +16,7 @@ import type { Rules } from "./types";
 // Before an import: which rows of a list should not go in. A row is held back
 // when its key is blank, when the key is not usable (an email Sift would flag),
 // when the same key appeared on an earlier row, or when it is already in
-// another file or table: the sending tool, the CRM with stage Lost, the
+// another file or table: the sending tool, the CRM with status Cancelled, the
 // unsubscribe list. Read-only unless asked to write, and then it writes two new
 // files, ready and held, that together hold every row of the list exactly
 // once. The list itself is never changed and no row is lost.
@@ -25,7 +25,7 @@ export type PrepareRequest = {
   list: { file?: string; source?: Source; key: string };
   /** What the list is checked against. A label names the reason. A where
    * condition (fields as right.<column> for this file, left.<column> for the
-   * list) narrows it, e.g. CRM rows with stage Lost. */
+   * list) narrows it, e.g. CRM rows with status Cancelled. */
   against: Array<{ label: string; file?: string; source?: Source; key: string; where?: Condition }>;
   /** Applied to every key before comparing. Default trim and lowercase. */
   normaliseKeys?: Array<"trim" | "lowercase">;

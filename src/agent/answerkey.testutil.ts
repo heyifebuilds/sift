@@ -14,8 +14,8 @@ const STALE = { any: [{ field: "right.last_order_date", op: "blank" }, { field: 
 export const PRODUCT_CHECKS: MatchCheck[] = [
   { name: "never ordered", rows: "right", where: { field: "right.order_count", op: "eq", value: 0 } },
   { name: "never ordered, in CRM", rows: "right", where: { all: [{ field: "right.order_count", op: "eq", value: 0 }, { matched: true }] } },
-  { name: "active stale", rows: "left", where: { all: [{ field: "left.stage", op: "eq", value: "Active" }, STALE] } as any },
-  { name: "lost but ordering", rows: "right", sum: "right.total_value", where: { all: [{ field: "left.stage", op: "eq", value: "Lost" }, { field: "right.last_order_date", op: "within_days", value: 90 }] } },
+  { name: "paying stale", rows: "left", where: { all: [{ field: "left.status", op: "eq", value: "Paying" }, STALE] } as any },
+  { name: "cancelled but ordering", rows: "right", sum: "right.total_value", where: { all: [{ field: "left.status", op: "eq", value: "Cancelled" }, { field: "right.last_order_date", op: "within_days", value: 90 }] } },
   { name: "not in CRM", rows: "right", sum: "right.total_value", where: { matched: false } },
   { name: "old enough", rows: "right", where: { field: "right.signup_date", op: "older_than_days", value: 30 } },
   { name: "activated in 30 days", rows: "right", where: { all: [
@@ -28,14 +28,14 @@ export const PRODUCT_CHECKS: MatchCheck[] = [
 ];
 
 export const COMMS_CHECKS: MatchCheck[] = [
-  { name: "sent 30d, Lost", rows: "right", where: { all: [{ field: "right.last_sent_date", op: "within_days", value: 30 }, { field: "left.stage", op: "eq", value: "Lost" }] } },
+  { name: "sent 30d, Cancelled", rows: "right", where: { all: [{ field: "right.last_sent_date", op: "within_days", value: 30 }, { field: "left.status", op: "eq", value: "Cancelled" }] } },
   { name: "sent 30d, unsubscribed", rows: "right", where: { all: [{ field: "right.last_sent_date", op: "within_days", value: 30 }, { field: "right.subscribed", op: "eq", value: "no" }] } },
 ];
 
 export function expectProfile(p: any) {
   expect(p.rows).toBe(1200);
   expect(p.columns).toBe(10);
-  expect(p.blanks).toMatchObject({ customer_id: 112, owner: 45, stage: 9, email: 0, record_id: 0 });
+  expect(p.blanks).toMatchObject({ customer_id: 112, owner: 45, status: 9, email: 0, record_id: 0 });
   expect(p.untrimmed.email).toBe(10);
   expect(p.formats.phone).toMatchObject({ standard: 925, notStandard: 275, fixable: 260, flagOnly: 15, blank: 0 });
   expect(p.formats.postcode).toMatchObject({ standard: 1060, notStandard: 140 });
@@ -47,9 +47,9 @@ export function expectCount(c: any) {
   expect(c.duplicates.exact.duplicateRows).toBe(27);
   expect(c.duplicates.normalised.duplicateRows).toBe(37);
   expect(c.duplicates.normalised.distinctValues).toBe(1163);
-  expect(c.missing).toEqual({ customer_id: 112, owner: 45, stage: 9, email: 0 });
-  expect(c.invalid.stage).toMatchObject({ invalid: 9, blank: 9, valid: 1182 });
-  expect(c.invalid.stage.values.slice(0, 2)).toEqual([{ value: "TBC", count: 4 }, { value: "Churned?", count: 3 }]);
+  expect(c.missing).toEqual({ customer_id: 112, owner: 45, status: 9, email: 0 });
+  expect(c.invalid.status).toMatchObject({ invalid: 9, blank: 9, valid: 1182 });
+  expect(c.invalid.status.values.slice(0, 2)).toEqual([{ value: "TBC", count: 4 }, { value: "Cancelled?", count: 3 }]);
 }
 
 export function expectProductMatch(m: any) {
@@ -60,9 +60,9 @@ export function expectProductMatch(m: any) {
   expect([m.matched, m.leftOnly, m.rightOnly, m.matchRatePct]).toEqual([1010, 41, 140, "96.1%"]);
   expect(c("never ordered").count).toBe(290);
   expect(c("never ordered, in CRM").count).toBe(250);
-  expect(c("active stale").count).toBe(64);
-  expect(c("lost but ordering").count).toBe(39);
-  expect(c("lost but ordering").sum).toMatchObject({ total: 247532.91, average: 6347, values: 39, skipped: 0 });
+  expect(c("paying stale").count).toBe(64);
+  expect(c("cancelled but ordering").count).toBe(39);
+  expect(c("cancelled but ordering").sum).toMatchObject({ total: 247532.91, average: 6347, values: 39, skipped: 0 });
   expect(c("not in CRM").count).toBe(140);
   expect(c("not in CRM").sum).toMatchObject({ total: 723259.49, average: 5166.14 });
   expect(c("old enough").count).toBe(1136);

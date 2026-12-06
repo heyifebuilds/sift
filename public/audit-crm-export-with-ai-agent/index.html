@@ -5,7 +5,7 @@
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <meta name="theme-color" content="#0b0b0c">
 <title>Audit a CRM export with your AI agent, without pasting the data | Sift</title>
-<meta name="description" content="Have Claude audit a CRM export with Sift: blanks, invalid stages, duplicates and badly formatted phones and postcodes, counted from the file on your machine. The rows never reach the model.">
+<meta name="description" content="Have Claude audit a CRM export with Sift: blanks, invalid statuses, duplicates and badly formatted phones and postcodes, counted from the file on your machine. The rows never reach the model.">
 <link rel="canonical" href="https://siftdata.app/audit-crm-export-with-ai-agent/">
 <meta name="robots" content="index, follow, max-snippet:-1, max-image-preview:large">
 <link rel="icon" href="/favicon.ico" sizes="any">
@@ -16,12 +16,12 @@
 <meta property="og:site_name" content="Sift">
 <meta property="og:url" content="https://siftdata.app/audit-crm-export-with-ai-agent/">
 <meta property="og:title" content="Audit a CRM export with your AI agent, without pasting the data | Sift">
-<meta property="og:description" content="Have Claude audit a CRM export with Sift: blanks, invalid stages, duplicates and badly formatted phones and postcodes, counted from the file on your machine. The rows never reach the model.">
+<meta property="og:description" content="Have Claude audit a CRM export with Sift: blanks, invalid statuses, duplicates and badly formatted phones and postcodes, counted from the file on your machine. The rows never reach the model.">
 <meta property="og:image" content="https://siftdata.app/og-image.png">
 <meta name="twitter:card" content="summary_large_image">
 <link rel="preload" href="/fonts/archivo-latin-400-normal.woff2" as="font" type="font/woff2" crossorigin>
 <link rel="stylesheet" href="/site.css">
-<script type="application/ld+json">{"@context": "https://schema.org", "@graph": [{"@type": "Article", "headline": "Audit a CRM export with your AI agent, without pasting the data", "description": "Have Claude audit a CRM export with Sift: blanks, invalid stages, duplicates and badly formatted phones and postcodes, counted from the file on your machine. The rows never reach the model.", "url": "https://siftdata.app/audit-crm-export-with-ai-agent/", "author": {"@type": "Person", "name": "Michael Ukaegbu", "url": "https://www.linkedin.com/in/michael-ukaegbu/", "sameAs": ["https://www.linkedin.com/in/michael-ukaegbu/", "https://x.com/heyife_", "https://github.com/heyifebuilds"]}, "about": {"@type": "SoftwareApplication", "name": "Sift", "url": "https://siftdata.app/", "codeRepository": "https://github.com/heyifebuilds/sift"}}, {"@type": "FAQPage", "mainEntity": [{"@type": "Question", "name": "Does my agent see the customer data?", "acceptedAnswer": {"@type": "Answer", "text": "No. Sift takes a file path and returns counts and row IDs. Names, emails and phone numbers stay on your machine."}}, {"@type": "Question", "name": "Why not just ask Claude to count?", "acceptedAnswer": {"@type": "Answer", "text": "Counting 1,200 rows by reading them is slow, burns usage and can give a different number each time. Sift counts with tested rules, so the same file always gives the same answer."}}]}]}</script>
+<script type="application/ld+json">{"@context": "https://schema.org", "@graph": [{"@type": "Article", "headline": "Audit a CRM export with your AI agent, without pasting the data", "description": "Have Claude audit a CRM export with Sift: blanks, invalid statuses, duplicates and badly formatted phones and postcodes, counted from the file on your machine. The rows never reach the model.", "url": "https://siftdata.app/audit-crm-export-with-ai-agent/", "author": {"@type": "Person", "name": "Michael Ukaegbu", "url": "https://www.linkedin.com/in/michael-ukaegbu/", "sameAs": ["https://www.linkedin.com/in/michael-ukaegbu/", "https://x.com/heyife_", "https://github.com/heyifebuilds"]}, "about": {"@type": "SoftwareApplication", "name": "Sift", "url": "https://siftdata.app/", "codeRepository": "https://github.com/heyifebuilds/sift"}}, {"@type": "FAQPage", "mainEntity": [{"@type": "Question", "name": "Does my agent see the customer data?", "acceptedAnswer": {"@type": "Answer", "text": "No. Sift takes a file path and returns counts and row IDs. Names, emails and phone numbers stay on your machine."}}, {"@type": "Question", "name": "Why not just ask Claude to count?", "acceptedAnswer": {"@type": "Answer", "text": "Counting 1,200 rows by reading them is slow, burns usage and can give a different number each time. Sift counts with tested rules, so the same file always gives the same answer."}}]}]}</script>
 </head>
 <body>
 <header class="hdr wrap">
@@ -38,13 +38,13 @@
 <h2>Ask your agent</h2>
 <p class="quiet">With Sift connected (<a href="/docs/">setup takes three steps</a>), paste this and swap in your own paths.</p>
 <div class="code-head"><button type="button" class="ghost small" data-copy="prompt">Copy prompt</button></div>
-<p class="quote" id="prompt">Use Sift to audit /path/to/crm_companies.csv with /path/to/rules.companies.json. Profile it, then count duplicates on email, blank key fields and stages that aren&#x27;t allowed. Give me a short list of what to fix first.</p>
+<p class="quote" id="prompt">Use Sift to audit /path/to/crm_companies.csv with /path/to/rules.companies.json. Profile it, then count duplicates on email, blank key fields and statuses that aren&#x27;t allowed. Give me a short list of what to fix first.</p>
 
 <h2>What Sift sends back</h2>
 <div class="panel">
 <div class="row"><span class="k wide">Rows</span><span class="v">1,200</span></div>
-<div class="row"><span class="k wide">Blank customer ID / owner / stage</span><span class="v">112 / 45 / 9</span></div>
-<div class="row"><span class="k wide">Stages not allowed</span><span class="v">9: TBC, Churned?, active customer, Actve</span></div>
+<div class="row"><span class="k wide">Blank customer ID / owner / status</span><span class="v">112 / 45 / 9</span></div>
+<div class="row"><span class="k wide">Statuses not allowed</span><span class="v">9: TBC, Cancelled?, paying customer, Payng</span></div>
 <div class="row"><span class="k wide">Duplicate rows on email, exact</span><span class="v">27</span></div>
 <div class="row"><span class="k wide">Same, trimmed and lowercased</span><span class="v">37</span></div>
 <div class="row"><span class="k wide">Phones fixable / too short to fix</span><span class="v">260 / 15</span></div>
@@ -69,7 +69,7 @@
 
 <h2>More guides for agents</h2>
 <div class="cards">
-<a class="card" href="/find-active-accounts-not-ordering/"><span class="mono">Guide <span class="arr" aria-hidden="true">→</span></span><span class="v">Find Active accounts that stopped ordering</span></a>
+<a class="card" href="/find-active-accounts-not-ordering/"><span class="mono">Guide <span class="arr" aria-hidden="true">→</span></span><span class="v">Find paying accounts that stopped ordering</span></a>
 <a class="card" href="/stop-emailing-lost-and-unsubscribed-contacts/"><span class="mono">Guide <span class="arr" aria-hidden="true">→</span></span><span class="v">Check who you&#x27;re emailing that you shouldn&#x27;t</span></a>
 <a class="card" href="/fix-phone-numbers-with-receipt-and-undo/"><span class="mono">Guide <span class="arr" aria-hidden="true">→</span></span><span class="v">Fix phone numbers with a receipt and an undo</span></a>
 </div>

@@ -23,7 +23,7 @@ export type CountRequest = {
   duplicates?: { fields: string[]; normalise?: Normalise[] };
   /** Fields that must not be blank. Defaults to rules.key_fields. */
   missing?: string[];
-  /** Fields with an allowed list. Defaults to stage against rules.allowed_stages. */
+  /** Fields with an allowed list. Defaults to stage (or status) against rules.allowed_stages. */
   invalid?: Array<{ field: string; allowed: string[] }>;
   /** Count the rows that meet a condition. Fields are plain column names. */
   where?: Condition;
@@ -178,9 +178,11 @@ export function countDataset(ds: Dataset, path: string, rules: Rules = {}, reque
   }
 
   // Invalid values.
+  // allowed_stages applies to a stage column, else a status column.
+  const stageField = ["stage", "status"].find((f) => columnIndex(ds, f) !== -1);
   const invalidAsk = request.invalid
-    ?? (rules.allowed_stages && columnIndex(ds, "stage") !== -1
-      ? [{ field: "stage", allowed: rules.allowed_stages }]
+    ?? (rules.allowed_stages && stageField
+      ? [{ field: stageField, allowed: rules.allowed_stages }]
       : []);
   const invalid: Record<string, InvalidCount> = {};
   for (const { field, allowed } of invalidAsk) {

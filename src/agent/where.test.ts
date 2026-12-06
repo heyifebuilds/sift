@@ -40,8 +40,8 @@ async function both(file: string, request: CountRequest, r = rules): Promise<Non
 }
 
 describe("where on the CRM file", () => {
-  it("534 of 1,200 rows are Active, 44.5%", async () => {
-    const w = await both(CRM, { where: { field: "stage", op: "eq", value: "Active" } });
+  it("534 of 1,200 rows are Paying, 44.5%", async () => {
+    const w = await both(CRM, { where: { field: "status", op: "eq", value: "Paying" } });
     expect(w.count).toBe(534);
     expect(w.of).toBe(1200);
     expect(w.share).toBe(0.445);
@@ -49,10 +49,10 @@ describe("where on the CRM file", () => {
     expect(w.warnings).toEqual([]);
   });
 
-  it("353 Active rows with no activity for more than 90 days before as_of", async () => {
+  it("353 Paying rows with no activity for more than 90 days before as_of", async () => {
     const w = await both(CRM, {
       where: { all: [
-        { field: "stage", op: "eq", value: "Active" },
+        { field: "status", op: "eq", value: "Paying" },
         { field: "last_activity_date", op: "older_than_days", value: 90 },
       ] },
     });
@@ -60,24 +60,24 @@ describe("where on the CRM file", () => {
     expect(w.asOf).toBe("2026-11-01");
   });
 
-  it("370 rows are Sleeping or Lost, or have no owner", async () => {
+  it("370 rows are Paused or Cancelled, or have no owner", async () => {
     const w = await both(CRM, {
       where: { any: [
-        { field: "stage", op: "in", value: ["Sleeping", "Lost"] },
+        { field: "status", op: "in", value: ["Paused", "Cancelled"] },
         { field: "owner", op: "blank" },
       ] },
     });
     expect(w.count).toBe(370);
   });
 
-  it("not flips it: 666 rows are not Active", async () => {
-    const w = await both(CRM, { where: { not: { field: "stage", op: "eq", value: "Active" } } });
+  it("not flips it: 666 rows are not Paying", async () => {
+    const w = await both(CRM, { where: { not: { field: "status", op: "eq", value: "Paying" } } });
     expect(w.count).toBe(666);
   });
 
   it("leaves the usual counts as they were", () => {
     const plain = countFile(CRM, rules);
-    const withWhere = countFile(CRM, rules, { where: { field: "stage", op: "eq", value: "Active" } });
+    const withWhere = countFile(CRM, rules, { where: { field: "status", op: "eq", value: "Paying" } });
     const { where, ...rest } = withWhere;
     expect(where).toBeDefined();
     expect(rest).toEqual(plain);
@@ -153,9 +153,9 @@ describe("where: safety", () => {
   });
 
   it("names a column the file does not have instead of guessing", () => {
-    expect(() => countFile(CRM, rules, { where: { field: "stages", op: "eq", value: "Active" } }))
-      .toThrow(/no column called stages/);
-    expect(() => countFile(CRM, rules, { where: { field: "stage", op: "eq", value: "x" }, sum: "revenue" }))
+    expect(() => countFile(CRM, rules, { where: { field: "statuses", op: "eq", value: "Paying" } }))
+      .toThrow(/no column called statuses/);
+    expect(() => countFile(CRM, rules, { where: { field: "status", op: "eq", value: "x" }, sum: "revenue" }))
       .toThrow(/no column called revenue/);
     expect(() => countFile(CRM, rules, { where: { days_between: ["created_date", "closed"], op: "lte", value: 3 } }))
       .toThrow(/no column called closed/);
@@ -167,8 +167,8 @@ describe("where: safety", () => {
   });
 
   it("rejects a bad op or a missing value", () => {
-    expect(() => countFile(CRM, rules, { where: { field: "stage", op: "like" as never, value: "A" } })).toThrow(/op must be one of/);
-    expect(() => countFile(CRM, rules, { where: { field: "stage", op: "eq" } })).toThrow(/value is required/);
+    expect(() => countFile(CRM, rules, { where: { field: "status", op: "like" as never, value: "A" } })).toThrow(/op must be one of/);
+    expect(() => countFile(CRM, rules, { where: { field: "status", op: "eq" } })).toThrow(/value is required/);
   });
 
   it("a date condition with no as_of fails rather than using the clock", () => {
@@ -177,7 +177,7 @@ describe("where: safety", () => {
   });
 
   it("the same request gives the same answer every time", () => {
-    const req: CountRequest = { where: { field: "stage", op: "eq", value: "Active" } };
+    const req: CountRequest = { where: { field: "status", op: "eq", value: "Paying" } };
     expect(countFile(CRM, rules, req)).toEqual(countFile(CRM, rules, req));
   });
 });

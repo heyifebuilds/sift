@@ -151,29 +151,29 @@ describe("guide: check a CSV every night from the command line", () => {
 });
 
 describe("guide: pick a fair random sample of customers", () => {
-  it("82 eligible new, 20 sampled; 135 eligible won, 10 sampled; who is missing where", async () => {
+  it("82 eligible on trial, 20 sampled; 135 eligible won, 10 sampled; who is missing where", async () => {
     const r = await sampleAndTrace({
       seed: "audit-2026-11",
       asOf: "2026-11-01",
       groups: [
-        { name: "new", file: at("crm_companies.csv"), key: "customer_id", size: 20,
-          where: { all: [{ field: "left.stage", op: "eq", value: "New" }, { field: "left.created_date", op: "within_days", value: 365 }] } },
+        { name: "trial", file: at("crm_companies.csv"), key: "customer_id", size: 20,
+          where: { all: [{ field: "left.status", op: "eq", value: "Trial" }, { field: "left.created_date", op: "within_days", value: 365 }] } },
         { name: "won", file: at("product_accounts.csv"), key: "account_id", size: 10,
           where: { field: "left.first_order_date", op: "within_days", value: 90 } },
       ],
       trace: [
-        { label: "CRM", file: at("crm_companies.csv"), key: "customer_id", fields: ["stage", "owner"] },
+        { label: "CRM", file: at("crm_companies.csv"), key: "customer_id", fields: ["status", "owner"] },
         { label: "product", file: at("product_accounts.csv"), key: "account_id", fields: ["first_order_date", "order_count"] },
         { label: "comms", file: at("comms_contacts.csv"), key: "customer_id", fields: ["subscribed", "journey"] },
         { label: "orders", file: at("orders.csv"), key: "account_id" },
       ],
     });
-    expect(r.groups.map((g) => [g.name, g.eligible, g.sampled])).toEqual([["new", 82, 20], ["won", 135, 10]]);
+    expect(r.groups.map((g) => [g.name, g.eligible, g.sampled])).toEqual([["trial", 82, 20], ["won", 135, 10]]);
     expect(r.groups[0].ids[0]).toBe("CUS-00479");
-    expect(r.summary.new).toEqual({ CRM: { found: 20, missing: 0 }, product: { found: 19, missing: 1 }, comms: { found: 18, missing: 2 }, orders: { found: 16, missing: 4 } });
+    expect(r.summary.trial).toEqual({ CRM: { found: 20, missing: 0 }, product: { found: 19, missing: 1 }, comms: { found: 18, missing: 2 }, orders: { found: 16, missing: 4 } });
     expect(r.summary.won.comms).toEqual({ found: 9, missing: 1 });
-    const first = r.records.find((x) => x.group === "new" && x.id === "CUS-00479")!;
-    expect(first.traces.CRM.values.stage).toEqual(["New"]);
+    const first = r.records.find((x) => x.group === "trial" && x.id === "CUS-00479")!;
+    expect(first.traces.CRM.values.status).toEqual(["Trial"]);
     expect(first.traces.orders.rows).toBe(21);
   });
 });

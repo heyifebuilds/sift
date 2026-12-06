@@ -283,7 +283,7 @@ export const TOOLS: ToolDef[] = [
     title: "Sift: count duplicates, missing and invalid values",
     description:
       "Count duplicate rows on chosen fields (both exactly and after trim/lowercase), blank values in key fields, and values outside an allowed list. A duplicate is a row whose value already appeared on an earlier row; nothing is removed. Defaults come from the rules file. " +
-      "Optional where counts the rows that meet a condition, with the share of all rows: the same grammar as sift_match but with plain column names, e.g. {\"all\":[{\"field\":\"stage\",\"op\":\"eq\",\"value\":\"Active\"},{\"field\":\"last_activity_date\",\"op\":\"older_than_days\",\"value\":90}]}. " +
+      "Optional where counts the rows that meet a condition, with the share of all rows: the same grammar as sift_match but with plain column names, e.g. {\"all\":[{\"field\":\"status\",\"op\":\"eq\",\"value\":\"Paying\"},{\"field\":\"last_activity_date\",\"op\":\"older_than_days\",\"value\":90}]}. " +
       "Ops: eq, neq, in, not_in, blank, not_blank, gt, gte, lt, lte, within_days, older_than_days, due_within_days (0 to N days after asOf, e.g. renewals due soon); days_between compares two date columns in the row; combine with all, any, not. " +
       "Optional sum adds up one column over those rows (every row without where) and returns the total, the average, and how many values were added or skipped as blank or not numbers (never counted as 0). " +
       "With where, listKeys (1 to 100) also lists which rows: their IDs from keyField or the rules file's row_id_field. " +
@@ -308,7 +308,7 @@ export const TOOLS: ToolDef[] = [
         missing: { type: "array", items: { type: "string" }, description: "Fields that must not be blank. Defaults to the rules file's key_fields." },
         invalid: {
           type: "array",
-          description: "Fields with an allowed list of values. Defaults to stage against the rules file's allowed_stages.",
+          description: "Fields with an allowed list of values. Defaults to stage (or status) against the rules file's allowed_stages.",
           items: {
             type: "object",
             properties: { field: { type: "string" }, allowed: { type: "array", items: { type: "string" } } },
@@ -364,7 +364,7 @@ export const TOOLS: ToolDef[] = [
     title: "Sift: match two files",
     description:
       "Join two files (any mix of CSV, Excel, JSON and Parquet) or database tables on one field each and report distinct keys matched, left only, right only and the match rate (matched / left keys), plus blank and repeated keys. " +
-      "Optional checks count rows on either side that meet conditions across the join, e.g. CRM stage is Active but the product file has no order in 90 days. " +
+      "Optional checks count rows on either side that meet conditions across the join, e.g. CRM status is Paying but the product file has no order in 90 days. " +
       "Condition grammar (plain JSON): {\"field\":\"left.<col>\"|\"right.<col>\",\"op\":...,\"value\":...} with op one of eq, neq, in, not_in (value is a list), blank, not_blank, gt, gte, lt, lte (numbers), within_days, older_than_days (days before asOf), due_within_days (days after asOf); " +
       "combine with {\"all\":[...]}, {\"any\":[...]}, {\"not\":{...}}; test for a partner row with {\"matched\":true|false}. " +
       "Compare two dates in the same file's row with {\"days_between\":[\"right.signup_date\",\"right.first_order_date\"],\"op\":\"lte\",\"value\":30} (days from the first to the second; op eq, gt, gte, lt or lte; false when either date is blank or unreadable), e.g. activation within 30 days of sign-up. " +
@@ -461,7 +461,7 @@ export const TOOLS: ToolDef[] = [
     title: "Sift: hold rows back before an import",
     description:
       "Before importing a list into a sending tool or CRM, find the rows that should not go in: blank key, a key Sift would flag (an email that is not usable), the same key as an earlier row, and rows already in other files or tables. " +
-      "Pass each thing to check against with a label, which becomes the reason: the sending tool's export (\"already in the sending tool\"), the CRM with a where condition such as {\"field\":\"right.stage\",\"op\":\"eq\",\"value\":\"Lost\"}, an unsubscribe list. In where, right.<column> is that file and left.<column> is the list; the grammar is sift_match's. " +
+      "Pass each thing to check against with a label, which becomes the reason: the sending tool's export (\"already in the sending tool\"), the CRM with a where condition such as {\"field\":\"right.status\",\"op\":\"eq\",\"value\":\"Cancelled\"}, an unsubscribe list. In where, right.<column> is that file and left.<column> is the list; the grammar is sift_match's. " +
       "Keys are compared trimmed and lowercased by default. Returns rows per reason, ready and held counts, and held row IDs (never values). " +
       "With write true (CSV lists only), writes two new files next to the list: ready (rows to import, each exactly as it was) and held (the rest, with a sift_reason column). Together they hold every row once; the list itself is never changed. " +
       "Run the email fix first when it warns that keys can be fixed, then prepare the fixed file. " +
@@ -484,7 +484,7 @@ export const TOOLS: ToolDef[] = [
               file: fileProp("the file"),
               source: sourceRef,
               key: { type: "string", description: "The matching column in this file." },
-              where: { type: "object", description: "Optional condition on this file's matching rows, e.g. stage is Lost." },
+              where: { type: "object", description: "Optional condition on this file's matching rows, e.g. status is Cancelled." },
             },
             required: ["label", "key"],
           },
@@ -633,7 +633,7 @@ export const TOOLS: ToolDef[] = [
               file: fileProp("the file to follow the sample through"),
               source: sourceRef,
               key: { type: "string", description: "The customer ID column in this file." },
-              fields: { type: "array", items: { type: "string" }, description: "Columns whose values to show: dates, stage, owner, journey. Not personal fields." },
+              fields: { type: "array", items: { type: "string" }, description: "Columns whose values to show: dates, status, owner, journey. Not personal fields." },
             },
             required: ["label", "key"],
           },

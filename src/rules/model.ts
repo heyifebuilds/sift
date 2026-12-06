@@ -254,8 +254,8 @@ function settingCount(key: string, value: unknown, data: Dataset | null): Count 
   if (!data || !Array.isArray(value)) return undefined;
   const of = data.rows.length;
   if (key === "allowed_stages") {
-    const i = columnIndex(data, "stage");
-    if (i === -1) return undefined;
+    const i = [columnIndex(data, "stage"), columnIndex(data, "status")].find((x) => x !== -1);
+    if (i === undefined) return undefined;
     const allowed = new Set(value.map(String));
     const n = data.rows.filter((r) => !isBlank(r[i] ?? "") && !allowed.has(r[i])).length;
     return { count: n, of, pct: pct(of ? n / of : 0), notes: [] };

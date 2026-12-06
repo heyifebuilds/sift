@@ -17,6 +17,15 @@ list stayed at fourteen from 0.8.0; from 0.9.0 three of them are off
 unless you turn them on, so a normal install lists eleven. Every install line pins a version, so nothing changes for you
 until you change it.
 
+## Unreleased
+
+- **`allowed_stages` also works on a `status` column.** It used to apply
+  only to a column named `stage`. Now it applies to `stage` when there is
+  one, else to `status`. A file with a `stage` column counts as before.
+- The test data and examples now use subscription labels (Trial, Paying,
+  Paused, Cancelled) in place of customer stages. No answer-key number
+  changed.
+
 ## 0.11.1, 6 Dec 2026
 
 - **The report check notices a changed day.** A count that tests a date

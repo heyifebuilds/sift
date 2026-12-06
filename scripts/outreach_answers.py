@@ -78,9 +78,9 @@ print("duplicates exact", dups(lst, lambda v: v), "trim+lowercase", dups(lst, no
 # Overlap: keys trimmed and lowercased (match's trim is a plain trim).
 key = lambda v: v.strip().lower()
 in_tool = {key(r["email"]) for r in tool if not blank(r["email"])}
-lost = {key(r["email"]) for r in crm if r["stage"] == "Lost" and not blank(r["email"])}
+cancelled = {key(r["email"]) for r in crm if r["status"] == "Cancelled" and not blank(r["email"])}
 unsub = {key(r["contact_email"]) for r in comms if r["subscribed"] == "no" and not blank(r["contact_email"])}
-reasons = {"blank": 0, "invalid": 0, "tool": 0, "lost": 0, "unsub": 0, "dup": 0}
+reasons = {"blank": 0, "invalid": 0, "tool": 0, "cancelled": 0, "unsub": 0, "dup": 0}
 held = 0
 seen = set()
 first_held = []
@@ -92,7 +92,7 @@ for r in lst:
     else:
         if judge(r["email"])[0] == "flag": rs.append("invalid")
         if k in in_tool: rs.append("tool")
-        if k in lost: rs.append("lost")
+        if k in cancelled: rs.append("cancelled")
         if k in unsub: rs.append("unsub")
         if k in seen: rs.append("dup")
         seen.add(k)
@@ -119,7 +119,7 @@ def overlap(rows):
     seen, ready, held = set(), [], 0
     for r in rows:
         k = key(r["email"])
-        bad = blank(r["email"]) or judge(r["email"])[0] == "flag" or k in in_tool or k in lost or k in unsub or k in seen
+        bad = blank(r["email"]) or judge(r["email"])[0] == "flag" or k in in_tool or k in cancelled or k in unsub or k in seen
         if not blank(r["email"]):
             seen.add(k)
         if bad:
@@ -129,7 +129,7 @@ def overlap(rows):
     return held, ready
 held_f, ready_f = overlap(fixed)
 print("overlap on fixed file: held", held_f, "ready", len(ready_f))
-fr = {"blank": 0, "invalid": 0, "tool": 0, "lost": 0, "unsub": 0, "dup": 0}
+fr = {"blank": 0, "invalid": 0, "tool": 0, "cancelled": 0, "unsub": 0, "dup": 0}
 seen = set()
 for r in fixed:
     k = key(r["email"])
@@ -138,7 +138,7 @@ for r in fixed:
         continue
     if judge(r["email"])[0] == "flag": fr["invalid"] += 1
     if k in in_tool: fr["tool"] += 1
-    if k in lost: fr["lost"] += 1
+    if k in cancelled: fr["cancelled"] += 1
     if k in unsub: fr["unsub"] += 1
     if k in seen: fr["dup"] += 1
     seen.add(k)

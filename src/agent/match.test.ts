@@ -21,10 +21,10 @@ describe("match: CRM customer_id to product account_id", () => {
         where: { all: [{ field: "right.order_count", op: "eq", value: 0 }, { matched: true }] },
       },
       {
-        name: "Active, no order in 90 days or ever", rows: "left",
+        name: "Paying, no order in 90 days or ever", rows: "left",
         where: {
           all: [
-            { field: "left.stage", op: "eq", value: "Active" },
+            { field: "left.status", op: "eq", value: "Paying" },
             { any: [
               { field: "right.last_order_date", op: "blank" },
               { field: "right.last_order_date", op: "older_than_days", value: 90 },
@@ -58,10 +58,10 @@ describe("match: CRM customer_id to product account_id", () => {
     expect(check("never ordered and in the CRM").count).toBe(250);
   });
 
-  it("64 Active with no order in the last 90 days or ever", () => {
+  it("64 Paying with no order in the last 90 days or ever", () => {
     expect(m.asOf).toBe("2026-11-01");
-    expect(check("Active, no order in 90 days or ever").count).toBe(64);
-    expect(check("Active, no order in 90 days or ever").warnings).toEqual([]);
+    expect(check("Paying, no order in 90 days or ever").count).toBe(64);
+    expect(check("Paying, no order in 90 days or ever").warnings).toEqual([]);
   });
 });
 
@@ -71,10 +71,10 @@ describe("match: CRM customer_id to comms customer_id", () => {
     right: { file: COMMS, key: "customer_id" },
     checks: [
       {
-        name: "sent in last 30 days, stage Lost", rows: "right",
+        name: "sent in last 30 days, status Cancelled", rows: "right",
         where: { all: [
           { field: "right.last_sent_date", op: "within_days", value: 30 },
-          { field: "left.stage", op: "eq", value: "Lost" },
+          { field: "left.status", op: "eq", value: "Cancelled" },
         ] },
       },
       {
@@ -92,7 +92,7 @@ describe("match: CRM customer_id to comms customer_id", () => {
     expect(m.rightOnly).toBe(75);
   });
 
-  it("23 sent to in the last 30 days while Lost in the CRM", () => {
+  it("23 sent to in the last 30 days while Cancelled in the CRM", () => {
     expect(m.checks[0].count).toBe(23);
   });
 
@@ -120,8 +120,8 @@ describe("match: safety and plain errors", () => {
     expect(() => matchFiles({
       left: { file: CRM, key: "customer_id" },
       right: { file: COMMS, key: "customer_id" },
-      checks: [{ name: "x", rows: "left", where: { field: "left.Stage Name", op: "eq", value: "Lost" } }],
-    })).toThrow(/Stage Name/);
+      checks: [{ name: "x", rows: "left", where: { field: "left.Status Name", op: "eq", value: "Cancelled" } }],
+    })).toThrow(/Status Name/);
     expect(() => matchFiles({ left: { file: CRM, key: "id" }, right: { file: COMMS, key: "customer_id" } }))
       .toThrow(/no column called id/);
   });
