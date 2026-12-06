@@ -1179,6 +1179,9 @@ export default function App() {
         Free · deterministic, no AI · <a href="/proof/">your file never leaves this device</a>
       </p>
       <p className="footnote">
+        Questions or a bug? Email <a href="mailto:hello@heyife.io">hello@heyife.io</a> or <a href="https://github.com/heyifebuilds/sift/issues" target="_blank" rel="noopener noreferrer">open an issue on GitHub</a>.
+      </p>
+      <p className="footnote">
         Built by <a href="https://www.linkedin.com/in/michael-ukaegbu/" target="_blank" rel="noopener noreferrer">Michael Ukaegbu</a> · <a href="https://heyife.io" target="_blank" rel="noopener noreferrer">heyife →</a>
       </p>
     </div>

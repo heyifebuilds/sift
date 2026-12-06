@@ -46,21 +46,6 @@
     <priority>0.8</priority>
   </url>
   <url>
-    <loc>https://siftdata.app/how-to-clean-a-csv-for-pipedrive/</loc>
-    <changefreq>monthly</changefreq>
-    <priority>0.8</priority>
-  </url>
-  <url>
-    <loc>https://siftdata.app/how-to-clean-a-csv-for-zoho-crm/</loc>
-    <changefreq>monthly</changefreq>
-    <priority>0.8</priority>
-  </url>
-  <url>
-    <loc>https://siftdata.app/how-to-clean-a-csv-for-dynamics-365/</loc>
-    <changefreq>monthly</changefreq>
-    <priority>0.8</priority>
-  </url>
-  <url>
     <loc>https://siftdata.app/score-and-qualify-leads/</loc>
     <changefreq>monthly</changefreq>
     <priority>0.8</priority>
@@ -186,17 +171,7 @@
     <priority>0.8</priority>
   </url>
   <url>
-    <loc>https://siftdata.app/crm-list-upload-checklist/</loc>
-    <changefreq>monthly</changefreq>
-    <priority>0.8</priority>
-  </url>
-  <url>
     <loc>https://siftdata.app/csv-date-format-crm-import/</loc>
-    <changefreq>monthly</changefreq>
-    <priority>0.8</priority>
-  </url>
-  <url>
-    <loc>https://siftdata.app/format-uk-postcodes/</loc>
     <changefreq>monthly</changefreq>
     <priority>0.8</priority>
   </url>
@@ -226,16 +201,6 @@
     <priority>0.8</priority>
   </url>
   <url>
-    <loc>https://siftdata.app/gdpr-compliant-data-cleaning/</loc>
-    <changefreq>monthly</changefreq>
-    <priority>0.8</priority>
-  </url>
-  <url>
-    <loc>https://siftdata.app/local-vs-cloud-data-cleaner/</loc>
-    <changefreq>monthly</changefreq>
-    <priority>0.8</priority>
-  </url>
-  <url>
     <loc>https://siftdata.app/privacy/</loc>
     <changefreq>yearly</changefreq>
     <priority>0.3</priority>
@@ -252,27 +217,12 @@
     <priority>0.8</priority>
   </url>
   <url>
-    <loc>https://siftdata.app/find-active-accounts-not-ordering/</loc>
-    <changefreq>monthly</changefreq>
-    <priority>0.8</priority>
-  </url>
-  <url>
-    <loc>https://siftdata.app/stop-emailing-lost-and-unsubscribed-contacts/</loc>
-    <changefreq>monthly</changefreq>
-    <priority>0.8</priority>
-  </url>
-  <url>
-    <loc>https://siftdata.app/fix-phone-numbers-with-receipt-and-undo/</loc>
+    <loc>https://siftdata.app/check-who-you-should-not-email/</loc>
     <changefreq>monthly</changefreq>
     <priority>0.8</priority>
   </url>
   <url>
     <loc>https://siftdata.app/write-a-rules-file-for-your-crm/</loc>
-    <changefreq>monthly</changefreq>
-    <priority>0.8</priority>
-  </url>
-  <url>
-    <loc>https://siftdata.app/revenue-at-stake-stalled-accounts/</loc>
     <changefreq>monthly</changefreq>
     <priority>0.8</priority>
   </url>
@@ -337,21 +287,6 @@
     <priority>0.8</priority>
   </url>
   <url>
-    <loc>https://siftdata.app/bulk-change-prices-with-undo/</loc>
-    <changefreq>monthly</changefreq>
-    <priority>0.8</priority>
-  </url>
-  <url>
-    <loc>https://siftdata.app/reshape-a-file-into-a-booking-form/</loc>
-    <changefreq>monthly</changefreq>
-    <priority>0.8</priority>
-  </url>
-  <url>
-    <loc>https://siftdata.app/pdf-to-rows-when-its-not-a-table/</loc>
-    <changefreq>monthly</changefreq>
-    <priority>0.8</priority>
-  </url>
-  <url>
     <loc>https://siftdata.app/what-sift-can-do/</loc>
     <changefreq>monthly</changefreq>
     <priority>0.8</priority>
@@ -368,11 +303,6 @@
   </url>
   <url>
     <loc>https://siftdata.app/measure-email-campaign-with-holdout-group/</loc>
-    <changefreq>monthly</changefreq>
-    <priority>0.8</priority>
-  </url>
-  <url>
-    <loc>https://siftdata.app/monthly-business-health-from-orders-export/</loc>
     <changefreq>monthly</changefreq>
     <priority>0.8</priority>
   </url>
@@ -397,37 +327,7 @@
     <priority>0.8</priority>
   </url>
   <url>
-    <loc>https://siftdata.app/remove-currency-symbols-from-csv-column/</loc>
-    <changefreq>monthly</changefreq>
-    <priority>0.8</priority>
-  </url>
-  <url>
-    <loc>https://siftdata.app/convert-mixed-date-formats-csv/</loc>
-    <changefreq>monthly</changefreq>
-    <priority>0.8</priority>
-  </url>
-  <url>
-    <loc>https://siftdata.app/fill-blank-cells-in-csv/</loc>
-    <changefreq>monthly</changefreq>
-    <priority>0.8</priority>
-  </url>
-  <url>
-    <loc>https://siftdata.app/find-and-replace-with-a-lookup-table/</loc>
-    <changefreq>monthly</changefreq>
-    <priority>0.8</priority>
-  </url>
-  <url>
-    <loc>https://siftdata.app/change-value-where-condition-is-true/</loc>
-    <changefreq>monthly</changefreq>
-    <priority>0.8</priority>
-  </url>
-  <url>
     <loc>https://siftdata.app/compare-two-excel-files/</loc>
-    <changefreq>monthly</changefreq>
-    <priority>0.8</priority>
-  </url>
-  <url>
-    <loc>https://siftdata.app/match-csv-against-excel/</loc>
     <changefreq>monthly</changefreq>
     <priority>0.8</priority>
   </url>
@@ -448,71 +348,6 @@
   </url>
   <url>
     <loc>https://siftdata.app/convert-pdf-table-to-csv/</loc>
-    <changefreq>monthly</changefreq>
-    <priority>0.8</priority>
-  </url>
-  <url>
-    <loc>https://siftdata.app/find-stock-not-sold-in-90-days/</loc>
-    <changefreq>monthly</changefreq>
-    <priority>0.8</priority>
-  </url>
-  <url>
-    <loc>https://siftdata.app/find-unused-software-licences/</loc>
-    <changefreq>monthly</changefreq>
-    <priority>0.8</priority>
-  </url>
-  <url>
-    <loc>https://siftdata.app/find-event-no-shows/</loc>
-    <changefreq>monthly</changefreq>
-    <priority>0.8</priority>
-  </url>
-  <url>
-    <loc>https://siftdata.app/find-staff-missing-from-timesheets/</loc>
-    <changefreq>monthly</changefreq>
-    <priority>0.8</priority>
-  </url>
-  <url>
-    <loc>https://siftdata.app/find-donors-who-gave-last-year-but-not-this-year/</loc>
-    <changefreq>monthly</changefreq>
-    <priority>0.8</priority>
-  </url>
-  <url>
-    <loc>https://siftdata.app/match-rent-payments-to-tenants/</loc>
-    <changefreq>monthly</changefreq>
-    <priority>0.8</priority>
-  </url>
-  <url>
-    <loc>https://siftdata.app/tenancies-ending-without-renewal/</loc>
-    <changefreq>monthly</changefreq>
-    <priority>0.8</priority>
-  </url>
-  <url>
-    <loc>https://siftdata.app/lapsed-memberships-who-didnt-renew/</loc>
-    <changefreq>monthly</changefreq>
-    <priority>0.8</priority>
-  </url>
-  <url>
-    <loc>https://siftdata.app/members-no-visit-in-30-days/</loc>
-    <changefreq>monthly</changefreq>
-    <priority>0.8</priority>
-  </url>
-  <url>
-    <loc>https://siftdata.app/bank-export-into-xero-import-layout/</loc>
-    <changefreq>monthly</changefreq>
-    <priority>0.8</priority>
-  </url>
-  <url>
-    <loc>https://siftdata.app/supplier-products-into-shopify-csv/</loc>
-    <changefreq>monthly</changefreq>
-    <priority>0.8</priority>
-  </url>
-  <url>
-    <loc>https://siftdata.app/tidy-expense-categories-for-your-accountant/</loc>
-    <changefreq>monthly</changefreq>
-    <priority>0.8</priority>
-  </url>
-  <url>
-    <loc>https://siftdata.app/flag-big-refunds-for-review/</loc>
     <changefreq>monthly</changefreq>
     <priority>0.8</priority>
   </url>
