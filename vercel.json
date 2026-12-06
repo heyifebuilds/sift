@@ -33,16 +33,6 @@
       "permanent": true
     },
     {
-      "source": "/find-retail-customers-who-stopped-ordering",
-      "destination": "/guides/",
-      "permanent": true
-    },
-    {
-      "source": "/find-retail-customers-who-stopped-ordering/",
-      "destination": "/guides/",
-      "permanent": true
-    },
-    {
       "source": "/bank-export-into-xero-import-layout",
       "destination": "/what-sift-can-do/",
       "permanent": true
@@ -290,16 +280,6 @@
     {
       "source": "/members-no-visit-in-30-days/",
       "destination": "/guides/",
-      "permanent": true
-    },
-    {
-      "source": "/monthly-business-health-from-orders-export",
-      "destination": "/what-sift-can-do/",
-      "permanent": true
-    },
-    {
-      "source": "/monthly-business-health-from-orders-export/",
-      "destination": "/what-sift-can-do/",
       "permanent": true
     },
     {

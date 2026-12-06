@@ -16,9 +16,6 @@
     "company_name": "title case"
   },
   "hands_off": ["record_id", "customer_id", "created_date"],
-  "recency": {
-    "active_needs_order_within_days": 90
-  },
   "guardrails": {
     "never_delete_rows": true,
     "never_edit_hands_off_fields": true,

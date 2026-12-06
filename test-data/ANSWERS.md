@@ -103,7 +103,7 @@ File: `product_accounts.csv`, from `signup_date` to `first_order_date`.
 
 Median and average are given to one decimal, rounded half up. A blank or unreadable date is skipped and counted, never read as 0. A negative gap is kept and counted, since it usually means a data problem worth flagging.
 
-## Summary figures (from slice 9)
+## orders.csv
 
 `orders.csv` has one fake order per row, made by `make_orders.py` with a fixed seed. It agrees with `product_accounts.csv` on every account's first and last order date and total value, to the penny.
 
@@ -113,23 +113,9 @@ Median and average are given to one decimal, rounded half up. A blank or unreada
 | Accounts with orders | 860 |
 | Accounts whose summary says 1 order but gives two different dates | 12 |
 | Accounts where `orders.csv` and `order_count` disagree | 12, the same ones: each has an order on both dates |
-| `sift_summary` with the summary columns named (`measures.sample.json`): accounts compared, disagreeing on order_count, total_value, first_order_date, last_order_date | 1,150; 12, 0, 0, 0 |
-| `sift_summary` totals: orders, accounts with orders, revenue | 26,241; 860; 5,702,327.58 |
-| Revenue across every month | 5,702,327.58, the same as the total of `total_value` |
+| Revenue across every order | 5,702,327.58, the same as the total of `total_value` |
 
 The 12 are on purpose. A summary table that has drifted from the order records is a real audit finding.
-
-Definitions are in `docs/measures.md`. "Today" is 2026-11-01, so the months are January 2024 to October 2026: 34 complete months. Activation needs a 30-day window after the month's last sign-up, and repeat needs the next month complete, so neither is given for October 2026. Dormant means ordered before the month but not in the 60 days before it. Rates are percentages to one decimal, rounded half up. Worked out by `answer_key_measures.py` in plain Python, not with Sift's code.
-
-| Month | New | Active | Signed up by month end | Order share | Revenue | Orders | Orders per active | Activated in 30 days | Activation rate | Time to activation | Ordered again next month | Next-month rate | Dormant | Returned | Return rate |
-| --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- |
-| 2024-01 | 34 | 1 | 34 | 2.9% | 66.11 | 1 | 1.00 | 1 | 2.9% | 15.0 days | 1 | 100.0% | 0 | 0 | none |
-| 2025-06 | 31 | 125 | 614 | 20.4% | 127,918.36 | 545 | 4.36 | 2 | 6.5% | 6.0 days | 102 | 81.6% | 42 | 4 | 9.5% |
-| 2025-12 | 24 | 235 | 833 | 28.2% | 202,419.62 | 948 | 4.03 | 4 | 16.7% | 13.0 days | 199 | 84.7% | 101 | 8 | 7.9% |
-| 2026-09 | 27 | 374 | 1,133 | 33.0% | 594,996.52 | 2,775 | 7.42 | 20 | 74.1% | 4.0 days | 166 | 44.4% | 251 | 21 | 8.4% |
-| 2026-10 | 17 | 222 | 1,150 | 19.3% | 410,236.40 | 1,815 | 8.18 | not yet | not yet | not yet | not yet | not yet | 263 | 17 | 6.5% |
-
-Every other month is printed by the script, and the tests check all 34.
 
 ## Status fix (fix mode, from slice 1)
 
@@ -326,23 +312,6 @@ Worked out by `answer_key_more_fixes.py` in plain Python, not with Sift's code, 
 | mark_duplicates | Share changed | 3.1% |
 
 The company name fix re-cases only names in capitals. It keeps "&", a word with a digit, a word with no vowels (an acronym) and the rules' `keep_capitals` in capitals; legal endings become Ltd, Limited, PLC or LLP; and, of, the go lower case unless first. Marking duplicates adds a last column, `sift_duplicate_of`, with the first copy's record ID; undo takes it off byte for byte.
-
-## Control and difference
-
-Files in `test-data/difference/`, made by `make_lift_data.py` (a made-up company,
-4,000 customers before the start, 200 more after). Every number is in
-`difference-key.json`, from `answer_key_lift.py` in plain Python. The range maths
-was checked against Newcombe's 1998 worked examples (56/70 vs 48/80 gives
-0.0524 to 0.3339; 9/10 vs 3/10 gives 0.1705 to 0.8090).
-
-- Seed `difference-2026-07`, share 0.15: 595 of 4,000 held out. Topping up from the
-  4,200 December export adds 22 and keeps all 595.
-- Quarter from 2026-07-01: 37.7% of 3,405 messaged ordered against 28.9% of
-  595 held out. Difference 8.7 points, range 4.6 to 12.6. Revenue per customer
-  75.26 against 53.06, difference 22.20, range 13.31 to 31.09.
-- The 92 days before: 29.1% against 29.2%, range -4.2 to 3.7. Alike.
-- 7 held-out customers got a message anyway. 79 orders are for customers not
-  in the July file, 1 has an unreadable date, 1 an unreadable value.
 
 ## General jobs: any column, any layout
 
@@ -697,13 +666,10 @@ table `subscriptions` with typed columns (mrr DECIMAL(10,2), started DATE).
 
 ### Other tools
 
-### Guides: control, measures, sample (no new files)
+### Guides: sample (no new files)
 
-The control and difference, summary figures and sample guides reuse the answers
-above ("Control and difference", "Summary figures", "Sample and trace customers").
-`src/agent/guides-tools.test.ts` checks every number those pages quote again,
-including the 95% range before the start (-4.2 to 3.7) and the extra
-customers who ordered: 298, range 158 to 429 (the difference times 3,405, rounded).
+The sample guide reuses the answers above ("Sample and trace customers").
+`src/agent/guides-tools.test.ts` checks every number it quotes again.
 
 ### landed_crm_contacts.csv and landed_crm_reexport.csv (did the import land)
 

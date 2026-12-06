@@ -3,6 +3,7 @@
 > Sift is free, open-source CI for agent data: it holds a team's definitions, counts and fixes the same way every time, and checks the tagged figures in a report against its own record. It is a data tool for customer data and the other files a business runs on (CSV, Excel, JSON and Parquet files from a CRM, product, email or accounting tool, or a read-only database table). It works two ways: as a local MCP server an AI agent calls to audit and clean files without reading the rows, and as a browser app for cleaning a file by hand. No AI runs inside Sift: the same file always gives the same answer, and every change has a receipt.
 
 Home: https://siftdata.app/
+For agents (overview): https://siftdata.app/agents/
 Agent docs (plain text): https://siftdata.app/docs.md
 Agent docs (page): https://siftdata.app/docs/
 Browser cleaner: https://siftdata.app/app/
@@ -35,12 +36,9 @@ Sift is new: first released 28 November 2026, one maintainer. Cross-check a numb
 - sift_fix_apply: applies the fix to a new file next to the input and saves a receipt, plus a changes-only file (record_id, field, old, new, row) ready to import back into the CRM. Stops if there was no dry run of that exact file, if a field is hands-off, or if too many rows would change.
 - sift_fix_undo: rebuilds the original from the receipt and checks it byte for byte.
 - sift_check_landed: after an import, checks a fresh export against a fix's receipt: which changes landed, which still show the old value, which records are gone.
-- sift_summary: summary figures for every complete month (new customers, order share, revenue, orders per active customer, activation rate and time, next-month rate, return rate) from accounts and orders exports and a definitions file; optional history file.
-- sift_control: picks a control group (held out when SHA-256 of seed and ID, as a fraction, is below share), writes a one-column customer_id list for the email tool, returns counts and a fingerprint. With existing, tops up an earlier list by the same rule without moving anyone.
-- sift_compare: difference against a control over a window (start <= day < end) for ordered, revenue or orders per customer: each group, messaged minus control, a 95% range (Newcombe for shares, Welch for averages), a verdict, one plain sentence, the same before the start, and leaks from a send log (read as assigned). Under 30 in a group: no range. extra is the difference times the messaged group. Arguments: control {file, key?}, customers {file, key, signupDate?}, orders {file, key, date, value}, sends? {file, key, date}; unknown names are refused. Optional history file.
 - sift_verify: checks the figures in a report against the ledger of results Sift gave. Each figure is tagged with its result ID, like 534 [sift:r_3f9a2c81d0] or <span data-sift="r_3f9a2c81d0">534</span>; each comes back as a match, a mismatch with the recorded figure, or an unknown ID, and is marked stale when the file, a definition or the day a date condition was counted against has changed since. Optional asOf (YYYY-MM-DD) says which day the report is for. Listed only when the ledger is on (SIFT_LEDGER).
 
-Most work uses profile, count, match, prepare, check and the fixes. sift_summary, sift_control and sift_compare are for one narrower job: measuring a email programme. They are off unless SIFT_EXTRA_TOOLS=1 is set in the env of Sift's entry in the MCP config, so a normal install lists eleven tools.
+Most work uses profile, count, match, prepare, check and the fixes. A normal install lists eleven tools.
 
 Definitions: the rules file can hold named definitions, {"definitions": {"active": {"where": <condition>}}}. Ask for one by name wherever a condition goes: {"definition": "active"}, and across two files {"definition": "active", "on": "left"}. Never write your own version of a definition the rules file has. Results then carry basis: the definitions used, each with a fingerprint, and writtenForThisCall when any part of the condition was not from a definition. An agent may draft definitions, row rules and settings into a proposals file ({"kind": "sift-proposals", ...}); Sift never enforces it. Try one with sift_count's proposals and where {"proposed": "name"}; the result is marked unapproved. Only the person approves, in their own terminal: npx @heyife/siftdata@0.11.2 approve <proposals> --rules <rules.json> --data <file>. Or in their browser at https://siftdata.app/app/rules/, where they open the proposals file, the rules file and a data file; it reads them locally and uploads nothing. The onboard prompt walks through this.
 
@@ -87,7 +85,6 @@ For people who would rather approve each change themselves. Runs entirely in the
 - What Sift can do: every job, with a guide for each: https://siftdata.app/what-sift-can-do/
 - Add Sift to Claude Code as an MCP server: https://siftdata.app/add-sift-to-claude-code/
 - Dry run, receipt and undo: how Sift changes a file safely: https://siftdata.app/how-sift-changes-a-file-safely/
-- Did my email campaign actually work? Measure it with a control group: https://siftdata.app/measure-email-campaign-with-control-group/
 - Clean a prospect list before it goes into your sending tool (worked example: 96 emails fixed, 149 held back, 651 ready): https://siftdata.app/clean-prospect-list-before-sending-tool/
 - Did my CRM import actually land? Check it against a fresh export: https://siftdata.app/check-crm-import-landed/
 - Check a CSV every night automatically (n8n, cron or GitHub Actions): https://siftdata.app/check-a-csv-every-night/

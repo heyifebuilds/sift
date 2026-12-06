@@ -1,5 +1,4 @@
-// The numbers on the agent guides for control and difference, summary figures, the
-// landed check, the nightly command-line check, sampling, and members with no
+// The numbers on the agent guides for the landed check, the nightly command-line check, sampling, and members with no
 // recent visit. Each answer was worked out by hand or in plain Python (csv,
 // decimal, fractions) before Sift ran, and is never adjusted here. See
 // scratchpad answers-tools.md, merged into test-data/ANSWERS.md.
@@ -8,8 +7,6 @@ import { copyFileSync, mkdtempSync, readFileSync, rmSync } from "node:fs";
 import { tmpdir } from "node:os";
 import { join } from "node:path";
 import { at, RULES_PATH } from "./answerkey.testutil";
-import { measureCompare, pickControl } from "./control";
-import { loadDefinitions, measure } from "./measures";
 import { loadRules } from "./rules";
 import { applyFix, dryRunFix } from "./fix";
 import { checkLanded } from "./landed";
@@ -23,59 +20,6 @@ import { prepareImport } from "./prepare";
 const root = (f: string) => fileURLToPath(new URL(`../../${f}`, import.meta.url));
 const dir = mkdtempSync(join(tmpdir(), "sift-guides-tools-"));
 afterAll(() => rmSync(dir, { recursive: true, force: true }));
-
-describe("guide: did my email campaign work (control and difference)", () => {
-  it("595 of 4,000 held out with seed difference-2026-07 and share 0.15", () => {
-    const r = pickControl({ file: at("difference/lift_customers.csv"), key: "customer_id", share: 0.15, seed: "difference-2026-07", outputDir: dir });
-    expect(r).toMatchObject({ eligible: 4000, heldOut: 595, messaged: 3405 });
-  });
-
-  it("the quarter from 2026-07-01: 8.7 points higher, range 4.6 to 12.6; alike before; 7 leaks", () => {
-    const r = measureCompare({
-      control: { file: at("difference/lift_control.csv") },
-      customers: { file: at("difference/lift_customers.csv"), key: "customer_id", signupDate: "signup_date" },
-      orders: { file: at("difference/lift_orders.csv"), key: "customer_id", date: "order_date", value: "value" },
-      sends: { file: at("difference/lift_sends.csv"), key: "customer_id", date: "sent_date" },
-      start: "2026-07-01", end: "2026-10-01", outcome: "ordered",
-    });
-    expect(r.groups).toEqual({ messaged: 3405, control: 595 });
-    expect(r.words).toBe("Messaged customers ordered at 37.7%, the control at 28.9%: 8.7 points higher (range 4.6 to 12.6), clear of zero.");
-    expect(r.beforeAlike).toBe(true);
-    // The 92 days before: 29.1% against 29.2%, range -4.2 to 3.7 points.
-    expect(r.before).toMatchObject({ messaged: 0.2913, control: 0.2924, low: -0.0418, high: 0.0373 });
-    expect(r.leaks!.controlMessaged).toBe(7);
-    // extra = difference times the messaged group: 0.0874, 0.0464 and 0.1261 times 3,405.
-    expect(r.extra).toEqual({ value: 298, low: 158, high: 429 });
-  });
-
-  it("revenue per customer: 75.26 against 53.06, 22.20 higher, range 13.31 to 31.09", () => {
-    const r = measureCompare({
-      control: { file: at("difference/lift_control.csv") },
-      customers: { file: at("difference/lift_customers.csv"), key: "customer_id", signupDate: "signup_date" },
-      orders: { file: at("difference/lift_orders.csv"), key: "customer_id", date: "order_date", value: "value" },
-      start: "2026-07-01", end: "2026-10-01", outcome: "revenue",
-    });
-    expect(r.words).toBe("Revenue per customer was 75.26 messaged and 53.06 held out: 22.20 higher (range 13.31 to 31.09), clear of zero.");
-  });
-});
-
-describe("guide: monthly business health from an orders export", () => {
-  const m = measure(loadDefinitions(root("measures.sample.json")));
-  it("34 complete months; September 2026 as in the answer key", () => {
-    expect(m.months.length).toBe(34);
-    const sep = m.months.find((x) => x.month === "2026-09")!;
-    expect({
-      new: sep.newCustomers, active: sep.active, share: sep.activeSharePct, revenue: sep.revenue.toFixed(2),
-      orders: sep.orders, activation: sep.activationRatePct, repeat: sep.repeatRatePct, winBack: sep.winBackRatePct,
-    }).toEqual({ new: 27, active: 374, share: "33.0%", revenue: "594996.52", orders: 2775, activation: "74.1%", repeat: "44.4%", winBack: "8.4%" });
-  });
-  it("October 2026: activation and repeat not yet given", () => {
-    const oct = m.months.find((x) => x.month === "2026-10")!;
-    expect(oct.activationRatePct).toBeNull();
-    expect(oct.repeatRatePct).toBeNull();
-    expect(oct.winBackRatePct).toBe("6.5%");
-  });
-});
 
 describe("guide: did my CRM import land (landed_crm_contacts.csv)", () => {
   const rules = loadRules(RULES_PATH);

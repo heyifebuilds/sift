@@ -48,7 +48,6 @@ export type Rules = {
   date_order?: "day_first" | "month_first";
   /** Saved layouts for sift_reshape: {name: {columns, mapping}}. */
   mappings?: Record<string, { columns: string[]; mapping: Record<string, string | null | { value: string }>; template?: string }>;
-  recency?: { active_needs_order_within_days?: number };
   /** What the team's own words mean ("paying", "cancelled"), each a name and a
    * condition on one file's columns. A condition asks for one by name with
    * {"definition": "paying"}, so every count uses the same meaning. */

@@ -4,11 +4,8 @@ import { countFile, countTable, type CountRequest } from "./count";
 import { applyFix, dryRunFix, SUPPORTED_FIXES, undoFix } from "./fix";
 import { applyDuplicates, dryRunDuplicates } from "./dup";
 import { applyFill, dryRunFill } from "./fill";
-import { recordHistory } from "./history";
 import { checkLanded } from "./landed";
 import { matchFiles, matchTables, type MatchRequest } from "./match";
-import { measureCompare, pickControl, type Outcome } from "./control";
-import { loadDefinitions, measure } from "./measures";
 import { prepareImport, type PrepareRequest } from "./prepare";
 import { profileFile, profileTable } from "./profile";
 import { reshape, type ReshapeRequest } from "./reshape";
@@ -149,28 +146,6 @@ function optAbs(args: Record<string, unknown>, key: string): string | undefined 
   return v;
 }
 
-/** A nested {file, column...} object, with every column named a string and the file made absolute. */
-function part(args: Record<string, unknown>, key: string, columns: string[], optional: string[] = [], required = true): Record<string, string> | undefined {
-  const v = args[key];
-  const shape = `{${["file", ...columns, ...optional.map((c) => `${c}?`)].join(", ")}}`;
-  if (v === undefined || v === null) {
-    if (required) throw new Error(`${key} is required: ${shape}.`);
-    return undefined;
-  }
-  if (typeof v !== "object" || Array.isArray(v)) throw new Error(`${key} must be an object: ${shape}.`);
-  const o = v as Record<string, unknown>;
-  // A misspelt name would otherwise be dropped without a word, and change the answer.
-  const unknown = Object.keys(o).filter((k) => k !== "file" && !columns.includes(k) && !optional.includes(k));
-  if (unknown.length > 0) throw new Error(`${key} has ${unknown.join(", ")}, which Sift doesn't know. It takes ${shape}. Nothing was read.`);
-  const out: Record<string, string> = { file: abs(str(o, "file") ?? "") };
-  for (const c of columns) out[c] = str(o, c)!;
-  for (const c of optional) {
-    const x = str(o, c, false);
-    if (x !== undefined) out[c] = x;
-  }
-  return out;
-}
-
 // Every fix an agent can name. status and fill_id also need a fixRules file.
 export const ALL_FIXES = [...SUPPORTED_FIXES, "status", "fill_id", "mark_duplicates"];
 const FIX_HELP =
@@ -224,23 +199,15 @@ function fixRulesFor(args: Record<string, unknown>, fix: string): string | undef
   return p ? abs(p) : undefined;
 }
 
-/**
- * Three tools measure a email programme (summary figures, a control
- * group, difference against it). That is a narrower job than checking and fixing a
- * file, so they are off unless the person sets SIFT_EXTRA_TOOLS=1: a
- * normal install lists eleven tools, and every session loads less.
- */
-export const EXTRA_TOOLS = ["sift_summary", "sift_control", "sift_compare"];
-export const extraOn = () => process.env.SIFT_EXTRA_TOOLS === "1";
 /** sift_verify checks figures against the ledger, so it is only listed when
  * the person has turned the ledger on (SIFT_LEDGER). */
 export const LEDGER_TOOLS = ["sift_verify"];
 export const ledgerOn = () => (process.env.SIFT_LEDGER ?? "").trim() !== "";
 /** Tools a normal install does not list. */
-export const OFF_BY_DEFAULT = [...EXTRA_TOOLS, ...LEDGER_TOOLS];
+export const OFF_BY_DEFAULT = [...LEDGER_TOOLS];
 /** The tools this server offers right now. */
 export const visibleTools = (): ToolDef[] => TOOLS.filter((t) =>
-  (extraOn() || !EXTRA_TOOLS.includes(t.name)) && (ledgerOn() || !LEDGER_TOOLS.includes(t.name)));
+  ledgerOn() || !LEDGER_TOOLS.includes(t.name));
 
 export const TOOLS: ToolDef[] = [
   {
@@ -792,123 +759,6 @@ export const TOOLS: ToolDef[] = [
     run: (args) => checkLanded(abs(str(args, "receipt")!), abs(str(args, "export")!), {
       recordIdColumn: str(args, "recordIdColumn", false),
     }),
-  },
-  {
-    name: "sift_summary",
-    title: "Sift: summary figures by month",
-    description:
-      "Work out the summary figures for every complete month, from a definitions file that names the accounts and orders exports, their columns, as_of and the windows. " +
-      "Per month: newCustomers (signed up in the month), onboarded (signed up by the month's end), active (ordered in the month) and activeShare (active / onboarded), revenue, orders per active customer, activation rate and time to activation (by sign-up month), repeated (active this month and ordered again next month) and next-month rate, dormant (ordered before the month but not in the dormant_after_days before it), returned (dormant and ordered in the month) and return rate. " +
-      "Also totals over the whole run (orders, accounts with orders, revenue). If the definitions name the accounts file's own summary columns (accounts.order_count, total_value, first_order_date, last_order_date), it checks each account's summary against the orders and lists the accounts that disagree. " +
-      "A measure whose window hasn't closed by as_of is null, never a guess. Blank or unreadable values are left out and counted in skipped and warnings, never read as 0. " +
-      "With history, it adds this run to a history file that is only ever added to: a run already recorded adds nothing, a past month whose number changed is listed in changes, and different definitions are refused unless allowNewDefinitions is true (only when the person has agreed the measures should change). " +
-      "Use it for an audit's baseline and for every build's starting and follow-up numbers, so they are worked out the same way every time. " +
-      WHY_SIFT,
-    inputSchema: {
-      type: "object",
-      properties: {
-        definitions: { type: "string", description: "Path to the measures definitions JSON file. File paths inside it are read from its own folder. Use an absolute path." },
-        history: { type: "string", description: "Optional. Path to the history file (.jsonl) to add this run to. Use an absolute path." },
-        allowNewDefinitions: { type: "boolean", description: "Only when the person agreed the definitions should change. Starts a new run of history under the new definitions." },
-        months: { type: "integer", minimum: 0, description: "How many of the latest months to hand back. Default 13. 0 for all. The history file always keeps every month." },
-      },
-      required: ["definitions"],
-      additionalProperties: false,
-    },
-    annotations: { readOnlyHint: false, destructiveHint: false, idempotentHint: true, openWorldHint: false },
-    run: (args) => {
-      const result = measure(loadDefinitions(abs(str(args, "definitions")!)));
-      const historyPath = str(args, "history", false);
-      const allow = args.allowNewDefinitions;
-      if (allow !== undefined && typeof allow !== "boolean") throw new Error("allowNewDefinitions must be true or false.");
-      const history = historyPath
-        ? { path: abs(historyPath), ...recordHistory(result, abs(historyPath), { allowNewDefinitions: allow === true }) }
-        : null;
-      const n = args.months ?? 13;
-      if (!Number.isInteger(n) || (n as number) < 0) throw new Error("months must be a whole number, 0 or more.");
-      return {
-        asOf: result.asOf,
-        monthsTotal: result.months.length,
-        months: n === 0 ? result.months : result.months.slice(-(n as number)),
-        totals: result.totals,
-        ...(result.summaryCheck ? { summaryCheck: result.summaryCheck } : {}),
-        skipped: result.skipped,
-        warnings: result.warnings,
-        history,
-      };
-    },
-  },
-  {
-    name: "sift_control",
-    title: "Sift: pick a control group",
-    description:
-      "Pick a control: a small random group of customers who get no email messages, so sift_compare can show what the messages added. " +
-      "A customer is held out when the SHA-256 of seed and ID, read as a fraction, is below share, so the same seed always gives the same group and anyone can re-check it. " +
-      "Writes the list as a one-column CSV (customer_id) for the email tool's suppression segment; it never changes the customers file. Returns counts and a fingerprint of the list, never the IDs. " +
-      "To add customers who signed up since, pass the earlier list as existing with the same seed and share: everyone in it stays held out, and new customers are placed by the same rule. " +
-      "Record the seed, share, start date and fingerprint with the audit. " +
-      WHY_SIFT,
-    inputSchema: {
-      type: "object",
-      properties: {
-        file: fileProp("the customers file: everyone who could be messaged"),
-        key: { type: "string", description: "The customer ID column." },
-        share: { type: "number", description: "The share to hold out, more than 0 and at most 0.5. Often 0.1." },
-        seed: { type: "string", description: "Any text, such as control-2026-07. Required: it is how the group is re-made." },
-        existing: { type: "string", description: "Optional. An earlier control list to top up. Use an absolute path." },
-        outputDir: outputDirProp,
-      },
-      required: ["file", "key", "share", "seed"],
-      additionalProperties: false,
-    },
-    annotations: { readOnlyHint: false, destructiveHint: false, idempotentHint: true, openWorldHint: false },
-    run: (args) => {
-      const existing = str(args, "existing", false);
-      return pickControl({
-        file: abs(str(args, "file")!), key: str(args, "key")!, share: args.share as number, seed: str(args, "seed")!,
-        existing: existing ? abs(existing) : undefined, outputDir: optAbs(args, "outputDir"),
-      });
-    },
-  },
-  {
-    name: "sift_compare",
-    title: "Sift: difference against the control",
-    description:
-      "Read what email messages added: compare the messaged group with the control over a window (start <= day < end), for one outcome: ordered (share who placed an order), revenue (per customer) or orders (per customer). " +
-      "Customers come from the customers file, signed up before start when signupDate is named; the control file says who was held out. " +
-      "Returns each group's number, the difference (messaged minus control) with a 95% range, a verdict (higher, lower, no clear difference, or too few under 30 in a group), one plain sentence, and the difference times the messaged group. " +
-      "Also the same for the window of equal length before the start, to show the groups began alike, and with sends, how many held-out customers were messaged anyway: they stay in the control (read as assigned) and are warned on. " +
-      "With history, adds the read to a JSON Lines file once, counts only. Read it each quarter. A range that includes zero means the control can't tell this difference from none: say so, never round it up to a win. " +
-      WHY_SIFT,
-    inputSchema: {
-      type: "object",
-      properties: {
-        control: { type: "object", description: "{file, key?}: the control list. key defaults to customer_id.", properties: { file: { type: "string" }, key: { type: "string" } }, required: ["file"] },
-        customers: { type: "object", description: "{file, key, signupDate?}: everyone who could be messaged.", properties: { file: { type: "string" }, key: { type: "string" }, signupDate: { type: "string" } }, required: ["file", "key"] },
-        orders: { type: "object", description: "{file, key, date, value}: the orders export.", properties: { file: { type: "string" }, key: { type: "string" }, date: { type: "string" }, value: { type: "string" } }, required: ["file", "key", "date", "value"] },
-        sends: { type: "object", description: "Optional {file, key, date}: the email tool's send log, to count leaks.", properties: { file: { type: "string" }, key: { type: "string" }, date: { type: "string" } }, required: ["file", "key", "date"] },
-        start: { type: "string", description: "The day the control started, or the window's first day. YYYY-MM-DD." },
-        end: { type: "string", description: "The day after the window's last day. YYYY-MM-DD." },
-        outcome: { type: "string", enum: ["ordered", "revenue", "orders"] },
-        label: { type: "string", description: "Optional. The control's name, such as the register's T-001. Kept in the history." },
-        history: { type: "string", description: "Optional. A JSON Lines file to add this read to. Use an absolute path." },
-      },
-      required: ["control", "customers", "orders", "start", "end", "outcome"],
-      additionalProperties: false,
-    },
-    annotations: { readOnlyHint: false, destructiveHint: false, idempotentHint: true, openWorldHint: false },
-    run: (args) => {
-      const history = str(args, "history", false);
-      const sends = part(args, "sends", ["key", "date"], [], false);
-      return measureCompare({
-        control: part(args, "control", [], ["key"]) as { file: string; key?: string },
-        customers: part(args, "customers", ["key"], ["signupDate"]) as { file: string; key: string; signupDate?: string },
-        orders: part(args, "orders", ["key", "date", "value"]) as { file: string; key: string; date: string; value: string },
-        sends: sends as { file: string; key: string; date: string } | undefined,
-        start: str(args, "start")!, end: str(args, "end")!, outcome: str(args, "outcome") as Outcome,
-        label: str(args, "label", false), history: history ? abs(history) : undefined,
-      });
-    },
   },
   {
     name: "sift_verify",

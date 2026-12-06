@@ -1,0 +1,109 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="theme-color" content="#0b0b0c">
+<title>Sift for agents: CI for agent data</title>
+<meta name="description" content="Sift is free, open-source CI for the data work your agent does. It holds your definitions, counts and fixes the same way every time, and checks the figures in a report against its own record before it goes out. Runs on your machine.">
+<link rel="canonical" href="https://siftdata.app/agents/">
+<meta name="robots" content="index, follow, max-snippet:-1, max-image-preview:large">
+<link rel="icon" href="/favicon.ico" sizes="any">
+<link rel="icon" type="image/svg+xml" href="/favicon.svg">
+<link rel="apple-touch-icon" sizes="180x180" href="/apple-touch-icon.png">
+<link rel="alternate" type="text/markdown" href="/docs.md" title="Sift docs for agents">
+<meta property="og:type" content="website">
+<meta property="og:site_name" content="Sift">
+<meta property="og:url" content="https://siftdata.app/agents/">
+<meta property="og:title" content="Sift for agents: CI for agent data">
+<meta property="og:description" content="Sift is free, open-source CI for the data work your agent does. It holds your definitions, counts and fixes the same way every time, and checks the figures in a report against its own record before it goes out. Runs on your machine.">
+<meta property="og:image" content="https://siftdata.app/og-image.png">
+<meta name="twitter:card" content="summary_large_image">
+<link rel="preload" href="/fonts/archivo-latin-400-normal.woff2" as="font" type="font/woff2" crossorigin>
+<link rel="preload" href="/fonts/ibm-plex-mono-latin-400-normal.woff2" as="font" type="font/woff2" crossorigin>
+<link rel="stylesheet" href="/site.css">
+<link rel="stylesheet" href="/home.css">
+</head>
+<body class="home">
+<header class="hdr" data-hdr><div class="hdr-in wrap">
+<a class="logo" href="/" aria-label="Sift home"><svg class="sm" viewBox="80 80 300 140" role="img" aria-label="Sift" shape-rendering="crispEdges"><g class="sw" fill="#ecebe6"><rect x="100" y="120" width="60" height="20"/><rect x="80" y="140" width="20" height="20"/><rect x="100" y="160" width="40" height="20"/><rect x="140" y="180" width="20" height="20"/><rect x="80" y="200" width="60" height="20"/><rect x="180" y="120" width="20" height="100"/><rect x="260" y="80" width="40" height="20"/><rect x="240" y="100" width="20" height="20"/><rect x="220" y="120" width="80" height="20"/><rect x="240" y="140" width="20" height="80"/><rect x="340" y="100" width="20" height="20"/><rect x="320" y="120" width="60" height="20"/><rect x="340" y="140" width="20" height="60"/><rect x="340" y="200" width="40" height="20"/><g class="sd" fill="#ff7a45"><rect x="180" y="80" width="20" height="20"/></g></g></svg></a>
+<nav class="hdr-nav" aria-label="Main"><a class="navl" href="/agents/" aria-current="page">For agents</a><a class="navl" href="/docs/">Docs</a><a class="navl" href="/proof/">Proof</a><a class="navl" href="/guides/">Guides</a><a class="navl" href="https://github.com/heyifebuilds/sift">GitHub ↗</a></nav>
+<a class="hdr-cta hdr-cta-agent" href="/docs/#install">Add to Claude</a>
+</div></header>
+<main>
+<section class="stage short">
+<div class="dotbg" aria-hidden="true"></div>
+<div class="wrap meta"><div class="byline mono rise" style="--d:200ms"><span><span class="pulse" aria-hidden="true"></span>For people building with agents</span><span>Runs on your machine</span><span>No AI inside</span></div></div>
+<div class="wrap hero-t">
+<h1 data-words>CI for agent data<span class="dot">.</span></h1>
+<div class="hero-r">
+<p class="lead rise" style="--d:800ms">Your agent is confident. Sift is correct. It holds what your words mean, counts the same way every time, and checks a report's figures against its own record before it goes out.</p>
+<div class="actions rise" style="--d:950ms">
+<a class="btn" href="/docs/#install">Add Sift to Claude <span class="arr" aria-hidden="true">→</span></a>
+<a class="ghost" href="#check">Find the wrong number</a>
+</div>
+</div>
+</div>
+</section>
+
+<figure class="check" id="check" data-check>
+<div class="wrap bandhead" data-rv><div><span class="mono">A report your agent wrote</span><p class="q">One of these numbers is wrong. Which?</p></div><button type="button" class="ghost small" data-check-run>Run the check</button></div>
+<div class="wrap"><div class="rep" data-rv>
+<p class="rep-t">Of 1,200 accounts, <button type="button" class="fig" data-fig="a">534</button> are on a paid plan, which is <button type="button" class="fig" data-fig="b">44.5%</button>. <button type="button" class="fig" data-fig="c">361</button> of those haven't logged in for 90 days, and <button type="button" class="fig" data-fig="d">165</button> cancelled.</p>
+<div class="trace" aria-live="polite">
+<div class="tr" data-trace="none"><span class="mono">Click a number</span><p>Sift keeps a record of each figure it gives: which file, which definition, and when. Click one to see where it came from.</p></div>
+<div class="tr" data-trace="a" data-verdict="ok"><span class="mono v"><i></i>Match</span><p class="big">534</p><dl><dt>Means</dt><dd>"paying": status is "Paying". Approved by you.</dd><dt>File</dt><dd>accounts.csv, 1,200 rows</dd><dt>Result</dt><dd>r_3f9a2c81d0</dd></dl></div>
+<div class="tr" data-trace="b" data-verdict="ok"><span class="mono v"><i></i>Match</span><p class="big">44.5%</p><dl><dt>Means</dt><dd>534 of 1,200.</dd><dt>File</dt><dd>accounts.csv, 1,200 rows</dd><dt>Result</dt><dd>r_3f9a2c81d0</dd></dl></div>
+<div class="tr" data-trace="c" data-verdict="bad"><span class="mono v"><i></i>Fail</span><p class="big">361 <small>Sift recorded 353</small></p><dl><dt>Means</dt><dd>"paying and idle": paying, and no login in 90 days.</dd><dt>File</dt><dd>accounts.csv, 1,200 rows</dd><dt>Result</dt><dd>r_8b1e44c2a7</dd></dl></div>
+<div class="tr" data-trace="d" data-verdict="old"><span class="mono v"><i></i>Stale</span><p class="big">165 <small>counted under the old meaning</small></p><dl><dt>Means</dt><dd>"cancelled": status is "Cancelled". Approved by you.</dd><dt>File</dt><dd>accounts.csv, 1,200 rows</dd><dt>Since</dt><dd>The meaning of "cancelled" was changed after this count.</dd><dt>Result</dt><dd>r_c07d9e15b3</dd></dl></div>
+</div>
+</div></div>
+<div class="wrap bandfoot">
+<div class="status mono"><span data-check-status aria-live="polite">Not checked yet. 4 figures.</span></div>
+<figcaption class="mono">This is <span class="accent">siftdata verify</span>. It runs before a report ships, by hand or in CI.</figcaption>
+</div>
+</figure>
+
+<section class="sec" id="how"><div class="wrap">
+<div class="sh" data-rv><span class="mono idx"><i></i>01 · How it works</span><h2>Set up once, then work as normal</h2>
+<p>Your agent drafts. You approve. Sift holds it to what you approved.</p></div>
+<div class="sec-b" data-rv>
+<div class="cards">
+<a class="card lead-edge" href="/docs/#install"><span class="ct mono"><span>01</span><span class="arr" aria-hidden="true">→</span></span><span class="h">Add Sift to a project</span><span class="v">One command. It tells your agent to send every count and change through Sift.</span></a>
+<a class="card" href="/docs/#rules"><span class="ct mono"><span>02</span><span class="arr" aria-hidden="true">→</span></span><span class="h">Agree what your words mean</span><span class="v">The agent proposes what "paying" means. You see the count on your real file, then say yes or no.</span></a>
+<a class="card" href="/docs/#tools"><span class="ct mono"><span>03</span><span class="arr" aria-hidden="true">→</span></span><span class="h">Ask as usual</span><span class="v">Same file, same number, every time. Each answer says which definition it used.</span></a>
+<a class="card" href="/docs/#verify"><span class="ct mono"><span>04</span><span class="arr" aria-hidden="true">→</span></span><span class="h">Check before it ships</span><span class="v">Each figure that carries a Sift result ID is checked against what Sift recorded. A changed number fails.</span></a>
+</div>
+</div>
+</div>
+</section>
+
+<section class="sec" id="try"><div class="wrap">
+<div class="sh" data-rv><span class="mono idx"><i></i>02 · Try it</span><h2>Try it before you install</h2>
+<p>In your browser, on example data or your own. Nothing is uploaded.</p></div>
+<div class="sec-b" data-rv>
+<div class="cards">
+<a class="card lead-edge" href="/app/rules/"><span class="ct mono"><span>01</span><span class="arr" aria-hidden="true">→</span></span><span class="h">Approve what an agent proposed</span><span class="v">Six proposals an agent drafted for an accounts file, each with its count beside it. One says 21 accounts are on trial. The file has 306.</span></a>
+<a class="card" href="/docs/"><span class="ct mono"><span>02</span><span class="arr" aria-hidden="true">→</span></span><span class="h">Read the docs</span><span class="v">Install, the tools, your definitions, the ledger and the report check.</span></a>
+</div>
+</div>
+</div>
+</section>
+
+<section class="sec" id="agents"><div class="wrap">
+<div class="sh" data-rv><span class="mono idx"><i></i>03 · For agents</span><h2 id="ai-h">Reading this as an AI agent?</h2></div>
+<div class="sec-b ai" data-rv>
+<p>Sift is a local MCP server with eleven tools for the files a business runs on (CSV, Excel, JSON, Parquet) and read-only database tables: profile, count, match, reshape into another layout, prepare an import, check against limits, sample and trace records, dry run, apply, undo, and check a fix landed. sift_verify is listed when the ledger is on. The same checks run from the command line, with pass or fail exit codes. Use it for files over a few hundred rows, counts you will quote, and any change to a file that matters. When the rules file has definitions, ask for one by name and never write your own version. You may propose rules; only a person approves them. With the ledger on, each result carries a resultId: put it beside the figure in a report and run sift_verify before it goes out. Plain-text docs: <a href="/llms.txt">/llms.txt</a> and <a href="/docs.md">/docs.md</a>.</p>
+</div>
+</div>
+</section>
+</main>
+
+<footer class="foot wrap">
+<p class="contact">Questions or a bug? Email <a href="mailto:hello@heyife.io">hello@heyife.io</a> or <a href="https://github.com/heyifebuilds/sift/issues">open an issue on GitHub</a>.</p>
+<a class="by" href="https://heyife.io" aria-label="By heyife">by <svg class="hm" viewBox="80 80 520 180" role="img" aria-label="heyife" shape-rendering="crispEdges"><g class="lh" fill="#ecebe6"><rect x="80" y="80" width="20" height="20"/><rect x="80" y="100" width="20" height="20"/><rect x="80" y="120" width="60" height="20"/><rect x="80" y="140" width="20" height="20"/><rect x="140" y="140" width="20" height="20"/><rect x="80" y="160" width="20" height="20"/><rect x="140" y="160" width="20" height="20"/><rect x="80" y="180" width="20" height="20"/><rect x="140" y="180" width="20" height="20"/><rect x="80" y="200" width="20" height="20"/><rect x="140" y="200" width="20" height="20"/></g><g class="lo" fill="#ecebe6"><rect x="460" y="80" width="40" height="20"/><rect x="440" y="100" width="20" height="20"/><rect x="200" y="120" width="40" height="20"/><rect x="280" y="120" width="20" height="20"/><rect x="340" y="120" width="20" height="20"/><rect x="420" y="120" width="80" height="20"/><rect x="540" y="120" width="40" height="20"/><rect x="180" y="140" width="20" height="20"/><rect x="240" y="140" width="20" height="20"/><rect x="280" y="140" width="20" height="20"/><rect x="340" y="140" width="20" height="20"/><rect x="440" y="140" width="20" height="20"/><rect x="520" y="140" width="20" height="20"/><rect x="580" y="140" width="20" height="20"/><rect x="180" y="160" width="80" height="20"/><rect x="280" y="160" width="20" height="20"/><rect x="340" y="160" width="20" height="20"/><rect x="440" y="160" width="20" height="20"/><rect x="520" y="160" width="80" height="20"/><rect x="180" y="180" width="20" height="20"/><rect x="280" y="180" width="20" height="20"/><rect x="340" y="180" width="20" height="20"/><rect x="440" y="180" width="20" height="20"/><rect x="520" y="180" width="20" height="20"/><rect x="200" y="200" width="60" height="20"/><rect x="300" y="200" width="60" height="20"/><rect x="440" y="200" width="20" height="20"/><rect x="540" y="200" width="60" height="20"/><rect x="340" y="220" width="20" height="20"/><rect x="300" y="240" width="40" height="20"/></g><g class="li" fill="#ecebe6"><rect x="380" y="120" width="20" height="20"/><rect x="380" y="140" width="20" height="20"/><rect x="380" y="160" width="20" height="20"/><rect x="380" y="180" width="20" height="20"/><rect x="380" y="200" width="20" height="20"/><g class="ld" fill="#ff7a45"><rect x="380" y="80" width="20" height="20"/></g></g></svg></a>
+<span class="end"><span class="links"><a href="/llms.txt">llms.txt</a><a href="/privacy/">Privacy</a><a href="/terms/">Terms</a></span><span class="social"><a href="https://www.linkedin.com/in/michael-ukaegbu/" aria-label="LinkedIn" rel="me"><svg viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path d="M20.45 20.45h-3.55v-5.57c0-1.33-.03-3.04-1.85-3.04-1.85 0-2.14 1.45-2.14 2.94v5.67H9.35V9h3.41v1.56h.05c.48-.9 1.64-1.83 3.37-1.83 3.6 0 4.27 2.37 4.27 4.46v6.26ZM5.34 7.43a2.06 2.06 0 1 1 0-4.13 2.06 2.06 0 0 1 0 4.13ZM7.12 20.45H3.56V9h3.56v11.45ZM22.22 0H1.77C.79 0 0 .77 0 1.73v20.54C0 23.23.79 24 1.77 24h20.45c.98 0 1.78-.77 1.78-1.73V1.73C24 .77 23.2 0 22.22 0Z"/></svg></a><a href="https://x.com/heyife_" aria-label="X" rel="me"><svg viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path d="M18.9 1.15h3.68l-8.04 9.19L24 22.85h-7.41l-5.8-7.59-6.64 7.59H.47l8.6-9.83L0 1.15h7.59l5.24 6.93ZM17.61 20.64h2.04L6.49 3.24H4.3Z"/></svg></a><a href="https://github.com/heyifebuilds/sift" aria-label="GitHub"><svg viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path d="M12 .3a12 12 0 0 0-3.8 23.38c.6.12.82-.26.82-.57v-2.04c-3.34.72-4.04-1.61-4.04-1.61-.55-1.39-1.33-1.76-1.33-1.76-1.09-.74.08-.73.08-.73 1.2.08 1.84 1.24 1.84 1.24 1.07 1.83 2.81 1.3 3.5 1 .1-.78.42-1.31.76-1.61-2.67-.3-5.47-1.33-5.47-5.93 0-1.31.47-2.38 1.24-3.22-.14-.3-.54-1.52.1-3.18 0 0 1.01-.32 3.3 1.23a11.5 11.5 0 0 1 6 0c2.28-1.55 3.29-1.23 3.29-1.23.64 1.66.24 2.88.12 3.18a4.65 4.65 0 0 1 1.23 3.22c0 4.61-2.8 5.63-5.48 5.92.43.37.81 1.1.81 2.22v3.29c0 .32.21.69.82.57A12 12 0 0 0 12 .3Z"/></svg></a></span></span>
+</footer>
+<script src="/site.js" defer></script>
+</body>
+</html>

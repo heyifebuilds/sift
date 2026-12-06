@@ -12,10 +12,22 @@ Sift is MIT licensed. See [LICENSE](LICENSE).
 Sift for agents was written and first published in one week, starting
 28 Nov 2026, so the early versions sit close together: 0.1.0 to 0.7.2 are
 two days of work. 0.1.0, 0.7.2 and 0.8.0 were tagged here and never
-published to npm; what they changed shipped in the next version. The tool
-list stayed at fourteen from 0.8.0; from 0.9.0 three of them are off
-unless you turn them on, so a normal install lists eleven. Every install line pins a version, so nothing changes for you
-until you change it.
+published to npm; what they changed shipped in the next version. Every install
+line pins a version, so nothing changes for you until you change it.
+
+## Unreleased
+
+- **Three tools removed.** The three tools that were off unless you set a
+  setting are gone, with their docs, guide and test files. A normal
+  install still lists the same eleven tools. If you had turned them on,
+  stay on 0.11.2.
+- The email test file uses neutral journey names.
+- **No new tools for now.** The tool list stays as it is until people
+  using Sift ask for something it can't do. Fixes and checks of the
+  existing tools carry on.
+- The site's home page leads with getting a file ready to import. The
+  agent material (the report check, definitions, setup) moved to
+  [/agents](https://siftdata.app/agents/).
 
 ## 0.11.2, 6 Dec 2026
 
@@ -128,12 +140,6 @@ traced to. Nothing changes for an install that doesn't use them.
   result names that file. When there is nothing to compare with, the result
   says why, and the first run says it set the baseline.
 - The fix tools mark their rules file as required, as it always was.
-- **Summary figures check the accounts file's own summary.** Name its
-  order count, total value or order date columns in the definitions and
-  `sift_summary` lists the accounts whose summary disagrees with the
-  orders (12 in the test files). It also gives totals over the run: orders,
-  accounts with orders, revenue. The tool description now defines onboarded,
-  repeated, dormant and returned.
 - Reshape proposes more pairs from the names: Counterparty to Payee, Details
   to Description, Ref to Reference, Brand to Vendor, Category to Type, Item
   code to SKU, Stock to Inventory quantity, and RRP (not Trade price) to
@@ -228,12 +234,8 @@ Fixes from an outside audit. Some answers change: these were wrong before.
   source is spelled out once, not in ten places, and apply no longer repeats
   the dry run's list of fixes. Results are sent compact. No tool or argument
   changed.
-- **Eleven tools by default.** `sift_summary`, `sift_control` and
-  `sift_compare` measure a email programme, a narrower job than checking
-  and fixing a file. They are now off unless you set
-  `SIFT_EXTRA_TOOLS=1` in Sift's env. If you use them, add that setting
-  when you move to this version. With them off the tool list is about
-  8,000 tokens.
+- **Eleven tools by default.** Three narrower tools are off unless you
+  turn them on. With them off the tool list is about 8,000 tokens.
 - 871 tests.
 
 ## 0.8.2, 4 Dec 2026
@@ -246,8 +248,7 @@ different answer.
   `io.github.heyifebuilds/sift`.
 - The npm README says what Sift can't do (choose the question) and that it
   is new.
-- Tool descriptions name no sending tool, and the difference label example is
-  `T-001`.
+- Tool descriptions name no sending tool.
 - The sample companies rules file calls its third stage Sleeping.
 - A wrongly shaped argument is refused before the tool runs, in plain
   words (`duplicates needs fields. You sent: on.`), where it used to fail
@@ -397,35 +398,15 @@ you set `SIFT_TELEMETRY=1` in Sift's MCP config.
 
 ## 0.7.1, 29 Nov 2026
 
-0.7.0 as it was meant to be: difference against a control, with 0.6.1's
-separator fixes. The 0.7.0 package was built before 0.6.1 and leaves those
-fixes out. Use 0.7.1, not 0.7.0.
+0.7.0 with 0.6.1's separator fixes. The 0.7.0 package was built before
+0.6.1 and leaves those fixes out. Use 0.7.1, not 0.7.0.
 
 - 479 tests.
 
 ## 0.7.0, 29 Nov 2026
 
-Difference against a control: what email messages added, not just what
-changed after they started. Thirteen tools.
-
-- **`sift_control`** picks a control group. A customer is held out when the
-  SHA-256 of a seed and their ID, read as a fraction, is below the share, so
-  the same seed always gives the same group. It writes a one-column list for
-  the email tool and returns counts and a fingerprint, never IDs. With
-  `existing` it tops up an earlier list with new sign-ups and never moves
-  anyone. Warns on blank and repeated IDs.
-- **`sift_compare`** reads it over a window: the share who ordered, revenue or
-  orders per customer in each group, the difference with a 95% range (Newcombe's
-  for shares, Welch's for averages), and the same before the start to show
-  the groups began alike. With a send log it counts held-out customers who
-  were messaged anyway; they stay in the control. A range that includes zero
-  is said in words. Under 30 in a group, no range. An optional history file
-  keeps each read once.
-- **Unknown argument names are refused** in `sift_compare`'s file objects, so a
-  typo stops the call instead of changing the answer.
-- The range maths is checked against Newcombe's published examples, and every
-  number against a plain Python answer key on fake data with a planted difference.
-- Built before 0.6.1, so it leaves out 0.6.1's separator fixes. Use 0.7.1.
+Two narrower tools, since removed. Thirteen tools. Built before 0.6.1, so
+it leaves out 0.6.1's separator fixes. Use 0.7.1.
 
 ## 0.6.1, 29 Nov 2026
 
@@ -514,8 +495,7 @@ file and undo as the others.
 
 ## 0.3.0, 29 Nov 2026
 
-- **sift_summary**: summary figures for every complete month, from a
-  definitions file, kept in a history file that is only ever added to.
+- A narrower tool, since removed.
 - Fix mode: **status** and **fill_id** fixes, and **sift_check_landed**,
   which checks a fix reached the CRM against a fresh export.
 - One changes file for every fix: `record_id,field,old,new,row`.

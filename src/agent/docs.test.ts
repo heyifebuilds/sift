@@ -30,6 +30,7 @@ const PAGES: Array<{ path: string; tools: boolean; fixes: boolean; settings: str
   { path: "public/llms.txt", tools: true, fixes: true, settings: SETTINGS, commands: ["check", "clean"] },
   { path: "README.md", tools: true, fixes: false, settings: [], commands: ["check"] },
   { path: "index.html", tools: false, fixes: false, settings: [], commands: [] },
+  { path: "public/agents/index.html", tools: false, fixes: false, settings: [], commands: [] },
   { path: "SECURITY.md", tools: false, fixes: false, settings: SETTINGS, commands: ["clean"] },
   { path: "packages/siftdata/README.md", tools: false, fixes: false, settings: ["SIFT_ALLOW_DATABASES"], commands: ["check"] },
 ];
@@ -67,8 +68,8 @@ describe("every page agrees with the code", () => {
         for (const m of text.matchAll(/\b([a-z]+|\d+) (?:MCP )?tools\b/gi)) {
           const n = /^\d+$/.test(m[1]) ? Number(m[1]) : WORDS.indexOf(m[1].toLowerCase());
           if (n === -1) continue; // "the tools", "more tools": not a count
-          // The count a normal install lists: the optional tools and
-          // sift_verify are off until the person turns them on.
+          // The count a normal install lists: sift_verify is off until
+          // the person turns the ledger on.
           expect(n, `"${m[0]}"`).toBe(TOOL_NAMES.length - OFF_BY_DEFAULT.length);
         }
       });
@@ -77,7 +78,7 @@ describe("every page agrees with the code", () => {
 });
 
 describe("settings in the code", () => {
-  it("are the eight the docs explain", () => {
-    expect(SETTINGS).toEqual(["SIFT_ALLOW_DATABASES", "SIFT_LEDGER", "SIFT_EXTRA_TOOLS", "SIFT_MASK_RECEIPTS", "SIFT_MAX_FIX_MB", "SIFT_OUTPUT_DIR", "SIFT_RULES_FILE", "SIFT_STRICT"]);
+  it("are the seven the docs explain", () => {
+    expect(SETTINGS).toEqual(["SIFT_ALLOW_DATABASES", "SIFT_LEDGER", "SIFT_MASK_RECEIPTS", "SIFT_MAX_FIX_MB", "SIFT_OUTPUT_DIR", "SIFT_RULES_FILE", "SIFT_STRICT"]);
   });
 });
