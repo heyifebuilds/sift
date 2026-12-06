@@ -22,6 +22,12 @@ line pins a version, so nothing changes for you until you change it.
   install still lists the same eleven tools. If you had turned them on,
   stay on 0.11.2.
 - The email test file uses neutral journey names.
+- **No new tools for now.** The tool list stays as it is until people
+  using Sift ask for something it can't do. Fixes and checks of the
+  existing tools carry on.
+- The site's home page leads with getting a file ready to import. The
+  agent material (the report check, definitions, setup) moved to
+  [/agents](https://siftdata.app/agents/).
 
 ## 0.11.2, 6 Dec 2026
 

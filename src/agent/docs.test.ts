@@ -30,6 +30,7 @@ const PAGES: Array<{ path: string; tools: boolean; fixes: boolean; settings: str
   { path: "public/llms.txt", tools: true, fixes: true, settings: SETTINGS, commands: ["check", "clean"] },
   { path: "README.md", tools: true, fixes: false, settings: [], commands: ["check"] },
   { path: "index.html", tools: false, fixes: false, settings: [], commands: [] },
+  { path: "public/agents/index.html", tools: false, fixes: false, settings: [], commands: [] },
   { path: "SECURITY.md", tools: false, fixes: false, settings: SETTINGS, commands: ["clean"] },
   { path: "packages/siftdata/README.md", tools: false, fixes: false, settings: ["SIFT_ALLOW_DATABASES"], commands: ["check"] },
 ];

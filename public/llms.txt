@@ -3,6 +3,7 @@
 > Sift is free, open-source CI for agent data: it holds a team's definitions, counts and fixes the same way every time, and checks the tagged figures in a report against its own record. It is a data tool for customer data and the other files a business runs on (CSV, Excel, JSON and Parquet files from a CRM, product, email or accounting tool, or a read-only database table). It works two ways: as a local MCP server an AI agent calls to audit and clean files without reading the rows, and as a browser app for cleaning a file by hand. No AI runs inside Sift: the same file always gives the same answer, and every change has a receipt.
 
 Home: https://siftdata.app/
+For agents (overview): https://siftdata.app/agents/
 Agent docs (plain text): https://siftdata.app/docs.md
 Agent docs (page): https://siftdata.app/docs/
 Browser cleaner: https://siftdata.app/app/

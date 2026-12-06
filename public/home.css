@@ -52,6 +52,7 @@
 .home .stage { position: relative; overflow: hidden; min-height: 100vh; min-height: 100svh; display: flex; flex-direction: column; justify-content: center; padding: 120px 0 72px; }
 .home .dotbg { position: absolute; inset: 0; pointer-events: none; background-image: radial-gradient(var(--line2) 1px, transparent 1.2px); background-size: 20px 20px; opacity: .5; -webkit-mask-image: radial-gradient(ellipse 70% 60% at 50% 45%, #000 20%, transparent 75%); mask-image: radial-gradient(ellipse 70% 60% at 50% 45%, #000 20%, transparent 75%); }
 .home .stage > .wrap { position: relative; width: 100%; }
+.home .stage.short { min-height: 0; justify-content: flex-start; padding: 160px 0 72px; }
 .home .meta .byline { gap: 8px 28px; padding: 0; margin: 0 0 clamp(24px, 4vh, 44px); border: 0; }
 .home .bigmark { width: min(100%, 760px, max(320px, calc((100vh - 470px) * 2.14))); }
 .home .bigmark svg { display: block; width: 100%; height: auto; overflow: visible; }
