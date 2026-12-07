@@ -34,10 +34,40 @@ export function checkRules(parsed: unknown, where = "The rules file", expand = t
       }
     }
   }
+  checkFieldLists(rules);
   validateDefinitions(rules.definitions);
   validateRowRules(rules);
   if (expand) expandRowRules(rules);
   return rules;
+}
+
+const WORDS = (v: unknown) => Array.isArray(v) && v.every((x) => typeof x === "string" && x.trim() !== "");
+
+/** The settings the counting tools read lists from. A wrong name or shape here
+ * would otherwise fail later, inside a count, with a message about code. */
+function checkFieldLists(rules: Rules): void {
+  for (const key of ["key_fields", "allowed_stages", "hands_off", "keep_capitals"] as const) {
+    const v = rules[key] as unknown;
+    if (v !== undefined && !WORDS(v)) throw new Error(`rules.${key} must be a list of names, e.g. ["email", "company"].`);
+  }
+  const dup = rules.duplicates as unknown;
+  if (dup === undefined) return;
+  if (typeof dup !== "object" || dup === null || Array.isArray(dup)) {
+    throw new Error('rules.duplicates must be an object, e.g. {"match_on": ["email"], "normalise": ["trim", "lowercase"]}.');
+  }
+  const o = dup as Record<string, unknown>;
+  if (o.match_on === undefined) {
+    const other = ["fields", "on", "match", "columns", "keys"].find((k) => k in o);
+    throw new Error(other
+      ? `rules.duplicates names the fields that make two rows duplicates with match_on, not ${other}: {"match_on": ["email"]}. (The sift_count tool's own duplicates argument calls the same list fields.)`
+      : 'rules.duplicates needs match_on, the fields that make two rows duplicates, e.g. {"match_on": ["email"]}.');
+  }
+  if (!WORDS(o.match_on) || (o.match_on as string[]).length === 0) {
+    throw new Error('rules.duplicates.match_on must be a list of one or more field names, e.g. ["email"].');
+  }
+  if (o.normalise !== undefined && !(Array.isArray(o.normalise) && o.normalise.every((n) => n === "trim" || n === "lowercase"))) {
+    throw new Error('rules.duplicates.normalise must be a list of "trim" and "lowercase", e.g. ["trim", "lowercase"].');
+  }
 }
 
 /** The shape of row_rules and their limits. Column names are checked later,

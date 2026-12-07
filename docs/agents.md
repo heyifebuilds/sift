@@ -162,6 +162,15 @@ count and match read them all, and a match can join two different formats.
 Fixes work on CSV only: Sift writes a fix by swapping just the changed cells
 in the original text, which is what makes undo exact.
 
+**JSON.** Sift finds the table in a JSON file, so nobody has to know the
+layout first: a list of records (`[{"id": 1, ...}]`), a list of rows of
+values (`[[1, "a"], ...]`), or records keyed by ID (`{"A1": {...}}`), at the
+top or inside the file. Rows of values take their column names from a first
+row of names, else by position: `column_1` is each row's first value. Keyed
+records get the key in a column of its own. A profile's notes say which part
+of the file was read and how. A file holding more than one table is refused,
+with each table's place and size, rather than guessed at.
+
 **Big files.** Sift has two engines that give the same numbers. The memory
 engine reads the file into memory. The DuckDB engine runs the same checks as
 SQL, so a file can be far bigger than memory. Sift picks DuckDB for CSV and
