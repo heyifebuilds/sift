@@ -15,6 +15,25 @@ two days of work. 0.1.0, 0.7.2 and 0.8.0 were tagged here and never
 published to npm; what they changed shipped in the next version. Every install
 line pins a version, so nothing changes for you until you change it.
 
+## 0.12.1, 7 Dec 2026
+
+- **A rules setting Sift doesn't know is refused.** It used to be skipped
+  without a word, so a check it asked for, such as an allowed list written as
+  `allowed_values`, never ran while the file looked covered. Unknown names at
+  the top of the file, in `limits`, in `guardrails` and in `duplicates` are
+  now refused when the file loads, with the settings Sift knows and, where
+  the intent is clear, how to write it: allowed values on any column are a
+  row rule with `in`.
+- **A big swing in the history is noted.** When a check's row count moves by
+  a fifth or more since the last run, or another count halves or grows by
+  half, by at least 10, the result says so and names the earlier run. Sift
+  can't know which version of a file was right to compare with, and a
+  half-built earlier file looks just like this. It is a note, never a fail.
+- The docs list every rules setting and say the history compares runs of the
+  same file path.
+- Both found in the first real-world run.
+- 1,029 tests.
+
 ## 0.12.0, 7 Dec 2026
 
 - **Three tools removed.** The three tools that were off unless you set a

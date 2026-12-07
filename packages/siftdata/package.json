@@ -1,6 +1,6 @@
 {
   "name": "@heyife/siftdata",
-  "version": "0.12.0",
+  "version": "0.12.1",
   "mcpName": "io.github.heyifebuilds/sift",
   "description": "CI for agent data. Deterministic counts, checks and fixes for customer data, as an MCP server for AI agents and a command line. No AI inside; every fix has a receipt and an exact undo, and a report's figures can be checked against the record.",
   "type": "module",

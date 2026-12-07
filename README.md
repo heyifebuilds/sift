@@ -27,7 +27,7 @@ Desktop's config:
 ```json
 {
   "mcpServers": {
-    "sift": { "command": "npx", "args": ["-y", "@heyife/siftdata@0.12.0"] }
+    "sift": { "command": "npx", "args": ["-y", "@heyife/siftdata@0.12.1"] }
   }
 }
 ```
@@ -78,7 +78,7 @@ ledger on, every number carries a result ID, and `sift_verify` checks a
 report's figures against what Sift recorded.
 [How it works](docs/agents.md#your-own-definitions).
 
-Set a project up in one step: `npx @heyife/siftdata@0.12.0 init`.
+Set a project up in one step: `npx @heyife/siftdata@0.12.1 init`.
 
 Profile, count and match read every format above. Big files and databases go
 through a DuckDB engine that runs the same checks as SQL and gives the same
@@ -88,7 +88,7 @@ CSV only, so undo stays exact. Details: [docs/agents.md](docs/agents.md).
 The same checks run without an agent, for n8n, cron or CI:
 
 ```bash
-npx @heyife/siftdata@0.12.0 check list.csv --rules rules.contacts.json --history runs.jsonl
+npx @heyife/siftdata@0.12.1 check list.csv --rules rules.contacts.json --history runs.jsonl
 ```
 
 Exit code 0 pass, 1 a limit failed, 2 could not run.

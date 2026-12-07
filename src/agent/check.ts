@@ -207,6 +207,7 @@ export async function checkSource(req: CheckRequest, rules: Rules = {}): Promise
             .filter((n) => before[n] !== counts[n] && before[n] !== undefined && counts[n] !== undefined)
             .map((n) => ({ name: n, before: before[n], after: counts[n] })),
         };
+        warnings.push(...bigMoves(sincePrevious.changes, previous.at));
       } else if (runs.length > 0) {
         historyNote = `No earlier run of ${label} in the history file, so there is nothing to compare with. The history compares runs of the same file, or a copy a Sift fix wrote with the file it started from.`;
       }
@@ -228,6 +229,24 @@ export async function checkSource(req: CheckRequest, rules: Rules = {}): Promise
 }
 
 const sameSource = (a: string, b: string) => a === b || resolve(a) === resolve(b);
+
+/** Sift can't know which version of a file is the right one to compare with.
+ * A big swing is the sign the earlier run may have read a partial or wrong
+ * version, so say so next to the change: rows moving by a fifth or more, or
+ * any count halving or growing by half, by at least 10. A note, never a fail. */
+export function bigMoves(changes: Array<{ name: string; before: number; after: number }>, at: string): string[] {
+  const out: string[] = [];
+  for (const c of changes) {
+    const diff = Math.abs(c.after - c.before);
+    const share = c.before === 0 ? Infinity : diff / c.before;
+    const big = c.name === "rows" ? share >= 0.2 && diff >= 10 : share >= 0.5 && diff >= 10;
+    if (!big) continue;
+    const by = c.before === 0 ? "from none" : `${c.after > c.before ? "+" : "-"}${pct(share)}`;
+    out.push(`history: ${c.name} went from ${c.before} to ${c.after} (${by}) since the run at ${at}. ` +
+      "A move this big can be real, or the earlier run read a partial or wrong version of the file. If that run is not a version you trust, start a new history file from one you do.");
+  }
+  return out;
+}
 
 /** The files a fixed copy came from, nearest first: its receipt names the
  * input, and that input may itself be a fixed copy. Only a receipt that names

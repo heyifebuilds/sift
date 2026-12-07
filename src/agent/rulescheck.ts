@@ -13,6 +13,7 @@ export function checkRules(parsed: unknown, where = "The rules file", expand = t
     throw new Error(`${where} must hold a JSON object.`);
   }
   const rules = parsed as Rules;
+  checkKnownKeys(rules);
   if (rules.as_of !== undefined && !/^\d{4}-\d{2}-\d{2}$/.test(rules.as_of)) {
     throw new Error(`rules.as_of must be an ISO date like 2026-11-01, got ${rules.as_of}.`);
   }
@@ -67,6 +68,51 @@ function checkFieldLists(rules: Rules): void {
   }
   if (o.normalise !== undefined && !(Array.isArray(o.normalise) && o.normalise.every((n) => n === "trim" || n === "lowercase"))) {
     throw new Error('rules.duplicates.normalise must be a list of "trim" and "lowercase", e.g. ["trim", "lowercase"].');
+  }
+  unknownIn(o, DUPLICATES_KEYS, "rules.duplicates");
+}
+
+// Every setting Sift reads. A name outside these lists is refused: a setting
+// Sift skipped without a word would leave a check that looks on but never runs.
+const TOP_KEYS = [
+  "record_type", "keep_capitals", "as_of", "row_id_field", "customer_id_field", "key_fields",
+  "allowed_stages", "duplicates", "formats", "hands_off", "value_maps", "date_order", "mappings",
+  "definitions", "row_rules", "limits", "guardrails",
+] as const satisfies ReadonlyArray<keyof Rules>;
+const LIMITS_KEYS = ["duplicates", "missing", "invalid", "not_standard", "row_rules"] as const;
+const GUARDRAILS_KEYS = [
+  "never_delete_rows", "never_edit_hands_off_fields", "stop_if_share_of_rows_changed_over", "report_only_on_first_run",
+] as const;
+const DUPLICATES_KEYS = ["match_on", "normalise", "action"] as const;
+
+/** A hint for a setting name Sift doesn't know, when the likely intent is clear. */
+function hintFor(key: string): string {
+  const k = key.toLowerCase();
+  if (/allow|valid|values|enum|one_of|accepted/.test(k)) {
+    return ' For a list of allowed values on any column, add a row rule: {"row_rules": [{"name": "box allowed", "must": {"field": "box", "op": "in", "value": ["A", "B"]}}]}. allowed_stages covers only a stage or status column.';
+  }
+  if (/require|mandatory|not_blank|non_empty|must_have/.test(k)) return " For fields that must not be blank, use key_fields.";
+  if (/dup|unique/.test(k)) return ' For duplicates, use {"duplicates": {"match_on": ["email"]}}.';
+  if (/^(_|\$|comment|description|notes?$)/.test(k)) return " The rules file has no comment setting; a row rule's note can say why the rule exists.";
+  return "";
+}
+
+function unknownIn(o: Record<string, unknown>, known: readonly string[], where: string): void {
+  const bad = Object.keys(o).filter((k) => !known.includes(k));
+  if (bad.length === 0) return;
+  const names = bad.map((k) => `"${k}"`).join(", ");
+  const one = bad.length === 1;
+  throw new Error(`${where} has ${one ? "a setting" : "settings"} Sift doesn't know: ${names}. Sift would skip ${one ? "it" : "them"}, so the check ${one ? "it asks" : "they ask"} for would never run. ` +
+    `Known settings: ${known.join(", ")}.${hintFor(bad[0])}`);
+}
+
+function checkKnownKeys(rules: Rules): void {
+  unknownIn(rules as Record<string, unknown>, TOP_KEYS, "The rules file");
+  for (const [name, known] of [["limits", LIMITS_KEYS], ["guardrails", GUARDRAILS_KEYS]] as const) {
+    const v = rules[name] as unknown;
+    if (v !== undefined && typeof v === "object" && v !== null && !Array.isArray(v)) {
+      unknownIn(v as Record<string, unknown>, known, `rules.${name}`);
+    }
   }
 }
 
