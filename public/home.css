@@ -54,6 +54,7 @@
 .home .stage > .wrap { position: relative; width: 100%; }
 .home .stage.short { min-height: 0; justify-content: flex-start; padding: 160px 0 72px; }
 .home .meta .byline { gap: 8px 28px; padding: 0; margin: 0 0 clamp(24px, 4vh, 44px); border: 0; }
+@media (max-width: 640px) { .home .meta .byline { flex-direction: column; align-items: flex-start; gap: 6px; } }
 .home .bigmark { width: min(100%, 760px, max(320px, calc((100vh - 470px) * 2.14))); }
 .home .bigmark svg { display: block; width: 100%; height: auto; overflow: visible; }
 .home .hero-t { display: grid; grid-template-columns: repeat(12, minmax(0, 1fr)); gap: 24px; align-items: end; margin-top: clamp(28px, 5vh, 48px); }
