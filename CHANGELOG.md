@@ -25,8 +25,21 @@ line pins a version, so nothing changes for you until you change it.
 - **No new tools for now.** The tool list stays as it is until people
   using Sift ask for something it can't do. Fixes and checks of the
   existing tools carry on.
-- The site's home page leads with getting a file ready to import. The
-  agent material (the report check, definitions, setup) moved to
+- **JSON files in any common shape.** Sift finds the table in a JSON file
+  wherever it is: a list of records, a list of rows of values (named by a
+  first row of names, else `column_1`, `column_2` and on, by position), or
+  records keyed by ID (the key gets its own column). JSON Lines takes rows
+  of values too. A file with more than one table is refused with a list of
+  them. A list of plain values, like `[1, 2, 3]`, is now refused as not
+  records; it used to read as one column called `text`.
+- **The rules file is checked where the counting tools read it.**
+  `duplicates` needs `match_on`, and a `duplicates` that says `fields` (the
+  word the sift_count tool uses) is refused with the right name, where it
+  used to fail inside a count with "Cannot read properties of undefined".
+  `key_fields`, `allowed_stages`, `hands_off` and `keep_capitals` must be
+  lists of names.
+- The site's home page leads with CI for agent data again, with the report
+  check, and a For agents link in the header. The agent material is also on
   [/agents](https://siftdata.app/agents/).
 
 ## 0.11.2, 6 Dec 2026

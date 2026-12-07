@@ -169,7 +169,7 @@ export function datasetFromRecords(records: unknown[], label: string): Dataset {
   const columns: string[] = [];
   const seen = new Set<string>();
   records.forEach((r, i) => {
-    if (typeof r !== "object" || r === null || Array.isArray(r)) {
+    if (!isPlainObject(r)) {
       throw new Error(`${label}: record ${i + 1} is not an object with named fields.`);
     }
     for (const k of Object.keys(r)) if (!seen.has(k)) { seen.add(k); columns.push(k); }
@@ -186,13 +186,112 @@ function readJson(path: string): Dataset {
     if (e instanceof Error && e.message.startsWith("Could not read")) throw e;
     throw new Error(`${path} is not valid JSON.`);
   }
-  // A list of records, or an object holding exactly one list of records.
-  if (!Array.isArray(parsed) && typeof parsed === "object" && parsed !== null) {
-    const lists = Object.values(parsed).filter(Array.isArray);
-    if (lists.length === 1) parsed = lists[0];
+  return datasetFromJson(parsed, path);
+}
+
+// --- JSON shapes --------------------------------------------------------------
+// A JSON file holds a table in one of three shapes, at the top or anywhere
+// inside: a list of records ([{"id": 1, ...}]), a list of rows of values
+// ([[1, "a"], ...], from code that writes data compactly), or records keyed by
+// ID ({"A1": {...}, "A2": {...}}). Sift finds it, so nobody has to know the
+// layout first, and says in a note which part it read. When a file holds more
+// than one table it reads none and lists them, rather than guessing.
+
+const isPlainObject = (v: unknown): v is Record<string, unknown> =>
+  typeof v === "object" && v !== null && !Array.isArray(v) && !(v instanceof JsonNumber);
+const isScalar = (v: unknown) => !Array.isArray(v) && !isPlainObject(v);
+
+type JsonTable = { at: string; rows: number; read: () => Dataset };
+
+/** Records keyed by ID: two or more, each an object of mostly plain values,
+ * sharing field names with the first. A settings object of sub-objects is not one. */
+function keyedRecords(o: Record<string, unknown>): boolean {
+  const values = Object.values(o);
+  if (values.length < 2 || !values.every(isPlainObject)) return false;
+  const first = new Set(Object.keys(values[0] as object));
+  return values.every((v) => {
+    const entries = Object.entries(v as Record<string, unknown>);
+    const plain = entries.filter(([, x]) => isScalar(x)).length;
+    return entries.length > 0 && plain * 2 >= entries.length && entries.some(([k]) => first.has(k));
+  });
+}
+
+function tableAt(value: unknown, at: string, label: string): JsonTable | null {
+  const where = at ? `${label} at ${at}` : label;
+  if (Array.isArray(value) && value.length > 0) {
+    if (value.every(isPlainObject)) return { at, rows: value.length, read: () => datasetFromRecords(value, where) };
+    if (value.every(Array.isArray)) return { at, rows: value.length, read: () => datasetFromRows(value as unknown[][], where) };
+    return null;
   }
-  if (!Array.isArray(parsed)) throw new Error(`${path} should hold a list of records, like [{"id": 1, ...}, ...].`);
-  return datasetFromRecords(parsed, path);
+  if (isPlainObject(value) && keyedRecords(value)) {
+    return { at, rows: Object.keys(value).length, read: () => datasetFromKeyed(value, where) };
+  }
+  return null;
+}
+
+function findJsonTables(value: unknown, at: string, label: string, depth: number, out: JsonTable[]): void {
+  const here = tableAt(value, at, label);
+  if (here) { out.push(here); return; }
+  if (!isPlainObject(value) || depth >= 6) return;
+  for (const [k, v] of Object.entries(value)) {
+    findJsonTables(v, at ? `${at}.${k}` : k, label, depth + 1, out);
+  }
+}
+
+/** The one table a parsed JSON value holds, read into a Dataset. */
+export function datasetFromJson(parsed: unknown, label: string): Dataset {
+  // An empty list is an empty table, and a list that mixes records with other
+  // values gets the message that names the first one that isn't a record.
+  if (Array.isArray(parsed) && !tableAt(parsed, "", label)) return datasetFromRecords(parsed, label);
+  const tables: JsonTable[] = [];
+  findJsonTables(parsed, "", label, 0, tables);
+  if (tables.length === 0) {
+    throw new Error(
+      `${label} holds no table Sift can read. It reads a list of records like [{"id": 1, ...}, ...], ` +
+      `a list of rows like [[1, "a"], ...], or records keyed by ID like {"A1": {...}, "A2": {...}}, at the top or inside the file.`,
+    );
+  }
+  if (tables.length > 1) {
+    const list = tables.map((t) => `${t.at} (${t.rows} ${t.rows === 1 ? "row" : "rows"})`).join(", ");
+    throw new Error(`${label} holds ${tables.length} tables: ${list}. Sift reads one table per file, so it read none. Save the one you want as its own file and run again. Nothing was returned.`);
+  }
+  const [table] = tables;
+  const ds = table.read();
+  if (table.at) ds.notes = [`Sift read the table at ${table.at} in this file, ${table.rows} rows. It is the only table in the file.`, ...(ds.notes ?? [])];
+  return ds;
+}
+
+/** Rows of values to a Dataset. The first row is the column names when every
+ * cell in it is distinct, non-empty text, as a spreadsheet export writes it.
+ * Otherwise the columns are named by position: column_1 is each row's first value. */
+export function datasetFromRows(rows: unknown[][], label: string): Dataset {
+  const first = rows[0];
+  const names = first.map((c) => (typeof c === "string" ? c.trim() : ""));
+  const header = rows.length > 1 && first.length > 0 && names.every((n) => n !== "")
+    && new Set(names.map((n) => n.toLowerCase())).size === names.length;
+  const body = header ? rows.slice(1) : rows;
+  const width = body.reduce((w, r) => Math.max(w, r.length), header ? first.length : 0);
+  const columns = header
+    ? [...names, ...Array.from({ length: width - names.length }, (_, i) => `column_${names.length + i + 1}`)]
+    : Array.from({ length: width }, (_, i) => `column_${i + 1}`);
+  const ds = normalizeMatrix([columns, ...body.map((r) => r.map(cellText))]);
+  const note = header
+    ? `${label}: each row is a list of values, and the first row named the columns.`
+    : `${label}: each row is a list of values with no names, so the columns are named by position: column_1 is each row's first value, column_${width} its last.`;
+  ds.notes = [note, ...(ds.notes ?? [])];
+  return ds;
+}
+
+/** Records keyed by ID to a Dataset, with the key as the first column so no ID is lost. */
+export function datasetFromKeyed(o: Record<string, unknown>, label: string): Dataset {
+  const fields = new Set<string>();
+  for (const v of Object.values(o)) for (const k of Object.keys(v as object)) fields.add(k);
+  let keyName = "key";
+  for (let n = 2; fields.has(keyName); n++) keyName = `key_${n}`;
+  const records = Object.entries(o).map(([k, v]) => ({ [keyName]: k, ...(v as Record<string, unknown>) }));
+  const ds = datasetFromRecords(records, label);
+  ds.notes = [`${label}: the records are keyed by ID, so the key is in a column called ${keyName}.`, ...(ds.notes ?? [])];
+  return ds;
 }
 
 function readJsonLines(path: string): Dataset {
@@ -204,6 +303,8 @@ function readJsonLines(path: string): Dataset {
       throw new Error(`${path}: line ${i + 1} is not valid JSON.`);
     }
   });
+  // Each line a record, or each line a row of values.
+  if (records.length > 0 && records.every(Array.isArray)) return datasetFromRows(records as unknown[][], path);
   return datasetFromRecords(records, path);
 }
 
