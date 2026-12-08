@@ -36,7 +36,7 @@
 <p class="lead">Run one command on a schedule: Sift checks the file against the limits in a rules file and exits with 0 on a pass, 1 on a fail and 2 if it could not run, so n8n, cron or GitHub Actions can stop the next step. In the test files, the first night fails three limits and the second night passes.</p>
 <h2>The command</h2>
 <div class="code-head"><button type="button" class="ghost small" data-copy="cmd">Copy command</button></div>
-<pre class="code" id="cmd">npx @heyife/siftdata@0.12.0 check signups.csv --rules rules.json --history runs.jsonl</pre>
+<pre class="code" id="cmd">npx @heyife/siftdata@0.12.1 check signups.csv --rules rules.json --history runs.jsonl</pre>
 <p class="quiet">It needs Node 18 or newer, and nothing else. The version is pinned, so the check only changes when you change it.</p>
 
 <h2>The limits</h2>
