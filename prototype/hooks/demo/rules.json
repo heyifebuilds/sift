@@ -1,0 +1,9 @@
+{
+  "record_type": "stores",
+  "row_id_field": "id",
+  "hands_off": ["owner"],
+  "row_rules": [
+    { "name": "status allowed", "must": { "field": "status", "op": "in", "value": ["open", "closed"] } },
+    { "name": "orders not negative", "must": { "field": "orders", "op": "gte", "value": 0 } }
+  ]
+}

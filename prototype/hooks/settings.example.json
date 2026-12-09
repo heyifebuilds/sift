@@ -1,0 +1,10 @@
+{
+  "hooks": {
+    "PreToolUse": [
+      { "matcher": "mcp__.*", "hooks": [{ "type": "command", "command": "node /abs/path/sift-hook.mjs --config /abs/path/sift-hooks.json" }] }
+    ],
+    "PostToolUse": [
+      { "matcher": "mcp__.*", "hooks": [{ "type": "command", "command": "node /abs/path/sift-hook.mjs --config /abs/path/sift-hooks.json" }] }
+    ]
+  }
+}

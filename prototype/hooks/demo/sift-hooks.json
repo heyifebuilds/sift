@@ -1,0 +1,9 @@
+{
+  "sift": ["node", "../../../packages/siftdata/sift.mjs"],
+  "capture_dir": ".sift-captures",
+  "tools": [
+    { "match": "mcp__reports__run_query", "check_result_with": "rules.json" },
+    { "match": "mcp__crm__update_stores",
+      "write": { "rules": "rules.json", "records": "stores", "fields": "set", "max_records": 50 } }
+  ]
+}
