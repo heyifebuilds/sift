@@ -31,7 +31,6 @@ line pins a version, so nothing changes for you until you change it.
   half-built earlier file looks just like this. It is a note, never a fail.
 - The docs list every rules setting and say the history compares runs of the
   same file path.
-- Both found in the first real-world run.
 - 1,029 tests.
 
 ## 0.12.0, 7 Dec 2026
