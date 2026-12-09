@@ -37,7 +37,10 @@ input and result. `sift-hook.mjs` uses that in two ways:
 - The result arrived as a list holding one text part, with JSON inside
   markers (`<data boundary=...>`). The hook now reads JSON from inside such
   markers, and turns column names with rows of values into named records.
-- Not tested: this script itself in a live session, or a write tool.
+- Confirmed offline with a real connector result replayed into the script:
+  the saved file held the rows as named records.
+- Only tools named in the config are saved. A tool not listed is left alone.
+- Not tested: this script itself firing in a live session, or a write tool.
 
 ## Known gaps
 

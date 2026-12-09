@@ -75,7 +75,8 @@ function resultData(r) {
 const say = (o) => process.stdout.write(JSON.stringify(o));
 
 if (event.hook_event_name === "PostToolUse") {
-  if (!tool.startsWith("mcp__") && !entry) process.exit(0);
+  // Only tools the config names are saved: a result is real data on disk.
+  if (!entry) process.exit(0);
   const dir = resolve(base, config.capture_dir ?? ".sift-captures");
   mkdirSync(dir, { recursive: true });
   const stamp = new Date().toISOString().replace(/[:.]/g, "-");
