@@ -5,7 +5,7 @@
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <meta name="theme-color" content="#0b0b0c">
 <title>Write a rules file for your CRM | Sift</title>
-<meta name="description" content="A Sift rules file says what your words mean, what makes a record complete, which values are allowed and how much a fix may change. Your agent proposes it and you approve each part.">
+<meta name="description" content="A Sift rules file says what your words mean, what makes a record complete, which values are allowed and which fields nobody may change. Your agent proposes it and you approve each part.">
 <link rel="canonical" href="https://siftdata.app/write-a-rules-file-for-your-crm/">
 <meta name="robots" content="index, follow, max-snippet:-1, max-image-preview:large">
 <link rel="icon" href="/favicon.ico" sizes="any">
@@ -16,12 +16,12 @@
 <meta property="og:site_name" content="Sift">
 <meta property="og:url" content="https://siftdata.app/write-a-rules-file-for-your-crm/">
 <meta property="og:title" content="Write a rules file for your CRM | Sift">
-<meta property="og:description" content="A Sift rules file says what your words mean, what makes a record complete, which values are allowed and how much a fix may change. Your agent proposes it and you approve each part.">
+<meta property="og:description" content="A Sift rules file says what your words mean, what makes a record complete, which values are allowed and which fields nobody may change. Your agent proposes it and you approve each part.">
 <meta property="og:image" content="https://siftdata.app/og-image.png">
 <meta name="twitter:card" content="summary_large_image">
 <link rel="preload" href="/fonts/archivo-latin-400-normal.woff2" as="font" type="font/woff2" crossorigin>
 <link rel="stylesheet" href="/site.css">
-<script type="application/ld+json">{"@context": "https://schema.org", "@graph": [{"@type": "Article", "headline": "Write a rules file for your CRM", "description": "A Sift rules file says what your words mean, what makes a record complete, which values are allowed and how much a fix may change. Your agent proposes it and you approve each part.", "url": "https://siftdata.app/write-a-rules-file-for-your-crm/", "author": {"@type": "Person", "name": "Michael Ukaegbu", "url": "https://www.linkedin.com/in/michael-ukaegbu/", "sameAs": ["https://www.linkedin.com/in/michael-ukaegbu/", "https://x.com/heyife_", "https://github.com/heyifebuilds"]}, "about": {"@type": "SoftwareApplication", "name": "Sift", "url": "https://siftdata.app/", "codeRepository": "https://github.com/heyifebuilds/sift"}}, {"@type": "FAQPage", "mainEntity": [{"@type": "Question", "name": "Does the rules file change Sift's code?", "acceptedAnswer": {"@type": "Answer", "text": "No. It only sets limits, lists and definitions. The same rules file always runs the same checks."}}, {"@type": "Question", "name": "Can the agent change the rules file?", "acceptedAnswer": {"@type": "Answer", "text": "Not through a proposal: that needs your approval. An agent with its own file tools could still edit the file, so pin it, turn on strict mode and keep it in version control. It is a strong speed bump, not a lock."}}]}]}</script>
+<script type="application/ld+json">{"@context": "https://schema.org", "@graph": [{"@type": "Article", "headline": "Write a rules file for your CRM", "description": "A Sift rules file says what your words mean, what makes a record complete, which values are allowed and which fields nobody may change. Your agent proposes it and you approve each part.", "url": "https://siftdata.app/write-a-rules-file-for-your-crm/", "author": {"@type": "Person", "name": "Michael Ukaegbu", "url": "https://www.linkedin.com/in/michael-ukaegbu/", "sameAs": ["https://www.linkedin.com/in/michael-ukaegbu/", "https://x.com/heyife_", "https://github.com/heyifebuilds"]}, "about": {"@type": "SoftwareApplication", "name": "Sift", "url": "https://siftdata.app/", "codeRepository": "https://github.com/heyifebuilds/sift"}}, {"@type": "FAQPage", "mainEntity": [{"@type": "Question", "name": "Does the rules file change Sift's code?", "acceptedAnswer": {"@type": "Answer", "text": "No. It only sets limits, lists and definitions. The same rules file always runs the same checks."}}, {"@type": "Question", "name": "Can the agent change the rules file?", "acceptedAnswer": {"@type": "Answer", "text": "Not through a proposal: that needs your approval. An agent with its own file tools could still edit the file, so pin it, turn on strict mode and keep it in version control. It is a strong speed bump, not a lock."}}]}]}</script>
 </head>
 <body>
 <header class="hdr wrap">
@@ -49,22 +49,21 @@
 <div class="row"><span class="k wide">allowed_stages</span><span class="v">The only status values that count as valid</span></div>
 <div class="row"><span class="k wide">duplicates</span><span class="v">Which field to match on, and how to normalise it</span></div>
 <div class="row"><span class="k wide">formats</span><span class="v">The standard form for phone, postcode, names</span></div>
-<div class="row"><span class="k wide">hands_off</span><span class="v">Fields Sift must never edit</span></div>
-<div class="row"><span class="k wide">guardrails</span><span class="v">Share-of-rows limit, and report only on the first run</span></div>
+<div class="row"><span class="k wide">hands_off</span><span class="v">Fields nobody may change</span></div>
+<div class="row"><span class="k wide">limits</span><span class="v">The largest share of rows each check allows before it fails</span></div>
 </div>
 <p class="quiet" style="margin-top: 12px">A proposals file is never enforced. Nothing counts until you approve it.</p>
 
 <h2>Approve it yourself</h2>
 <p>In your own terminal. It shows each proposal in plain English with its count, and asks yes or no, one at a time.</p>
 <div class="code-head"><button type="button" class="ghost small" data-copy="cmd-approve">Copy</button></div>
-<pre class="code small" id="cmd-approve">npx @heyife/siftdata@0.11.0 approve sift.proposals.json --rules rules.json --data accounts.csv</pre>
+<pre class="code small" id="cmd-approve">npx @heyife/siftdata@0.12.2 approve sift.proposals.json --rules rules.json --data accounts.csv</pre>
 <p class="quiet">Or use <a href="/app/rules/">the rules page</a> in your browser. It shows each proposal against what the rules file says now, and uploads nothing.</p>
 
 <h2>What to do next</h2>
 <ul class="plain">
 <li>A count that surprises you means the definition is wrong. Say no, fix the proposal, count again.</li>
-<li>Mark every field synced in from another system as hands-off. Sift will refuse to touch it.</li>
-<li>Keep the share-of-rows limit low, around 20%.</li>
+<li>Mark every field synced in from another system as hands-off. A reviewed change that touched one fails, and in Claude Code the hook blocks a write that touches one.</li>
 <li>Pin the approved file: run init again with --rules rules.json --strict, so no call can swap it or loosen a limit.</li>
 <li>Write one file per record type: accounts, contacts, deals. They need different rules.</li>
 </ul>
@@ -75,12 +74,11 @@
 <div class="row"><span class="v"><strong>Can the agent change the rules file?</strong><br>Not through a proposal: that needs your approval. An agent with its own file tools could still edit the file, so pin it, turn on strict mode and keep it in version control. It is a strong speed bump, not a lock.</span></div>
 </div>
 
-<p class="quiet" style="margin-top: 28px">One file, no agent? <a href="/app/">Clean a file by hand</a> in your browser, with nothing uploaded.</p>
-
 <h2>More guides for agents</h2>
 <div class="cards">
 <a class="card" href="/audit-crm-export-with-ai-agent/"><span class="mono">Guide <span class="arr" aria-hidden="true">→</span></span><span class="v">Audit a CRM export with your agent</span></a>
-<a class="card" href="/check-who-you-should-not-email/"><span class="mono">Guide <span class="arr" aria-hidden="true">→</span></span><span class="v">Check who you&#x27;re emailing that you shouldn&#x27;t</span></a>
+<a class="card" href="/stop-an-agent-write-that-breaks-your-rules/"><span class="mono">Guide <span class="arr" aria-hidden="true">→</span></span><span class="v">Stop an agent&#x27;s write that breaks your rules</span></a>
+<a class="card" href="/check-a-csv-every-night/"><span class="mono">Guide <span class="arr" aria-hidden="true">→</span></span><span class="v">Check a CSV every night automatically</span></a>
 </div>
 
 <footer class="foot">

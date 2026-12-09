@@ -157,7 +157,14 @@ describe("count a database table, read-only (saas_subscriptions in a DuckDB file
 
   it("refuses anything but one SELECT, a password in the call, and live databases until allowed", async () => {
     await expect(duckCount({ type: "duckdb", path: dbFile, query: "DELETE FROM subscriptions" })).rejects.toThrow(/SELECT/);
-    await expect(duckCount({ type: "postgres", connection: "postgres://me:pw@db/billing", table: "x" } as any)).rejects.toThrow(/env:NAME/);
+    // A password in the call is refused: with databases off, as off; with them on, as not env:NAME.
+    await expect(duckCount({ type: "postgres", connection: "postgres://me:pw@db/billing", table: "x" } as any)).rejects.toThrow(/SIFT_ALLOW_DATABASES=1/);
+    process.env.SIFT_ALLOW_DATABASES = "1";
+    try {
+      await expect(duckCount({ type: "postgres", connection: "postgres://me:pw@db/billing", table: "x" } as any)).rejects.toThrow(/env:NAME/);
+    } finally {
+      delete process.env.SIFT_ALLOW_DATABASES;
+    }
     process.env.SIFT_TEST_BILLING_DB = "postgres://localhost/none";
     const was = process.env.SIFT_ALLOW_DATABASES;
     delete process.env.SIFT_ALLOW_DATABASES;

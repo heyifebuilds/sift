@@ -4,8 +4,8 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <meta name="theme-color" content="#0b0b0c">
-<title>Why your AI agent should not clean a big CSV by itself | Sift</title>
-<meta name="description" content="Claude is good at deciding what to check and what the numbers mean. Counting and changing thousands of customer rows by reading them is a different job. When to let it, and when to hand it to a tool.">
+<title>Why your AI agent should not work through a big CSV by itself | Sift</title>
+<meta name="description" content="An agent that reads a big file itself sends every row through the model, can give a different count on the next run, and leaves no record. When to let it, and what Sift does instead.">
 <link rel="canonical" href="https://siftdata.app/why-your-agent-shouldnt-clean-a-big-csv/">
 <meta name="robots" content="index, follow, max-snippet:-1, max-image-preview:large">
 <link rel="icon" href="/favicon.ico" sizes="any">
@@ -15,13 +15,13 @@
 <meta property="og:type" content="article">
 <meta property="og:site_name" content="Sift">
 <meta property="og:url" content="https://siftdata.app/why-your-agent-shouldnt-clean-a-big-csv/">
-<meta property="og:title" content="Why your AI agent should not clean a big CSV by itself | Sift">
-<meta property="og:description" content="Claude is good at deciding what to check and what the numbers mean. Counting and changing thousands of customer rows by reading them is a different job. When to let it, and when to hand it to a tool.">
+<meta property="og:title" content="Why your AI agent should not work through a big CSV by itself | Sift">
+<meta property="og:description" content="An agent that reads a big file itself sends every row through the model, can give a different count on the next run, and leaves no record. When to let it, and what Sift does instead.">
 <meta property="og:image" content="https://siftdata.app/og-image.png">
 <meta name="twitter:card" content="summary_large_image">
 <link rel="preload" href="/fonts/archivo-latin-400-normal.woff2" as="font" type="font/woff2" crossorigin>
 <link rel="stylesheet" href="/site.css">
-<script type="application/ld+json">{"@context": "https://schema.org", "@graph": [{"@type": "Article", "headline": "Why your AI agent should not clean a big CSV by itself", "description": "Claude is good at deciding what to check and what the numbers mean. Counting and changing thousands of customer rows by reading them is a different job. When to let it, and when to hand it to a tool.", "url": "https://siftdata.app/why-your-agent-shouldnt-clean-a-big-csv/", "author": {"@type": "Person", "name": "Michael Ukaegbu", "url": "https://www.linkedin.com/in/michael-ukaegbu/", "sameAs": ["https://www.linkedin.com/in/michael-ukaegbu/", "https://x.com/heyife_", "https://github.com/heyifebuilds"]}, "about": {"@type": "SoftwareApplication", "name": "Sift", "url": "https://siftdata.app/", "codeRepository": "https://github.com/heyifebuilds/sift"}}, {"@type": "FAQPage", "mainEntity": [{"@type": "Question", "name": "Is this only for Claude?", "acceptedAnswer": {"@type": "Answer", "text": "Sift is built and tested with Claude Code. It is an MCP server, so other MCP clients should work."}}, {"@type": "Question", "name": "Does Sift use AI?", "acceptedAnswer": {"@type": "Answer", "text": "No. It runs tested rules on your machine. That is why the same file always gives the same answer."}}]}]}</script>
+<script type="application/ld+json">{"@context": "https://schema.org", "@graph": [{"@type": "Article", "headline": "Why your AI agent should not work through a big CSV by itself", "description": "An agent that reads a big file itself sends every row through the model, can give a different count on the next run, and leaves no record. When to let it, and what Sift does instead.", "url": "https://siftdata.app/why-your-agent-shouldnt-clean-a-big-csv/", "author": {"@type": "Person", "name": "Michael Ukaegbu", "url": "https://www.linkedin.com/in/michael-ukaegbu/", "sameAs": ["https://www.linkedin.com/in/michael-ukaegbu/", "https://x.com/heyife_", "https://github.com/heyifebuilds"]}, "about": {"@type": "SoftwareApplication", "name": "Sift", "url": "https://siftdata.app/", "codeRepository": "https://github.com/heyifebuilds/sift"}}, {"@type": "FAQPage", "mainEntity": [{"@type": "Question", "name": "Is this only for Claude?", "acceptedAnswer": {"@type": "Answer", "text": "Sift is built and tested with Claude Code. It is an MCP server, so other MCP clients should work."}}, {"@type": "Question", "name": "Does Sift use AI?", "acceptedAnswer": {"@type": "Answer", "text": "No. It makes no AI calls. It runs tested rules on your machine, so the same file gives the same answer."}}, {"@type": "Question", "name": "Can my agent write a script instead?", "acceptedAnswer": {"@type": "Answer", "text": "Yes, and that is often fine. A script gives an exact count too. Sift adds tested rules, results that are counts and not rows, and rules a person approved."}}]}]}</script>
 </head>
 <body>
 <header class="hdr wrap">
@@ -31,45 +31,68 @@
 </header>
 <main class="wrap">
 <p class="mono" style="margin: 32px 0 0"><a href="/guides/#agents" style="color: inherit; text-decoration: none">Guides</a> · For agents</p>
-<h1 style="margin-top: 12px">Why your AI agent should not clean a big CSV by itself</h1>
-<div class="byline mono"><span>Tools: any Sift tool</span><span>Works with Claude Code</span></div>
-<p class="lead">For twenty rows, let your agent do it. Past a few hundred, or once a number will be quoted to someone, or the data will be changed, give it a tool that counts and changes rows exactly.</p>
+<h1 style="margin-top: 12px">Why your AI agent should not work through a big CSV by itself</h1>
+<div class="byline mono"><span>Tools: sift_profile, sift_count, sift_match, sift_check</span><span>Works with Claude Code</span></div>
+<p class="lead">For twenty rows, let your agent read the file. Past a few hundred rows, or once a number will be quoted to someone, have it hand the file to a tool that counts exactly and gives back counts, not rows.</p>
+<h2>What goes wrong when the agent reads the file itself</h2>
+<ul class="plain">
+<li><strong>Every row goes through the model.</strong> To count or check rows by reading them, the agent has to take them in. For a customer file, that is every customer&#x27;s details.</li>
+<li><strong>Counts drift.</strong> The agent works the number out from the rows each time. Two runs on the same file can give two numbers, and a long file may only be read in part.</li>
+<li><strong>There is no record.</strong> The number arrives in a sentence. Nothing says which rows were read, how values were compared, or whether the figure in the report is the one that was counted.</li>
+</ul>
+
+<h2>What Sift does instead</h2>
+<div class="panel">
+<div class="row"><span class="k wide">The count</span><span class="v">Sift runs tested rules on the file. The same file gives the same number.</span></div>
+<div class="row"><span class="k wide">Your data</span><span class="v">Sift reads the file on your machine. The agent passes a path and gets back counts and record IDs, not rows.</span></div>
+<div class="row"><span class="k wide">Big files</span><span class="v">A path is the same size at 50 rows or 50,000. For CSV and Parquet files over 100 MB, Sift runs the same checks as SQL, so the file can be bigger than memory.</span></div>
+<div class="row"><span class="k wide">The record</span><span class="v">With the ledger on, each result with numbers gets an ID and a line in a local file. sift_verify then checks a report&#x27;s figures against it.</span></div>
+</div>
+<p class="quiet" style="margin-top: 12px">The agent still does the thinking: which checks matter and what a number means. Sift does the exact part, and it never changes the data.</p>
 
 <h2>Ask your agent</h2>
-<p class="quiet">With Sift connected (<a href="/docs/">setup takes three steps</a>), paste this and swap in your own paths.</p>
+<p class="quiet">With Sift connected (<a href="/docs/#install">setup takes three steps</a>), paste this and swap in your own paths.</p>
 <div class="code-head"><button type="button" class="ghost small" data-copy="prompt">Copy prompt</button></div>
-<p class="quote" id="prompt">Before you count or change anything in /path/to/file.csv yourself, use Sift. Use its tools for every count you report to me and every change to the data, and tell me the receipt ID for any change.</p>
+<p class="quote" id="prompt">Before you count or check anything in /path/to/file.csv yourself, use Sift. Use its tools for every number you report to me, and tell me which columns and which condition you used.</p>
 
-<h2>What Sift sends back</h2>
+<h2>One run</h2>
+<p>On the 1,200-row test CRM export, <a href="https://github.com/heyifebuilds/sift/blob/main/test-data/crm_companies.csv">crm_companies.csv</a>, the agent asked sift_count for duplicates on email and blanks in customer_id and email:</p>
 <div class="panel">
-<div class="row"><span class="k wide">The count</span><span class="v">Agent alone: works it out from the rows, two runs can differ. With a tool: tested rules, same file, same number.</span></div>
-<div class="row"><span class="k wide">Your data</span><span class="v">Agent alone: every row goes through the model. With a tool: rows stay on your machine.</span></div>
-<div class="row"><span class="k wide">Big files</span><span class="v">Agent alone: more rows, more usage, more lost track. With a tool: a path costs the same at 50 or 50,000 rows.</span></div>
-<div class="row"><span class="k wide">Changes</span><span class="v">Agent alone: no record, no undo. With a tool: a dry run, a receipt, an exact undo.</span></div>
+<div class="row"><span class="k wide">Rows</span><span class="v">1,200</span></div>
+<div class="row"><span class="k wide">Duplicate rows on email, exact</span><span class="v">27</span></div>
+<div class="row"><span class="k wide">Duplicate rows on email, trimmed and lowercased</span><span class="v">37</span></div>
+<div class="row"><span class="k wide">Blank customer_id</span><span class="v">112</span></div>
+<div class="row"><span class="k wide">Blank email</span><span class="v">0</span></div>
 </div>
-<p class="quiet" style="margin-top: 12px">This is the split Sift is built around: the agent decides, Sift does the exact part.</p>
+<p class="quiet" style="margin-top: 12px">A duplicate is a row whose value already appeared on an earlier row. We ran the same call twice and the two results were the same, figure for figure.</p>
 
-<h2>What to do next</h2>
+<h2>When the agent alone is fine</h2>
 <ul class="plain">
-<li>Keep the agent for the thinking: which checks matter, what a number means, what to fix first.</li>
-<li>Hand off any count you will quote, any file over a few hundred rows, and any change to customer data.</li>
-<li>Ask for the receipt ID with every change, so you can show what changed and undo it.</li>
+<li><strong>A short list.</strong> At twenty rows, let the agent read the file.</li>
+<li><strong>A number that already comes from a query.</strong> A warehouse or dashboard query is already exact and repeatable. Keep one source for each number.</li>
+<li><strong>A quick look</strong> where a wrong count costs nothing.</li>
+</ul>
+<p>The agent can also write a pandas or DuckDB script and get an exact count. That is often fine. Sift adds rules that are tested against an answer key and not written again each time, results that are counts and not whatever a script prints, and rules a person approved that the agent can&#x27;t change.</p>
+
+<h2>What Sift can&#x27;t do</h2>
+<ul class="plain">
+<li><strong>It can&#x27;t choose the question.</strong> The agent still picks the columns and the condition, and can pick the wrong ones. Have it say which it used before you quote the number.</li>
+<li><strong>It can&#x27;t stop the agent opening the file.</strong> The agent has its own file tools. In Claude Code you can block reads of your exports folder: see <a href="/ai-agent-customer-csv-without-seeing-rows/">work on a customer CSV without the model seeing the rows</a>.</li>
+<li><strong>It fixes nothing.</strong> When a check fails, the change is made where the data lives, and Sift checks again.</li>
 </ul>
 
 <h2>Questions</h2>
 <div class="panel">
 <div class="row"><span class="v"><strong>Is this only for Claude?</strong><br>Sift is built and tested with Claude Code. It is an MCP server, so other MCP clients should work.</span></div>
-<div class="row"><span class="v"><strong>Does Sift use AI?</strong><br>No. It runs tested rules on your machine. That is why the same file always gives the same answer.</span></div>
+<div class="row"><span class="v"><strong>Does Sift use AI?</strong><br>No. It makes no AI calls. It runs tested rules on your machine, so the same file gives the same answer.</span></div>
+<div class="row"><span class="v"><strong>Can my agent write a script instead?</strong><br>Yes, and that is often fine. A script gives an exact count too. Sift adds tested rules, results that are counts and not rows, and rules a person approved.</span></div>
 </div>
 
-<p class="quiet" style="margin-top: 28px">One file, no agent? <a href="/app/">Clean a file by hand</a> in your browser, with nothing uploaded.</p>
-
-<h2>More guides for agents</h2>
+<h2>More guides</h2>
 <div class="cards">
 <a class="card" href="/ai-agent-customer-csv-without-seeing-rows/"><span class="mono">Guide <span class="arr" aria-hidden="true">→</span></span><span class="v">Work on a customer CSV without the model seeing the rows</span></a>
 <a class="card" href="/check-ai-csv-count/"><span class="mono">Guide <span class="arr" aria-hidden="true">→</span></span><span class="v">Check a count your AI gave you</span></a>
-<a class="card" href="/audit-crm-export-with-ai-agent/"><span class="mono">Guide <span class="arr" aria-hidden="true">→</span></span><span class="v">Audit a CRM export with your agent</span></a>
-<a class="card" href="/check-who-you-should-not-email/"><span class="mono">Guide <span class="arr" aria-hidden="true">→</span></span><span class="v">Check who you&#x27;re emailing that you shouldn&#x27;t</span></a>
+<a class="card" href="/audit-crm-export-with-ai-agent/"><span class="mono">Guide <span class="arr" aria-hidden="true">→</span></span><span class="v">Audit a CRM export with your AI agent</span></a>
 </div>
 
 <footer class="foot">

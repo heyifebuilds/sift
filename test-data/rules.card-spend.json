@@ -1,8 +1,0 @@
-{
-  "record_type": "card spend",
-  "row_id_field": "txn_id",
-  "hands_off": [
-    "txn_id",
-    "amount"
-  ]
-}

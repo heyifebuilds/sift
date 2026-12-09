@@ -1,7 +1,0 @@
-{
-  "record_type": "products",
-  "row_id_field": "SKU",
-  "hands_off": [
-    "SKU"
-  ]
-}

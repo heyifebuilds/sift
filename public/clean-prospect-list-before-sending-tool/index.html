@@ -4,8 +4,8 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <meta name="theme-color" content="#0b0b0c">
-<title>Clean a prospect list before it goes into your sending tool | Sift</title>
-<meta name="description" content="Before a list goes into a cold email tool: fix the emails, hold back anyone already contacted, Cancelled or unsubscribed, and check what's left. A worked example on 800 rows.">
+<title>Check a prospect list before it goes into your sending tool | Sift</title>
+<meta name="description" content="Before a list goes into a cold email tool, Sift holds back anyone already contacted, Cancelled or unsubscribed, with a reason each, and checks what is left. A worked example on 800 rows.">
 <link rel="canonical" href="https://siftdata.app/clean-prospect-list-before-sending-tool/">
 <meta name="robots" content="index, follow, max-snippet:-1, max-image-preview:large">
 <link rel="icon" href="/favicon.ico" sizes="any">
@@ -15,13 +15,13 @@
 <meta property="og:type" content="article">
 <meta property="og:site_name" content="Sift">
 <meta property="og:url" content="https://siftdata.app/clean-prospect-list-before-sending-tool/">
-<meta property="og:title" content="Clean a prospect list before it goes into your sending tool | Sift">
-<meta property="og:description" content="Before a list goes into a cold email tool: fix the emails, hold back anyone already contacted, Cancelled or unsubscribed, and check what's left. A worked example on 800 rows.">
+<meta property="og:title" content="Check a prospect list before it goes into your sending tool | Sift">
+<meta property="og:description" content="Before a list goes into a cold email tool, Sift holds back anyone already contacted, Cancelled or unsubscribed, with a reason each, and checks what is left. A worked example on 800 rows.">
 <meta property="og:image" content="https://siftdata.app/og-image.png">
 <meta name="twitter:card" content="summary_large_image">
 <link rel="preload" href="/fonts/archivo-latin-400-normal.woff2" as="font" type="font/woff2" crossorigin>
 <link rel="stylesheet" href="/site.css">
-<script type="application/ld+json">{"@context": "https://schema.org", "@graph": [{"@type": "Article", "headline": "Clean a prospect list before it goes into your sending tool", "description": "Before a list goes into a cold email tool: fix the emails, hold back anyone already contacted, Cancelled or unsubscribed, and check what's left. A worked example on 800 rows.", "url": "https://siftdata.app/clean-prospect-list-before-sending-tool/", "author": {"@type": "Person", "name": "Michael Ukaegbu", "url": "https://www.linkedin.com/in/michael-ukaegbu/", "sameAs": ["https://www.linkedin.com/in/michael-ukaegbu/", "https://x.com/heyife_", "https://github.com/heyifebuilds"]}, "about": {"@type": "SoftwareApplication", "name": "Sift", "url": "https://siftdata.app/", "codeRepository": "https://github.com/heyifebuilds/sift"}}, {"@type": "FAQPage", "mainEntity": [{"@type": "Question", "name": "What if I skip the email fix?", "acceptedAnswer": {"@type": "Answer", "text": "The hold-back still runs, and Sift warns that 96 emails could be fixed first. On the unfixed list it holds 148 rows and leaves 652 ready."}}, {"@type": "Question", "name": "Does Sift connect to my sending tool or CRM?", "acceptedAnswer": {"@type": "Answer", "text": "No. It reads the exports you give it and writes new files. You import the ready file yourself."}}, {"@type": "Question", "name": "Does Claude see the prospects?", "acceptedAnswer": {"@type": "Answer", "text": "No. Sift sends back counts, row IDs and file paths. The rows stay in the files on your machine."}}, {"@type": "Question", "name": "Can I hold rows back for my own reasons?", "acceptedAnswer": {"@type": "Answer", "text": "Yes. Each file you name gets a label, and a condition if it needs one, such as status is Cancelled."}}]}]}</script>
+<script type="application/ld+json">{"@context": "https://schema.org", "@graph": [{"@type": "Article", "headline": "Check a prospect list before it goes into your sending tool", "description": "Before a list goes into a cold email tool, Sift holds back anyone already contacted, Cancelled or unsubscribed, with a reason each, and checks what is left. A worked example on 800 rows.", "url": "https://siftdata.app/clean-prospect-list-before-sending-tool/", "author": {"@type": "Person", "name": "Michael Ukaegbu", "url": "https://www.linkedin.com/in/michael-ukaegbu/", "sameAs": ["https://www.linkedin.com/in/michael-ukaegbu/", "https://x.com/heyife_", "https://github.com/heyifebuilds"]}, "about": {"@type": "SoftwareApplication", "name": "Sift", "url": "https://siftdata.app/", "codeRepository": "https://github.com/heyifebuilds/sift"}}, {"@type": "FAQPage", "mainEntity": [{"@type": "Question", "name": "Does Sift fix the emails?", "acceptedAnswer": {"@type": "Answer", "text": "No. It says how many are not in standard form and holds back the ones it can't use. You put them right where the list comes from, then prepare again."}}, {"@type": "Question", "name": "Does Sift connect to my sending tool or CRM?", "acceptedAnswer": {"@type": "Answer", "text": "No. It reads the exports you give it and writes new files. You import the ready file yourself."}}, {"@type": "Question", "name": "Does Claude see the prospects?", "acceptedAnswer": {"@type": "Answer", "text": "No. Sift sends back counts, row IDs and file paths. The rows stay in the files on your machine."}}, {"@type": "Question", "name": "Can I hold rows back for my own reasons?", "acceptedAnswer": {"@type": "Answer", "text": "Yes. Each file you name gets a label, which becomes the reason, and a condition if it needs one, such as status is Cancelled."}}]}]}</script>
 </head>
 <body>
 <header class="hdr wrap">
@@ -31,69 +31,75 @@
 </header>
 <main class="wrap">
 <p class="mono" style="margin: 32px 0 0"><a href="/guides/#agents" style="color: inherit; text-decoration: none">Guides</a> · For agents</p>
-<h1 style="margin-top: 12px">Clean a prospect list before it goes into your sending tool</h1>
-<div class="byline mono"><span>Tools: sift_fix_dry_run, sift_fix_apply, sift_prepare_import, sift_check</span><span>Works with Claude Code</span></div>
-<p class="lead">Before a list goes into a cold email tool, Sift fixes the emails it can, holds back everyone you shouldn&#x27;t email, with a reason each, and checks what&#x27;s left. On the 800-row test list: 96 emails fixed, 149 rows held back, 651 ready to import.</p>
-
+<h1 style="margin-top: 12px">Check a prospect list before it goes into your sending tool</h1>
+<div class="byline mono"><span>Tools: sift_prepare_import, sift_check</span><span>Works with Claude Code</span></div>
+<p class="lead">Before a list goes into a cold email tool, Sift finds the rows that should not go in, gives each a reason, and writes two new files: ready and held. It changes nothing in the list and rewrites no email. On the 800-row test list, 148 rows are held back and 652 are ready, and the ready file still fails one limit.</p>
 <h2>The list</h2>
-<p>The test list is 800 invented prospects, with the mess a real export has: capitals, mailto: prefixes, repeats and blanks. Three more files say who not to email: an export of who is already in the sending tool, the CRM export and the comms export. All four are in <a href="https://github.com/heyifebuilds/sift/tree/main/test-data">test-data</a>, so you can run this yourself and check the numbers against the <a href="https://github.com/heyifebuilds/sift/blob/main/test-data/ANSWERS.md">answer key</a>.</p>
+<p>The test list is 800 invented prospects, with the problems a real export has: capitals, mailto: prefixes, repeats and blanks. Three more files say who not to email: an export of who is already in the sending tool, the CRM export and the comms export. All four are in <a href="https://github.com/heyifebuilds/sift/tree/main/test-data">test-data</a>, so you can run this yourself and check the numbers against the <a href="https://github.com/heyifebuilds/sift/blob/main/test-data/ANSWERS.md">answer key</a>.</p>
 
 <h2>Ask your agent</h2>
-<p class="quiet">With Sift connected (<a href="/docs/">setup takes three steps</a>), paste this, using full paths. For your own list, swap in your own files.</p>
+<p class="quiet">With Sift connected (<a href="/docs/#install">setup takes three steps</a>), paste this, using full paths. For your own list, swap in your own files.</p>
 <div class="code-head"><button type="button" class="ghost small" data-copy="prompt">Copy prompt</button></div>
-<p class="quote" id="prompt">Use Sift with rules.contacts.json on test-data/outreach_prospects.csv. Dry run the email fix and apply it if it&#x27;s under the limit. Then prepare the fixed file for import, holding back anyone already in test-data/sending_tool_existing.csv, Cancelled in test-data/crm_companies.csv, or unsubscribed in test-data/comms_contacts.csv. Write the ready and held files and check the ready file against the limits.</p>
+<p class="quote" id="prompt">Use Sift with rules.contacts.json on test-data/outreach_prospects.csv. Prepare it for import, holding back anyone already in test-data/sending_tool_existing.csv, Cancelled in test-data/crm_companies.csv or unsubscribed in test-data/comms_contacts.csv. Write the ready and held files and check the ready file against the limits.</p>
 
-<h2>1. The email fix</h2>
-<div class="panel">
-<div class="row"><span class="k wide">Emails fixed</span><span class="v">96 (12.0% of rows, under the 20% limit)</span></div>
-<div class="row"><span class="k wide">Flagged, not changed</span><span class="v">21</span></div>
-<div class="row"><span class="k wide">Files written</span><span class="v">A fixed copy, a receipt and a changes file</span></div>
-</div>
-<p class="quiet" style="margin-top: 12px">Fixed means capitals, stray spaces, mailto:, a name around the address. Flagged means no @, no dot in the domain, a space inside the address, or a typo such as gmial.com. Sift never guesses those.</p>
-
-<h2>2. Rows held back</h2>
+<h2>1. Rows held back</h2>
 <div class="panel">
 <div class="row"><span class="k wide">Already in the sending tool</span><span class="v">56</span></div>
 <div class="row"><span class="k wide">Cancelled in the CRM</span><span class="v">21</span></div>
 <div class="row"><span class="k wide">Unsubscribed</span><span class="v">16</span></div>
-<div class="row"><span class="k wide">Same email as an earlier row</span><span class="v">27</span></div>
-<div class="row"><span class="k wide">Email blank</span><span class="v">14</span></div>
+<div class="row"><span class="k wide">Same email as an earlier row</span><span class="v">26</span></div>
+<div class="row"><span class="k wide">Blank email</span><span class="v">14</span></div>
 <div class="row"><span class="k wide">Email not usable</span><span class="v">21</span></div>
-<div class="row"><span class="k wide">Rows held</span><span class="v">149</span></div>
-<div class="row"><span class="k wide">Rows ready</span><span class="v">651</span></div>
+<div class="row"><span class="k wide">Rows held</span><span class="v">148</span></div>
+<div class="row"><span class="k wide">Rows ready</span><span class="v">652</span></div>
 </div>
-<p class="quiet" style="margin-top: 12px">A row can have more than one reason, so the reasons add up to more than 149. Sift writes two files: ready to import, and held, with a sift_reason column. Every one of the 800 rows is in exactly one of them.</p>
+<p class="quiet" style="margin-top: 12px">A row can have more than one reason, so the reasons add up to more than 148. Emails are compared trimmed and lowercased. Not usable means Sift can&#x27;t read the value as an email address.</p>
+<p>Sift writes two new files next to the list, or in the output folder you set:</p>
+<pre class="code">outreach_prospects.sift-ready-197b13e8.csv   652 rows, each exactly as it was
+outreach_prospects.sift-held-197b13e8.csv    148 rows, with a sift_reason column</pre>
+<p class="quiet">Every one of the 800 rows is in exactly one of them. The list itself is never changed.</p>
+<p>The result also carries a warning:</p>
+<pre class="code">96 email value(s) are not in standard form, so they may not match the same email written another way. Put them in standard form at the source, then prepare again.</pre>
 
-<h2>3. The check</h2>
-<div class="panel">
-<div class="row"><span class="k wide">Duplicates</span><span class="v">0%, limit 1%: pass</span></div>
-<div class="row"><span class="k wide">Blank email</span><span class="v">0%, limit 2%: pass</span></div>
-<div class="row"><span class="k wide">Blank first name</span><span class="v">1.69%, limit 5%: pass</span></div>
-<div class="row"><span class="k wide">Emails not in standard form</span><span class="v">0%, limit 5%: pass</span></div>
-<div class="row"><span class="k wide">Overall</span><span class="v">Pass</span></div>
-</div>
-<p class="quiet" style="margin-top: 12px">The original list failed the same check: 3.25% duplicates and 14.63% of emails not in standard form. The limits live in the <a href="/write-a-rules-file-for-your-crm/">rules file</a>, so they are yours to set.</p>
+<h2>2. The check on the ready file</h2>
+<p>The limits come from the <a href="/write-a-rules-file-for-your-crm/">rules file</a>, so they are yours to set. Each is the largest share of rows allowed.</p>
+<pre class="code">Sift check: /path/to/outreach_prospects.sift-ready-197b13e8.csv (652 rows, memory engine)
+pass  duplicates               0    0.0%  max 1.0%
+pass  missing.email            0    0.0%  max 2.0%
+pass  missing.first_name      11    1.7%  max 5.0%
+FAIL  not_standard.email      86   13.2%  max 5.0%
+Result: FAIL (1 limit broken)</pre>
+<p class="quiet">Holding rows back cleared the repeats and the blank emails. It did not change how the emails are written: 86 of the 652 ready rows still have an email that is not in standard form, such as one with capitals, stray spaces or a mailto: prefix. Sift reports them and leaves them as they are.</p>
 
 <h2>What to do next</h2>
 <ul class="plain">
-<li>Import the ready file as it is.</li>
+<li>Don&#x27;t import yet. Put the emails in standard form where the list comes from, export it again, and prepare again. Lowercase, no spaces, one @ and a dotted domain is the standard form in this rules file.</li>
 <li>Read through the held file. The 21 unusable emails are worth a look: a typo can hide a real prospect.</li>
-<li>Keep the receipt. Undo rebuilds the original list byte for byte.</li>
-<li>If the import updates records in your CRM, <a href="/check-crm-import-landed/">check it landed</a> from a fresh export.</li>
+<li>When the check passes, import the ready file yourself. Sift doesn&#x27;t connect to your sending tool.</li>
+<li>If the import updates records in your CRM, <a href="/check-crm-import-landed/">review the change</a> from an export before and an export after.</li>
+</ul>
+
+<h2>What to know</h2>
+<ul class="plain">
+<li><strong>Sift holds rows back. It fixes nothing.</strong> It does not rewrite an email, merge repeats or delete a row.</li>
+<li><strong>Writing the ready and held files needs a CSV list</strong>, because Sift copies each row out byte for byte. Counts alone work on the other formats.</li>
+<li><strong>The ready and held files hold real values from your list.</strong> Treat them like the list.</li>
+<li><strong>Preparing an import reads the whole list into memory</strong>, so it refuses files over 250MB unless you raise the limit.</li>
+<li><strong>It can&#x27;t tell you the address works.</strong> An email in standard form can still bounce.</li>
 </ul>
 
 <h2>Questions</h2>
 <div class="panel">
-<div class="row"><span class="v"><strong>What if I skip the email fix?</strong><br>The hold-back still runs, and Sift warns that 96 emails could be fixed first. On the unfixed list it holds 148 rows and leaves 652 ready.</span></div>
+<div class="row"><span class="v"><strong>Does Sift fix the emails?</strong><br>No. It says how many are not in standard form and holds back the ones it can&#x27;t use. You put them right where the list comes from, then prepare again.</span></div>
 <div class="row"><span class="v"><strong>Does Sift connect to my sending tool or CRM?</strong><br>No. It reads the exports you give it and writes new files. You import the ready file yourself.</span></div>
 <div class="row"><span class="v"><strong>Does Claude see the prospects?</strong><br>No. Sift sends back counts, row IDs and file paths. The rows stay in the files on your machine.</span></div>
-<div class="row"><span class="v"><strong>Can I hold rows back for my own reasons?</strong><br>Yes. Each file you name gets a label, and a condition if it needs one, such as status is Cancelled.</span></div>
+<div class="row"><span class="v"><strong>Can I hold rows back for my own reasons?</strong><br>Yes. Each file you name gets a label, which becomes the reason, and a condition if it needs one, such as status is Cancelled.</span></div>
 </div>
 
 <h2>More guides</h2>
 <div class="cards">
-<a class="card" href="/check-crm-import-landed/"><span class="mono">Guide <span class="arr" aria-hidden="true">→</span></span><span class="v">Did my CRM import actually land?</span></a>
 <a class="card" href="/check-who-you-should-not-email/"><span class="mono">Guide <span class="arr" aria-hidden="true">→</span></span><span class="v">Check who you are emailing that you should not be</span></a>
+<a class="card" href="/check-crm-import-landed/"><span class="mono">Guide <span class="arr" aria-hidden="true">→</span></span><span class="v">Review a change your agent made</span></a>
 <a class="card" href="/write-a-rules-file-for-your-crm/"><span class="mono">Guide <span class="arr" aria-hidden="true">→</span></span><span class="v">Write a rules file for your CRM</span></a>
 </div>
 

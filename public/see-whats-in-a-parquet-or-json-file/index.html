@@ -53,7 +53,7 @@
 <h2>What to do next</h2>
 <ul class="plain">
 <li>Count what you need next with sift_count, such as open tickets with high priority, or join the file to another with sift_match.</li>
-<li>Sift reads CSV, TSV, Excel, JSON, JSON Lines and Parquet the same way. A JSON file should be a list of records, or an object holding one list.</li>
+<li>Sift reads CSV, TSV, Excel, JSON, JSON Lines and Parquet the same way. In a JSON file it finds the table itself: a list of records, a list of rows of values, or records keyed by ID. A file holding more than one table is refused, not guessed at.</li>
 <li>For a warehouse table, export it from Snowflake or BigQuery as Parquet and point Sift at the file.</li>
 </ul>
 

@@ -268,7 +268,7 @@ export async function runHook(event: HookEvent, config: HookConfig, base: string
       output: { hookSpecificOutput: {
         hookEventName: "PreToolUse",
         permissionDecision: "deny",
-        permissionDecisionReason: `Sift blocked this write. ${reasons.join(" ")} Nothing was sent. Change the call, or ask the person to change the rules file.`,
+        permissionDecisionReason: `Sift blocked this write.\n${reasons.join("\n")}\nNothing was sent. Change the call, or ask the person to change the rules file.`,
       } },
     };
   }
@@ -339,7 +339,10 @@ async function writeProblems(entry: HookTool, event: HookEvent, config: HookConf
     return [`Sift could not find the change in this call (records at "${w.records ?? ""}", new values at "${w.fields ?? ""}"), so it can't be checked.`];
   }
   const reasons: string[] = [];
-  const locked = fields.filter((f) => (rules.hands_off ?? []).includes(f));
+  // Matched without regard to case or outer spaces, as sift_review_change does:
+  // some write tools treat "Owner" and "owner" as the same field.
+  const handsOff = new Set((rules.hands_off ?? []).map((f) => f.trim().toLowerCase()));
+  const locked = fields.filter((f) => handsOff.has(f.trim().toLowerCase()));
   if (locked.length) reasons.push(`It changes ${locked.join(", ")}, which the rules file lists under hands_off.`);
   if (w.max_records !== undefined && records.length > w.max_records) reasons.push(`It changes ${records.length} records in one call; the limit for this tool is ${w.max_records}.`);
   // A rule on a field this change doesn't set can't be judged from the call,

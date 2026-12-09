@@ -4,8 +4,8 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <meta name="theme-color" content="#0b0b0c">
-<title>Did my CRM import actually land? Check it against a fresh export | Sift</title>
-<meta name="description" content="After importing a fix into your CRM, export the records again. Sift checks each change by record ID: which landed, which still show the old value, which records are gone.">
+<title>Review a change your agent made: before against after | Sift</title>
+<meta name="description" content="Save the records before the work and again after. Sift matches them by record ID and says what changed, whether a hands-off field changed, and whether anything changed that was not meant to.">
 <link rel="canonical" href="https://siftdata.app/check-crm-import-landed/">
 <meta name="robots" content="index, follow, max-snippet:-1, max-image-preview:large">
 <link rel="icon" href="/favicon.ico" sizes="any">
@@ -15,13 +15,13 @@
 <meta property="og:type" content="article">
 <meta property="og:site_name" content="Sift">
 <meta property="og:url" content="https://siftdata.app/check-crm-import-landed/">
-<meta property="og:title" content="Did my CRM import actually land? Check it against a fresh export | Sift">
-<meta property="og:description" content="After importing a fix into your CRM, export the records again. Sift checks each change by record ID: which landed, which still show the old value, which records are gone.">
+<meta property="og:title" content="Review a change your agent made: before against after | Sift">
+<meta property="og:description" content="Save the records before the work and again after. Sift matches them by record ID and says what changed, whether a hands-off field changed, and whether anything changed that was not meant to.">
 <meta property="og:image" content="https://siftdata.app/og-image.png">
 <meta name="twitter:card" content="summary_large_image">
 <link rel="preload" href="/fonts/archivo-latin-400-normal.woff2" as="font" type="font/woff2" crossorigin>
 <link rel="stylesheet" href="/site.css">
-<script type="application/ld+json">{"@context": "https://schema.org", "@graph": [{"@type": "Article", "headline": "Did my CRM import actually land? Check it against a fresh export", "description": "After importing a fix into your CRM, export the records again. Sift checks each change by record ID: which landed, which still show the old value, which records are gone.", "url": "https://siftdata.app/check-crm-import-landed/", "author": {"@type": "Person", "name": "Michael Ukaegbu", "url": "https://www.linkedin.com/in/michael-ukaegbu/", "sameAs": ["https://www.linkedin.com/in/michael-ukaegbu/", "https://x.com/heyife_", "https://github.com/heyifebuilds"]}, "about": {"@type": "SoftwareApplication", "name": "Sift", "url": "https://siftdata.app/", "codeRepository": "https://github.com/heyifebuilds/sift"}}, {"@type": "FAQPage", "mainEntity": [{"@type": "Question", "name": "Does it need a record ID?", "acceptedAnswer": {"@type": "Answer", "text": "Yes. Each change is found again by its record ID, set as row_id_field in the rules file. Without one, Sift says so and doesn't guess by row position."}}, {"@type": "Question", "name": "What if my receipts leave the values out?", "acceptedAnswer": {"@type": "Answer", "text": "A masked receipt keeps salted hashes instead of values, and the landed check still works against them."}}, {"@type": "Question", "name": "Does the check change my files?", "acceptedAnswer": {"@type": "Answer", "text": "No. It only reads the receipt and the export, and writes nothing."}}]}]}</script>
+<script type="application/ld+json">{"@context": "https://schema.org", "@graph": [{"@type": "Article", "headline": "Review a change your agent made", "description": "Save the records before the work and again after. Sift matches them by record ID and says what changed, whether a hands-off field changed, and whether anything changed that was not meant to.", "url": "https://siftdata.app/check-crm-import-landed/", "author": {"@type": "Person", "name": "Michael Ukaegbu", "url": "https://www.linkedin.com/in/michael-ukaegbu/", "sameAs": ["https://www.linkedin.com/in/michael-ukaegbu/", "https://x.com/heyife_", "https://github.com/heyifebuilds"]}, "about": {"@type": "SoftwareApplication", "name": "Sift", "url": "https://siftdata.app/", "codeRepository": "https://github.com/heyifebuilds/sift"}}, {"@type": "FAQPage", "mainEntity": [{"@type": "Question", "name": "Does it need a record ID?", "acceptedAnswer": {"@type": "Answer", "text": "Yes. Rows are matched by record ID: the key you name, or row_id_field in the rules file. The ID must be unique in both files. Rows with no ID are counted and left out."}}, {"@type": "Question", "name": "What if I don't say what the work was meant to do?", "acceptedAnswer": {"@type": "Answer", "text": "Then Sift only checks the change against the rules file. On the test files that review passes, with a note that 1 record in the before file is not in the after file."}}, {"@type": "Question", "name": "Does the review change my files?", "acceptedAnswer": {"@type": "Answer", "text": "No. It reads the two files and writes nothing."}}, {"@type": "Question", "name": "Does a pass mean the new values are right?", "acceptedAnswer": {"@type": "Answer", "text": "No. A pass means every change was allowed by the rules file and was what the work was meant to do. A wrong value in a field the agent was meant to change will pass."}}]}]}</script>
 </head>
 <body>
 <header class="hdr wrap">
@@ -31,48 +31,83 @@
 </header>
 <main class="wrap">
 <p class="mono" style="margin: 32px 0 0"><a href="/guides/#agents" style="color: inherit; text-decoration: none">Guides</a> · For agents</p>
-<h1 style="margin-top: 12px">Did my CRM import actually land? Check it against a fresh export</h1>
-<div class="byline mono"><span>Tools: sift_check_landed</span><span>Works with Claude Code</span></div>
-<p class="lead">Export the records again after the import, and give Sift the new export and the fix&#x27;s receipt. It finds each changed record by its ID and says which changes landed, which still show the old value, and which records are gone. In the test files, 2 of 5 phone number fixes landed.</p>
-<h2>Before the import</h2>
-<p>A <a href="/phone-numbers-e164-crm/">phone number fix</a> on a 25-row CRM export changed 5 numbers and flagged 1 it couldn&#x27;t fix. Applying it wrote a receipt and a changes file, one row per change (record_id, field, old, new, row), which was imported back into the CRM.</p>
+<h1 style="margin-top: 12px">Review a change your agent made</h1>
+<div class="byline mono"><span>Tools: sift_review_change</span><span>Works with Claude Code</span></div>
+<p class="lead">Save the records before your agent starts, and save them again when it is done. Sift matches the two files by record ID and says which rows were added, removed and changed, which fields changed, and whether each change was allowed and expected. In the test files, 3 records changed and 1 is gone, so the review fails.</p>
+<h2>How it works</h2>
+<ul class="plain">
+<li><strong>Before:</strong> save the records as they are, to a file, before any work starts.</li>
+<li><strong>The work:</strong> the agent, an import or a sync changes the records where they live.</li>
+<li><strong>After:</strong> save the same records again, to a second file.</li>
+<li><strong>The review:</strong> Sift reads both files and reports on the change. It changes nothing.</li>
+</ul>
+<p class="quiet">Sift matches rows by record ID, so the second file can come back in another order, with columns moved.</p>
 
 <h2>Ask your agent</h2>
-<p class="quiet">With Sift connected (<a href="/docs/">setup takes three steps</a>), paste this and swap in your own paths.</p>
+<p class="quiet">With Sift connected (<a href="/docs/#install">setup takes three steps</a>), paste this and swap in your own paths.</p>
 <div class="code-head"><button type="button" class="ghost small" data-copy="prompt">Copy prompt</button></div>
-<p class="quote" id="prompt">Use Sift to check whether my phone fix landed. The receipt is /path/to/contacts.sift-phone-f73fa33d.receipt.json and the fresh CRM export is /path/to/crm_export_after_import.csv.</p>
+<p class="quote" id="prompt">Before you update the records, save the current ones to /path/to/before.csv. When you are done, save them again to /path/to/after.csv and review the change with Sift, using /path/to/rules.json. You were meant to change only phone, and to add or remove no rows.</p>
+
+<h2>What Sift checks</h2>
+<ul class="plain">
+<li><strong>What changed.</strong> Rows added, removed, changed and unchanged. For each field that changed: on how many rows, and whether a blank was filled, a value was blanked, or one value replaced another.</li>
+<li><strong>Fields nobody may change.</strong> The review fails when a field listed under hands_off in the <a href="/write-a-rules-file-for-your-crm/">rules file</a> changed.</li>
+<li><strong>Row rules newly broken.</strong> It fails when a record that met a row rule before breaks it now. A record that already broke the rule is not counted against this change.</li>
+<li><strong>Anything outside what was meant.</strong> Tell it the only fields the work may change, the only rows, the most rows, and whether it may add or remove rows. Anything else that changed fails, with the record IDs behind it.</li>
+</ul>
+
+<h2>One run: a CRM import</h2>
+<p>A CRM import that "landed" is one use. The before file is the export taken before the import. The after file is a fresh export taken once the import has run.</p>
+<p>The test files are 25 made-up CRM records. <a href="https://github.com/heyifebuilds/sift/blob/main/test-data/landed_crm_contacts.csv">landed_crm_contacts.csv</a> is the export before an import of phone number changes. <a href="https://github.com/heyifebuilds/sift/blob/main/test-data/landed_crm_reexport.csv">landed_crm_reexport.csv</a> is the export after it, with the rows in reverse order, the columns moved and a last_modified column added. The import was meant to change only phone.</p>
+<div class="code-head"><button type="button" class="ghost small" data-copy="prompt2">Copy prompt</button></div>
+<p class="quote" id="prompt2">Use Sift to review the change from test-data/landed_crm_contacts.csv to test-data/landed_crm_reexport.csv, with rules.companies.json. The record ID is record_id. The import was meant to change only phone, and to add or remove no rows.</p>
 
 <h2>What Sift sends back</h2>
 <div class="panel">
-<div class="row"><span class="k wide">Changes checked</span><span class="v">5</span></div>
-<div class="row"><span class="k wide">Landed</span><span class="v">2</span></div>
-<div class="row"><span class="k wide">Still the old value</span><span class="v">1 (CRM-007)</span></div>
-<div class="row"><span class="k wide">Changed by someone since</span><span class="v">1 (CRM-016)</span></div>
-<div class="row"><span class="k wide">Not in the export</span><span class="v">1 (CRM-011)</span></div>
-<div class="row"><span class="k wide">All landed</span><span class="v">No</span></div>
+<div class="row"><span class="k wide">Result</span><span class="v">Fail: 3 records changed, 0 added, 1 removed. 1 problem.</span></div>
+<div class="row"><span class="k wide">Rows before, after</span><span class="v">25, 24</span></div>
+<div class="row"><span class="k wide">Changed</span><span class="v">3</span></div>
+<div class="row"><span class="k wide">Unchanged</span><span class="v">21</span></div>
+<div class="row"><span class="k wide">Added</span><span class="v">0</span></div>
+<div class="row"><span class="k wide">Removed</span><span class="v">1 (CRM-011)</span></div>
+<div class="row"><span class="k wide">Fields changed</span><span class="v">phone on 3 records, one value replaced by another each time</span></div>
+<div class="row"><span class="k wide">Problem</span><span class="v">1 record is gone, and this work was not meant to remove any.</span></div>
+<div class="row"><span class="k wide">Note</span><span class="v">The after file has a column the before file lacks: last_modified.</span></div>
 </div>
-<p class="quiet" style="margin-top: 12px">The export came back in a different order, with columns moved and a new one added. Sift finds each record by its ID, so that doesn&#x27;t matter. It reads the files and writes nothing.</p>
+<p class="quiet" style="margin-top: 12px">Only phone changed, and phone was the one field the import was meant to change. No hands_off field changed. The review still fails, because a record went missing and nobody asked for that.</p>
 
 <h2>What to do next</h2>
 <ul class="plain">
-<li>CRM-007 still has the old number, so the import skipped it. Import that one row again.</li>
-<li>CRM-016 holds neither the old number nor the new one: someone edited it after the fix. Check with them before you overwrite it.</li>
-<li>CRM-011 isn&#x27;t in the export at all. It was probably merged or deleted in the CRM.</li>
-<li>Run the check again on the next export until every change has landed.</li>
+<li>Look up CRM-011 in the CRM. It was in the export before the import and is not in the export after it.</li>
+<li>Compare the count with what you sent. This import carried 5 phone changes and 3 records changed. One of the five is the record that is gone, so one record still holds its old phone. Sift knows the two files, not what the import file held, so that sum is yours to do.</li>
+<li>Spot-check the new values. In these test files one of the three changed phones holds a number the import did not send. Sift counts it as a change to phone, which was allowed.</li>
+<li>Put it right in the CRM, export again, and review again.</li>
 </ul>
+
+<h2>What to know</h2>
+<ul class="plain">
+<li><strong>It needs a "before".</strong> Someone, or the agent, has to save the records before the work starts. With <a href="/set-up-sift-hook-in-claude-code/">the hook</a> in Claude Code, the agent&#x27;s first read is saved for you.</li>
+<li><strong>It says a change was allowed and expected, not that each new value is right.</strong> A wrong value in a field the agent was meant to change will pass.</li>
+<li><strong>It only sees what the two files show.</strong> A field left out of the export, or an action that leaves no data, is invisible to it.</li>
+<li><strong>The record ID must be unique in both files.</strong> Rows with no ID are counted and left out.</li>
+<li><strong>It never shows a cell value.</strong> It gives counts, field names and record IDs only. IDs that look personal are withheld unless the person allows them.</li>
+<li><strong>It reads both files into memory.</strong> So it suits exports, not a whole warehouse table.</li>
+</ul>
+<p class="quiet">The review comes after the work. To stop a bad change before it is sent, see <a href="/stop-an-agent-write-that-breaks-your-rules/">stop an agent&#x27;s write that breaks your rules</a>.</p>
 
 <h2>Questions</h2>
 <div class="panel">
-<div class="row"><span class="v"><strong>Does it need a record ID?</strong><br>Yes. Each change is found again by its record ID, set as row_id_field in the rules file. Without one, Sift says so and doesn&#x27;t guess by row position.</span></div>
-<div class="row"><span class="v"><strong>What if my receipts leave the values out?</strong><br>A masked receipt keeps salted hashes instead of values, and the landed check still works against them.</span></div>
-<div class="row"><span class="v"><strong>Does the check change my files?</strong><br>No. It only reads the receipt and the export, and writes nothing.</span></div>
+<div class="row"><span class="v"><strong>Does it need a record ID?</strong><br>Yes. Rows are matched by record ID: the key you name, or row_id_field in the rules file. The ID must be unique in both files. Rows with no ID are counted and left out.</span></div>
+<div class="row"><span class="v"><strong>What if I don&#x27;t say what the work was meant to do?</strong><br>Then Sift only checks the change against the rules file. On the test files that review passes, with a note that 1 record in the before file is not in the after file.</span></div>
+<div class="row"><span class="v"><strong>Does the review change my files?</strong><br>No. It reads the two files and writes nothing.</span></div>
+<div class="row"><span class="v"><strong>Does a pass mean the new values are right?</strong><br>No. A pass means every change was allowed by the rules file and was what the work was meant to do. A wrong value in a field the agent was meant to change will pass.</span></div>
 </div>
 
 <h2>More guides</h2>
 <div class="cards">
-<a class="card" href="/phone-numbers-e164-crm/"><span class="mono">Guide <span class="arr" aria-hidden="true">→</span></span><span class="v">Convert phone numbers to E.164 for your CRM</span></a>
+<a class="card" href="/stop-an-agent-write-that-breaks-your-rules/"><span class="mono">Guide <span class="arr" aria-hidden="true">→</span></span><span class="v">Stop an agent&#x27;s write that breaks your rules</span></a>
+<a class="card" href="/check-what-your-agent-reads/"><span class="mono">Guide <span class="arr" aria-hidden="true">→</span></span><span class="v">Check what your agent reads through a connector</span></a>
 <a class="card" href="/write-a-rules-file-for-your-crm/"><span class="mono">Guide <span class="arr" aria-hidden="true">→</span></span><span class="v">Write a rules file for your CRM</span></a>
-<a class="card" href="/check-a-csv-every-night/"><span class="mono">Guide <span class="arr" aria-hidden="true">→</span></span><span class="v">Check a CSV every night automatically</span></a>
 </div>
 
 <footer class="foot">

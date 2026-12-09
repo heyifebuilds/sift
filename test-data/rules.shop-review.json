@@ -1,9 +1,0 @@
-{
-  "record_type": "shop transactions",
-  "row_id_field": "txn_id",
-  "hands_off": [
-    "txn_id",
-    "amount",
-    "type"
-  ]
-}

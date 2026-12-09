@@ -118,6 +118,12 @@ describe("before a write", () => {
     const dir = project();
     expect(await runHook(write([{ id: 1, set: { status: "closed" } }]), config, dir)).toEqual({});
   });
+  it("blocks a hands_off field written in another case", async () => {
+    const dir = project();
+    const r = await runHook(write([{ id: 1, set: { " OWNER": "Sam" } }]), config, dir);
+    expect(r.blocked).toBe(true);
+    expect(reason(r)).toMatch(/OWNER, which the rules file lists under hands_off/);
+  });
   it("blocks a change to a hands_off field", async () => {
     const dir = project();
     const r = await runHook(write([{ id: 1, set: { owner: "Sam", status: "open" } }]), config, dir);

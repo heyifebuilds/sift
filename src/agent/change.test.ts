@@ -156,3 +156,23 @@ describe("as a tool", () => {
     expect(() => loadRules(p)).toThrow(/those settings do nothing: remove them.*0\.12\.1/);
   });
 });
+
+// The guide at /check-crm-import-landed/ quotes this run; the answer key
+// (test-data/ANSWERS.md) holds the same numbers.
+describe("the guide's files: a CRM export before and after an import", () => {
+  it("3 records changed, phone only, and one record is gone", async () => {
+    const root = join(__dirname, "..", "..");
+    const r = await reviewChange({
+      before: join(root, "test-data", "landed_crm_contacts.csv"),
+      after: join(root, "test-data", "landed_crm_reexport.csv"),
+      key: "record_id",
+      expected: { fields: ["phone"] },
+    }, loadRules(join(root, "rules.companies.json")));
+    expect(r.rows).toMatchObject({ before: 25, after: 24, added: 0, removed: 1, changed: 3, unchanged: 21 });
+    expect(r.fields).toEqual([{ field: "phone", rows: 3, blankToValue: 0, valueToBlank: 0, valueToValue: 3 }]);
+    expect(r.status).toBe("fail");
+    expect(r.problems).toHaveLength(1);
+    expect(r.problems[0].records).toMatchObject({ ids: ["CRM-011"] });
+    expect(r.summary).toBe("Fail: 3 records changed, 0 added, 1 removed. 1 problem.");
+  });
+});

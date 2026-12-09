@@ -7,14 +7,14 @@
     <title>Privacy policy</title>
     <meta
       name="description"
-      content="Sift's privacy policy. Your spreadsheet files are processed entirely in your browser and never uploaded. The only personal data Sift collects is feedback you choose to send, with your email so we can reply, plus anonymous usage analytics that never include your file contents."
+      content="Sift's privacy policy. Sift runs on your own computer and sends us nothing unless you turn on its usage ping. The website counts page views with cookieless analytics that never include file contents. The rules approval page reads your files in the tab and uploads nothing."
     />
     <link rel="canonical" href="https://siftdata.app/privacy/" />
     <meta name="robots" content="index, follow, max-snippet:-1" />
     <meta property="og:type" content="article" />
     <meta property="og:url" content="https://siftdata.app/privacy/" />
     <meta property="og:title" content="Sift privacy policy" />
-    <meta property="og:description" content="Your files never leave your browser. We collect only feedback you choose to send, with your email so we can reply, plus anonymous analytics that never include file contents." />
+    <meta property="og:description" content="Sift runs on your computer and sends us nothing unless you turn on its usage ping. The website counts page views with cookieless analytics that never include file contents." />
     <link rel="stylesheet" href="/site.css" />
     <link rel="stylesheet" href="/page.css" />
     <link rel="icon" href="/favicon.ico" sizes="any" />
@@ -30,7 +30,7 @@
       "@type": "WebPage",
       "name": "Privacy policy",
       "url": "https://siftdata.app/privacy/",
-      "description": "Sift processes your spreadsheet files entirely in your browser and never uploads them, and Sift for agents runs on your own computer and sends us nothing unless you turn on its usage ping. The only personal data collected is feedback you choose to send, with your email so we can reply, plus anonymous usage analytics that never include file contents.",
+      "description": "Sift runs on your own computer and sends us nothing unless you turn on its usage ping. The website counts page views with cookieless analytics that never include file contents. The rules approval page reads your files in the tab and uploads nothing.",
       "isPartOf": { "@type": "WebSite", "name": "Sift", "url": "https://siftdata.app/" }
     }
     </script>
@@ -40,58 +40,45 @@
       <header class="hdr">
 <a class="logo" href="/" aria-label="Sift home"><svg class="sm" viewBox="80 80 300 140" role="img" aria-label="Sift" shape-rendering="crispEdges"><g class="sw" fill="#ecebe6"><rect x="100" y="120" width="60" height="20"/><rect x="80" y="140" width="20" height="20"/><rect x="100" y="160" width="40" height="20"/><rect x="140" y="180" width="20" height="20"/><rect x="80" y="200" width="60" height="20"/><rect x="180" y="120" width="20" height="100"/><rect x="260" y="80" width="40" height="20"/><rect x="240" y="100" width="20" height="20"/><rect x="220" y="120" width="80" height="20"/><rect x="240" y="140" width="20" height="80"/><rect x="340" y="100" width="20" height="20"/><rect x="320" y="120" width="60" height="20"/><rect x="340" y="140" width="20" height="60"/><rect x="340" y="200" width="40" height="20"/><g class="sd" fill="#ff7a45"><rect x="180" y="80" width="20" height="20"/></g></g></svg></a>
 <nav class="hdr-nav" aria-label="Main"><a class="navl" href="/docs/">Docs</a><a class="navl" href="/proof/">Proof</a><a class="navl" href="/guides/">Guides</a><a class="navl" href="https://github.com/heyifebuilds/sift">GitHub ↗</a></nav>
-<a class="hdr-cta" href="/app/">Open cleaner</a>
+<a class="hdr-cta hdr-cta-agent" href="/docs/#install">Add to Claude</a>
 </header>
 
       <p class="eyebrow">Privacy</p>
       <h1>Privacy policy</h1>
       <p class="lede">
-        The short version: the spreadsheet you open in Sift is processed entirely in your browser and
-        is never uploaded to us or anyone else. The only personal data Sift collects is what you
-        choose to hand over: feedback you send us, with the email address you send it with, plus
-        anonymous usage analytics that never include the
-        contents of your files. Sift for agents, the version your AI agent runs on your own
-        computer, sends us nothing unless you turn on its usage ping.
+        The short version: Sift is a program your AI agent runs on your own computer. It reads
+        your files there and sends us nothing unless you turn on its usage ping. This website
+        counts page views with cookieless analytics that never include the contents of your
+        files. The rules approval page reads your files inside the browser tab and uploads nothing.
       </p>
 
       <div class="note">
-        Last updated: 5 December 2026. Sift is operated as a personal project. Questions or requests about
+        Last updated: 9 December 2026. Sift is operated as a personal project. Questions or requests about
         your data: <a href="mailto:hello@heyife.io">hello@heyife.io</a>.
       </div>
 
-      <h2>Your files never leave your device</h2>
+      <h2>Sift runs on your computer</h2>
       <p>
-        Sift's cleaner has no upload step. When you open a CSV or Excel file, every step
-        (profiling, cleaning, deduplication, column mapping, scoring, and export) runs locally in your
-        browser using your device's own processing. Your rows, columns, and cell values are never sent
-        to a server, because the cleaner never uploads them. Its analytics never include file contents.
-      </p>
-      <ul>
-        <li>No account and no sign-in are needed to use the tool.</li>
-        <li>A content-security policy limits the app's connections to this site, PostHog's EU servers (cookieless usage counts) and Supabase (the feedback form). The cleaner has no upload step, so nothing in the app sends your file to any of them.</li>
-        <li>Once you have loaded a file, loading it again works even with your network disconnected, which is a simple way to confirm nothing is being transmitted.</li>
-        <li>We never see, store, or have any access to the contents of the files you clean.</li>
-      </ul>
-
-      <h2>Sift for agents</h2>
-      <p>
-        Sift for agents is a program you run on your own computer, started by your AI agent (for
-        example Claude Code). It reads files from your disk and writes its results there. It sends
+        Sift is a program you run on your own computer, started by your AI agent (for
+        example Claude Code). It reads files from your disk and writes its own files there. It
+        checks your data and never changes it. It sends
         us nothing unless you turn on its usage ping, apart from a connection to your own database
         if you turn one on, which goes straight to that database, read-only.
       </p>
       <ul>
+        <li>No account and no sign-in are needed.</li>
         <li>We never see the files it reads, the numbers it works out, or the files it writes.</li>
-        <li>It gives your agent counts and record IDs, not rows. A few calls can return values from
-          cells (values not on an allowed list, a column's common values, a small sample of customers,
-          and a dry run's before and after). They leave out fields Sift recognises as personal, such as
+        <li>It gives your agent counts and record IDs, not rows. Three calls can return values from
+          cells: values not on an allowed list, a column's common values, and a small sample of
+          customers. They leave out fields Sift recognises as personal, such as
           email, phone and names, unless you allow them.</li>
         <li>Your agent's AI provider sees what your agent sends it, under that provider's terms.
           Sift keeps rows out of that, but your agent can still open a file with its own tools
           unless you block it. <a href="/docs/#privacy">The docs show how</a>.</li>
-        <li>Its receipts and changes files hold real values from your data and stay on your
-          machine. You can keep values out of receipts, keep every file in one folder, and delete
-          them when a job is done. See <a href="/docs/#files">Files Sift writes</a>.</li>
+        <li>The ready, held and sample files it writes, and the tool results its hook saves, hold
+          real values from your data and stay on your machine. The hook's saved results are deleted
+          after 24 hours unless you set another time. You can keep every file in one folder and
+          delete them when a job is done. See <a href="/docs/#files">Files Sift writes</a>.</li>
         <li>The usage ping is off unless you set <code>SIFT_TELEMETRY=1</code>. When on, each
           tool call sends PostHog (EU) the tool's name, Sift's version, whether it worked, the row
           count in a band and your agent's name, with a random id that is new each time Sift starts.
@@ -102,37 +89,54 @@
           package. We get npm's public download counts, never who installed it.</li>
       </ul>
 
-      <h2>What we do collect</h2>
-      <p>There are exactly two things, and both are separate from your file data. Sift has no
-        mailing list and does not send marketing email.</p>
-      <h3>1. Feedback you send us, and the email you send it with</h3>
+      <h2>The rules approval page</h2>
       <p>
-        If you use the in-app feedback or feature-request box, we collect the note
-        you type and the email address you enter, which is required so we can read and reply. With them
-        go which box you used and the address of the page that sent you to Sift, if your browser shares
-        it. Never any part of your file. We store these through our database
-        (Supabase), which forwards each one to our record tool (Airtable) and sends us an instant
-        notification (via Telegram) so we can act on your feedback quickly. We use it only to read and
+        The page at <a href="/app/rules/">siftdata.app/app/rules/</a> is where you can read and
+        approve the rules your agent proposed. It reads the files you open inside the browser tab
+        and uploads nothing. Your rows, columns and cell values are never sent to a server.
+      </p>
+      <ul>
+        <li>No account and no sign-in are needed.</li>
+        <li>A content-security policy limits the site's connections to this site and PostHog's EU servers (cookieless page view counts). Nothing on the page sends your file to either.</li>
+        <li>We never see, store, or have any access to the contents of the files you open there.</li>
+        <li>It is a hosted page. If you would rather not trust it, approve from your own terminal with <code>siftdata approve</code>.</li>
+      </ul>
+
+      <h2>What we do collect</h2>
+      <p>Sift has no mailing list and does not send marketing email. What we collect is separate
+        from your file data.</p>
+      <h3>1. Anonymous page views on this website</h3>
+      <p>
+        We use privacy-respecting analytics (currently PostHog, hosted in the EU) to understand
+        which pages people read and which site or search sent them to us. Each page load sends one
+        page view: the page's address, the address of the page you came from without its query
+        string, your browser, operating system, device type, screen size, language and time zone,
+        and any campaign tags in the link. These record page views, not the contents of your
+        files. Your data is never part of any analytics event. The analytics run in a fully
+        cookieless mode (see below), so there is no tracking cookie or identifier tied to you.
+      </p>
+      <h3>2. Feedback sent through the old feedback box</h3>
+      <p>
+        Sift used to have a browser app with a feedback box. That app and the box are gone, and
+        this site no longer has a feedback form. If you used the box, we collected the note
+        you typed and the email address you entered, which box you used and the address of the
+        page that sent you to Sift, if your browser shared it. Never any part of your file. These
+        were stored through our database
+        (Supabase), which forwarded each one to our record tool (Airtable) and sent us an instant
+        notification (via Telegram). We use them only to read and
         act on your feedback. Your email is never used for marketing. We do not sell this information,
         and you can ask us to delete it at any time.
       </p>
-      <h3>2. Anonymous usage analytics</h3>
       <p>
-        We use privacy-respecting product analytics (currently PostHog, hosted in the EU) to understand
-        how the tool is used, for example which features people open, how many files get cleaned, and
-        which site or search sent someone to us. This helps us decide what to build next. These
-        analytics record actions and page views, not the contents of your files. Your spreadsheet data
-        is never part of any analytics event, and your email address is deliberately kept out of
-        analytics too. The analytics run in a fully cookieless mode (see below), so there is no
-        tracking cookie or identifier tied to you.
+        If you email us, we get your message and your email address, as with any email.
       </p>
 
       <h2>What we never do</h2>
       <ul>
-        <li>We never upload, read, or store the contents of the files you clean.</li>
+        <li>We never upload, read, or store the contents of the files you check.</li>
         <li>We never sell your data to anyone.</li>
         <li>We never enrich your data from third parties or connect to your CRM's API.</li>
-        <li>We never run AI or machine-learning transforms on your data. Every change Sift makes is a deterministic rule you can see, approve, and undo.</li>
+        <li>We never run AI or machine-learning on your data. Sift makes no AI calls, and every check is a fixed rule you can read.</li>
       </ul>
 
       <h2>Cookies and local storage</h2>
@@ -144,15 +148,13 @@
         or third-party ad trackers, and there is nothing here to opt out of.
       </p>
       <p>
-        The only thing Sift keeps in your browser's local storage is data for your own convenience on
-        your own device, such as saved cleaning pipelines and your settings. That stays in your
-        browser and is never sent to us.
+        The site stores nothing in your browser's local storage.
       </p>
 
       <h2>Your rights</h2>
       <p>
         Because your file data never reaches us, there is nothing on our side for us to expose, lose,
-        or hand over about the spreadsheets you clean. For the email address you may have given us, you
+        or hand over about the files you check. For the email address you may have given us, you
         can ask us to show you what we hold, correct it, or delete it. Email
         <a href="mailto:hello@heyife.io">hello@heyife.io</a> and we will act on it. If you
         are in the EU or UK, these are your rights under the GDPR, and Sift is built so that your
@@ -162,15 +164,15 @@
       <h2>Sub-processors</h2>
       <p>
         The third-party services we rely on, none of which ever receive your file contents, are: the
-        site host (Vercel), cookieless product analytics hosted in the EU (PostHog), our database
-        (Supabase), our record tool (Airtable), and an instant notification service (Telegram). Only
-        PostHog is involved in Sift for agents, and only if you turn on its usage ping. Which of them touches your data depends on what you do:
+        site host (Vercel) and cookieless analytics hosted in the EU (PostHog). Feedback sent
+        through the old feedback box is held in our database (Supabase) and our record tool
+        (Airtable), and was sent to us through an instant notification service (Telegram).
+        Only PostHog is involved in the Sift program on your computer, and only if you turn on
+        its usage ping.
       </p>
       <ul>
-        <li>If you <strong>send feedback</strong>, your note and email are stored in Supabase, which
-          forwards them to Airtable (a log) and Telegram (an instant ping to us).</li>
-        <li>PostHog only ever receives anonymous, cookieless usage events, never your email and never
-          your file.</li>
+        <li>PostHog only ever receives anonymous, cookieless page views and, if you turn it on, the
+          usage ping. Never your email and never your file.</li>
       </ul>
 
       <h2>Changes to this policy</h2>
@@ -181,11 +183,9 @@
 
       <h2>Related</h2>
       <div class="related">
-        <a href="/is-sift-gdpr-compliant/">Is Sift GDPR-compliant? How it works</a>
+        <a href="/docs/#privacy">Docs: what leaves your machine</a>
         <a href="/proof/">Proof: verify Sift yourself</a>
         <a href="/terms/">Terms of service</a>
-        <a href="/guide/">The full Sift guide: clean a CSV and get it import-ready</a>
-        <a href="/app/">Open the cleaner</a>
       </div>
 
       <footer class="foot">

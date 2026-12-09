@@ -65,6 +65,11 @@ Files and privacy: Sift never writes to the person's data. Prepare and sample ca
 All guides: https://siftdata.app/guides/
 
 - What Sift can do: https://siftdata.app/what-sift-can-do/
+- Set up Sift's hook in Claude Code: https://siftdata.app/set-up-sift-hook-in-claude-code/
+- Check what your agent reads through a connector: https://siftdata.app/check-what-your-agent-reads/
+- Stop an agent's write that breaks your rules: https://siftdata.app/stop-an-agent-write-that-breaks-your-rules/
+- Review a change your agent made: https://siftdata.app/check-crm-import-landed/
+- Check a prospect list before it goes into your sending tool: https://siftdata.app/clean-prospect-list-before-sending-tool/
 - Add Sift to Claude Code as an MCP server: https://siftdata.app/add-sift-to-claude-code/
 - Audit a CRM export with your AI agent, without pasting the data: https://siftdata.app/audit-crm-export-with-ai-agent/
 - Let an AI agent work on a customer CSV without seeing the rows: https://siftdata.app/ai-agent-customer-csv-without-seeing-rows/
@@ -74,6 +79,12 @@ All guides: https://siftdata.app/guides/
 - Check a CSV every night automatically (n8n, cron or GitHub Actions): https://siftdata.app/check-a-csv-every-night/
 - Pick a fair random sample of customers to spot-check: https://siftdata.app/random-sample-of-customers-to-spot-check/
 - See what's in a Parquet or JSON file without writing code: https://siftdata.app/see-whats-in-a-parquet-or-json-file/
+- Check who you are emailing that you should not be: https://siftdata.app/check-who-you-should-not-email/
+- Find unpaid invoices, match invoices to payments: https://siftdata.app/reconcile-invoices-and-payments/
+- Compare two Excel files and find what's missing: https://siftdata.app/compare-two-excel-files/
+- COUNTIFS and SUMIFS on a file too big for Excel: https://siftdata.app/countifs-sumifs-file-too-big-for-excel/
+- Why your AI agent should not work through a big CSV by itself: https://siftdata.app/why-your-agent-shouldnt-clean-a-big-csv/
+- My CSV is too big for ChatGPT, Claude or Gemini: https://siftdata.app/csv-too-big-for-chatgpt/
 
 ## Policies
 

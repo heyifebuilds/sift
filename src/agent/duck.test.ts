@@ -113,8 +113,25 @@ describe("DuckDB sources are read-only", () => {
     await expect(duckProfile({ type: "duckdb", path: dbFile, table: "nope" }, rules)).rejects.toThrow(/nope/);
   });
   it("reads a database password from the environment, never from chat", async () => {
-    await expect(duckProfile({ type: "postgres", connection: "env:SIFT_TEST_UNSET_VAR", table: "x" }, rules)).rejects.toThrow(/SIFT_TEST_UNSET_VAR/);
-    await expect(duckProfile({ type: "postgres", connection: "postgres://me:secret@db/crm", table: "x" } as any, rules)).rejects.toThrow(/env:NAME/);
+    process.env.SIFT_ALLOW_DATABASES = "1";
+    try {
+      await expect(duckProfile({ type: "postgres", connection: "env:SIFT_TEST_UNSET_VAR", table: "x" }, rules)).rejects.toThrow(/SIFT_TEST_UNSET_VAR/);
+      await expect(duckProfile({ type: "postgres", connection: "postgres://me:secret@db/crm", table: "x" } as any, rules)).rejects.toThrow(/env:NAME/);
+    } finally {
+      delete process.env.SIFT_ALLOW_DATABASES;
+    }
+  });
+  it("with databases off, says nothing about which environment variables exist", async () => {
+    process.env.SIFT_TEST_SET_VAR = "postgres://localhost/none";
+    try {
+      const set = duckProfile({ type: "postgres", connection: "env:SIFT_TEST_SET_VAR", table: "x" }, rules).catch((e: Error) => e.message);
+      const unset = duckProfile({ type: "postgres", connection: "env:SIFT_TEST_UNSET_VAR", table: "x" }, rules).catch((e: Error) => e.message);
+      const [a, b] = await Promise.all([set, unset]);
+      expect(a).toMatch(/SIFT_ALLOW_DATABASES=1/);
+      expect(b).toBe(a);
+    } finally {
+      delete process.env.SIFT_TEST_SET_VAR;
+    }
   });
   it("keeps live databases off until SIFT_ALLOW_DATABASES=1 is set", async () => {
     process.env.SIFT_TEST_DB = "postgres://localhost/none";

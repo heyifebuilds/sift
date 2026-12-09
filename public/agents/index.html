@@ -5,7 +5,7 @@
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <meta name="theme-color" content="#0b0b0c">
 <title>Sift for agents: CI for agent data</title>
-<meta name="description" content="Sift is free, open-source CI for the data work your agent does. It holds your definitions, counts and fixes the same way every time, and checks the figures in a report against its own record before it goes out. Runs on your machine.">
+<meta name="description" content="Sift is free, open-source CI for the data work your agent does. It checks what your agent reads, stops a write that breaks your rules, and traces each figure in a report to its source and definition. Runs on your machine, next to Claude Code.">
 <link rel="canonical" href="https://siftdata.app/agents/">
 <meta name="robots" content="index, follow, max-snippet:-1, max-image-preview:large">
 <link rel="icon" href="/favicon.ico" sizes="any">
@@ -16,7 +16,7 @@
 <meta property="og:site_name" content="Sift">
 <meta property="og:url" content="https://siftdata.app/agents/">
 <meta property="og:title" content="Sift for agents: CI for agent data">
-<meta property="og:description" content="Sift is free, open-source CI for the data work your agent does. It holds your definitions, counts and fixes the same way every time, and checks the figures in a report against its own record before it goes out. Runs on your machine.">
+<meta property="og:description" content="Sift is free, open-source CI for the data work your agent does. It checks what your agent reads, stops a write that breaks your rules, and traces each figure in a report to its source and definition. Runs on your machine, next to Claude Code.">
 <meta property="og:image" content="https://siftdata.app/og-image.png">
 <meta name="twitter:card" content="summary_large_image">
 <link rel="preload" href="/fonts/archivo-latin-400-normal.woff2" as="font" type="font/woff2" crossorigin>
@@ -37,7 +37,7 @@
 <div class="wrap hero-t">
 <h1 data-words>CI for agent data<span class="dot">.</span></h1>
 <div class="hero-r">
-<p class="lead rise" style="--d:800ms">Your agent is confident. Sift is correct. It holds what your words mean, counts the same way every time, and checks a report's figures against its own record before it goes out.</p>
+<p class="lead rise" style="--d:800ms">Your agent reads and writes real data through its tools. Sift checks that work against your team's rules, the way tests check code.</p>
 <div class="actions rise" style="--d:950ms">
 <a class="btn" href="/docs/#install">Add Sift to Claude <span class="arr" aria-hidden="true">→</span></a>
 <a class="ghost" href="#check">Find the wrong number</a>
@@ -47,7 +47,7 @@
 </section>
 
 <figure class="check" id="check" data-check>
-<div class="wrap bandhead" data-rv><div><span class="mono">A report your agent wrote</span><p class="q">One of these numbers is wrong. Which?</p></div><button type="button" class="ghost small" data-check-run>Run the check</button></div>
+<div class="wrap bandhead" data-rv><div><span class="mono">Traces what it reports</span><p class="q">One of these numbers is wrong. Which?</p></div><button type="button" class="ghost small" data-check-run>Run the check</button></div>
 <div class="wrap"><div class="rep" data-rv>
 <p class="rep-t">Of 1,200 accounts, <button type="button" class="fig" data-fig="a">534</button> are on a paid plan, which is <button type="button" class="fig" data-fig="b">44.5%</button>. <button type="button" class="fig" data-fig="c">361</button> of those haven't logged in for 90 days, and <button type="button" class="fig" data-fig="d">165</button> cancelled.</p>
 <div class="trace" aria-live="polite">
@@ -59,7 +59,7 @@
 </div>
 </div></div>
 <div class="wrap bandfoot">
-<div class="status mono"><span data-check-status aria-live="polite">Not checked yet. 4 figures.</span></div>
+<div class="status mono"><span data-check-status data-done="Fail: 1 of 4 figures did not pass, and 1 matches a result whose definition has changed since." aria-live="polite">Not checked yet. 4 figures.</span></div>
 <figcaption class="mono">This is <span class="accent">siftdata verify</span>. It runs before a report ships, by hand or in CI.</figcaption>
 </div>
 </figure>
@@ -69,9 +69,9 @@
 <p>Your agent drafts. You approve. Sift holds it to what you approved.</p></div>
 <div class="sec-b" data-rv>
 <div class="cards">
-<a class="card lead-edge" href="/docs/#install"><span class="ct mono"><span>01</span><span class="arr" aria-hidden="true">→</span></span><span class="h">Add Sift to a project</span><span class="v">One command. It tells your agent to send every count and change through Sift.</span></a>
-<a class="card" href="/docs/#rules"><span class="ct mono"><span>02</span><span class="arr" aria-hidden="true">→</span></span><span class="h">Agree what your words mean</span><span class="v">The agent proposes what "paying" means. You see the count on your real file, then say yes or no.</span></a>
-<a class="card" href="/docs/#tools"><span class="ct mono"><span>03</span><span class="arr" aria-hidden="true">→</span></span><span class="h">Ask as usual</span><span class="v">Same file, same number, every time. Each answer says which definition it used.</span></a>
+<a class="card lead-edge" href="/set-up-sift-hook-in-claude-code/"><span class="ct mono"><span>01</span><span class="arr" aria-hidden="true">→</span></span><span class="h">Add Sift to a project</span><span class="v">One command adds the hook to Claude Code. It does nothing until you list a tool.</span></a>
+<a class="card" href="/app/rules/"><span class="ct mono"><span>02</span><span class="arr" aria-hidden="true">→</span></span><span class="h">Approve your rules</span><span class="v">The agent proposes what "paying" means. You see the count on your real data, then say yes or no. Try it in your browser on example data.</span></a>
+<a class="card" href="/docs/#hook"><span class="ct mono"><span>03</span><span class="arr" aria-hidden="true">→</span></span><span class="h">List the tools to watch</span><span class="v">Name the read tools to check and the write tools to gate. Sift leaves every other tool alone.</span></a>
 <a class="card" href="/docs/#verify"><span class="ct mono"><span>04</span><span class="arr" aria-hidden="true">→</span></span><span class="h">Check before it ships</span><span class="v">Each figure that carries a Sift result ID is checked against what Sift recorded. A changed number fails.</span></a>
 </div>
 </div>
@@ -84,7 +84,7 @@
 <div class="sec-b" data-rv>
 <div class="cards">
 <a class="card lead-edge" href="/app/rules/"><span class="ct mono"><span>01</span><span class="arr" aria-hidden="true">→</span></span><span class="h">Approve what an agent proposed</span><span class="v">Six proposals an agent drafted for an accounts file, each with its count beside it. One says 21 accounts are on trial. The file has 306.</span></a>
-<a class="card" href="/docs/"><span class="ct mono"><span>02</span><span class="arr" aria-hidden="true">→</span></span><span class="h">Read the docs</span><span class="v">Install, the tools, your definitions, the ledger and the report check.</span></a>
+<a class="card" href="/docs/"><span class="ct mono"><span>02</span><span class="arr" aria-hidden="true">→</span></span><span class="h">Read the docs</span><span class="v">Install, the hook, the tools, your definitions, the ledger and the report check.</span></a>
 </div>
 </div>
 </div>
@@ -94,7 +94,7 @@
 <div class="sh" data-rv><span class="mono idx"><i></i>03 · For agents</span><h2 id="ai-h">How agents use Sift</h2></div>
 <div class="sec-b ai" data-rv>
 <p>Sift is a local MCP server with eight tools for the files a business runs on (CSV, Excel, JSON, Parquet) and read-only database tables: profile, count, match, prepare an import, check against limits, sample and trace records, review a change, and hold an agent to your definitions. It checks and never changes your data. sift_verify is listed when the ledger is on. The same checks run from the command line, with pass or fail exit codes.</p>
-<p>It is built for files over a few hundred rows, counts that will be quoted, and changes to files that matter. Definitions in the rules file are called by name, so "paying" means what a person approved, not what the agent guessed. Agents can propose rules; a person approves them.</p>
+<p>It is built for data over a few hundred rows, counts that will be quoted, and changes that have to be checked. In Claude Code, a hook runs it beside the agent's own tool calls: it checks a read tool's exact result and blocks a write that breaks the rules. Definitions in the rules file are called by name, so "paying" means what a person approved, not what the agent guessed. Agents can propose rules; a person approves them.</p>
 <p>With the ledger on, each result carries a resultId. A report tags each figure with its resultId, and sift_verify checks those figures against the record before the report goes out. Plain-text docs: <a href="/llms.txt">/llms.txt</a> and <a href="/docs.md">/docs.md</a>.</p>
 </div>
 </div>

@@ -30,7 +30,7 @@
 <a class="hdr-cta hdr-cta-agent" href="/docs/#install">Add to Claude</a>
 </header>
 <main class="wrap">
-<p class="mono" style="margin: 32px 0 0"><a href="/guides/#formats" style="color: inherit; text-decoration: none">Guides</a> · Excel, JSON, Parquet, PDF and databases</p>
+<p class="mono" style="margin: 32px 0 0"><a href="/guides/#formats" style="color: inherit; text-decoration: none">Guides</a> · Excel, JSON, Parquet and databases</p>
 <h1 style="margin-top: 12px">Compare two Excel files and find what&#x27;s missing</h1>
 <div class="byline mono"><span>Tools: sift_match</span><span>Works with Claude Code</span></div>
 <p class="lead">Give Sift both Excel files and the column they share, such as a SKU. It tells your agent how many items are in both, how many are only in one file, and what the missing ones add up to. In the test sheets, 5 SKUs on record were never counted, 95 units between them.</p>
@@ -52,7 +52,7 @@
 <h2>What to do next</h2>
 <ul class="plain">
 <li>One counted SKU was typed as sku-1014 with a space after it, so an exact match misses it. Ask Sift to trim and lowercase both keys: 16 SKUs then match, 4 were not counted (65 units), and 1 counted item is not on record.</li>
-<li>Sift gives counts and totals, not the rows. To see which SKUs are missing, open the first sheet in the <a href="/app/">browser cleaner</a> and look the second one up with Reshape, Lookup / join, as in <a href="/emails-already-in-another-list/">this guide</a>.</li>
+<li>A count says how many. To see which SKUs are missing, ask Sift to list the keys on one side only, up to 100 for each side. Here the five on record and not counted are SKU-1005, SKU-1014, SKU-1018, SKU-1019 and SKU-1020. Sift gives the keys, not the rows.</li>
 <li>Sift compares keys, not the other cells. It will not tell you that a quantity changed between the two files.</li>
 </ul>
 
@@ -73,7 +73,7 @@
 <div class="cards">
 <a class="card" href="/see-whats-in-a-parquet-or-json-file/"><span class="mono">Guide <span class="arr" aria-hidden="true">→</span></span><span class="v">See what&#x27;s in a Parquet or JSON file without writing code</span></a>
 <a class="card" href="/reconcile-invoices-and-payments/"><span class="mono">Guide <span class="arr" aria-hidden="true">→</span></span><span class="v">Find unpaid invoices by matching invoices to payments</span></a>
-<a class="card" href="/emails-already-in-another-list/"><span class="mono">Guide <span class="arr" aria-hidden="true">→</span></span><span class="v">Find which emails in one list are already in another</span></a>
+<a class="card" href="/countifs-sumifs-file-too-big-for-excel/"><span class="mono">Guide <span class="arr" aria-hidden="true">→</span></span><span class="v">COUNTIFS and SUMIFS on a file too big for Excel</span></a>
 </div>
 
 <footer class="foot">
