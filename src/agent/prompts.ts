@@ -28,8 +28,7 @@ ${a.folder ? `Their data is in: ${a.folder}\n\n` : ""}Work through these steps i
     "row_id_field": "<the ID column>",
     "key_fields": ["<columns that must not be blank>"],
     "hands_off": ["<columns nobody may edit, always including the ID>"],
-    "duplicates": { "match_on": ["<column>"], "normalise": ["trim", "lowercase"] },
-    "guardrails": { "never_delete_rows": true, "never_edit_hands_off_fields": true, "stop_if_share_of_rows_changed_over": 0.2, "report_only_on_first_run": true }
+    "duplicates": { "match_on": ["<column>"], "normalise": ["trim", "lowercase"] }
   },
   "definitions": {
     "<name, in their words>": {

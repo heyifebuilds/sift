@@ -28,12 +28,6 @@
     "customer_id",
     "signup_date"
   ],
-  "guardrails": {
-    "never_delete_rows": true,
-    "never_edit_hands_off_fields": true,
-    "stop_if_share_of_rows_changed_over": 0.2,
-    "report_only_on_first_run": true
-  },
   "definitions": {
     "paying": {
       "where": {

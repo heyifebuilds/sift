@@ -13,16 +13,13 @@ import { fileURLToPath } from "node:url";
 // only for React's inline style attributes; no inline scripts are allowed.
 const CSP = [
   "default-src 'self'",
-  // 'wasm-unsafe-eval' lets Large File Mode compile DuckDB's WebAssembly. It
-  // allows wasm only, not JS eval.
-  "script-src 'self' 'wasm-unsafe-eval'",
+  "script-src 'self'",
   "style-src 'self' 'unsafe-inline'",
   "img-src 'self' data: blob:",
   "font-src 'self'",
-  // 'self' plus PostHog EU (anonymous analytics) and Supabase (the feedback
-  // box only, never row/cell data, which stays in the browser).
-  "connect-src 'self' https://eu.i.posthog.com https://eu-assets.i.posthog.com https://*.supabase.co",
-  "worker-src 'self' blob:",
+  // 'self' plus PostHog EU (anonymous page analytics, never file contents).
+  "connect-src 'self' https://eu.i.posthog.com https://eu-assets.i.posthog.com",
+  "worker-src 'self'",
   "object-src 'none'",
   "base-uri 'self'",
   "form-action 'none'",
@@ -71,23 +68,18 @@ function siteKeyPlugin(): Plugin {
 
 export default defineConfig({
   plugins: [react(), cspPlugin(), siteKeyPlugin()],
-  // DuckDB-WASM ships its own workers/wasm; don't let esbuild pre-bundle it.
-  optimizeDeps: { exclude: ["@duckdb/duckdb-wasm"] },
-  // ES-format workers so the build can code-split (needed for manualChunks).
-  worker: { format: "es" },
   build: {
     rollupOptions: {
-      // Three pages: the static home at /, the cleaner app at /app/, and the
-      // rules page at /app/rules/.
+      // Two pages: the static home at /, and the rules approval page at
+      // /app/rules/.
       input: {
         main: fileURLToPath(new URL("./index.html", import.meta.url)),
-        app: fileURLToPath(new URL("./app/index.html", import.meta.url)),
         rules: fileURLToPath(new URL("./app/rules/index.html", import.meta.url)),
       },
       output: {
-        // Keep heavy SheetJS and pdf.js out of the main bundle; each loads on
-        // demand only when the matching file type is opened (Excel / PDF).
-        manualChunks: { xlsx: ["xlsx"], pdfjs: ["pdfjs-dist"] },
+        // Keep heavy SheetJS out of the main bundle; it loads on demand only
+        // when an Excel file is opened.
+        manualChunks: { xlsx: ["xlsx"] },
       },
     },
   },

@@ -39,9 +39,9 @@ export function readCsvFile(path: string): Dataset {
   ];
   if (ragged.length) ds.notes = ragged;
   const also = (note: string) => { ds.notes = [note, ...(ds.notes ?? [])]; };
-  if (encoding === "windows-1252") also("This file isn't UTF-8, so Sift read it as Windows-1252 (Excel's usual CSV on Windows). Fixes need UTF-8 and will refuse it.");
-  if (encoding === "utf-16") also("This file is UTF-16 (Excel's \"Unicode text\"), and Sift read it as that. Fixes need UTF-8 and will refuse it.");
-  if (encoding === "gb18030") also("This file is Chinese text in GBK/GB18030, not UTF-8, and Sift read it as that. Fixes need UTF-8 and will refuse it.");
+  if (encoding === "windows-1252") also("This file isn't UTF-8, so Sift read it as Windows-1252 (Excel's usual CSV on Windows).");
+  if (encoding === "utf-16") also("This file is UTF-16 (Excel's \"Unicode text\"), and Sift read it as that.");
+  if (encoding === "gb18030") also("This file is Chinese text in GBK/GB18030, not UTF-8, and Sift read it as that.");
   return ds;
 }
 

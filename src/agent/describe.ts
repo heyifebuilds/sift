@@ -79,25 +79,14 @@ const SETTING_WORDS: Record<string, (v: unknown) => string> = {
   customer_id_field: (v) => `Each customer is identified by ${String(v)}.`,
   key_fields: (v) => `Must not be blank: ${Array.isArray(v) ? v.join(", ") : String(v)}.`,
   allowed_stages: (v) => `stage (or status) must be one of: ${Array.isArray(v) ? v.join(", ") : String(v)}.`,
-  hands_off: (v) => `Sift must never edit: ${Array.isArray(v) ? v.join(", ") : String(v)}.`,
-  keep_capitals: (v) => `Company names keep these in capitals: ${Array.isArray(v) ? v.join(", ") : String(v)}.`,
-  date_order: (v) => `Dates like 03/04/2026 are read ${v === "month_first" ? "month first" : "day first"}.`,
+  hands_off: (v) => `Nobody may change: ${Array.isArray(v) ? v.join(", ") : String(v)}.`,
+  keep_capitals: (v) => `In a company name, these count as correctly in capitals: ${Array.isArray(v) ? v.join(", ") : String(v)}.`,
   formats: (v) => `Standard forms: ${isObject(v) ? Object.entries(v).map(([k, x]) => `${k} as ${String(x)}`).join("; ") : String(v)}.`,
   duplicates: (v) => {
     const d = isObject(v) ? v : {};
     const on = Array.isArray(d.match_on) ? d.match_on.join(" + ") : "?";
     const how = Array.isArray(d.normalise) && d.normalise.length ? `, after ${d.normalise.join(" and ")}` : ", exactly";
     return `Two rows are duplicates when they share ${on}${how}.${also(d, ["match_on", "normalise"])}`;
-  },
-  guardrails: (v) => {
-    const g = isObject(v) ? v : {};
-    const parts: string[] = [];
-    if (typeof g.never_delete_rows === "boolean") parts.push(g.never_delete_rows ? "A fix never deletes a row." : "A fix MAY delete rows.");
-    if (typeof g.never_edit_hands_off_fields === "boolean") parts.push(g.never_edit_hands_off_fields ? "A fix never edits a hands-off field." : "A fix MAY edit hands-off fields.");
-    if (typeof g.stop_if_share_of_rows_changed_over === "number") parts.push(`A fix stops if it would change more than ${pct(g.stop_if_share_of_rows_changed_over)} of rows.`);
-    if (typeof g.report_only_on_first_run === "boolean") parts.push(g.report_only_on_first_run ? "The first run only reports." : "The first run may change the file.");
-    const rest = also(g, ["never_delete_rows", "never_edit_hands_off_fields", "stop_if_share_of_rows_changed_over", "report_only_on_first_run"]);
-    return (parts.join(" ") || "Guardrails for fixes: none set.") + rest;
   },
   limits: (v) => {
     const l = isObject(v) ? v : {};

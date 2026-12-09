@@ -234,8 +234,9 @@ describe("the hook holds the agent to them", () => {
     expect(context(o)).toMatch(/could not find the query in this call \(at "sql"\)/);
   });
 
-  it("the hooks file: query needs definitions, and query_log needs query", () => {
-    expect(() => checkHookConfig({ tools: [{ match: "a", query: "sql" }] })).toThrow(/needs definitions/);
+  it("the hooks file: query_log needs query and definitions", () => {
+    expect(() => checkHookConfig({ tools: [{ match: "a", query: "sql" }] })).not.toThrow();
+    expect(() => checkHookConfig({ tools: [{ match: "a", query: "sql", query_log: "q.jsonl" }] })).toThrow(/needs definitions/);
     expect(() => checkHookConfig({ definitions: "rules.json", tools: [{ match: "a", query_log: "q.jsonl" }] })).toThrow(/query_log goes with query/);
     expect(() => checkHookConfig({ definitions: "", tools: [] })).toThrow(/definitions must be the path/);
   });

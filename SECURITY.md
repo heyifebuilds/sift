@@ -21,27 +21,32 @@ Please give a reasonable time to fix it before you make it public.
   a single SELECT. Connection strings come from environment variables, never
   from chat, and are kept out of error messages.
 - **The agent sees counts, not rows.** Tools return counts, row IDs and file
-  paths. Four things can return values from cells. When a value is not on an
+  paths. Three things can return values from cells. When a value is not on an
   allowed list (a status such as "TBC"), up to ten such values are shown, so
   the agent can say what is wrong. `topValues` on a profile lists a column's
   common values. `sift_sample`, which traces a few customers, shows up to
-  five values for each field named, for those customers only. A dry run with
-  `showValues` shows the value before and after on the first changed rows.
+  five values for each field named, for those customers only.
   Fields Sift recognises as personal, by column name (email, phone, names),
   are left out unless they are allowed.
-- **Fixes never overwrite.** Every fix writes a new file, a receipt and a
-  changes file next to the input (or in `SIFT_OUTPUT_DIR`), never over it,
-  and undo is checked byte for byte. A fix writes only new regular files: it
-  refuses to write through a symbolic link. The files Sift does rewrite are
-  its own: the rules and proposals files when you approve or save a mapping,
-  and the ledger and history files, which it adds lines to.
-- **No spreadsheet formulas signed off.** A fix never turns a cell into a
-  formula, and an "email" that starts with = + - @ or holds ( ) or " is
-  flagged, not fixed. The files Sift writes for you (changes and flagged
-  rows) put a ' before any cell a spreadsheet would run. Your data file
-  keeps its bytes, so undo stays exact.
-- **Big files are refused, not crashed on.** A fix loads the whole CSV into
-  memory, so it refuses files over 250MB (`SIFT_MAX_FIX_MB` raises it).
+- **Sift never changes your data.** No tool edits, fixes or deletes a row.
+  What Sift writes are its own new files (a ready and a held file before an
+  import, a sample), next to the input or in `SIFT_OUTPUT_DIR`, never over a
+  file and never through a symbolic link. The files Sift does rewrite are its
+  own: the rules and proposals files when you approve, and the ledger and
+  history files, which it adds lines to.
+- **The hook touches only the tools you list.** It never calls a tool itself,
+  holds no credentials and makes no network call. A result it saves is
+  readable only by you and deleted after 24 hours (`keep_hours`). A write it
+  can't read, or a rules file that won't load, blocks the call: a check that
+  could not run is not a pass. Its logs hold counts, field names, record IDs
+  and query fingerprints, never a value or a query's text.
+- **The hook is a check, not a lock.** An agent that can edit the hooks file
+  or `.claude/settings.json` can turn it off. Keep both in version control.
+- **No spreadsheet formulas.** The files Sift writes for you put a ' before
+  any cell a spreadsheet would run.
+- **Big files are refused, not crashed on.** Preparing an import loads the
+  whole CSV into memory, so it refuses files over 250MB (`SIFT_MAX_FIX_MB`
+  raises it).
 - **File text is capped.** Column names over 80 characters and values over
   60 come back cut, so a file can't hand your agent a paragraph of
   instructions in a header or a cell.
@@ -60,13 +65,13 @@ Please give a reasonable time to fix it before you make it public.
 
 ## What to keep safe yourself
 
-- Receipts, changes files and held files contain real values from your data.
-  Treat them like the data. Keep them in one folder (`SIFT_OUTPUT_DIR`), leave
-  values out of receipts (`SIFT_MASK_RECEIPTS=1`), and clear the folder when a
-  job is done (`siftdata clean <folder> --yes`).
+- Ready, held and sample files, and the results the hook saves, contain real
+  values from your data. Treat them like the data. Keep them in one folder
+  (`SIFT_OUTPUT_DIR`), keep `.sift/` out of version control, and clear the
+  folder when a job is done (`siftdata clean <folder> --yes`).
 - Sift never sends rows to your agent, but the agent's own file tools can open
   an export. In Claude Code, deny `Read` on your exports folder.
-- An agent can ask to raise a limit or show personal values. To make that
+- An agent can ask to show personal values or move where Sift writes. To make that
   your call only, set `SIFT_STRICT=1`, and pin your rules file with
   `SIFT_RULES_FILE`.
 - An agent can propose rules and definitions, and Sift gives it no way to

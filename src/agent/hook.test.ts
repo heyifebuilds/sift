@@ -244,3 +244,20 @@ describe("siftdata init --hooks", () => {
     expect(existsSync(join(dir, ".claude"))).toBe(false);
   });
 });
+
+describe("history for a saved result", () => {
+  it("files each run under the tool and its query, so the same query is compared run to run", async () => {
+    const dir = project();
+    const cfg: HookConfig = { tools: [{ match: "mcp__.*__execute_sql", check_result_with: "rules.json", history: ".sift/runs.jsonl", query: "sql" }] };
+    const run = (rows: unknown[][], sql: string, at: string) => runHook({ ...read(wrapped({ ...STORES, rows })), tool_input: { sql } }, cfg, dir, Date.parse(at));
+    await run([[1, "Leeds", "open", 12]], "select * from stores", "2026-12-08T09:00:00Z");
+    await run([[1, "Leeds", "open", 12], [2, "York", "paused", 3]], "SELECT * FROM stores;", "2026-12-09T09:00:00Z");
+    await run([[9, "Ayr", "open", 1]], "select * from other", "2026-12-09T09:05:00Z");
+    const lines = readFileSync(join(dir, ".sift", "runs.jsonl"), "utf8").trim().split("\n").map((l) => JSON.parse(l));
+    expect(lines).toHaveLength(3);
+    expect(lines[0].source).toBe(lines[1].source);
+    expect(lines[0].source).toMatch(/^mcp__1a2b3c4d-0000__execute_sql query [0-9a-f]{12}$/);
+    expect(lines[2].source).not.toBe(lines[0].source);
+    expect([lines[0].rows, lines[1].rows]).toEqual([1, 2]);
+  });
+});

@@ -227,7 +227,7 @@ export function dateWarnings(field: string, unreadable: number, blank: number, o
     if (order.monthFirstOnly > 0) {
       msg += ` The same column has ${order.monthFirstOnly} value(s) that only work month first (written like 10/25/2026), so the column is probably month first and those ${order.ambiguous} may be read wrong.`;
     }
-    w.push(`${msg} To be sure, fix the column with date_format and the order the person confirms, then count again.`);
+    w.push(`${msg} To be sure, ask the person which order the file uses, and have the dates written as YYYY-MM-DD at the source.`);
   }
   if (unreadable > 0) {
     w.push(`${field}: ${unreadable} value(s) are not readable dates, so a date condition on them counts as not met.`);

@@ -2,19 +2,14 @@
 // found a symlink write-through, an out-of-memory crash on a 2M-row fix, and
 // file text (a long header) reaching the model uncut.
 import { afterAll, afterEach, describe, expect, it } from "vitest";
-import { copyFileSync, existsSync, mkdirSync, mkdtempSync, rmSync, symlinkSync, writeFileSync } from "node:fs";
+import { copyFileSync, mkdirSync, mkdtempSync, rmSync, writeFileSync } from "node:fs";
 import { tmpdir } from "node:os";
-import { basename, join } from "node:path";
-import { fileURLToPath } from "node:url";
+import { join } from "node:path";
 import { at } from "./answerkey.testutil";
-import { applyFix, dryRunFix, writeNew } from "./fix";
+import { writeNew } from "./exact";
 import { handleMessage } from "./mcp";
 import { columnIndex } from "./read";
-import { loadRules } from "./rules";
 import { capFileText, NAME_CHARS, showName } from "./shown";
-
-const root = (f: string) => fileURLToPath(new URL(`../../${f}`, import.meta.url));
-const rules = loadRules(root("rules.companies.json"));
 const base = mkdtempSync(join(tmpdir(), "sift-guards-"));
 afterAll(() => rmSync(base, { recursive: true, force: true }));
 afterEach(() => { delete process.env.SIFT_MAX_FIX_MB; });
@@ -28,23 +23,8 @@ function job() {
   copyFileSync(at("crm_companies.csv"), file);
   return { dir, out, file };
 }
-const applyTo = (file: string, outputDir: string) =>
-  applyFix(file, "postcode", rules, { dryRunId: dryRunFix(file, "postcode", rules).dryRunId, outputDir });
 
 describe("Sift never writes through a symbolic link", () => {
-  it("refuses a link planted at the output name, even a dangling one", () => {
-    // Learn the (predictable) output name from a first run on the same bytes.
-    const first = job();
-    const a = applyTo(first.file, first.out);
-    if (a.status !== "applied") throw new Error("expected the fix to apply");
-    const outName = basename(a.outputPath);
-
-    const second = job();
-    const victim = join(second.dir, "victim.txt");
-    symlinkSync(victim, join(second.out, outName));
-    expect(() => applyTo(second.file, second.out)).toThrow(/symbolic link/);
-    expect(existsSync(victim)).toBe(false);
-  });
 
   it("writeNew creates only new files", () => {
     const { dir } = job();
@@ -52,27 +32,6 @@ describe("Sift never writes through a symbolic link", () => {
     writeNew(p, "a", []);
     writeNew(p, "a", []); // same bytes: fine, nothing to do
     expect(() => writeNew(p, "b", [])).toThrow(/already exists/);
-  });
-});
-
-describe("a fix on a file too big to hold in memory", () => {
-  it("is refused with a plain message, before reading it", () => {
-    const { file } = job();
-    process.env.SIFT_MAX_FIX_MB = "0.001"; // about 1KB; the CRM file is bigger
-    expect(() => dryRunFix(file, "postcode", rules)).toThrow(/over the .* a fix will load.*SIFT_MAX_FIX_MB/);
-  });
-
-  it("goes ahead under the limit", () => {
-    const { file } = job();
-    process.env.SIFT_MAX_FIX_MB = "50";
-    expect(dryRunFix(file, "postcode", rules).dryRunId).toBeTruthy();
-  });
-
-  it("still refuses a file that isn't UTF-8", () => {
-    const { dir } = job();
-    const p = join(dir, "latin1.csv");
-    writeFileSync(p, Buffer.from([0x69, 0x64, 0x2c, 0x63, 0x69, 0x74, 0x79, 0x0a, 0x31, 0x2c, 0x4d, 0xfc, 0x6e, 0x0a]));
-    expect(() => dryRunFix(p, "postcode", rules)).toThrow(/not valid UTF-8/);
   });
 });
 

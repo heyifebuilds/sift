@@ -1,13 +1,13 @@
 # Sift
 
-> Sift is free, open-source CI for agent data: it holds a team's definitions, counts and fixes the same way every time, and checks the tagged figures in a report against its own record. It is a data tool for customer data and the other files a business runs on (CSV, Excel, JSON and Parquet files from a CRM, product, email or accounting tool, or a read-only database table). It works two ways: as a local MCP server an AI agent calls to audit and clean files without reading the rows, and as a browser app for cleaning a file by hand. No AI runs inside Sift: the same file always gives the same answer, and every change has a receipt.
+> Sift is free, open-source CI for agent data. It checks the data work an AI agent does: what the agent reads through its connectors, what it is about to write, and the figures it reports. It holds the agent to the rules and definitions a person approved. Sift checks and never changes the data. It is a local MCP server and a Claude Code hook, for customer data and the other files a business runs on (CSV, Excel, JSON, Parquet, read-only database tables). No AI inside: the same input always gives the same result.
 
 Home: https://siftdata.app/
 For agents (overview): https://siftdata.app/agents/
 Agent docs (plain text): https://siftdata.app/docs.md
 Agent docs (page): https://siftdata.app/docs/
-Browser cleaner: https://siftdata.app/app/
-Proof (answer key, guardrails, receipts): https://siftdata.app/proof/
+Approve proposed rules in the browser (nothing uploaded): https://siftdata.app/app/rules/
+Proof (answer key, how to check Sift yourself): https://siftdata.app/proof/
 Source code (MIT licence): https://github.com/heyifebuilds/sift
 Latest release: 0.12.2 on npm as @heyife/siftdata. Changelog: https://github.com/heyifebuilds/sift/blob/main/CHANGELOG.md
 
@@ -15,9 +15,9 @@ Not to be confused with SwiftData, Apple's data framework. Sift (siftdata.app) i
 
 ## For AI agents: when to use Sift
 
-Use Sift instead of reading or counting rows yourself for any file over a few hundred rows, any count that will be quoted to someone, and any change to customer or business data. Sift counts from the file on disk with tested rules, returns counts and row IDs rather than rows, and writes fixes to a new file with a receipt and an exact undo.
+Use Sift instead of reading or counting rows yourself for any file over a few hundred rows, any count that will be quoted to someone, and any check on a change to customer or business data. Sift counts from the file on disk with tested rules and returns counts and row IDs, never rows. It never changes the data: when a check fails, say what failed, make the change yourself where the data lives with the person's agreement, then check again.
 
-Not needed for a list short enough to read, or for a number that already comes from a warehouse or dashboard query (keep one source for each number). A script you write in pandas or DuckDB can also count exactly; Sift adds tested rules checked against an answer key, rows that stay out of the model, and a dry run, receipt and undo for every change.
+Not needed for a list short enough to read, or for a number that already comes from a warehouse or dashboard query (keep one source for each number). A script you write in pandas or DuckDB can also count exactly; Sift adds tested rules checked against an answer key, rows that stay out of the model, and rules and definitions a person approved that you cannot change.
 
 Sift makes the answer exact, not the question right. You still choose the columns and the condition, so state them alongside any number you report.
 
@@ -28,114 +28,55 @@ Sift is new: first released 28 November 2026, one maintainer. Cross-check a numb
 - sift_profile: rows, columns, blanks per column, values not in standard form (fixable vs flag only). With topValues (1 to 20), the most common values per column with row counts: only values on two or more rows, personal fields as counts only unless allowed. Read-only.
 - sift_count: duplicate rows on chosen fields (exact, and trimmed/lowercased), blank key fields, values outside an allowed list. Optional where counts the rows meeting a condition on plain column names (the sift_match grammar; dates look back with within_days and older_than_days, or forward with due_within_days for things due soon), with their share, and sum adds up one column over them with an average. Read-only.
 - sift_match: join two files on one field each; matched, left only, right only, match rate; plus rows and distinct customers, sums, averages and days between two dates for conditions across the join (e.g. Paying in the CRM, no order in 90 days). Says how keys were compared and warns when a customer is on several rows of the other file. Read-only.
-- sift_reshape: rearranges a file into another system's columns (a booking form, a CRM import template). Without a mapping it only proposes one from the column names; with the mapping the person agreed, it writes a new CSV and a receipt, and reports readiness against the template (blank required fields, wrong types, values outside allowed lists) as counts. Mappings can be saved in the rules file and reused by name.
 - sift_prepare_import: before an import, the rows to hold back (blank or unusable email, repeats, already in the sending tool, Cancelled in the CRM, unsubscribed), each with a reason; can write ready and held files that together hold every row once.
 - sift_check: pass or fail against the rules file's limits (largest share of rows allowed for duplicates, blanks, values off the allowed list, values not in standard form) and the team's own row_rules (e.g. won deals have a close date), each counted the same way every run; with a history file, says what moved since the last run.
 - sift_sample: a repeatable sample of customers (ranked by SHA-256 of a seed and the ID), traced through every file named: found or missing, row counts, up to five values per named field. Returns values from single records; personal fields refused unless allowed. For tracing 20 trial and 10 won customers end to end in an audit.
-- sift_fix_dry_run: what a fix would change, flagged rows counted by reason (the first 50 listed; flaggedFile writes them all to a CSV), and a dryRunId. Needs a rules file with a share-of-rows limit. Fixes: UK phone format, email format, UK postcode format, company_name (re-cases names in capitals, keeping acronyms), mark_duplicates (adds a sift_duplicate_of column, never merges or deletes), and for any column named with column and set with params: trim, case (upper, lower, title, sentence), map_values (exact lookup table; values not in it are flagged), number (add, multiply or round with exact decimals; text and currency flagged), date_format (dates that could be either way round are flagged unless the order is set), strip_currency (a column mixing currencies is flagged), set_if (sets a value where a condition holds), blank_to (fills blanks only), status (from a status rules file, first rule that fits wins), fill_id (fills blank customer IDs from a match, never overwrites). The status dry run marks each change as a real move between stages, a cleared invalid value, or a filled blank.
-- sift_fix_apply: applies the fix to a new file next to the input and saves a receipt, plus a changes-only file (record_id, field, old, new, row) ready to import back into the CRM. Stops if there was no dry run of that exact file, if a field is hands-off, or if too many rows would change.
-- sift_fix_undo: rebuilds the original from the receipt and checks it byte for byte.
-- sift_check_landed: after an import, checks a fresh export against a fix's receipt: which changes landed, which still show the old value, which records are gone.
+- sift_review_change: the records before and after some work (an import, updates through a connector, a sync), matched by record ID. Rows added, removed and changed; which fields changed on how many rows. Fails when a hands_off field changed or a record that met a row rule before breaks it now. With expected (the only fields and rows the work may change, the most rows, whether rows may be added or removed), also fails on anything changed that nobody asked for, with the record IDs. Says a change was allowed and expected, not that each value is right. Never shows a cell value. Read-only.
 - sift_definitions: the team's approved definitions: each one's meaning, source, approval date and approved query. Given a query, says whether it is an approved one (text compared with comments, spacing and capitals set aside). Given a file and two or more versions of a term, counts each and how many rows each pair disagrees on. Given each source's wording as read now, says which changed since approval. Read-only; Sift connects to nothing.
 - sift_verify: checks the figures in a report against the ledger of results Sift gave. Each figure is tagged with its result ID, like 534 [sift:r_3f9a2c81d0] or <span data-sift="r_3f9a2c81d0">534</span>; each comes back as a match, a mismatch with the recorded figure, or an unknown ID, and is marked stale when the file, a definition or the day a date condition was counted against has changed since. Optional asOf (YYYY-MM-DD) says which day the report is for. Listed only when the ledger is on (SIFT_LEDGER).
 
-Most work uses profile, count, match, prepare, check and the fixes. A normal install lists twelve tools.
+Most work uses profile, count, match, check and review change. A normal install lists eight tools. No tool changes the person's data.
 
-Definitions: the rules file can hold named definitions, {"definitions": {"active": {"where": <condition>}}}. Ask for one by name wherever a condition goes: {"definition": "active"}, and across two files {"definition": "active", "on": "left"}. Never write your own version of a definition the rules file has. Results then carry basis: the definitions used, each with a fingerprint, and writtenForThisCall when any part of the condition was not from a definition. An agent may draft definitions, row rules and settings into a proposals file ({"kind": "sift-proposals", ...}); Sift never enforces it. Try one with sift_count's proposals and where {"proposed": "name"}; the result is marked unapproved. Only the person approves, in their own terminal: npx @heyife/siftdata@0.12.2 approve <proposals> --rules <rules.json> --data <file>. Or in their browser at https://siftdata.app/app/rules/, where they open the proposals file, the rules file and a data file; it reads them locally and uploads nothing. The onboard prompt walks through this.
+The hook (Claude Code only): npx @heyife/siftdata@0.12.2 init --hooks adds Sift's hook to .claude/settings.json and writes sift.hooks.json. For the tools listed there and no others: after a read, the tool's exact result is saved to a local file (readable only by the owner, deleted after 24 hours) and you are told the path, so give Sift that file and never retype rows; with a rules file named it is checked there and then. Before a write, a change to a hands_off field, more records than the tool's limit, or a value that breaks a row rule is blocked with the reason and nothing is sent. With definitions set, you are told the team's approved terms at session start, and each query through a listed tool is judged: approved query for a definition, or not approved. If a write is blocked, change the call or ask the person; do not send it another way.
+
+Definitions: the rules file can hold named definitions, {"definitions": {"active": {"where": <condition>}}}. Ask for one by name wherever a condition goes: {"definition": "active"}, and across two files {"definition": "active", "on": "left"}. Never write your own version of a definition the rules file has. Results then carry basis: the definitions used, each with a fingerprint, and writtenForThisCall when any part of the condition was not from a definition. An agent may draft definitions, row rules and settings into a proposals file ({"kind": "sift-proposals", ...}); Sift never enforces it. Try one with sift_count's proposals and where {"proposed": "name"}; the result is marked unapproved. Only the person approves, in their own terminal: npx @heyife/siftdata@0.12.2 approve <proposals> --rules <rules.json> --data <file>. Or in their browser at https://siftdata.app/app/rules/, where they open the proposals file, the rules file and a data file; it reads them locally and uploads nothing. The onboard prompt walks through this. A definition can instead carry query: the exact approved query for a term that spans tables or lives in a warehouse. Sift never runs it. Get the text from sift_definitions and run it word for word with your own tool; a figure from any other query is not approved, and you must say so.
 
 Ledger: with SIFT_LEDGER set to a file path, every result with numbers carries a resultId and one line is added to the ledger (figures, file paths and fingerprints, definitions; never a cell value). npx @heyife/siftdata@0.12.2 verify <report> --ledger <file> runs the same check as sift_verify: exit 0 when every tagged figure matches and nothing is stale, 1 otherwise, 2 when it could not run. Only tagged figures are checked; a report with none exits 0. Add --as-of <YYYY-MM-DD> to mark stale any figure that tested dates against another day. npx @heyife/siftdata@0.12.2 init adds Sift to a project's .mcp.json and CLAUDE.md in one step.
 
-Formats and scale: profile, count and match read CSV, TSV, Excel, JSON, JSON Lines and Parquet, and can join two formats. Fixes are CSV only, so undo stays exact. A DuckDB engine runs the same checks as SQL for files bigger than memory, with the same numbers. Tools can also read a DuckDB file or, once the person sets SIFT_ALLOW_DATABASES=1, a Postgres or MySQL table, read-only, with the connection string held in an environment variable.
+Formats and scale: profile, count and match read CSV, TSV, Excel, JSON, JSON Lines and Parquet, and can join two formats. A DuckDB engine runs the same checks as SQL for files bigger than memory, with the same numbers. Tools can also read a DuckDB file or, once the person sets SIFT_ALLOW_DATABASES=1, a Postgres or MySQL table, read-only, with the connection string in an environment variable you never see. Sift does not connect to a warehouse, CRM or sending tool: the hook saves what your own connector returned.
 
 Command line, no agent needed: npx @heyife/siftdata@0.12.2 check <file> --rules <rules.json> [--history runs.jsonl]; exit code 0 pass, 1 fail, 2 could not run. For n8n, cron or CI.
 
 Install: add {"command": "npx", "args": ["-y", "@heyife/siftdata@0.12.2"]} as an MCP server (npm package @heyife/siftdata, Node 18 or newer). Or from source: clone the repo, npm install, npm run agent:build, and run dist-agent/sift-mcp.mjs. Built and tested with Claude Code; other MCP clients should work. Full steps: https://siftdata.app/docs.md
 The version in the install line is pinned, so Sift only changes when the person changes it. Releases are built from the GitHub repository by GitHub Actions with npm provenance, and go live only after the maintainer approves them with two-step sign-in.
 
-Files and privacy: fixes, imports and samples write new files next to the input, or in one folder set by SIFT_OUTPUT_DIR (or outputDir on a call). SIFT_MASK_RECEIPTS=1 (or maskReceipt on a fix) keeps values out of receipts: salted hashes instead; the landed check still works, undo then needs the original. SIFT_STRICT=1 refuses the options that loosen a guardrail (maxShareChanged, allowPersonalFields, outputDir, saveAs); SIFT_RULES_FILE pins one rules file for every call. A fix refuses CSVs over 250MB (it loads the whole file into memory); SIFT_MAX_FIX_MB raises that. `siftdata clean <folder>` lists Sift's files, and deletes them with --yes. The agent tool makes no network calls apart from an opted-in database and an opt-in usage ping (SIFT_TELEMETRY=1: tool name, version, worked or not, a row band and the agent's name, never anything from files). The agent's own file tools can still open an export; in Claude Code, deny Read on the exports folder.
-
-## By hand: the browser cleaner
-
-For people who would rather approve each change themselves. Runs entirely in the browser; nothing is uploaded. https://siftdata.app/app/
-
-- Import CSV, Excel, or text-based PDF: tables, and PDFs that are not tables (quotes, forms, directories). A PDF field is filled only from a clear label or a strict pattern, never guessed, and every line not placed is listed.
-- Clean: whitespace, casing, placeholder blanks, broken emails and accents, dates, headers, Excel scientific-notation damage.
-- Normalize phone numbers, countries and UK/US/Canadian postcodes.
-- Dedupe exact and fuzzy duplicates into one golden record.
-- Reshape: combine, split, join a second file, value-map, filter, tag.
-- Score leads with transparent reasons.
-- Map to a CRM template (HubSpot, Salesforce, Pipedrive, Dynamics 365, Mailchimp) or any target template you drop in, such as a booking form, and check it will import.
-- Export a clean file, an accounts file, a change log, or a hygiene report.
+Files and privacy: Sift never writes to the person's data. Prepare and sample can write new files next to the input, or in one folder set by SIFT_OUTPUT_DIR (or outputDir on a call). SIFT_STRICT=1 refuses the options that loosen a safeguard (allowPersonalFields, outputDir). SIFT_RULES_FILE pins one rules file. SIFT_LEDGER turns on the ledger. SIFT_MAX_FIX_MB raises the 250MB limit on a CSV that prepare will load. npx @heyife/siftdata@0.12.2 clean <folder> lists the files Sift wrote and deletes them with --yes. No network calls, apart from a database the person turned on and an optional usage ping (SIFT_TELEMETRY=1, off by default).
 
 ## What Sift does not do
 
-- No AI or LLM transforms on your data.
-- No live CRM connection; it produces files you import.
-- No third-party enrichment, no upload, no account.
-
-## Guides for agents
-
-- Audit a CRM export with your AI agent, without pasting the data: https://siftdata.app/audit-crm-export-with-ai-agent/
-- Check who you are emailing that you should not be: https://siftdata.app/check-who-you-should-not-email/
-- Write a rules file for your CRM: https://siftdata.app/write-a-rules-file-for-your-crm/
-- Why your AI agent should not clean a big CSV by itself: https://siftdata.app/why-your-agent-shouldnt-clean-a-big-csv/
-- Let an AI agent work on a customer CSV without seeing the rows: https://siftdata.app/ai-agent-customer-csv-without-seeing-rows/
-- ChatGPT gave the wrong count from my CSV, how to check it (rows vs distinct emails vs customers): https://siftdata.app/check-ai-csv-count/
-- My CSV is too big for ChatGPT, Claude or Gemini (upload limits, and cleaning or counting it locally instead): https://siftdata.app/csv-too-big-for-chatgpt/
-- Find unpaid invoices by matching invoices to payments: https://siftdata.app/reconcile-invoices-and-payments/
-- What Sift can do: every job, with a guide for each: https://siftdata.app/what-sift-can-do/
-- Add Sift to Claude Code as an MCP server: https://siftdata.app/add-sift-to-claude-code/
-- Dry run, receipt and undo: how Sift changes a file safely: https://siftdata.app/how-sift-changes-a-file-safely/
-- Clean a prospect list before it goes into your sending tool (worked example: 96 emails fixed, 149 held back, 651 ready): https://siftdata.app/clean-prospect-list-before-sending-tool/
-- Did my CRM import actually land? Check it against a fresh export: https://siftdata.app/check-crm-import-landed/
-- Check a CSV every night automatically (n8n, cron or GitHub Actions): https://siftdata.app/check-a-csv-every-night/
-- Pick a fair random sample of customers to spot-check: https://siftdata.app/random-sample-of-customers-to-spot-check/
-- Compare two Excel files and find what's missing: https://siftdata.app/compare-two-excel-files/
-- COUNTIFS and SUMIFS on a file too big for Excel: https://siftdata.app/countifs-sumifs-file-too-big-for-excel/
-- See what's in a Parquet or JSON file without writing code: https://siftdata.app/see-whats-in-a-parquet-or-json-file/
-- Let an AI agent count a Postgres or MySQL table without write access: https://siftdata.app/ai-agent-count-postgres-mysql-table-read-only/
-- Convert a PDF table to CSV without uploading it: https://siftdata.app/convert-pdf-table-to-csv/
+- It does not change, fix or clean data. Versions up to 0.12.1 had fixes with a dry run, receipt and undo; they were removed. 0.12.1 stays on npm.
+- No AI or LLM inside.
+- No connection to a CRM, warehouse or sending tool, and no credentials for one.
+- No upload, no account.
+- It checks that a change was allowed and expected, not that each new value is right.
 
 ## Guides
 
 All guides: https://siftdata.app/guides/
 
-- Step-by-step: clean a CSV and get it import-ready: https://siftdata.app/guide/
-- Clean a CSV for HubSpot / Salesforce / Pipedrive / Zoho CRM / Dynamics 365: https://siftdata.app/how-to-clean-a-csv-for-hubspot/ (and sibling pages per CRM)
-- Excel ruined your CSV (leading zeros, scientific notation, dates, mojibake): https://siftdata.app/excel-ruined-my-csv/
-- Contact export too big for Excel (over 1,048,576 rows), cleaning it in Large file mode: https://siftdata.app/contact-export-too-big-for-excel/
-- CSV opens in one column in Excel (semicolon vs comma separators): https://siftdata.app/csv-opens-in-one-column/
-- Fix garbled accents in a CSV (Ã© instead of é, mojibake): https://siftdata.app/fix-garbled-accents-csv/
-- Clean up data in Excel without formulas (Flash Fill, Text to Columns, Remove Duplicates, or Sift): https://siftdata.app/clean-excel-data-without-formulas/
-- Fix ALL CAPS contact names before importing (and where title-casing goes wrong): https://siftdata.app/fix-all-caps-names/
-- GoHighLevel "Could not parse the phone number" on CSV import: https://siftdata.app/gohighlevel-could-not-parse-phone/
-- Cleaning a contact list in Excel vs Sift: https://siftdata.app/sift-vs-excel/
-- Find which emails in one list are already in another (compare two lists, free, nothing uploaded): https://siftdata.app/emails-already-in-another-list/
-- Should you paste your contact list into ChatGPT to clean it: https://siftdata.app/chatgpt-csv-cleaning/
-- Is Sift GDPR-compliant? How browser-based cleaning keeps customer data on your device: https://siftdata.app/is-sift-gdpr-compliant/
-- Flatfile / Insycle / OpenRefine alternatives (honest comparisons): https://siftdata.app/flatfile-alternative/ (and sibling alternative pages)
-- Fix Salesforce REQUIRED_FIELD_MISSING: https://siftdata.app/salesforce-required-field-missing/
-- Fix Salesforce import errors (restricted picklist, DUPLICATES_DETECTED, INVALID_EMAIL_ADDRESS, Data Loader date format, MALFORMED_ID): https://siftdata.app/salesforce-restricted-picklist-error/ (and sibling Salesforce error pages)
-- HubSpot import errors hub (incorrect number of columns, could not parse date, and more): https://siftdata.app/hubspot-import-errors/
-- Fix Dynamics 365 "source data is not in the required format": https://siftdata.app/dynamics-365-source-data-not-in-required-format/
-- Why Pipedrive skipped rows on import: https://siftdata.app/pipedrive-import-skipped/
-- Why Mailchimp contacts didn't import: https://siftdata.app/mailchimp-contacts-didnt-import/
-- Remove duplicates from a CSV, and find fuzzy duplicates Excel can't: https://siftdata.app/remove-duplicates-csv/
-- Convert phone numbers to E.164 for a CRM import: https://siftdata.app/phone-numbers-e164-crm/
-- CSV date format for a CRM import (dd/mm vs mm/dd): https://siftdata.app/csv-date-format-crm-import/
-- Standardize country names for a picklist ('USA' is not a valid Country): https://siftdata.app/standardize-country-names/
-- Split a full name into first and last name: https://siftdata.app/split-full-names/
-- Clean an Apollo, ZoomInfo or Sales Navigator export: https://siftdata.app/clean-apollo-zoominfo-sales-navigator-export/
-- Import Zoom webinar attendees (fix the CSV first): https://siftdata.app/import-zoom-webinar-attendees/
-- Free alternative to DemandTools and Cloudingo (pre-import cleanup): https://siftdata.app/demandtools-cloudingo-alternative/
-- Email verification vs list cleaning (honest scope, Sift fixes format not deliverability): https://siftdata.app/email-verification-vs-list-cleaning/
-- Dedupe contacts into a golden record: https://siftdata.app/dedupe-contacts-golden-record/
-- Prepare a list for a CRM import: https://siftdata.app/prepare-a-list-for-crm-import/
-- Score and qualify a lead list: https://siftdata.app/score-and-qualify-leads/
+- What Sift can do: https://siftdata.app/what-sift-can-do/
+- Add Sift to Claude Code as an MCP server: https://siftdata.app/add-sift-to-claude-code/
+- Audit a CRM export with your AI agent, without pasting the data: https://siftdata.app/audit-crm-export-with-ai-agent/
+- Let an AI agent work on a customer CSV without seeing the rows: https://siftdata.app/ai-agent-customer-csv-without-seeing-rows/
+- Let an AI agent count a Postgres or MySQL table without write access: https://siftdata.app/ai-agent-count-postgres-mysql-table-read-only/
+- ChatGPT gave the wrong count from my CSV, how to check it: https://siftdata.app/check-ai-csv-count/
+- Write a rules file for your CRM: https://siftdata.app/write-a-rules-file-for-your-crm/
+- Check a CSV every night automatically (n8n, cron or GitHub Actions): https://siftdata.app/check-a-csv-every-night/
+- Pick a fair random sample of customers to spot-check: https://siftdata.app/random-sample-of-customers-to-spot-check/
+- See what's in a Parquet or JSON file without writing code: https://siftdata.app/see-whats-in-a-parquet-or-json-file/
 
 ## Policies
 
-- Privacy policy (files never leave your machine or browser, cookieless analytics, no mailing list): https://siftdata.app/privacy/
-- Is Sift GDPR-compliant?: https://siftdata.app/is-sift-gdpr-compliant/
-- Proof, verify it yourself (answer key, guardrails, receipts): https://siftdata.app/proof/
+- Privacy policy: https://siftdata.app/privacy/
+- Proof, verify it yourself: https://siftdata.app/proof/
 - Terms of service: https://siftdata.app/terms/

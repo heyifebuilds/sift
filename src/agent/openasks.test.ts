@@ -2,24 +2,19 @@
 // written by test-data/answer_key_open_asks.py in plain Python, and from the
 // earlier keys it builds on. They are not adjusted to fit.
 import { afterAll, describe, expect, it } from "vitest";
-import { copyFileSync, existsSync, mkdtempSync, readFileSync, readdirSync, rmSync, writeFileSync } from "node:fs";
+import { existsSync, mkdtempSync, readFileSync, rmSync } from "node:fs";
 import { tmpdir } from "node:os";
 import { join } from "node:path";
 import { fileURLToPath } from "node:url";
-import Papa from "papaparse";
 import { at } from "./answerkey.testutil";
-import { SIFT_FILE } from "./clean";
 import { duckMatch, duckProfile } from "./duck";
-import { dryRunFix } from "./fix";
 import { matchFiles, type MatchCheck } from "./match";
 import { handleMessage } from "./mcp";
 import { profileFile } from "./profile";
 import { loadRules } from "./rules";
-import { dryRunStatus } from "./status";
 
 const root = (f: string) => fileURLToPath(new URL(`../../${f}`, import.meta.url));
 const key = JSON.parse(readFileSync(root("test-data/open-asks-key.json"), "utf8"));
-const statusKey = JSON.parse(readFileSync(root("test-data/status-key.json"), "utf8"));
 const RULES = root("rules.companies.json");
 const rules = loadRules(RULES);
 const CRM = at("crm_companies.csv");
@@ -32,73 +27,7 @@ const call = (name: string, args: Record<string, unknown>) =>
     content: Array<{ text: string }>; isError: boolean; structuredContent?: any;
   };
 
-describe("every flagged row, not only the first 50", () => {
-  it("the status dry run: 50 inline, all 153 in a file when asked, counted by reason", () => {
-    const d = dryRunStatus(CRM, root("status.sample.json"), rules, { flaggedFile: true, outputDir: dir });
-    expect(d.flagged).toBe(key.status_flagged_total);
-    expect([d.flaggedRows.length, d.flaggedRowsTruncated]).toEqual([50, true]);
-    expect(d.flagReasons).toEqual(statusKey.flags);
-    const rows = Papa.parse<Record<string, string>>(readFileSync(d.flaggedPath!, "utf8"), { header: true, skipEmptyLines: true }).data;
-    expect(rows).toHaveLength(153);
-    expect(Object.keys(rows[0])).toEqual(["row", "record_id", "reason"]);
-    expect(rows.slice(0, 50).map((r) => Number(r.row))).toEqual(d.flaggedRows.map((f) => f.row));
-    expect(rows.filter((r) => r.reason === "no customer ID")).toHaveLength(112);
-    expect(d.filesWritten).toEqual([d.flaggedPath]);
-    expect(SIFT_FILE.test(d.flaggedPath!.split("/").pop()!)).toBe(true);
-  });
-  it("without flaggedFile a dry run writes nothing", () => {
-    const before = readdirSync(dir).length;
-    const d = dryRunStatus(CRM, root("status.sample.json"), rules);
-    expect([d.flaggedPath, d.filesWritten]).toEqual([null, []]);
-    expect(readdirSync(dir)).toHaveLength(before);
-  });
-  it("a format fix counts its flags by reason too", () => {
-    const d = dryRunFix(CRM, "phone", rules);
-    expect(d.flagged).toBe(15);
-    expect(Object.values(d.flagReasons).reduce((a, b) => a + b, 0)).toBe(15);
-  });
-});
 
-describe("a fix needs a rules file with a share limit", () => {
-  const f = join(dir, "crm.csv");
-  copyFileSync(CRM, f);
-  const noLimit = join(dir, "no-limit.json");
-  writeFileSync(noLimit, JSON.stringify({ ...rules, guardrails: { report_only_on_first_run: true } }));
-
-  for (const tool of ["sift_fix_dry_run", "sift_fix_apply"]) {
-    it(`${tool} refuses with no rules file`, () => {
-      const r = call(tool, { file: f, fix: "phone" });
-      expect(r.isError).toBe(true);
-      expect(r.content[0].text).toMatch(/needs a rules file/);
-    });
-    it(`${tool} refuses a rules file with no share limit`, () => {
-      const r = call(tool, { file: f, fix: "phone", rules: noLimit });
-      expect(r.isError).toBe(true);
-      expect(r.content[0].text).toMatch(/no share-of-rows limit/);
-    });
-  }
-  it("and nothing was written", () => {
-    expect(readdirSync(dir).filter((n) => n.startsWith("crm.sift-"))).toEqual([]);
-  });
-  it("with one, the dry run runs", () => {
-    expect(call("sift_fix_dry_run", { file: f, fix: "phone", rules: RULES }).isError).toBe(false);
-  });
-});
-
-describe("the status dry run tells a cleared invalid status from a real move", () => {
-  const d = dryRunStatus(CRM, root("status.sample.json"), rules);
-  it("rows per kind", () => {
-    expect(d.moveKinds).toEqual(key.status_move_kinds);
-    expect(d.moveKinds.move + d.moveKinds.cleared_invalid + d.moveKinds.filled_blank).toBe(d.wouldChange);
-  });
-  it("each move says its kind", () => {
-    const kind = (from: string, to: string) => d.moves.find((m) => m.from === from && m.to === to)!.kind;
-    expect(kind("TBC", "Trial")).toBe("cleared_invalid");
-    expect(kind("paying customer", "Trial")).toBe("cleared_invalid");
-    expect(kind("(blank)", "Trial")).toBe("filled_blank");
-    expect(kind("Paying", "Cancelled")).toBe("move");
-  });
-});
 
 describe("match: customers as well as rows, normalised keys, repeats on the other side", () => {
   const checks: MatchCheck[] = [

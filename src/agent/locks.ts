@@ -1,9 +1,9 @@
-// Settings the person uses to stop an agent loosening a guardrail. Both are
+// Settings the person uses to stop an agent loosening a safeguard. Both are
 // set in the env of Sift's entry in the MCP config, which the agent can't
 // change from inside a call.
 import { resolve } from "node:path";
 
-/** SIFT_STRICT=1: the options that loosen a guardrail are refused. */
+/** SIFT_STRICT=1: the options that loosen a safeguard are refused. */
 export const strict = (): boolean => process.env.SIFT_STRICT === "1";
 
 /** SIFT_RULES_FILE: the one rules file every call uses. */
@@ -13,10 +13,8 @@ export const pinnedRules = (): string | undefined => {
 };
 
 const LOOSENS: Record<string, string> = {
-  maxShareChanged: "it raises the share-of-rows limit",
   allowPersonalFields: "it sends personal values through the model",
   outputDir: "it moves where Sift writes",
-  saveAs: "it rewrites the rules file",
 };
 
 /**

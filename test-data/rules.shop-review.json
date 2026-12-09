@@ -1,9 +1,9 @@
 {
   "record_type": "shop transactions",
   "row_id_field": "txn_id",
-  "hands_off": ["txn_id", "amount", "type"],
-  "guardrails": {
-    "stop_if_share_of_rows_changed_over": 0.4,
-    "report_only_on_first_run": true
-  }
+  "hands_off": [
+    "txn_id",
+    "amount",
+    "type"
+  ]
 }

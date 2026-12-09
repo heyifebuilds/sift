@@ -1,8 +1,10 @@
 # @heyife/siftdata
 
-Sift audits and cleans customer data for AI agents. It counts, checks and fixes
-deterministically, never returns rows to the model, and every fix has a
-receipt and an exact undo. No AI runs inside.
+CI for agent data. Sift checks the data work an AI agent does: what it reads
+through its connectors, what it is about to write, and the figures it
+reports, against rules and definitions a person approved. It counts and
+checks deterministically, never returns rows to the model and never changes
+your data. No AI runs inside.
 
 Sift makes the answer exact, not the question right: your agent still picks
 the columns and the condition. It is new, first released on 28 November 2026
@@ -21,6 +23,10 @@ Add this to `.mcp.json` (Claude Code) or Claude Desktop's config:
   }
 }
 ```
+
+In Claude Code, `npx @heyife/siftdata@0.12.2 init --hooks` also sets up the
+hook: it saves a connector's exact result for checking as the agent reads
+it, and blocks a write that breaks your rules.
 
 ## On the command line
 

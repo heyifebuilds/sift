@@ -38,8 +38,8 @@ Options:
   --engine <name>    auto (default), memory or duckdb
   --json             Print the full result as JSON
 
-clean lists the files Sift wrote in that folder (fixed copies, receipts,
-changes files, ready and held files, samples) and deletes them only with
+clean lists the files Sift wrote in that folder (ready and held files,
+samples) and deletes them only with
 --yes. Your own files and any folders inside are left alone.
 
 init adds Sift to a project: its entry in .mcp.json and a short block in
@@ -88,8 +88,7 @@ function render(r: CheckResult): string {
   if (r.historyNote) lines.push(r.historyNote);
   if (r.sincePrevious) {
     const moved = r.sincePrevious.changes.map((c) => `${c.name} ${c.before} to ${c.after}`);
-    const of = r.sincePrevious.source !== r.source ? ` of ${r.sincePrevious.source}, the file this fixed copy came from` : "";
-    lines.push(`Since the last run${of} (${r.sincePrevious.at}): ${moved.length ? moved.join(", ") : "no change"}`);
+    lines.push(`Since the last run (${r.sincePrevious.at}): ${moved.length ? moved.join(", ") : "no change"}`);
   }
   lines.push(r.status === "pass" ? "Result: pass" : `Result: FAIL (${r.failed.length} limit${r.failed.length === 1 ? "" : "s"} broken)`);
   return lines.join("\n") + "\n";

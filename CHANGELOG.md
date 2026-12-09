@@ -17,6 +17,34 @@ line pins a version, so nothing changes for you until you change it.
 
 ## Unreleased
 
+**Sift now checks data and never changes it.** In real use the checking held
+up and the fixing did not, and agents now do most of their data work through
+connectors, where a file cleaner can't follow. So the fixes are gone and Sift
+is what its tagline says: CI for agent data.
+
+- **Removed: every fix.** `sift_fix_dry_run`, `sift_fix_apply`,
+  `sift_fix_undo` and `sift_reshape` are gone, with all fifteen fixes,
+  receipts, undo and `SIFT_MASK_RECEIPTS`. When a check fails, the agent
+  makes the change where the data lives, and Sift checks again. Version
+  0.12.1 keeps the fixes and stays on npm.
+- **Removed: the browser cleaner** at siftdata.app/app. The rules approval
+  page at siftdata.app/app/rules stays.
+- **Removed from the rules file:** `value_maps`, `date_order`, `mappings` and
+  `guardrails`, which only steered fixes. A rules file that still has one is
+  refused with a message saying to remove it, not skipped. `hands_off` is
+  still enforced: the hook blocks a write that touches one of its fields.
+- **New: `sift_review_change`,** in place of `sift_check_landed`. Give it the
+  records before and after any work, matched by record ID. It reports rows
+  added, removed and changed and which fields changed, and fails when a
+  `hands_off` field changed or a record that met a row rule before breaks it
+  now. With `expected` (the only fields and rows the work may change) it also
+  fails on anything changed that nobody asked for. It never shows a value.
+- A saved tool result is filed in the check history under its tool and
+  query, so the same query is compared run to run.
+- `SIFT_STRICT=1` now refuses `allowPersonalFields` and `outputDir`; the two
+  options it used to refuse for fixes are gone.
+
+
 - **Sift alongside your agent: the hook.** In Claude Code, `siftdata hook`
   runs around the agent's own tool calls, for the tools you list. After a
   read it saves the tool's exact result to a local file, so a check needs no

@@ -1,7 +1,7 @@
 // Sift for agents: shared types.
 //
 // Everything Sift hands back to an agent is short and structured: counts, what
-// was flagged and why, the path of any file written, a receipt ID. Never rows.
+// was flagged and why, the path of any file written, Never rows.
 
 import type { Condition } from "./conditions";
 import type { Definition } from "./definitions";
@@ -21,7 +21,7 @@ export type RowRule = {
 /** The rules file an agent points Sift at (see rules.companies.json). */
 export type Rules = {
   record_type?: string;
-  /** Words the company name fix keeps in capitals, such as "UK". */
+  /** Words that are correctly in capitals in a company name, such as "UK". */
   keep_capitals?: string[];
   /** "Today" for every date check, ISO date. */
   as_of?: string;
@@ -41,13 +41,6 @@ export type Rules = {
   formats?: Record<string, string>;
   /** Fields Sift must never edit. */
   hands_off?: string[];
-  /** Named lookup tables for the map_values fix: {name: {from: to}}. */
-  value_maps?: Record<string, Record<string, string>>;
-  /** How this file writes numeric dates like 03/04/2025, for the date_format
-   * fix. Without it, a date that could be either way round is flagged. */
-  date_order?: "day_first" | "month_first";
-  /** Saved layouts for sift_reshape: {name: {columns, mapping}}. */
-  mappings?: Record<string, { columns: string[]; mapping: Record<string, string | null | { value: string }>; template?: string }>;
   /** What the team's own words mean ("paying", "cancelled"), each a name and a
    * condition on one file's columns. A condition asks for one by name with
    * {"definition": "paying"}, so every count uses the same meaning. */
@@ -68,13 +61,6 @@ export type Rules = {
     /** Rows breaking each row rule, by rule name. A rule left out here
      * allows none: any break fails. */
     row_rules?: Record<string, number>;
-  };
-  guardrails?: {
-    never_delete_rows?: boolean;
-    never_edit_hands_off_fields?: boolean;
-    /** 0 to 1. A fix that would change more than this share of rows stops. */
-    stop_if_share_of_rows_changed_over?: number;
-    report_only_on_first_run?: boolean;
   };
 };
 

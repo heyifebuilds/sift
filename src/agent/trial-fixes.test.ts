@@ -32,10 +32,6 @@ describe("rules settings Sift doesn't know are refused", () => {
     expect(() => checkRules({ _comment: "morning feed" })).toThrow(/row rule's note/);
   });
 
-  it("refuses a misspelt guardrail, which would leave rows unprotected", () => {
-    expect(() => checkRules({ guardrails: { never_delete_row: true } })).toThrow(/rules\.guardrails has a setting Sift doesn't know: "never_delete_row"/);
-  });
-
   it("refuses an unknown limits group", () => {
     expect(() => checkRules({ limits: { blank: { email: 0.1 } } })).toThrow(/rules\.limits has a setting Sift doesn't know: "blank"/);
   });
@@ -43,17 +39,6 @@ describe("rules settings Sift doesn't know are refused", () => {
   it("refuses an unknown key inside duplicates, after the match_on hint", () => {
     expect(() => checkRules({ duplicates: { match_on: ["email"], ignore_case: true } })).toThrow(/rules\.duplicates has a setting Sift doesn't know: "ignore_case"/);
     expect(() => checkRules({ duplicates: { fields: ["email"] } })).toThrow(/with match_on, not fields/);
-  });
-
-  it("still takes every setting Sift knows", () => {
-    const rules = {
-      record_type: "stores", keep_capitals: ["UK"], as_of: "2026-12-01", row_id_field: "id", customer_id_field: "id",
-      key_fields: ["store"], allowed_stages: ["open", "closed"], duplicates: { match_on: ["store"], normalise: ["trim"], action: "flag" },
-      formats: {}, hands_off: ["id"], value_maps: {}, date_order: "day_first", mappings: {}, definitions: {}, row_rules: [],
-      limits: { duplicates: 0, missing: {}, invalid: {}, not_standard: {}, row_rules: {} },
-      guardrails: { never_delete_rows: true, never_edit_hands_off_fields: true, stop_if_share_of_rows_changed_over: 0.2, report_only_on_first_run: true },
-    };
-    expect(() => checkRules(rules)).not.toThrow();
   });
 
   it("the row rule the hint suggests checks allowed values on any column", async () => {

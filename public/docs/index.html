@@ -5,7 +5,7 @@
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <meta name="theme-color" content="#0b0b0c">
 <title>Sift docs: add Sift to your agent</title>
-<meta name="description" content="Install Sift, connect Claude, and run the tools: profile, count, match, prepare an import, check against limits, dry run, apply with a receipt, and undo. Agree your definitions and check a report's figures. Runs on your machine.">
+<meta name="description" content="Install Sift, connect Claude, set up the hook, and run the tools: profile, count, match, check against limits, review a change, hold an agent to your definitions and check a report&#39;s figures. Sift checks and never changes your data. Runs on your machine.">
 <link rel="canonical" href="https://siftdata.app/docs/">
 <meta name="robots" content="index, follow, max-snippet:-1, max-image-preview:large">
 <link rel="icon" href="/favicon.ico" sizes="any">
@@ -16,7 +16,7 @@
 <meta property="og:site_name" content="Sift">
 <meta property="og:url" content="https://siftdata.app/docs/">
 <meta property="og:title" content="Sift docs: add Sift to your agent">
-<meta property="og:description" content="Install Sift, connect Claude, and run the tools: profile, count, match, prepare an import, check against limits, dry run, apply with a receipt, and undo. Agree your definitions and check a report's figures. Runs on your machine.">
+<meta property="og:description" content="Install Sift, connect Claude, set up the hook, and run the tools: profile, count, match, check against limits, review a change, hold an agent to your definitions and check a report&#39;s figures. Sift checks and never changes your data. Runs on your machine.">
 <meta property="og:image" content="https://siftdata.app/og-image.png">
 <meta name="twitter:card" content="summary_large_image">
 <link rel="preload" href="/fonts/archivo-latin-400-normal.woff2" as="font" type="font/woff2" crossorigin>
@@ -31,21 +31,21 @@
 </header>
 <div class="doc-grid wrap-wide">
 <nav class="rail" aria-label="On this page">
-<a href="#install">1. Install</a><a href="#connect">2. Connect</a><a href="#try">3. Try it</a><a href="#tools">The tools</a><a href="#definitions">Your definitions</a><a href="#verify">Checking a report</a><a href="#when">When to use it</a><a href="#import">Before an import</a><a href="#limits">Checks over time</a><a href="#reads">What it reads</a><a href="#rules">Rules file</a><a href="#files">Files it writes</a><a href="#privacy">What leaves</a><a href="#crm">Back to your CRM</a><a href="#sample">Tracing a sample</a><a href="#fixmode">Fix mode</a><a href="#updates">Updates</a>
+<a href="#install">1. Install</a><a href="#connect">2. Connect</a><a href="#try">3. Try it</a><a href="#tools">The tools</a><a href="#hook">The hook</a><a href="#change">Review a change</a><a href="#definitions">Your definitions</a><a href="#verify">Checking a report</a><a href="#when">When to use it</a><a href="#import">Before an import</a><a href="#limits">Checks over time</a><a href="#reads">What it reads</a><a href="#rules">Rules file</a><a href="#files">Files it writes</a><a href="#privacy">What leaves</a><a href="#sample">Tracing a sample</a><a href="#updates">Updates</a>
 </nav>
 <main>
 <h1>Add Sift to your agent.</h1>
 <div class="byline mono"><span>Three steps</span><span>About two minutes</span><span>Node 18 or newer</span><span><a href="https://github.com/heyifebuilds/sift/blob/main/CHANGELOG.md">Release 0.12.2</a></span><span>MIT licence</span></div>
-<p class="lead">Sift runs on your own machine as an MCP server. Nothing is hosted, and no file leaves your computer.</p>
+<p class="lead">Sift checks the data work your agent does: what it reads, what it is about to write, and the figures it reports. It runs on your own machine as an MCP server and a Claude Code hook. Nothing is hosted, no file leaves your computer, and Sift never changes your data.</p>
 <p class="quiet">Built and tested with Claude Code. Other MCP clients should work. Plain-text version: <a href="/docs.md">/docs.md</a>.</p>
 <p class="quiet">Sift is new. The first release was on 28 November 2026 and one person maintains it. Check it against the answer key in step 3, and cross-check any number that matters.</p>
 
 <h2 id="install">1. Install</h2>
 <p>Needs Node 18 or newer. Nothing else: Claude starts Sift with npx, which fetches the published package (<a href="https://www.npmjs.com/package/@heyife/siftdata">@heyife/siftdata</a>) the first time.</p>
 <p>The config pins a version (@0.12.2), so Sift only changes when you change that number. Read the <a href="https://github.com/heyifebuilds/sift/blob/main/CHANGELOG.md">changelog</a> first. Leave the version off and npx fetches the newest release on any start.</p>
-<p><strong>One step.</strong> Run this in a project folder. It adds Sift to .mcp.json, turns on the ledger (see <a href="#verify">Checking a report</a>) and adds a short block to CLAUDE.md telling the agent that counts and changes go through Sift. Add --no-ledger to leave the ledger off. Or do it by hand in step 2.</p>
+<p><strong>One step.</strong> Run this in a project folder. It adds Sift to .mcp.json, turns on the ledger (see <a href="#verify">Checking a report</a>) and adds a short block to CLAUDE.md telling the agent that counts and checks go through Sift. With --hooks it also sets up <a href="#hook">the hook</a> in Claude Code. Add --no-ledger to leave the ledger off. Or do it by hand in step 2.</p>
 <div class="code-head"><button type="button" class="ghost small" data-copy="cmd-init">Copy</button></div>
-<pre class="code small" id="cmd-init">npx @heyife/siftdata@0.12.2 init</pre>
+<pre class="code small" id="cmd-init">npx @heyife/siftdata@0.12.2 init --hooks</pre>
 
 <h2 id="connect">2. Connect Claude</h2>
 <p><strong>Claude Code.</strong> Add .mcp.json to the folder you work in, then approve sift in a new session.</p>
@@ -73,24 +73,55 @@
 <div class="row"><span class="k code">sift_profile</span><span class="v quiet">Rows, columns, blanks, values not in standard form, and on request the most common values in each column</span></div>
 <div class="row"><span class="k code">sift_count</span><span class="v quiet">Duplicates, blank key fields, values not on an allowed list, rows meeting a condition with a sum</span></div>
 <div class="row"><span class="k code">sift_match</span><span class="v quiet">Matched, left only, right only, match rate, and rows, customers, sums, averages and days between two dates for checks across the join</span></div>
-<div class="row"><span class="k code">sift_reshape</span><span class="v quiet">Proposes a mapping to another system's layout; with the agreed mapping, writes a new CSV in it, with readiness counts and a receipt</span></div>
 <div class="row"><span class="k code">sift_prepare_import</span><span class="v quiet">Rows to hold back before an import, with a reason each. Can write ready and held files</span></div>
-<div class="row"><span class="k code">sift_check</span><span class="v quiet">Pass or fail against your limits, and what moved since the last run</span></div>
+<div class="row"><span class="k code">sift_check</span><span class="v quiet">Pass or fail against your limits and your own row rules, and what moved since the last run</span></div>
 <div class="row"><span class="k code">sift_sample</span><span class="v quiet">A repeatable sample of customers, traced through every file: found, missing, and what each holds</span></div>
-<div class="row"><span class="k code">sift_fix_dry_run</span><span class="v quiet">What would change, and how many rows each reason flagged. Writes every flagged row to a file only when asked</span></div>
-<div class="row"><span class="k code">sift_fix_apply</span><span class="v quiet">Writes a new copy, a receipt and a changes file, or says why it stopped</span></div>
-<div class="row"><span class="k code">sift_fix_undo</span><span class="v quiet">Writes the restored original and checks it matches</span></div>
-<div class="row"><span class="k code">sift_check_landed</span><span class="v quiet">After an import, which changes reached the CRM, by record ID</span></div>
+<div class="row"><span class="k code">sift_review_change</span><span class="v quiet">Before against after, by record ID: what changed, and whether each change was allowed by your rules and was what the work was meant to do</span></div>
 <div class="row"><span class="k code">sift_definitions</span><span class="v quiet">The team's approved definitions, whether a query is an approved one, how versions of a term differ on a file, and whether a source changed</span></div>
 <div class="row"><span class="k code">sift_verify</span><span class="v quiet">For each figure in a report: whether it matches what Sift recorded, and whether the file, a definition or the day has changed since</span></div>
 </div>
-<p class="quiet">A fix needs a rules file with a share-of-rows limit, or it refuses. A match check counts rows and customers, says how keys were compared, and warns when a customer is on several rows of the other file. topValues on sift_profile lists a column's common values, never a one-row value, and never a personal field unless allowed.</p>
-<p class="quiet">Most work uses profile, count, match, prepare, check and the fixes. A normal install lists twelve tools. sift_verify checks a report against the ledger, so it is listed only when the ledger is on (SIFT_LEDGER).</p>
+<p class="quiet">No tool changes your data. Every tool takes file paths or a database table, never rows, and gives back counts, row IDs and file paths. A match check counts rows and customers, says how keys were compared, and warns when a customer is on several rows of the other file. topValues on sift_profile lists a column's common values, never a one-row value, and never a personal field unless allowed.</p>
+<p class="quiet">Most work uses profile, count, match, check and review change. A normal install lists eight tools. sift_verify checks a report against the ledger, so it is listed only when the ledger is on (SIFT_LEDGER).</p>
+
+<h2 id="hook">The hook: Sift alongside your agent</h2>
+<p>In Claude Code, Sift can tag along with the agent's own tool calls. Claude Code runs a hook around every call and hands it the call's exact input and result. Sift uses that for the tools you list in sift.hooks.json, and no others.</p>
+<div class="panel">
+<div class="row"><span class="k">After a read</span><span class="v quiet">The tool's exact result is saved to a local file and the agent is told where. No export, and no row retyped by the model. Name a rules file and the result is checked there and then</span></div>
+<div class="row"><span class="k">Before a write</span><span class="v quiet">A change to a hands_off field, more records than the limit you set, or a value that breaks a row rule is blocked with the reason. Nothing is sent</span></div>
+<div class="row"><span class="k">At session start</span><span class="v quiet">The agent is told your approved definitions by name, and to use them as approved</span></div>
+<div class="row"><span class="k">On a query</span><span class="v quiet">The agent is told whether the query is the approved one for a definition, or that the figure does not come from an approved definition</span></div>
+</div>
+<div class="code-head"><button type="button" class="ghost small" data-copy="cmd-hooks">Copy sift.hooks.json</button></div>
+<pre class="code small" id="cmd-hooks">{
+  "capture_dir": ".sift/captures",
+  "keep_hours": 24,
+  "definitions": "rules.json",
+  "tools": [
+    { "match": "mcp__.*__execute_sql", "check_result_with": "rules.json",
+      "query": "sql", "query_log": ".sift/queries.jsonl" },
+    { "match": "mcp__crm__update_records",
+      "write": { "rules": "rules.json", "records": "records", "fields": "fields",
+                 "id": "id", "max_records": 50, "log": ".sift/writes.jsonl" } }
+  ]
+}</pre>
+<p class="quiet">match is a pattern for the tool's whole name. A connector's name has an ID in the middle, so match on the end. Saved results are real data on your disk: readable only by you, deleted after 24 hours. Keep .sift/ out of version control.</p>
+<p class="quiet">What it can't do. It works in Claude Code only; the chat apps have no hooks. A row rule is checked on a write only when the change sets every field the rule reads. It checks that a change is allowed, not that it is right. And it is a check, not a lock: an agent that can edit the hooks file can turn it off, so keep it in version control. A write Sift can't read is blocked, never waved through.</p>
+
+<h2 id="change">Review a change</h2>
+<p>CI checks a change, not the whole codebase. sift_review_change does the same for records: give it the records as they were before some work and as they are after, matched by record ID, and it says what changed and whether each change was allowed.</p>
+<div class="panel">
+<div class="row"><span class="k">What changed</span><span class="v quiet">Rows added, removed and changed, and for each field, on how many rows</span></div>
+<div class="row"><span class="k">Against your rules</span><span class="v quiet">Fails when a hands_off field changed, or a record that met a row rule before breaks it now</span></div>
+<div class="row"><span class="k">Against what was meant</span><span class="v quiet">Pass expected: the only fields and rows the work may change. Anything else that changed fails, with the record IDs</span></div>
+<div class="row"><span class="k">Never</span><span class="v quiet">A cell value. Counts, field names and record IDs only</span></div>
+</div>
+<p class="quiet">It needs a "before": save the records before the work starts. With the hook, the agent's first read is saved for you. It says a change was allowed and expected, not that each new value is right.</p>
+
 <h2 id="definitions">Your definitions</h2>
-<p>Write what "paying" means once, in the rules file's definitions, and ask for it by name: {"definition": "paying"}. Every count then says which definitions it used, in a field called basis, and sets writtenForThisCall when any part of the condition was written for that call. A name the rules file doesn't have stops the count. It never returns zero.</p>
-<p><strong>Proposed, then approved.</strong> An agent can draft definitions, row rules and settings in a proposals file, which Sift never enforces. It can try a proposed definition with {"proposed": "name"} to show you its number, and the result is marked unapproved. You read proposals with siftdata review and accept them one at a time with siftdata approve, which only runs in a terminal someone is typing into and has no yes-to-all. Or approve them on <a href="/app/rules/">the rules page</a>, which shows each one against what the rules file says now, with its count on your file, and uploads nothing.</p>
-<p><strong>Getting started.</strong> Sift ships an onboard prompt. Your agent profiles your files, drafts the proposals and hands you the approve command.</p>
-<p class="quiet">On your own machine an agent that can edit files can edit the rules file. SIFT_RULES_FILE, SIFT_STRICT=1 and version control make that hard and visible. It is a strong speed bump, not a lock. Full detail in <a href="/docs.md">docs.md</a>.</p>
+<p>Your definitions are already written down, in a glossary, saved dashboard questions, data models and scripts. Your agent collects them with its own tools and proposes each one with where it came from. Where two sources disagree, sift_definitions counts each version on the same file and how many rows they disagree on. You pick one.</p>
+<p>A definition is a condition on one file's columns, asked for by name: {"definition": "paying"}. One that spans tables or lives in a warehouse carries its exact approved query instead. Sift never runs the query; the hook recognises it when your agent does. Every count says which definitions it used, in a field called basis. A name the rules file doesn't have stops the count. It never returns zero.</p>
+<p><strong>Proposed, then approved.</strong> An agent can draft definitions, row rules and settings in a proposals file, which Sift never enforces. You read proposals with siftdata review and accept them one at a time with siftdata approve, which only runs in a terminal someone is typing into, or on <a href="/app/rules/">the rules page</a>, where nothing is uploaded.</p>
+<p class="quiet">Sift can't read what a query means. A different query for a defined term is "not approved", never "wrong". On your own machine an agent that can edit files can edit the rules file. SIFT_RULES_FILE, SIFT_STRICT=1 and version control make that hard and visible. It is a strong speed bump, not a lock. Full detail in <a href="/docs.md">docs.md</a>.</p>
 
 <h2 id="verify">Checking a report</h2>
 <p>Set SIFT_LEDGER to a file (a full path; init does this for you) and every result with numbers carries a resultId and is recorded: figures, file fingerprints and definitions, never a value from a cell. Put the ID after each figure in a report, like 534 [sift:r_3f9a2c81d0]. Then sift_verify, or this from the command line or CI, checks each tagged figure against the record.</p>
@@ -105,7 +136,7 @@
 <p class="quiet">It checks only figures that carry an ID. Numbers with no tag are counted, not checked, so a report with no tags has nothing to check and exits 0. It can't tell whether the sentence around a figure is right. For an agent a report must be a .md, .txt or .html file, up to 2 MB. The ledger is a plain file: it catches a mistake or a made-up figure, not someone set on forging it.</p>
 
 <h2 id="when">When to use it, and when not</h2>
-<p>Use it for a file over a few hundred rows, a count you will quote to someone, and any change to customer data. You don't need it for:</p>
+<p>Use it for a file over a few hundred rows, a count you will quote to someone, and any check on a change to customer data. You don't need it for:</p>
 <div class="panel">
 <div class="row"><span class="k">A short list</span><span class="v quiet">At twenty rows, let Claude read the file</span></div>
 <div class="row"><span class="k">A query's number</span><span class="v quiet">A warehouse or dashboard query is already exact and repeatable. Keep one source for each number</span></div>
@@ -115,20 +146,19 @@
 <div class="panel">
 <div class="row"><span class="k">Tested rules</span><span class="v quiet">What counts as a duplicate, a blank or a valid UK phone number is fixed and checked against an answer key, not written again each time</span></div>
 <div class="row"><span class="k">Rows stay out</span><span class="v quiet">A script returns whatever it prints. Sift returns counts and row IDs</span></div>
-<div class="row"><span class="k">A way back</span><span class="v quiet">A dry run, a receipt and an exact undo for every change</span></div>
+<div class="row"><span class="k">Approved rules</span><span class="v quiet">A script checks what the agent thought of today. Sift checks the rules and definitions you approved, and the agent can't change them</span></div>
 </div>
-<p class="quiet"><strong>What Sift can't do.</strong> It can't choose the question. Claude still picks the columns and the condition, and can pick the wrong ones. Sift makes the answer exact, not the question right, so have Claude say which columns and condition it used before you quote the number.</p>
+<p><strong>What Sift can't do.</strong> It can't choose the question. Claude still picks the columns and the condition, and can pick the wrong ones. Sift makes the answer exact, not the question right, so have Claude say which columns and condition it used before you quote the number. And it never fixes anything: when a check fails, your agent makes the change where the data lives, and Sift checks again.</p>
 
 <h2 id="import">Before an import</h2>
-<p>For a list headed into a sending tool, one prompt does the whole run:</p>
-<p class="quote">Use Sift with rules.contacts.json on prospects.csv. Dry run the email fix and apply it if it's under the limit. Then prepare the fixed file for import, holding back anyone already in sending_tool_export.csv, Cancelled in crm.csv, or unsubscribed in comms.csv. Write the ready and held files and check the ready file against the limits.</p>
+<p>For a list headed into a sending tool:</p>
+<p class="quote">Use Sift with rules.contacts.json on prospects.csv. Prepare it for import, holding back anyone already in sending_tool_export.csv, Cancelled in crm.csv or unsubscribed in comms.csv. Write the ready and held files and check the ready file against the limits.</p>
 <div class="panel">
-<div class="row"><span class="k">Email fix</span><span class="v quiet">Capitals, spaces, mailto:, a name around the address. A missing @ or a typo like gmial.com is flagged, never guessed</span></div>
 <div class="row"><span class="k">Hold back</span><span class="v quiet">Blank or unusable emails, repeats, and anyone in the files you name, each with its reason</span></div>
-<div class="row"><span class="k">Two files</span><span class="v quiet">Ready to import, and held with a sift_reason column. Every row in exactly one</span></div>
+<div class="row"><span class="k">Two files</span><span class="v quiet">Ready to import, and held with a sift_reason column. Every row in exactly one. The list itself is never changed</span></div>
 <div class="row"><span class="k">Check</span><span class="v quiet">Pass or fail for the ready file against your limits</span></div>
 </div>
-<p class="quiet">On the test list: 96 emails fixed, 21 flagged, 149 rows held back, 651 ready, and the ready file passes.</p>
+<p class="quiet">On the test list: 148 rows held back and 652 ready.</p>
 
 <h2 id="limits">Checks that can fail, and over time</h2>
 <p>Limits in the rules file are the largest share of rows allowed. Over a limit fails. With a history file, each run says what moved since the last one.</p>
@@ -146,9 +176,9 @@
 
 <h2 id="reads">What Sift reads</h2>
 <div class="panel">
-<div class="row"><span class="k">Files</span><span class="v quiet">CSV, TSV, Excel, JSON, JSON Lines, Parquet. A match can join two formats. Fixes are CSV only, which keeps undo exact</span></div>
+<div class="row"><span class="k">Files</span><span class="v quiet">CSV, TSV, Excel, JSON, JSON Lines, Parquet. A match can join two formats</span></div>
 <div class="row"><span class="k">Big files</span><span class="v quiet">The DuckDB engine runs the same checks as SQL, past what fits in memory. Same numbers: the tests run it against the same answer key, from a CSV, a Parquet file and a DuckDB database</span></div>
-<div class="row"><span class="k">Warehouses</span><span class="v quiet">Have a command write the query to a file (CSV or Parquet), and point Sift at it. Sift never connects to the warehouse</span></div>
+<div class="row"><span class="k">Warehouses</span><span class="v quiet">In Claude Code, the hook saves your connector's exact result as the agent reads it. Elsewhere, have a command write the query to a file and point Sift at it. Sift never connects to the warehouse</span></div>
 <div class="row"><span class="k">Databases</span><span class="v quiet">A DuckDB file, or Postgres and MySQL. Read-only, one SELECT at most</span></div>
 </div>
 <p>A live database is the one thing Sift reaches over the network, so it is off until you turn it on. Keep the connection string in Sift's MCP config; the agent only sees its name.</p>
@@ -164,40 +194,38 @@
 <p class="quiet">Then a tool takes {"type": "postgres", "connection": "env:CRM_DB", "table": "public.companies"} in place of a file. Use a read-only database user as well.</p>
 
 <h2 id="rules">The rules file</h2>
-<p>Sift knows generic moves. What matters to your company goes in a rules file, one per record type. Your agent can draft it; you approve it once.</p>
+<p>Sift knows generic checks. What matters to your company goes in a rules file, one per record type. Your agent can draft it; you approve it.</p>
 <div class="code-head"><button type="button" class="ghost small" data-copy="cmd-rules">Copy rules</button></div>
 <pre class="code small" id="cmd-rules">{
   "as_of": "2026-11-01",
+  "row_id_field": "record_id",
   "key_fields": ["customer_id", "owner", "status", "email"],
   "allowed_stages": ["Trial", "Paying", "Paused", "Cancelled"],
   "hands_off": ["record_id", "customer_id", "created_date"],
-  "guardrails": {
-    "stop_if_share_of_rows_changed_over": 0.2,
-    "report_only_on_first_run": true
-  }
+  "definitions": {
+    "paying": { "where": { "field": "status", "op": "eq", "value": "Paying" } }
+  },
+  "row_rules": [
+    { "name": "paying has an owner", "must": { "any": [
+      { "field": "status", "op": "neq", "value": "Paying" },
+      { "field": "owner", "op": "not_blank" } ] } }
+  ]
 }</pre>
+<p class="quiet">hands_off lists the fields nobody may change: the hook blocks a write that touches one, and sift_review_change fails a change that touched one. A setting Sift doesn't know is refused when the file loads, so a check you asked for can't be skipped without a word.</p>
 
 <h2 id="files">Files Sift writes</h2>
-<p>Next to your file, or in the output folder you set. Never over your file.</p>
+<p>Never to your data, and never over a file. Its own new files go next to the input, or in the output folder you set.</p>
 <div class="panel">
-<div class="row"><span class="k code">crm.sift-phone-&lt;id&gt;.csv</span><span class="v quiet">The fixed copy</span></div>
-<div class="row"><span class="k code">crm.sift-phone-&lt;id&gt;.receipt.json</span><span class="v quiet">Every change, old and new</span></div>
-<div class="row"><span class="k code">crm.sift-phone-&lt;id&gt;.changes.csv</span><span class="v quiet">One row per change: record ID, field, old, new</span></div>
-<div class="row"><span class="k code">crm.sift-undo-&lt;id&gt;.csv</span><span class="v quiet">The original, rebuilt</span></div>
 <div class="row"><span class="k code">list.sift-ready-&lt;id&gt;.csv</span><span class="v quiet">Rows to import</span></div>
 <div class="row"><span class="k code">list.sift-held-&lt;id&gt;.csv</span><span class="v quiet">Rows held back, with the reason</span></div>
 <div class="row"><span class="k code">crm.sift-sample-&lt;id&gt;.csv</span><span class="v quiet">A sample's trace</span></div>
+<div class="row"><span class="k code">.sift/captures/</span><span class="v quiet">Tool results the hook saved, deleted after 24 hours</span></div>
+<div class="row"><span class="k code">.sift/ledger.jsonl</span><span class="v quiet">The ledger: figures and fingerprints, never a value from a cell</span></div>
 </div>
-<p class="note" style="margin-top: 18px">The receipt and changes file hold real values from your file. Treat them like the data.</p>
-<p><strong>One folder.</strong> Set SIFT_OUTPUT_DIR in the config's env, or pass outputDir to one call, to keep every job's files in one place. <strong>Values left out.</strong> With SIFT_MASK_RECEIPTS=1, or maskReceipt on one fix, the receipt keeps record IDs but each value becomes a salted hash, and the changes file leaves the old values out. The landed check still works; undo doesn't, so keep the original export until you're done. A hash hides a value, but anyone who already knows one can test for it, so it is not encryption.</p>
-<p><strong>Guardrails locked.</strong> Set SIFT_STRICT=1 and Sift refuses maxShareChanged, allowPersonalFields, outputDir and saveAs on any call, so an agent can't loosen a guardrail. SIFT_RULES_FILE pins one rules file: every call uses it, and a call that names another is refused.</p>
-<p><strong>Big files.</strong> A fix loads the whole CSV into memory, so it refuses files over 250MB rather than run the machine out of memory. Profile and count still read them. If the machine has the memory, raise the limit with SIFT_MAX_FIX_MB (for example "SIFT_MAX_FIX_MB": "600").</p>
-<div class="code-head"><button type="button" class="ghost small" data-copy="cmd-env">Copy</button></div>
-<pre class="code small" id="cmd-env">"sift": {
-  "command": "npx",
-  "args": ["-y", "@heyife/siftdata@0.12.2"],
-  "env": { "SIFT_OUTPUT_DIR": "/Users/you/sift-output", "SIFT_MASK_RECEIPTS": "1" }
-}</pre>
+<p class="quiet">The ready, held and sample files and the hook's saved results hold real values from your data. Treat them like the data.</p>
+<p><strong>One folder.</strong> Set SIFT_OUTPUT_DIR in the config's env, or pass outputDir to one call, to keep every job's files in one place.</p>
+<p><strong>Settings locked.</strong> Set SIFT_STRICT=1 and Sift refuses allowPersonalFields and outputDir on any call, so an agent can't loosen a safeguard. SIFT_RULES_FILE pins one rules file: every call uses it, and a call that names another is refused.</p>
+<p><strong>Big files.</strong> Preparing an import loads the whole CSV into memory, so it refuses files over 250MB rather than run the machine out of memory. Profile and count still read them. If the machine has the memory, raise the limit with SIFT_MAX_FIX_MB (for example "SIFT_MAX_FIX_MB": "600").</p>
 <p><strong>Cleared after.</strong> The first command lists the files Sift wrote; --yes deletes them. Your own files and any folders inside are left alone. --older-than 7 keeps anything newer, for a cron job.</p>
 <div class="code-head"><button type="button" class="ghost small" data-copy="cmd-clean">Copy</button></div>
 <pre class="code small" id="cmd-clean">npx @heyife/siftdata@0.12.2 clean /Users/you/sift-output
@@ -205,18 +233,15 @@ npx @heyife/siftdata@0.12.2 clean /Users/you/sift-output --yes</pre>
 
 <h2 id="privacy">What leaves your machine</h2>
 <div class="panel">
-<div class="row"><span class="k">Sift for agents</span><span class="v quiet">Nothing, unless you turn on the usage ping. No network calls apart from a live database you turn on, and the ping. Your agent gets counts and record IDs, not rows. Four things can return values from cells: values not on an allowed list (up to ten), a column's common values (topValues), sift_sample, and a dry run with showValues. Fields Sift recognises as personal, by column name, are left out unless allowed.</span></div>
+<div class="row"><span class="k">Sift for agents</span><span class="v quiet">Nothing, unless you turn on the usage ping. No network calls apart from a live database you turn on, and the ping. Your agent gets counts and record IDs, not rows. Three things can return values from cells: values not on an allowed list (up to ten), a column's common values (topValues) and sift_sample. Fields Sift recognises as personal, by column name, are left out unless allowed.</span></div>
 <div class="row"><span class="k">Usage ping</span><span class="v quiet">Off unless you set SIFT_TELEMETRY=1 in Sift's MCP config ("env": { "SIFT_TELEMETRY": "1" }). Each call sends the tool's name, Sift's version, whether it worked, the row count in a band such as 1k-5k, your agent's name, and a random ID made fresh each time Sift starts. Nothing from your files: no paths, column names or values. DO_NOT_TRACK=1 turns it off whatever else is set.</span></div>
 <div class="row"><span class="k">Your agent</span><span class="v quiet">Can still open an export with its own file tools if asked. In Claude Code, block that in .claude/settings.json, below. For every other shell command and script, also turn on Claude Code's <a href="https://code.claude.com/docs/en/sandboxing">sandbox</a>. Sift runs as its own process, so it can still read the folder. These guard against accidents; they are not a wall. Claude Desktop has no such setting.</span></div>
-<div class="row"><span class="k">siftdata.app</span><span class="v quiet">Cookieless, EU-hosted usage analytics, never file contents. The browser cleaner works inside your tab. Rather not trust a hosted page? Run it from the source: npm install, then npm run dev.</span></div>
+<div class="row"><span class="k">siftdata.app</span><span class="v quiet">Cookieless, EU-hosted usage analytics, never file contents. The rules approval page works on your files inside your tab and uploads nothing. Rather not trust a hosted page? Approve from your own terminal with siftdata approve.</span></div>
 <div class="row"><span class="k">Each release</span><span class="v quiet">Built from the repository by GitHub Actions, with npm provenance, so npm shows the commit it came from. It goes live only after the maintainer approves it with two-step sign-in.</span></div>
 </div>
 <div class="code-head"><button type="button" class="ghost small" data-copy="cmd-deny">Copy</button></div>
 <pre class="code small" id="cmd-deny">{ "permissions": { "deny": ["Read(./exports/**)"] } }</pre>
 
-<h2 id="crm">Back to your CRM</h2>
-<p>Sift fixes a copy. The changes file is how the fix gets back to where the data lives: the record ID, the field, the old value and the new one, one row per change. Import it with your CRM's update import, matched on the record ID, or let an agent connected to the CRM push the same rows. Then export again and run sift_check_landed to see every change arrived.</p>
-<p class="quiet">Import the file as it is. Opening it in Excel first can turn +44 numbers into formulas.</p>
 
 <h2 id="sample">Tracing a sample</h2>
 <p>An audit follows a few real customers through every tool, end to end. sift_sample picks them and does the following.</p>
@@ -226,29 +251,6 @@ npx @heyife/siftdata@0.12.2 clean /Users/you/sift-output --yes</pre>
 <div class="row"><span class="k">Private</span><span class="v quiet">Returns values from single records, so it refuses email, phone, names and addresses unless you allow them</span></div>
 </div>
 <p class="quiet">On the test files: one won customer has no comms record, and one is still on Trial in the CRM after 21 orders.</p>
-
-<h2 id="formatfixes">Format fixes and duplicates</h2>
-<div class="panel">
-<div class="row"><span class="k code">postcode</span><span class="v quiet">UK postcode in capitals, one space before the last three characters. Anything not a postcode shape is flagged</span></div>
-<div class="row"><span class="k code">company_name</span><span class="v quiet">Re-cases a name written all in capitals. Keeps acronyms, codes, &amp; and your keep_capitals list</span></div>
-<div class="row"><span class="k code">mark_duplicates</span><span class="v quiet">Never merges or deletes: adds a sift_duplicate_of column naming each duplicate's first copy. Undo takes it off</span></div>
-<div class="row"><span class="k code">trim</span><span class="v quiet">Any column: spaces off both ends, double spaces collapsed</span></div>
-<div class="row"><span class="k code">case</span><span class="v quiet">Any column: upper, lower, title or sentence case</span></div>
-<div class="row"><span class="k code">map_values</span><span class="v quiet">Any column: swaps values by an exact lookup table. Anything not in the table is flagged, not guessed</span></div>
-<div class="row"><span class="k code">number</span><span class="v quiet">Any column: add, multiply or round with exact decimals. Text and currency symbols are flagged</span></div>
-<div class="row"><span class="k code">date_format</span><span class="v quiet">Any column: rewrites dates in one format. A date that could be either way round is flagged unless you set the order</span></div>
-<div class="row"><span class="k code">strip_currency</span><span class="v quiet">Any column: takes off currency symbols and thousands separators. Mixed currencies are flagged</span></div>
-<div class="row"><span class="k code">set_if</span><span class="v quiet">Any column: sets a value where a condition on the same file holds</span></div>
-<div class="row"><span class="k code">blank_to</span><span class="v quiet">Any column: fills blank cells with a value, and only blank cells</span></div>
-</div>
-
-<h2 id="fixmode">Fix mode</h2>
-<p>Two more fixes put each customer's records straight. Both take a second rules file, passed as fixRules.</p>
-<div class="panel">
-<div class="row"><span class="k code">status</span><span class="v quiet">Sets each record's status from rules you agree once, first fit wins. Anything no rule fits is flagged, not guessed</span></div>
-<div class="row"><span class="k code">fill_id</span><span class="v quiet">Fills a blank customer ID from a match on email. Only ever fills blanks; an ambiguous match is flagged</span></div>
-<div class="row"><span class="k code">sift_check_landed</span><span class="v quiet">After the import, checks a fresh export against the receipt: landed, still old, or gone</span></div>
-</div>
 
 <h2 id="updates">Updates and feedback</h2>
 <p>Sift doesn't ask who you are, so I only hear how it's used if you tell me.</p>
