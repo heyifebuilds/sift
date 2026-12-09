@@ -39,16 +39,37 @@ function siftCheck(file, rules) {
 /** A value at a dotted path, e.g. "fields" or "record.properties". "" is the whole thing. */
 const at = (o, path) => (path ? path.split(".").reduce((x, k) => (x == null ? x : x[k]), o) : o);
 
-/** The data in an MCP result: structured content, else text that parses as JSON, else the result as it is. */
-function resultData(r) {
-  if (r && typeof r === "object" && r.structuredContent !== undefined) return r.structuredContent;
-  const parts = Array.isArray(r) ? r : Array.isArray(r?.content) ? r.content : null;
-  if (parts) {
-    const text = parts.filter((p) => p?.type === "text").map((p) => p.text).join("");
-    try { return JSON.parse(text); } catch { return text === "" ? r : text; }
+/** JSON out of a tool's text. Some connectors wrap it in markers, such as
+ * <data boundary=...> ... </data>, so when the text is not JSON as it stands,
+ * take what sits between the first { or [ and the last } or ]. */
+function jsonIn(text) {
+  try { return JSON.parse(text); } catch { /* wrapped: look inside */ }
+  const starts = [text.indexOf("{"), text.indexOf("[")].filter((i) => i !== -1);
+  const end = Math.max(text.lastIndexOf("}"), text.lastIndexOf("]"));
+  for (const start of starts.sort((x, y) => x - y)) {
+    if (end > start) { try { return JSON.parse(text.slice(start, end + 1)); } catch { /* try the next start */ } }
   }
-  if (typeof r === "string") { try { return JSON.parse(r); } catch { return r; } }
-  return r;
+  return undefined;
+}
+
+/** A query result given as column names and rows of values becomes a list of
+ * records, so every column keeps its name. Anything else is left as it is. */
+function namedRows(d) {
+  if (!d || typeof d !== "object" || Array.isArray(d)) return d;
+  const cols = d.columns ?? d.cols, rows = d.rows;
+  if (!Array.isArray(cols) || !Array.isArray(rows) || !rows.every(Array.isArray)) return d;
+  const names = cols.map((c, i) => String((c && typeof c === "object" ? c.name ?? c.display_name : c) ?? `column_${i + 1}`));
+  return rows.map((r) => Object.fromEntries(names.map((n, i) => [n, r[i] ?? null])));
+}
+
+/** The data in an MCP result: structured content, else JSON in its text, else the result as it is. */
+function resultData(r) {
+  if (r && typeof r === "object" && !Array.isArray(r) && r.structuredContent !== undefined) return namedRows(r.structuredContent);
+  const parts = Array.isArray(r) ? r : Array.isArray(r?.content) ? r.content : null;
+  const text = parts ? parts.filter((p) => p?.type === "text").map((p) => p.text).join("") : typeof r === "string" ? r : null;
+  if (text === null) return namedRows(r);
+  const parsed = jsonIn(text);
+  return parsed === undefined ? text : namedRows(parsed);
 }
 
 const say = (o) => process.stdout.write(JSON.stringify(o));

@@ -29,8 +29,15 @@ input and result. `sift-hook.mjs` uses that in two ways:
 - Tested: the script, against made-up calls piped in as JSON (a read with two
   bad rows, a write to a hands-off field, a write with a value off the allowed
   list, an allowed write, a tool not in the config).
-- Not tested: inside a live Claude Code session, with a real MCP server. The
-  shape of a real tool's result may differ from the one assumed here.
+- Confirmed in a live Claude Code session: a PostToolUse hook with the matcher
+  `mcp__.*` fires on a connector's tool and receives its exact input and
+  result. A connector's tool name has an ID in the middle, so match on the
+  end: `mcp__.*__execute_sql`. Project hooks load only when the session
+  starts in that project's folder.
+- The result arrived as a list holding one text part, with JSON inside
+  markers (`<data boundary=...>`). The hook now reads JSON from inside such
+  markers, and turns column names with rows of values into named records.
+- Not tested: this script itself in a live session, or a write tool.
 
 ## Known gaps
 
