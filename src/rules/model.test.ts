@@ -14,7 +14,7 @@ import type { Rules } from "../agent/types";
 import { parseFile } from "../lib/parse";
 import type { Dataset } from "../lib/types";
 import {
-  buildRows, byColumn, bySurprise, countRows, fromSimple, isCount, isPending, nameProblem, otherSettings, proposeCondition,
+  buildRows, byColumn, bySurprise, countRows, fromSimple, isCount, isPending, nameProblem, proposeCondition,
   readJsonFile, readProposals, save, search, toSimple, type Count, type Loaded,
 } from "./model";
 
@@ -41,7 +41,6 @@ const RULES: Rules = {
     cancelled: { where: { field: "status", op: "eq", value: "Cancelled" } },
   },
   row_rules: [{ name: "has a status", must: { field: "status", op: "not_blank" } }],
-  value_maps: { statuses: { won: "Paying" } },
 };
 
 const PROPOSALS: Proposals = {
@@ -170,9 +169,6 @@ describe("rows: the rules file against what is proposed", () => {
     expect(search(rows, "CANCELLED?").map((r) => r.name)).toEqual(["cancelled"]);
     expect(search(rows, "  ").length).toBe(rows.length);
   });
-  it("names the settings it has no words for, and keeps them", async () => {
-    expect(otherSettings(RULES)).toEqual(["value_maps"]);
-  });
 });
 
 describe("the editor", () => {
@@ -229,24 +225,6 @@ describe("the editor", () => {
 });
 
 describe("saving", () => {
-  it("moves approved into the rules file, drops rejected, leaves the rest waiting", async () => {
-    const l = await loaded();
-    const out = save(l, { "definition:cancelled": "yes", "definition:new": "no", "setting:key_fields": "yes" }, "2026-12-05");
-    expect(out.approved).toEqual(["definition:cancelled", "setting:key_fields"]);
-    expect(out.rules.definitions!.cancelled).toEqual({ where: { field: "status", op: "in", value: ["Cancelled", "Cancelled?"] }, approved: "2026-12-05" });
-    expect(out.rules.key_fields).toEqual(["customer_id", "owner"]);
-    expect(Object.keys(out.proposals.definitions!)).toEqual(["paying but inactive", "paying"]);
-    expect(out.proposals.settings).toEqual({ allowed_stages: ["Trial", "Paying", "Paused", "Cancelled"] });
-    expect(out.proposals.row_rules).toHaveLength(1);
-    // The rest of the rules file is as it was, settings the page has no words for included.
-    expect(out.rules.value_maps).toEqual(RULES.value_maps);
-    expect(out.rules.definitions!.paying).toEqual(RULES.definitions!.paying);
-    expect(JSON.parse(out.rulesText)).toEqual(out.rules);
-    expect(out.rulesText.endsWith("}\n")).toBe(true);
-    // Nothing passed in was changed.
-    expect(l.rules).toEqual(RULES);
-    expect(l.proposals).toEqual(PROPOSALS);
-  });
   it("the saved rules file loads in the agent tool and counts the same", async () => {
     const l = await loaded();
     const out = save(l, { "definition:paying but inactive": "yes", "definition:cancelled": "yes" }, "2026-12-05");

@@ -6,7 +6,7 @@ import type { Dataset } from "../lib/types";
 import { evaluate, makeContext, usesDates, validateCondition, type Condition, type RowView } from "./conditions";
 import { encodeCell } from "./csvspans";
 import type { Source } from "./duck";
-import { loadCsvExact, sha256, SUPPORTED_FIXES, writeNew } from "./fix";
+import { loadCsvExact, sha256, writeNew } from "./exact";
 import { checkerFor } from "./formats";
 import { normaliseKey } from "./match";
 import { outputDir } from "./output";
@@ -161,8 +161,7 @@ export async function prepareImport(request: PrepareRequest, rules: Rules = {}):
   const heldIdx = perRow.map((w, n) => (w.length > 0 ? n : -1)).filter((n) => n !== -1);
   const warnings: string[] = [];
   if (fixable > 0) {
-    const fix = SUPPORTED_FIXES.includes(key.toLowerCase()) ? ` Run the ${key.toLowerCase()} fix first (sift_fix_dry_run, then sift_fix_apply), then prepare the fixed file, so they compare and import cleanly.` : "";
-    warnings.push(`${fixable} ${key} value(s) are not in standard form but can be fixed.${fix}`);
+    warnings.push(`${fixable} ${key} value(s) are not in standard form, so they may not match the same ${key} written another way. Put them in standard form at the source, then prepare again.`);
   }
   for (const [field, count] of ctx.badDates) warnings.push(`${field}: ${count} value(s) were not readable dates and counted as not meeting the condition.`);
 

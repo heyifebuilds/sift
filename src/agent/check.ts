@@ -27,6 +27,9 @@ export type CheckRequest = {
   engine?: EngineChoice;
   /** Path to a JSON Lines history file. Appended to, never rewritten. */
   history?: string;
+  /** The name this run is filed under in the history, when the file's own
+   * path is new each time (a saved tool result). Default: the file's path. */
+  as?: string;
 };
 
 export type LimitResult = {
@@ -57,8 +60,7 @@ export type CheckResult = {
   /** What changed since the last run of the same source in the history file. */
   sincePrevious: null | {
     at: string;
-    /** The source the earlier run was for. Not this one when this file is a
-     * copy a Sift fix wrote: then it is the file the fix started from. */
+    /** The source the earlier run was for. */
     source: string;
     changes: Array<{ name: string; before: number; after: number }>;
   };
@@ -133,7 +135,9 @@ export async function checkSource(req: CheckRequest, rules: Rules = {}): Promise
   }
   if ((req.file === undefined) === (req.source === undefined)) throw new Error("A check needs a file or a source, one of the two.");
   const engine = pickEngine(req.engine, [req]);
-  const { p, c, label } = await measure(req, rules, engine, Object.keys(limits.missing ?? {}));
+  const measured = await measure(req, rules, engine, Object.keys(limits.missing ?? {}));
+  const { p, c } = measured;
+  const label = req.as ?? measured.label;
   const rows = p.rows;
 
   const ruleCounts = await countRowRules(req, rules, engine, p.columnNames);
@@ -188,15 +192,7 @@ export async function checkSource(req: CheckRequest, rules: Rules = {}): Promise
         .map((l) => { try { return JSON.parse(l) as HistoryLine; } catch { return null; } })
         .filter((h): h is HistoryLine => h !== null);
       const lastFor = (src: string) => runs.filter((h) => sameSource(h.source, src)).pop();
-      let previous = lastFor(label);
-      // A fix always writes a new file, so the fixed copy has no runs of its
-      // own. Follow its receipts back to the file the fix started from.
-      if (!previous && req.file) {
-        for (const src of fixedFrom(req.file)) {
-          previous = lastFor(src);
-          if (previous) break;
-        }
-      }
+      const previous = lastFor(label);
       if (previous) {
         const before = previous.counts;
         const names = [...new Set([...Object.keys(before), ...Object.keys(counts)])];
@@ -209,7 +205,7 @@ export async function checkSource(req: CheckRequest, rules: Rules = {}): Promise
         };
         warnings.push(...bigMoves(sincePrevious.changes, previous.at));
       } else if (runs.length > 0) {
-        historyNote = `No earlier run of ${label} in the history file, so there is nothing to compare with. The history compares runs of the same file, or a copy a Sift fix wrote with the file it started from.`;
+        historyNote = `No earlier run of ${label} in the history file, so there is nothing to compare with. The history compares runs of the same file.`;
       }
     } else {
       historyNote = "First run in this history file: these counts are the baseline the next run is compared with.";
@@ -244,29 +240,6 @@ export function bigMoves(changes: Array<{ name: string; before: number; after: n
     const by = c.before === 0 ? "from none" : `${c.after > c.before ? "+" : "-"}${pct(share)}`;
     out.push(`history: ${c.name} went from ${c.before} to ${c.after} (${by}) since the run at ${at}. ` +
       "A move this big can be real, or the earlier run read a partial or wrong version of the file. If that run is not a version you trust, start a new history file from one you do.");
-  }
-  return out;
-}
-
-/** The files a fixed copy came from, nearest first: its receipt names the
- * input, and that input may itself be a fixed copy. Only a receipt that names
- * this very file as its output counts. At most 10 steps back. */
-export function fixedFrom(file: string): string[] {
-  const out: string[] = [];
-  let current = resolve(file);
-  for (let i = 0; i < 10; i++) {
-    const m = current.match(/^(.*\.sift-[a-z_]+-[0-9a-f]{8})\.[^./\\]+$/);
-    if (!m) break;
-    const receiptPath = `${m[1]}.receipt.json`;
-    if (!existsSync(receiptPath)) break;
-    let input: string | undefined;
-    try {
-      const r = JSON.parse(readFileSync(receiptPath, "utf8"));
-      if (r?.kind === "sift-fix-receipt" && typeof r.output?.path === "string" && resolve(r.output.path) === current) input = r.input?.path;
-    } catch { /* not a receipt Sift can read: stop here */ }
-    if (typeof input !== "string") break;
-    current = resolve(input);
-    out.push(current);
   }
   return out;
 }

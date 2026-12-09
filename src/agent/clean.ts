@@ -50,6 +50,6 @@ export function renderClean(r: CleanResult): string {
   if (r.keptNewer) lines.push(`Left ${r.keptNewer} newer file${r.keptNewer === 1 ? "" : "s"}.`);
   if (r.files.length === 0) lines.push("Nothing to delete.");
   else if (r.deleted) lines.push(`Deleted ${r.files.length} file${r.files.length === 1 ? "" : "s"} (${kb(r.totalBytes)}).`);
-  else lines.push("Nothing deleted yet. Run again with --yes to delete these files. Undo needs a receipt, so only clean a job you are done with.");
+  else lines.push("Nothing deleted yet. Run again with --yes to delete these files.");
   return lines.join("\n") + "\n";
 }

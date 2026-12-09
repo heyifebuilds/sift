@@ -1,21 +1,8 @@
 {
   "record_type": "card spend",
   "row_id_field": "txn_id",
-  "hands_off": ["txn_id", "amount"],
-  "value_maps": {
-    "accounts_categories": {
-      "Trains": "Travel",
-      "Taxi": "Travel",
-      "Food & drink": "Meals",
-      "Subsistence": "Meals",
-      "SaaS": "Software",
-      "Subscriptions": "Software",
-      "Stationery": "Office supplies",
-      "Office": "Office supplies"
-    }
-  },
-  "guardrails": {
-    "stop_if_share_of_rows_changed_over": 0.6,
-    "report_only_on_first_run": true
-  }
+  "hands_off": [
+    "txn_id",
+    "amount"
+  ]
 }

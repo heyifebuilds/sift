@@ -93,7 +93,7 @@
 <section class="sec" id="agents"><div class="wrap">
 <div class="sh" data-rv><span class="mono idx"><i></i>03 · For agents</span><h2 id="ai-h">How agents use Sift</h2></div>
 <div class="sec-b ai" data-rv>
-<p>Sift is a local MCP server with twelve tools for the files a business runs on (CSV, Excel, JSON, Parquet) and read-only database tables: profile, count, match, reshape into another layout, prepare an import, check against limits, sample and trace records, dry run, apply, undo, and check a fix landed. sift_verify is listed when the ledger is on. The same checks run from the command line, with pass or fail exit codes.</p>
+<p>Sift is a local MCP server with eight tools for the files a business runs on (CSV, Excel, JSON, Parquet) and read-only database tables: profile, count, match, prepare an import, check against limits, sample and trace records, review a change, and hold an agent to your definitions. It checks and never changes your data. sift_verify is listed when the ledger is on. The same checks run from the command line, with pass or fail exit codes.</p>
 <p>It is built for files over a few hundred rows, counts that will be quoted, and changes to files that matter. Definitions in the rules file are called by name, so "paying" means what a person approved, not what the agent guessed. Agents can propose rules; a person approves them.</p>
 <p>With the ledger on, each result carries a resultId. A report tags each figure with its resultId, and sift_verify checks those figures against the record before the report goes out. Plain-text docs: <a href="/llms.txt">/llms.txt</a> and <a href="/docs.md">/docs.md</a>.</p>
 </div>

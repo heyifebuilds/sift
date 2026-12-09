@@ -6,10 +6,7 @@ import { afterAll, describe, expect, it } from "vitest";
 import { copyFileSync, mkdtempSync, readFileSync, rmSync } from "node:fs";
 import { tmpdir } from "node:os";
 import { join } from "node:path";
-import { at, RULES_PATH } from "./answerkey.testutil";
-import { loadRules } from "./rules";
-import { applyFix, dryRunFix } from "./fix";
-import { checkLanded } from "./landed";
+import { at } from "./answerkey.testutil";
 import { runCli } from "./cli";
 import { sampleAndTrace } from "./sample";
 import { matchFiles, type MatchCheck, type MatchRequest } from "./match";
@@ -20,32 +17,6 @@ import { prepareImport } from "./prepare";
 const root = (f: string) => fileURLToPath(new URL(`../../${f}`, import.meta.url));
 const dir = mkdtempSync(join(tmpdir(), "sift-guides-tools-"));
 afterAll(() => rmSync(dir, { recursive: true, force: true }));
-
-describe("guide: did my CRM import land (landed_crm_contacts.csv)", () => {
-  const rules = loadRules(RULES_PATH);
-  const file = join(dir, "landed_crm_contacts.csv");
-  copyFileSync(at("landed_crm_contacts.csv"), file);
-
-  it("phone dry run: 5 would change, 1 flagged, 19 already fine, 20% so within the limit", () => {
-    const d = dryRunFix(file, "phone", rules);
-    expect(d).toMatchObject({ rowsIn: 25, wouldChange: 5, flagged: 1, alreadyFine: 19 });
-  });
-
-  it("against the re-export: 2 landed, 1 still old, 1 changed since, 1 gone", () => {
-    const d = dryRunFix(file, "phone", rules);
-    const a = applyFix(file, "phone", rules, { dryRunId: d.dryRunId });
-    if (a.status !== "applied") throw new Error("apply should have run");
-    const r = checkLanded(a.receiptPath, at("landed_crm_reexport.csv"));
-    expect(r).toMatchObject({ checked: 5, landed: 2, stillOld: 1, changedSince: 1, notFound: 1, allLanded: false });
-    expect(r.notLanded.map((x) => [x.recordId, x.reason])).toEqual([
-      ["CRM-007", "still shows the old value"],
-      ["CRM-011", "record not in the export"],
-      ["CRM-016", "shows a different value from both the old and the new"],
-    ]);
-    // Against the fixed file itself, every change is there.
-    expect(checkLanded(a.receiptPath, a.outputPath)).toMatchObject({ landed: 5, allLanded: true });
-  });
-});
 
 describe("guide: check a CSV every night from the command line", () => {
   const signups = join(dir, "signups.csv");

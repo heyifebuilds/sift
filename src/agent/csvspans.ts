@@ -1,7 +1,6 @@
 // A comma-CSV reader that remembers where every cell sits in the original
-// text. Fixes splice new values into exactly those spots and leave every other
-// byte alone, so quoting, line endings and spacing survive, and undo can put
-// the original back byte for byte.
+// text. Sift copies rows out by exactly those spots and leaves every other
+// byte alone, so quoting, line endings and spacing survive.
 
 export type CellSpan = {
   /** Offset of the cell's first character, quotes included. */

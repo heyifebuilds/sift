@@ -1,17 +1,12 @@
 import { isAbsolute, resolve } from "node:path";
 import { checkSource } from "./check";
 import { countFile, countTable, type CountRequest } from "./count";
-import { applyFix, dryRunFix, SUPPORTED_FIXES, undoFix } from "./fix";
-import { applyDuplicates, dryRunDuplicates } from "./dup";
-import { applyFill, dryRunFill } from "./fill";
-import { checkLanded } from "./landed";
+import { reviewChange, type Expected } from "./change";
 import { matchFiles, matchTables, type MatchRequest } from "./match";
 import { prepareImport, type PrepareRequest } from "./prepare";
 import { profileFile, profileTable } from "./profile";
-import { reshape, type ReshapeRequest } from "./reshape";
 import { sampleAndTrace, type SampleRequest } from "./sample";
 import { tableKind } from "./read";
-import { applyStatus, dryRunStatus } from "./status";
 import { loadRules } from "./rules";
 import { expandCondition, hasDefinitions, type Basis } from "./definitions";
 import { loadProposals } from "./proposals";
@@ -23,8 +18,8 @@ import type { Rules, ValuesRequest } from "./types";
 import { pickEngine as choose, readInput as input, toSource, type Engine, type Input } from "./engine";
 
 // The Sift tools an agent can call. Each takes file paths, never rows, and
-// hands back short structured results: counts, what was flagged and why, the
-// path of any file written, and a receipt ID.
+// hands back short structured results: counts, what was flagged and why, and
+// the path of any file written. Sift checks; it never changes the data.
 
 export type ToolDef = {
   name: string;
@@ -39,13 +34,12 @@ export type ToolDef = {
 // One short line on every tool, so an agent choosing by description knows
 // when Sift is the right pick. The server instructions say the rest once.
 const WHY_SIFT =
-  "Use Sift, not your own reading, for any file over a few hundred rows, any count that will be quoted, and any change to customer data.";
+  "Use Sift, not your own reading, for any file over a few hundred rows, any count that will be quoted, and any check on a change to customer data.";
 
 const fileProp = (what: string) => ({
   type: "string",
   description: `Path to ${what}: CSV, TSV, Excel (.xlsx), JSON, JSON Lines or Parquet. Use an absolute path.`,
 });
-const csvProp = { type: "string", description: "Path to the CSV file to fix. Use an absolute path." };
 // Kept short on purpose: this block is repeated in every tool that reads a
 // table, so each extra word is paid for many times in every session.
 const sourceProp = {
@@ -82,14 +76,9 @@ const duck = () => import("./duck");
 const tagged = <T extends object>(r: T): T & { engine: Engine } => ({ engine: "memory", ...r });
 const rulesProp = {
   type: "string",
-  description: "Optional. Absolute path to a Sift rules JSON file: key fields, allowed values, formats, hands-off fields, guardrails, as_of.",
+  description: "Optional. Absolute path to a Sift rules JSON file: key fields, allowed values, formats, hands-off fields, definitions, row rules, as_of.",
 };
 
-/** For the fix tools, which refuse to run without a share-of-rows limit. */
-const requiredRulesProp = (what: string) => ({
-  type: "string",
-  description: `Required. Absolute path to a Sift rules JSON file: ${what}.`,
-});
 
 function str(args: Record<string, unknown>, key: string, required = true): string | undefined {
   const v = args[key];
@@ -104,19 +93,6 @@ function str(args: Record<string, unknown>, key: string, required = true): strin
 function rulesFrom(args: Record<string, unknown>): Rules {
   const path = str(args, "rules", false);
   return path ? loadRules(resolve(path)) : {};
-}
-
-/** A fix needs a rules file with a share limit: without one, no guardrail applies. */
-function fixRulesFile(args: Record<string, unknown>): Rules {
-  const path = str(args, "rules", false);
-  if (!path) {
-    throw new Error("A fix needs a rules file (rules), so its guardrails apply: a share-of-rows limit, hands-off fields and a dry run first. Nothing was changed.");
-  }
-  const rules = loadRules(resolve(path));
-  if (typeof rules.guardrails?.stop_if_share_of_rows_changed_over !== "number") {
-    throw new Error(`${path} sets no share-of-rows limit. Add "guardrails": { "stop_if_share_of_rows_changed_over": 0.2 } (or the share you agree) before fixing. Nothing was changed.`);
-  }
-  return rules;
 }
 
 const abs = (p: string) => resolve(p);
@@ -145,59 +121,6 @@ function optAbs(args: Record<string, unknown>, key: string): string | undefined 
   if (v === undefined) return undefined;
   if (!isAbsolute(v)) throw new Error(`${key} must be an absolute path.`);
   return v;
-}
-
-// Every fix an agent can name. status and fill_id also need a fixRules file.
-export const ALL_FIXES = [...SUPPORTED_FIXES, "status", "fill_id", "mark_duplicates"];
-const FIX_HELP =
-  "Fixes: phone (UK phone to +44 then 10 digits); email (lowercase, no stray spaces or mailto:, guesses flagged); " +
-  "postcode (UK postcode to capitals with one space before the last three characters); " +
-  "company_name (re-cases a name written all in capitals to title case, keeping acronyms, codes, & and the rules file's keep_capitals; legal endings become Ltd, Limited, PLC, LLP); " +
-  "mark_duplicates (never merges or deletes: adds a last column, sift_duplicate_of, holding the first copy's record ID on each duplicate, by the rules file's duplicates.match_on and normalise; needs row_id_field); " +
-  "status (sets each record's status from a status rules file: ordered rules in the match condition language, first fit wins; records no rule fits, or with no key or source record, are flagged and left as they are); " +
-  "fill_id (fills a blank ID by matching another field to a file that has the ID; only ever fills blanks, and flags a match that points to two IDs or to an ID another record already has). " +
-  "General fixes for any column, named with column and set with params: " +
-  "trim (takes spaces off both ends and collapses double spaces; no params); " +
-  "case (params {\"style\": \"upper\"|\"lower\"|\"title\"|\"sentence\"}; title keeps acronyms and known brand spellings); " +
-  "map_values (exact lookup, params {\"map\": {\"from\": \"to\"}} or {\"mapName\": \"<name>\"} from the rules file's value_maps; a value not in the table is flagged and left as it is, never matched loosely); " +
-  "number (params {\"op\": \"add\"|\"multiply\"|\"round\", \"value\": 5 or \"+5%\", \"decimals\": 2}; exact decimal arithmetic, rounded half up, by default to the value's own decimal places; text, currency symbols and two decimal points are flagged, not guessed); " +
-  "date_format (params {\"to\": \"YYYY-MM-DD\"} using YYYY, MM, M, MMM, MMMM, DD, D, and optional \"order\": \"day_first\"|\"month_first\" or the rules file's date_order; without an order a date like 03/04/2026 is flagged, as are two-digit years, times of day and unreadable dates); " +
-  "strip_currency (takes off currency symbols and thousands separators; a column mixing currencies is flagged); " +
-  "set_if (params {\"value\": \"review\", \"where\": <condition on this file's columns, as in sift_count>, \"asOf\"}; sets the column where the condition holds, and the dry run's details.conditionMet says how many rows it hit); " +
-  "blank_to (params {\"value\": \"Unknown\"}; fills blank cells only). " +
-  "phone, email, postcode and company_name also take column when the field has another name. ";
-const fixColumnProp = {
-  type: "string",
-  description: "The column to change. Needed for trim, case, map_values, number, date_format, strip_currency, set_if and blank_to; optional for phone, email, postcode and company_name when the field has another name.",
-};
-const fixParamsProp = {
-  type: "object",
-  description: "Settings for case (style), map_values (map or mapName), number (op, value, decimals), date_format (to, order), set_if (value, where, asOf) and blank_to (value). See the tool description.",
-};
-
-/** column and params, only for the fixes that take them. */
-function fixSpec(args: Record<string, unknown>, fix: string, rules: Rules = {}): { column?: string; params?: Record<string, unknown> } {
-  const column = str(args, "column", false);
-  let params = args.params as Record<string, unknown> | undefined;
-  // set_if may name a definition: the rows it changes are then the agreed ones.
-  if (fix === "set_if" && params && typeof params === "object" && params.where !== undefined) {
-    params = { ...params, where: expandCondition(params.where, rules, "single", "params.where").condition };
-  }
-  if ((fix === "status" || fix === "fill_id" || fix === "mark_duplicates") && (column !== undefined || params !== undefined)) {
-    throw new Error(`The ${fix} fix takes its settings from its rules, not column or params.`);
-  }
-  return { ...(column !== undefined ? { column } : {}), ...(params !== undefined ? { params } : {}) };
-}
-
-const fixRulesProp = {
-  type: "string",
-  description: "For status and fill_id: path to the status rules or fill rules JSON file. Use an absolute path.",
-};
-
-function fixRulesFor(args: Record<string, unknown>, fix: string): string | undefined {
-  const p = str(args, "fixRules", false);
-  if ((fix === "status" || fix === "fill_id") && !p) throw new Error(`The ${fix} fix needs fixRules: the path to its rules file.`);
-  return p ? abs(p) : undefined;
 }
 
 /** sift_verify checks figures against the ledger, so it is only listed when
@@ -432,7 +355,6 @@ export const TOOLS: ToolDef[] = [
       "Pass each thing to check against with a label, which becomes the reason: the sending tool's export (\"already in the sending tool\"), the CRM with a where condition such as {\"field\":\"right.status\",\"op\":\"eq\",\"value\":\"Cancelled\"}, an unsubscribe list. In where, right.<column> is that file and left.<column> is the list; the grammar is sift_match's. " +
       "Keys are compared trimmed and lowercased by default. Returns rows per reason, ready and held counts, and held row IDs (never values). " +
       "With write true (CSV lists only), writes two new files next to the list: ready (rows to import, each exactly as it was) and held (the rest, with a sift_reason column). Together they hold every row once; the list itself is never changed. " +
-      "Run the email fix first when it warns that keys can be fixed, then prepare the fixed file. " +
       WHY_SIFT,
     inputSchema: {
       type: "object",
@@ -489,52 +411,6 @@ export const TOOLS: ToolDef[] = [
     },
   },
   {
-    name: "sift_reshape",
-    title: "Sift: reshape a file into another system's layout",
-    description:
-      "Rearrange a file (CSV, Excel, JSON, Parquet, or a database table) into the columns another system expects, such as a booking form, a CRM import template or a supplier portal, and write it as a new CSV. The source is never changed. " +
-      "Give the target layout as template (a file whose header row is the layout; any data rows in it teach the readiness check what the target expects) or templateColumns (a list). " +
-      "Without mapping, Sift only proposes one from the column names, with a confidence for each pair (exact, synonym or similar), and writes nothing. Show the proposal to the person: similar pairs are often wrong. " +
-      "Then call again with the mapping they agreed: {\"Target Column\": \"source column\"}, null to leave a target blank, or {\"value\": \"...\"} for the same value on every row. Every target column must be named. " +
-      "Sift writes the new CSV and a receipt with the source, template and output hashes and the mapping, and reports readiness against the template: required fields blank, values of the wrong type, values outside the template's allowed list, each with a count, the source column behind it, and a fix that would help (date_format, map_values and so on). It never changes values here. " +
-      "checkOnly true reports readiness without writing. saveAs (with rules) saves the agreed mapping in the rules file's mappings, keeping a copy of the file as it was, so next time pass mappingName instead of mapping. Returns counts and column names, never rows. " +
-      WHY_SIFT,
-    inputSchema: {
-      type: "object",
-      properties: {
-        file: fileProp("the file to reshape"),
-        source: sourceRef,
-        template: fileProp("a file whose header row is the target layout"),
-        templateColumns: { type: "array", items: { type: "string" }, minItems: 1, description: "The target columns in order, instead of template." },
-        mapping: { type: "object", description: "The agreed mapping: every target column to a source column, null, or {\"value\": \"...\"}." },
-        mappingName: { type: "string", description: "A mapping saved in the rules file's mappings, instead of mapping." },
-        rules: rulesProp,
-        saveAs: { type: "string", description: "Save the agreed mapping in the rules file under this name (letters, digits, _ or -)." },
-        checkOnly: { type: "boolean", description: "Report readiness and counts, write nothing. Default false." },
-        outputDir: outputDirProp,
-      },
-      additionalProperties: false,
-    },
-    annotations: { readOnlyHint: false, destructiveHint: false, idempotentHint: true, openWorldHint: false },
-    run: (args) => {
-      const i = input(args, "sift_reshape");
-      const rulesPath = str(args, "rules", false);
-      if (args.checkOnly !== undefined && typeof args.checkOnly !== "boolean") throw new Error("checkOnly must be true or false.");
-      const template = str(args, "template", false);
-      const request: ReshapeRequest = {
-        ...i,
-        ...(template !== undefined ? { template: abs(template) } : {}),
-        ...(args.templateColumns !== undefined ? { templateColumns: args.templateColumns as string[] } : {}),
-        ...(args.mapping !== undefined ? { mapping: args.mapping as ReshapeRequest["mapping"] } : {}),
-        ...(args.mappingName !== undefined ? { mappingName: str(args, "mappingName") } : {}),
-        ...(args.saveAs !== undefined ? { saveAs: str(args, "saveAs") } : {}),
-        checkOnly: args.checkOnly === true,
-        outputDir: optAbs(args, "outputDir"),
-      };
-      return reshape(request, rulesFrom(args), rulesPath ? abs(rulesPath) : undefined);
-    },
-  },
-  {
     name: "sift_check",
     title: "Sift: pass or fail against the rules file's limits",
     description:
@@ -550,7 +426,7 @@ export const TOOLS: ToolDef[] = [
         source: sourceRef,
         rules: { type: "string", description: "Path to the rules JSON file with a limits section, row_rules, or both. Use an absolute path." },
         engine: engineProp,
-        history: { type: "string", description: "Optional path to a JSON Lines history file. Appended to, never rewritten. Each run is compared with the last run of the same file; a copy a Sift fix wrote is compared with the file the fix started from, so checking the original and then the fixed copy shows what the fix changed." },
+        history: { type: "string", description: "Optional path to a JSON Lines history file. Appended to, never rewritten. Each run is compared with the last run of the same file." },
       },
       required: ["rules"],
       additionalProperties: false,
@@ -638,128 +514,47 @@ export const TOOLS: ToolDef[] = [
     },
   },
   {
-    name: "sift_fix_dry_run",
-    title: "Sift: dry run a fix",
+    name: "sift_review_change",
+    title: "Sift: review a change to records, before against after",
     description:
-      "Show what a fix would change and what it would flag, without changing anything. " + FIX_HELP +
-      "Returns counts, masked change patterns, the first 50 rows that would change by row number and row ID (with showValues, also the value before and after, never for a personal column such as phone, email or postcode), how many rows each reason flagged, the first 50 flagged row IDs with reasons, whether a guardrail will stop the fix, and a dryRunId to pass to sift_fix_apply. Always run this before applying a fix. " +
-      "Every flagged row is a decision for the person: when there are more than 50, pass flaggedFile true to write all of them (row, record_id, reason) to a CSV they can review, and give them its path. That is the only file a dry run writes. " +
-      "Needs a rules file with a share-of-rows limit; without one it refuses. " +
+      "After any work that changed records (an import, an agent's updates through a connector, a sync), check the change itself: give the records as they were before and as they are after, matched by record ID. " +
+      "Reports rows added, removed and changed; which fields changed on how many rows; and fails when a hands_off field changed, or a record met a row rule before and breaks it now. " +
+      "With expected (the fields and rows the work was meant to change), it also fails on anything changed that nobody asked for. " +
+      "It needs a \"before\": save the records before the work starts. It says a change was allowed and expected, not that each new value is right. Counts, field names and record IDs only, never a cell value. Read-only. " +
       WHY_SIFT,
     inputSchema: {
       type: "object",
       properties: {
-        file: csvProp,
-        fix: { type: "string", enum: ALL_FIXES },
-        column: fixColumnProp,
-        params: fixParamsProp,
-        rules: requiredRulesProp("it must set a share-of-rows limit, guardrails.stop_if_share_of_rows_changed_over (0 to 1), and can name row_id_field and hands-off fields"),
-        fixRules: fixRulesProp,
-        flaggedFile: { type: "boolean", description: "Also write every flagged row (row, record_id, reason) to a CSV, for the person to review. Default false." },
-        showValues: { type: "boolean", description: "Also show the value before and after on each of the first 50 changed rows, so the person can see exactly what the fix would write. Never for a personal column (phone, email, names, postcodes). Not for status, fill_id or mark_duplicates. Default false." },
-        outputDir: outputDirProp,
+        before: fileProp("the records as they were before the work"),
+        after: fileProp("the records as they are after it"),
+        rules: rulesProp,
+        key: { type: "string", description: "The record ID column, unique on every row. Defaults to the rules file's row_id_field." },
+        expected: {
+          type: "object",
+          description: "What the work was meant to do. Anything else that changed fails.",
+          properties: {
+            fields: { type: "array", items: { type: "string" }, description: "The only fields it may change." },
+            where: { type: "object", description: "The only rows it may change: a condition on the row as it was before, in the sift_count grammar. A definition can be asked for by name." },
+            max_rows: { type: "integer", minimum: 0, description: "The most rows it may change." },
+            rows_added: { type: "boolean", description: "May it add rows? Default false." },
+            rows_removed: { type: "boolean", description: "May it remove rows? Default false." },
+          },
+          additionalProperties: false,
+        },
+        asOf: { type: "string", description: "\"Today\" for date conditions, YYYY-MM-DD. Defaults to the rules file's as_of." },
+        allowPersonalFields: { type: "boolean", description: "List record IDs even when they look personal. Only when the person agreed." },
       },
-      required: ["file", "fix", "rules"],
-      additionalProperties: false,
-    },
-    annotations: { readOnlyHint: false, destructiveHint: false, idempotentHint: true, openWorldHint: false },
-    run: (args) => {
-      const file = abs(str(args, "file")!);
-      const fix = str(args, "fix")!;
-      const rules = fixRulesFile(args);
-      const fr = fixRulesFor(args, fix);
-      if (args.flaggedFile !== undefined && typeof args.flaggedFile !== "boolean") throw new Error("flaggedFile must be true or false.");
-      if (args.showValues !== undefined && typeof args.showValues !== "boolean") throw new Error("showValues must be true or false.");
-      if (args.showValues === true && (fix === "status" || fix === "fill_id" || fix === "mark_duplicates")) {
-        throw new Error(`showValues is for the column fixes. The ${fix} dry run already says what moves where.`);
-      }
-      const options = { flaggedFile: args.flaggedFile === true, showValues: args.showValues === true, outputDir: optAbs(args, "outputDir"), ...fixSpec(args, fix, rules) };
-      if (fix === "status") return dryRunStatus(file, fr!, rules, options);
-      if (fix === "mark_duplicates") return dryRunDuplicates(file, rules);
-      if (fix === "fill_id") return dryRunFill(file, fr!, rules, options);
-      return dryRunFix(file, fix, rules, options);
-    },
-  },
-  {
-    name: "sift_fix_apply",
-    title: "Sift: apply a fix to a new file",
-    description:
-      "Apply a fix and write the result to a new file next to the input (or in outputDir); the input is never overwritten and rows are never deleted. Also writes a changes-only file (record_id, field, old, new, row; changesPath), ready to import into the CRM the data came from, so the fix goes back to the source. Saves a receipt with the old and new value of every changed row, and returns its path and receipt ID. Only apply after the person approved the dry run. Pass the same fix, column and params as the dry run; sift_fix_dry_run says what each fix does. " +
-      "Enforces the rules file's guardrails: it stops if there was no dry run of this exact file (pass dryRunId), if the fix would change more than the allowed share of rows, or if the field is hands-off. " +
-      "If it stops on the share limit, tell the person why; only pass maxShareChanged (0 to 1, this job only) when they have agreed to raise the limit. " +
-      WHY_SIFT,
-    inputSchema: {
-      type: "object",
-      properties: {
-        file: csvProp,
-        fix: { type: "string", enum: ALL_FIXES },
-        column: fixColumnProp,
-        params: fixParamsProp,
-        rules: requiredRulesProp("it must set a share-of-rows limit, guardrails.stop_if_share_of_rows_changed_over (0 to 1), and can name row_id_field and hands-off fields"),
-        fixRules: fixRulesProp,
-        dryRunId: { type: "string", description: "The dryRunId from sift_fix_dry_run on this same file and fix." },
-        maxShareChanged: { type: "number", minimum: 0, maximum: 1, description: "Raise the share-of-rows limit for this job only. The rules file is not changed." },
-        outputDir: outputDirProp,
-        maskReceipt: { type: "boolean", description: "Leave the values out of the receipt (salted hashes instead) and the old values out of the changes file. The landed check still works; undo then needs the original file, which Sift never changes. Default: the SIFT_MASK_RECEIPTS setting." },
-      },
-      required: ["file", "fix", "rules"],
-      additionalProperties: false,
-    },
-    annotations: { readOnlyHint: false, destructiveHint: false, idempotentHint: true, openWorldHint: false },
-    run: (args) => {
-      const max = args.maxShareChanged;
-      if (max !== undefined && typeof max !== "number") throw new Error("maxShareChanged must be a number from 0 to 1.");
-      const file = abs(str(args, "file")!);
-      const fix = str(args, "fix")!;
-      const fr = fixRulesFor(args, fix);
-      if (args.maskReceipt !== undefined && typeof args.maskReceipt !== "boolean") throw new Error("maskReceipt must be true or false.");
-      const rules = fixRulesFile(args);
-      const options = {
-        dryRunId: str(args, "dryRunId", false), maxShareChanged: max as number | undefined,
-        outputDir: optAbs(args, "outputDir"), maskReceipt: args.maskReceipt as boolean | undefined,
-        ...fixSpec(args, fix, rules),
-      };
-      if (fix === "status") return applyStatus(file, fr!, rules, options);
-      if (fix === "mark_duplicates") return applyDuplicates(file, rules, options);
-      if (fix === "fill_id") return applyFill(file, fr!, rules, options);
-      return applyFix(file, fix, rules, options);
-    },
-  },
-  {
-    name: "sift_fix_undo",
-    title: "Sift: undo a fix from its receipt",
-    description:
-      "Undo a fix using the receipt sift_fix_apply saved. Writes the restored file next to the original (never over it) and confirms by hash whether it matches the original byte for byte. Refuses if the fixed file was edited after Sift wrote it. " +
-      WHY_SIFT,
-    inputSchema: {
-      type: "object",
-      properties: { receipt: { type: "string", description: "Path to the .receipt.json file. Use an absolute path." } },
-      required: ["receipt"],
-      additionalProperties: false,
-    },
-    annotations: { readOnlyHint: false, destructiveHint: false, idempotentHint: true, openWorldHint: false },
-    run: (args) => undoFix(abs(str(args, "receipt")!)),
-  },
-  {
-    name: "sift_check_landed",
-    title: "Sift: check a fix landed in the tool",
-    description:
-      "After the changes-only file was imported into the tool, check a fresh export against the fix's receipt. Finds each changed record by its record ID (rows in any order, columns moved) and reports how many landed, still show the old value, show something else, or are missing from the export, with the record IDs that landed and those that didn't (the first 50 of each). Read-only. " +
-      WHY_SIFT,
-    inputSchema: {
-      type: "object",
-      properties: {
-        receipt: { type: "string", description: "Path to the .receipt.json file from sift_fix_apply. Use an absolute path." },
-        export: fileProp("a fresh export from the tool, taken after the import"),
-        recordIdColumn: { type: "string", description: "Optional. The record ID column, if the receipt doesn't name one." },
-      },
-      required: ["receipt", "export"],
+      required: ["before", "after"],
       additionalProperties: false,
     },
     annotations: { readOnlyHint: true, destructiveHint: false, idempotentHint: true, openWorldHint: false },
-    run: (args) => checkLanded(abs(str(args, "receipt")!), abs(str(args, "export")!), {
-      recordIdColumn: str(args, "recordIdColumn", false),
-    }),
+    run: (args) => reviewChange({
+      before: abs(str(args, "before")!), after: abs(str(args, "after")!),
+      ...(str(args, "key", false) ? { key: str(args, "key", false) } : {}),
+      ...(args.expected !== undefined ? { expected: args.expected as Expected } : {}),
+      ...(str(args, "asOf", false) ? { asOf: str(args, "asOf", false) } : {}),
+      allowPersonalFields: args.allowPersonalFields === true,
+    }, rulesFrom(args)),
   },
   {
     name: "sift_definitions",

@@ -5,13 +5,10 @@ import * as XLSX from "xlsx";
 import { mkdtempSync, readFileSync, rmSync, writeFileSync } from "node:fs";
 import { tmpdir } from "node:os";
 import { join } from "node:path";
-import { fileURLToPath } from "node:url";
-import { applyFix, dryRunFix } from "./fix";
 import { countFile } from "./count";
 import { duckCount } from "./duck";
 import { email } from "./formats";
 import { readTableSync } from "./read";
-import type { Rules } from "./types";
 
 const dirs: string[] = [];
 afterAll(() => dirs.forEach((d) => rmSync(d, { recursive: true, force: true })));
@@ -30,26 +27,6 @@ async function bothCount(path: string, req: any) {
   expect(duck.warnings).toEqual(mem.warnings);
   return mem;
 }
-
-describe("apply always needs the matching dry run", () => {
-  // No report_only_on_first_run in these rules: the check is not optional.
-  const rules: Rules = { row_id_field: "sku", hands_off: ["sku"], guardrails: { stop_if_share_of_rows_changed_over: 0.95 } };
-  const PRICES = fileURLToPath(new URL("../../test-data/price_list.csv", import.meta.url));
-  const spec = (value: string) => ({ column: "price", params: { op: "add", value } });
-
-  it("no dryRunId: stopped, nothing written", () => {
-    const file = tmp("price_list.csv", readFileSync(PRICES));
-    const a = applyFix(file, "number", rules, spec("+5%"));
-    expect(a.status).toBe("stopped");
-    expect(a.filesWritten).toEqual([]);
-  });
-  it("a dryRunId from +5% can't apply +50%", () => {
-    const file = tmp("price_list.csv", readFileSync(PRICES));
-    const d = dryRunFix(file, "number", rules, spec("+5%"));
-    expect(applyFix(file, "number", rules, { ...spec("+50%"), dryRunId: d.dryRunId }).status).toBe("stopped");
-    expect(applyFix(file, "number", rules, { ...spec("+5%"), dryRunId: d.dryRunId }).status).toBe("applied");
-  });
-});
 
 describe("Excel number cells are the stored value, not the display", () => {
   // 12.345 shown as 12.35, 1234.5 shown as £1,234.50, -3.005 shown as -3.
@@ -156,22 +133,6 @@ describe("round 3: email shapes that are not addresses", () => {
   });
 });
 
-describe("round 3: a dry run covers what apply will write", () => {
-  // set_if with older_than_days 30. as_of 2026-11-01: rows A (2026-09-01) and
-  // B (2026-08-01) are older; C (2026-10-20) is not. Moving as_of to
-  // 2027-06-01 makes C older too, so apply would write 3, not the 2 approved.
-  const csv = "id,last,flag\nA,2026-09-01,\nB,2026-08-01,\nC,2026-10-20,\n";
-  const spec = { column: "flag", params: { where: { field: "last", op: "older_than_days", value: 30 }, value: "stale" } };
-  const rules = (asOf: string): Rules => ({ row_id_field: "id", hands_off: ["id"], as_of: asOf, guardrails: { stop_if_share_of_rows_changed_over: 1 } } as Rules);
-  it("the old dryRunId stops when as_of changed", () => {
-    const file = tmp("stale.csv", csv);
-    const d = dryRunFix(file, "set_if", rules("2026-11-01"), spec);
-    expect(d.wouldChange).toBe(2);
-    expect(applyFix(file, "set_if", rules("2027-06-01"), { ...spec, dryRunId: d.dryRunId }).status).toBe("stopped");
-    expect(applyFix(file, "set_if", rules("2026-11-01"), { ...spec, dryRunId: d.dryRunId })).toMatchObject({ status: "applied", rowsChanged: 2 });
-  });
-});
-
 describe("round 3: blank dates are reported in a match too", () => {
   // left: 5 rows, 3 blank `last`; older than 30 days of 2026-11-01: L1 only.
   const left = tmp("l.csv", "id,last,amount\nL1,2026-01-01,10\nL2,,20\nL3,,30\nL4,2026-10-25,40\nL5,,50\n");
@@ -194,7 +155,7 @@ describe("round 3: dates that could be day first or month first", () => {
   it("both engines warn, and say the column looks month first", async () => {
     const w = await bothCount(p, { where: { field: "d", op: "within_days", value: 30 }, asOf: "2026-11-01" });
     expect(w.warnings).toEqual([
-      "d: 2 value(s) could be day first or month first (written like 03/04/2026, which is 3 April or 4 March), and Sift read them day first. The same column has 1 value(s) that only work month first (written like 10/25/2026), so the column is probably month first and those 2 may be read wrong. To be sure, fix the column with date_format and the order the person confirms, then count again.",
+      "d: 2 value(s) could be day first or month first (written like 03/04/2026, which is 3 April or 4 March), and Sift read them day first. The same column has 1 value(s) that only work month first (written like 10/25/2026), so the column is probably month first and those 2 may be read wrong. To be sure, ask the person which order the file uses, and have the dates written as YYYY-MM-DD at the source.",
     ]);
   });
   it("ISO dates: no warning", async () => {
@@ -314,15 +275,6 @@ describe("round 4 (agent): line endings, UTF-16, tabs, accents, limits, numbers"
     const c = countFile(p, {}, { duplicates: { fields: ["email"], normalise: ["trim", "lowercase"] } });
     expect(JSON.stringify(c)).toMatch(/"rows":1|"duplicateRows":1/);
   });
-  it("a dry run judged under a 50% limit can't be applied under a looser rules file", () => {
-    const PRICES = fileURLToPath(new URL("../../test-data/price_list.csv", import.meta.url));
-    const file = tmp("p.csv", readFileSync(PRICES));
-    const strict: Rules = { row_id_field: "sku", hands_off: ["sku"], guardrails: { stop_if_share_of_rows_changed_over: 0.05 } };
-    const loose: Rules = { ...strict, guardrails: { stop_if_share_of_rows_changed_over: 0.99 } };
-    const spec = { column: "price", params: { op: "add", value: "+5%" } };
-    const d = dryRunFix(file, "number", strict, spec);
-    expect(applyFix(file, "number", loose, { ...spec, dryRunId: d.dryRunId }).status).toBe("stopped");
-  });
   it("a number test in a match says which values it couldn't read, both engines", async () => {
     const { matchFiles } = await import("./match");
     const { duckMatch } = await import("./duck");
@@ -368,16 +320,6 @@ describe("round 4 (agent): totals rows are said, not silently doubled", () => {
     const p = tmp("stock.xlsx", XLSX.write(wb, { type: "buffer", bookType: "xlsx" }));
     const w = await bothCount(p, { sum: "qty" });
     expect(w.warnings.join(" ")).toMatch(/adds up other rows/);
-  });
-});
-
-describe("round 4 (agent): date_format never reads against the order given", () => {
-  const rules: Rules = { row_id_field: "id", hands_off: ["id"], guardrails: { stop_if_share_of_rows_changed_over: 1 } };
-  it("12/13/2026 under day_first is flagged, 03/04/2026 becomes 3 April", () => {
-    const p = tmp("due.csv", "id,due\n1,03/04/2026\n2,12/13/2026\n3,25/12/2026\n");
-    const d = dryRunFix(p, "date_format", rules, { column: "due", params: { to: "YYYY-MM-DD", order: "day_first" } });
-    expect(d).toMatchObject({ wouldChange: 2, flagged: 1 });
-    expect(d.flagReasons).toEqual({ "only works month first, but the order given is day_first": 1 });
   });
 });
 

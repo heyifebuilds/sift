@@ -1,8 +1,11 @@
 # Sift for agents
 
-Sift is a tool an AI agent calls to audit and clean customer data safely. The
-agent decides what to do. Sift does the counting and the fixing, and proves
-what it did.
+Sift is CI for agent data. It checks the data work an AI agent does: what the
+agent reads, what it is about to write, and the figures it reports. The agent
+does the work. Sift checks it against rules and definitions a person approved.
+
+Sift checks and never changes your data. When a check fails, the agent makes
+the change where the data lives, and Sift checks again.
 
 Built and tested with Claude Code. Other MCP clients should work.
 
@@ -55,10 +58,10 @@ npx @heyife/siftdata@0.12.2 init
 
 It adds the `sift` entry above to `.mcp.json`, turns on the ledger (see
 Checking a report), and adds a short block to `CLAUDE.md` telling the agent
-that counts and changes go through Sift. Everything else in both files is
+that counts and checks go through Sift. Everything else in both files is
 left as it was, and running it again changes nothing. `--no-ledger` leaves
 the ledger off. Once you have a rules file, `--rules <file> --strict` pins it
-and locks the guardrails.
+and refuses the options that loosen a safeguard.
 
 **From source.** To run your own copy instead, clone the repo, run
 `npm install` and `npm run agent:build`, and use `"command": "node"` with
@@ -84,28 +87,24 @@ rest are in [test-data/ANSWERS.md](https://github.com/heyifebuilds/sift/blob/mai
 | `sift_count` | Duplicates (exact and trimmed/lowercased), blank key fields, values not on an allowed list, and rows meeting a condition with a sum and average | No |
 | `sift_match` | Matched, left only, right only, match rate, and rows, customers, sums, averages and days between two dates for checks across the join | No |
 | `sift_prepare_import` | Rows to hold back before an import, with a reason each, and optional ready and held files | Only when asked |
-| `sift_reshape` | Proposes a column mapping to another system's layout, then with the agreed mapping writes a new CSV in that layout, with readiness counts and a receipt | Only with an agreed mapping |
 | `sift_check` | Pass or fail against the rules file's limits, and what moved since the last run | Only a history file, when asked |
 | `sift_sample` | A repeatable sample of customers, traced through every file: found, missing, and the fields you name | Only when asked |
-| `sift_fix_dry_run` | What a fix would change, how many rows each reason flagged, and a dry run ID. Fixes: phone, email, postcode, company_name, trim, case, map_values, number, date_format, strip_currency, set_if, blank_to, mark_duplicates, status, fill_id | Only the flagged-rows file, when asked |
-| `sift_fix_apply` | The new file's path, a receipt ID and a changes-only file, or why it stopped | A new copy, a receipt and a changes-only file |
-| `sift_fix_undo` | The restored file's path and whether it matches the original | A restored copy |
-| `sift_check_landed` | After an import, which changes reached the CRM, by record ID | No |
+| `sift_review_change` | Before against after, by record ID: rows added, removed and changed, which fields changed, and whether each change was allowed by the rules file and was what the work was meant to do | No |
 | `sift_definitions` | The team's approved definitions, whether a query is an approved one, how versions of a term differ on a file, and whether a source changed | No |
 | `sift_verify` | For each figure in a report: whether it matches what Sift recorded, and whether the file, a definition or the day has changed since | No |
 
 Every tool takes file paths or a database table, never rows. Results are
-counts, flagged row IDs, file paths and receipt IDs.
+counts, flagged row IDs and file paths. No tool changes your data.
 
-Most work uses profile, count, match, prepare, check and the fixes. A normal
-install lists twelve tools. `sift_verify` checks a report against the ledger,
+Most work uses profile, count, match, check and review change. A normal
+install lists eight tools. `sift_verify` checks a report against the ledger,
 so it is listed only when the ledger is
 on (see Checking a report).
 
 ## When to use Sift, and when not
 
 Use it for a file over a few hundred rows, a count you will quote to someone,
-and any change to customer data.
+and any check on a change to customer data.
 
 You don't need it for:
 
@@ -123,7 +122,9 @@ what a fresh script doesn't have:
   time.
 - **Rows stay out of the model.** A script returns whatever it prints. Sift
   returns counts and row IDs.
-- **A dry run, a receipt and an exact undo** for every change.
+- **Rules a person approved.** A script checks what the agent thought of
+  today. Sift checks the same rules and definitions every time, and the agent
+  can't change them.
 
 **What Sift can't do.** It can't choose the question. Claude still picks the
 columns and the condition, and can pick the wrong ones. Sift makes the answer
@@ -144,8 +145,7 @@ it used before you quote the number.
 - **Which rows.** A count tells you how many; to act on it you need which.
   Pass `listKeys` (1 to 100) to `sift_match` for the keys on one side only
   and the customers each check counted, or to `sift_count` with `where` for
-  the IDs of the rows counted. A fix dry run always lists the first 50 rows
-  it would change, by row number and ID. IDs that look personal (emails,
+  the IDs of the rows counted. IDs that look personal (emails,
   phones) are withheld unless the person allows them.
 - **What a field holds.** `sift_profile` with `topValues` lists the most
   common values in each column, with row counts. It only shows values found
@@ -223,8 +223,8 @@ What to know:
 
 **Files.** CSV, TSV, Excel (.xlsx), JSON, JSON Lines and Parquet. Profile,
 count and match read them all, and a match can join two different formats.
-Fixes work on CSV only: Sift writes a fix by swapping just the changed cells
-in the original text, which is what makes undo exact.
+Preparing an import with `write` needs a CSV, because it copies each row out
+byte for byte.
 
 **JSON.** Sift finds the table in a JSON file, so nobody has to know the
 layout first: a list of records (`[{"id": 1, ...}]`), a list of rows of
@@ -247,8 +247,10 @@ quoted line breaks, repeated headers) gives the same rows either way. Over
 it skips blank lines and names repeated or empty headers its own way.
 
 **Data from a warehouse or another tool.** Sift doesn't connect to Snowflake,
-BigQuery, your CRM or your sending tool, and doesn't need to: have the data
-written to a file, then point Sift at the file.
+BigQuery, your CRM or your sending tool, and doesn't need to. In Claude Code,
+set up the hook (above): it saves a connector's exact result to a file as
+the agent reads it. Anywhere else, have the data written to a file, then
+point Sift at the file.
 
 - **Have a command write the file.** In Claude Code, the agent can run the
   warehouse's own command-line tool, or a short script, with the query's
@@ -261,7 +263,7 @@ written to a file, then point Sift at the file.
   can come back with rows missing or changed. Sift can only vouch for what it
   was given.
 - **Keep the query with the check.** Save the query next to the history file
-  or the receipt, and write each run's file to the same path. Then the next
+  and write each run's file to the same path. Then the next
   run asks the same question of fresh data, and the history compares like
   with like.
 
@@ -304,17 +306,25 @@ MySQL extension.
 ## The rules file
 
 Sift knows generic moves. What matters to your company goes in a rules file,
-one per record type: key fields, allowed values, standard formats, fields Sift
-must never touch, guardrails, limits for checks, and the date "today" means
-for date checks. See [rules.contacts.json](https://github.com/heyifebuilds/sift/blob/main/rules.contacts.json) for a
+one per record type: key fields, allowed values, standard formats, fields
+nobody may change, your own definitions and row rules, limits for checks, and
+the date "today" means for date checks. See [rules.contacts.json](https://github.com/heyifebuilds/sift/blob/main/rules.contacts.json) for a
 prospect list and [rules.companies.json](https://github.com/heyifebuilds/sift/blob/main/rules.companies.json).
 
 The settings are `record_type`, `as_of`, `row_id_field`, `customer_id_field`,
 `key_fields`, `allowed_stages`, `duplicates`, `formats`, `hands_off`,
-`keep_capitals`, `value_maps`, `date_order`, `mappings`, `definitions`,
-`row_rules`, `limits` and `guardrails`. A name Sift doesn't know is refused
-when the file loads, with the settings it does know, so a check you asked for
-can't be skipped without a word.
+`keep_capitals`, `definitions`, `row_rules` and `limits`. A name Sift doesn't
+know is refused when the file loads, with the settings it does know, so a
+check you asked for can't be skipped without a word.
+
+`hands_off` lists the fields nobody may change. Sift enforces it in two
+places: the hook blocks a write that touches one, and `sift_review_change`
+fails a change that touched one.
+
+Up to version 0.12.1 a rules file could also carry `value_maps`,
+`date_order`, `mappings` and `guardrails`. Those only steered Sift's fixes,
+which are gone, so a file that still has one is refused with a message
+saying to remove it.
 
 `allowed_stages` covers a stage or status column. For allowed values on any
 other column, write a row rule with `in`:
@@ -322,30 +332,76 @@ other column, write a row rule with `in`:
 
 ## Before an import
 
-For a list headed into a sending tool, one prompt does the whole run:
+For a list headed into a sending tool:
 
-> Use Sift with rules.contacts.json on prospects.csv. Dry run the email fix and
-> apply it if it's under the limit. Then prepare the fixed file for import,
-> holding back anyone already in sending_tool_export.csv, Cancelled in crm.csv, or
-> unsubscribed in comms.csv. Write the ready and held files and check the
+> Use Sift with rules.contacts.json on prospects.csv. Prepare it for import,
+> holding back anyone already in sending_tool_export.csv, Cancelled in crm.csv
+> or unsubscribed in comms.csv. Write the ready and held files and check the
 > ready file against the limits.
 
 What happens:
 
-1. **The email fix.** Capitals, stray spaces, `mailto:`, a name around the
-   address, spaces around the @ and a comma for a dot are fixed. No @, no dot
-   in the domain, a space inside the address, or a typo such as `gmial.com` is
-   flagged for you, never guessed.
-2. **`sift_prepare_import`** holds back rows with a blank or unusable email,
+1. **`sift_prepare_import`** holds back rows with a blank or unusable email,
    the same email as an earlier row, and anyone found in the files you name,
    each with its own reason. With `write`, it writes a ready file (rows to
    import, each exactly as it was) and a held file (the rest, with a
-   `sift_reason` column). Together they hold every row once.
-3. **`sift_check`** says pass or fail for the ready file against the limits
+   `sift_reason` column). Together they hold every row once. The list itself
+   is never changed.
+2. **`sift_check`** says pass or fail for the ready file against the limits
    in the rules file.
 
-On the test list: 96 emails fixed, 21 flagged, 149 rows held back, 651 ready,
-and the ready file passes. Every number is in the answer key.
+On the test list: 148 rows held back and 652 ready. It also says 96 emails
+are not in standard form (capitals, stray spaces, `mailto:`), so they may not
+match the same address written another way. Sift doesn't rewrite them: put
+them right at the source and prepare again. Every number is in the answer
+key.
+
+## Review a change
+
+CI checks a change, not the whole codebase. `sift_review_change` does the
+same for records: give it the records as they were before some work and as
+they are after, and it says what changed and whether each change was allowed.
+
+> Before you update the stores, save the current records to before.csv. When
+> you are done, save them again to after.csv and review the change with Sift.
+> You were meant to change only status, only on open stores.
+
+It matches rows by record ID (`key`, or the rules file's `row_id_field`), so
+rows can come back in any order and columns can move. It reports:
+
+- **Rows** added, removed, changed and unchanged.
+- **Fields**: for each one that changed, on how many rows, and whether a
+  blank was filled, a value was blanked, or one value replaced another.
+- **Against the rules file**: it fails when a `hands_off` field changed, or a
+  record that met a row rule before breaks it now. A record that already
+  broke the rule is not counted against this change.
+- **Against what was meant** (`expected`): the only `fields` the work may
+  change, the only rows (`where`, a condition on the row as it was before; a
+  definition can be asked for by name), the most rows (`max_rows`), and
+  whether it may add or remove rows. Anything else that changed fails, with
+  the record IDs behind it.
+
+```text
+Fail: 3 records changed, 0 added, 0 removed. 2 problems.
+orders changed on 1 record, and it is not one of the fields this work was meant to change (status).  S2
+1 record changed that is outside the rows this work was meant to change.  S3
+```
+
+What to know:
+
+- **It needs a "before".** Someone, or the agent, has to save the records
+  before the work starts. With the hook, the agent's first read is saved for
+  you.
+- **It says a change was allowed and expected, not that each new value is
+  right.** A wrong value in a field the agent was meant to change will pass.
+- **It only sees what the two files show.** A field left out of the export,
+  or an action that leaves no data, is invisible to it.
+- **The record ID must be unique** in both files. Rows with no ID are counted
+  and left out.
+- **It never shows a cell value**: counts, field names and record IDs only.
+  IDs that look personal are withheld unless the person allows them.
+- It reads both files into memory, so it suits exports, not a whole
+  warehouse table.
 
 ## Checks that can fail, and over time
 
@@ -361,9 +417,7 @@ The rules file can set limits, each the largest share of rows allowed:
 
 Over a limit fails; exactly on it passes. `sift_check` reports the count and
 share for each limit. With a history file, it appends each run and says what
-moved since the last run of the same source. A fix writes a new file, so a
-fixed copy is compared with the last run of the file the fix started from:
-check the original, fix it, check the copy, and you see what the fix moved.
+moved since the last run of the same source.
 
 The history compares runs of the same file path, so check each day's file at
 the same path. Sift can't know which earlier version was the right one: when
@@ -460,7 +514,8 @@ source's own `wording` and the day it was read (`source_read`) are optional.
 A definition can use others by name.
 
 Ask for one by name wherever a condition goes: `sift_count`'s `where`, a
-`sift_match` check, a row rule's `must`, the `set_if` fix.
+`sift_match` check, a row rule's `must`, or `expected.where` in
+`sift_review_change`.
 
 ```json
 { "definition": "paying" }
@@ -589,8 +644,8 @@ file, which Sift never enforces:
 
 `settings` takes the plain settings of a rules file: `key_fields`,
 `hands_off`, `allowed_stages`, `duplicates`, `formats`, `limits`,
-`guardrails`, `row_id_field`, `customer_id_field`, `as_of`, `date_order`,
-`keep_capitals` and `record_type`.
+`row_id_field`, `customer_id_field`, `as_of`, `keep_capitals` and
+`record_type`.
 
 The agent can try a proposed definition, to show you its number: `sift_count`
 with `proposals` (the file's path) and `where` `{"proposed": "cancelled"}`. The
@@ -763,63 +818,6 @@ On the test files: 82 eligible trial customers and 135 won, 20 and 10 sampled.
 One won customer has no comms record, and one is still on Trial in the CRM
 after 21 orders.
 
-## Format fixes and duplicates
-
-Three fixes that need no second rules file:
-
-- **postcode** writes a UK postcode in capitals with one space before the
-  last three characters. It makes only the changes with one right answer:
-  case, spacing, a full stop or comma at the ends, and a letter O where the
-  last part must start with a digit ("LS1 OAP" becomes "LS1 0AP"). An Irish
-  Eircode ("A65 F4E2") is a real postcode and is tidied the same way. A value
-  that is neither shape is flagged.
-- **company_name** re-cases a name written all in capitals: "ABBOTT
-  BAKERIES LTD" becomes "Abbott Bakeries Ltd". It keeps "&", words with a
-  digit, words with no vowels (HSBC) and anything in the rules file's
-  `keep_capitals` list in capitals. A letter after a slash, bracket, hyphen
-  or apostrophe starts a word, so "T/A" and "(Leeds)" keep their capitals.
-  Names in mixed case are left alone. Re-casing a name is a judgement: Sift
-  can't tell initials with a vowel in them from a word, so "AJS" becomes
-  "Ajs" unless `keep_capitals` lists it. Read the changes file before
-  sending name fixes anywhere.
-- **mark_duplicates** never merges or deletes. It adds a last column,
-  `sift_duplicate_of`, with the record ID of the first copy on every
-  duplicate, matched the way the rules file's `duplicates` says. Undo takes
-  the column off again.
-
-## General fixes for any column
-
-These name the column to change with `column`, and take their settings in
-`params`. phone, email, postcode and company_name take `column` too, when the
-field has another name.
-
-- **trim** takes spaces off both ends and collapses double spaces.
-- **case** sets `style` to upper, lower, title or sentence. Title keeps
-  acronyms such as LED.
-- **map_values** swaps values by an exact lookup table, given as `map`
-  (`{"CW": "Cookware"}`) or as `mapName`, a table in the rules file's
-  `value_maps`. A value not in the table is flagged and left as it is. No
-  near matches, no case folding.
-- **number** adds, multiplies or rounds: `{"op": "add", "value": "+5%"}`,
-  `{"op": "multiply", "value": 1.2}` or `{"op": "round", "decimals": 2}`.
-  The sums are exact decimals, rounded half up, by default to the value's
-  own decimal places. Text, currency symbols and two decimal points are
-  flagged, not guessed.
-- **date_format** rewrites dates in the format you name with `to`, such as
-  `YYYY-MM-DD` or `D MMM YYYY`. A date like 03/04/2026 could be either way
-  round, so it is flagged unless you set `order` (day_first or month_first),
-  here or as `date_order` in the rules file. Two-digit years, times of day
-  and dates that don't exist are flagged too.
-- **strip_currency** takes off currency symbols and thousands separators. A
-  column that mixes currencies is flagged instead.
-- **set_if** sets the column to `value` where `where` holds, a condition on
-  the same file's columns as in `sift_count`. The dry run says how many rows
-  met it.
-- **blank_to** fills blank cells with `value`, and only blank cells.
-
-The dry run describes changes without quoting values, apart from a lookup
-table's own entries.
-
 ## Counts with conditions on one file
 
 `sift_count` takes `where`, written as in `sift_match` but with plain column
@@ -829,97 +827,29 @@ column over those rows, with an average. Blanks and text are left out of the
 sum and counted, never treated as 0. Date conditions use `asOf` or the rules
 file's `as_of`: `within_days` and `older_than_days` look back from it, and
 `due_within_days` looks forward (0 to N days after it), for renewals or
-contracts due soon. The same three work in `sift_match` and `set_if`.
+contracts due soon. The same three work in `sift_match`.
 
 On the test invoices: 7 open, worth 6,123.75. On the test renewals: 3 due in
 the next 30 days, worth 840.00.
 
-## Reshape into another system's layout
-
-`sift_reshape` rearranges a file into the columns another system expects: a
-booking form, a CRM import template, a supplier portal. It writes a new CSV
-and never changes the source.
-
-1. **Propose.** Give the file and the target layout, as a template file or a
-   list of columns. Sift proposes a mapping from the column names, with how
-   sure it is of each pair, and writes nothing. Show it to the person.
-2. **Write.** Send back the mapping they agreed, naming every target column:
-   a source column, `null` to leave it blank, or `{"value": "Agent"}` for the
-   same value on every row. Sift writes the new file and a receipt with the
-   source, template and output hashes.
-3. **Readiness.** Against the template, Sift counts blank required fields,
-   values of the wrong type, values outside the template's allowed list and
-   dates that could be either way round. Each comes with the source column
-   and the fix that would help. Values are never changed here.
-
-Pass `saveAs` with a rules file to keep the mapping in its `mappings`, then
-next time pass `mappingName` instead.
-
-## Fix mode: one status and one ID per customer
-
-Two more fixes put each customer's records straight, and a check proves the
-change reached the CRM. Both need a second rules file, passed as `fixRules`.
-
-- **status** sets each record's status from rules you agree once, written in
-  the same conditions as `sift_match`, first rule that fits wins. Records no
-  rule fits, or with no matching account, are flagged and left as they are.
-  The dry run says what kind each change is: a real `move` between statuses
-  ("Paying to Cancelled"), a `cleared_invalid` value that was never a status
-  ("TBC to Trial"), or a `filled_blank`, so a team can see the real moves.
-  See [status.sample.json](https://github.com/heyifebuilds/sift/blob/main/status.sample.json).
-- **fill_id** fills a blank customer ID by matching another field, such as
-  email, to a file that has the ID. It only ever fills blanks, and flags a
-  match that points to two IDs or to an ID another record already has. See
-  [fill.sample.json](https://github.com/heyifebuilds/sift/blob/main/fill.sample.json).
-- **`sift_check_landed`**: after you import the changes file, export the
-  records again and pass both. It says which changes landed, which still show
-  the old value, and which records are gone, by record ID.
-
-Same pattern as every fix: a dry run, then apply with its ID, a receipt and
-an exact undo.
-
-## Guardrails
-
-- **No rules file, no fix.** A dry run or apply needs a rules file that sets a
-  share-of-rows limit (`stop_if_share_of_rows_changed_over`). Without one it
-  refuses, because no guardrail would apply.
-- **Every flagged row is a decision for you.** A dry run counts flagged rows
-  by reason and shows the first 50. Pass `flaggedFile` and it writes all of
-  them (row, record_id, reason) to a CSV you can review. That is the only
-  file a dry run writes.
-- **The first run is report only.** Apply needs the `dryRunId` from a dry run of
-  the same file. If the file changed since, apply stops.
-- **Share of rows changed.** The sample rules stop any fix that would change
-  over 20% of rows. An agent can raise the limit for one job with
-  `maxShareChanged`; the rules file is not changed.
-- **Never delete rows, never edit hands-off fields, never overwrite the
-  input.** Each is checked before anything is written. One exception, by
-  design: fill_id may fill a blank cell in a hands-off ID field. It never
-  changes a value that is already there.
-- **Undo is exact.** Fixes replace only the changed cells in the original text,
-  so undo puts back the original bytes and checks them against the original's
-  fingerprint. If they differ, undo stops and writes nothing.
-
 ## Files Sift writes
 
-Next to the input, or in the output folder you set, for `crm_companies.csv`:
+Sift never writes to your data. What it writes are its own new files, next to
+the input or in the output folder you set:
 
 | File | What it is |
 | --- | --- |
-| `crm_companies.sift-phone-<id>.csv` | The fixed copy |
-| `crm_companies.sift-phone-<id>.receipt.json` | Every changed row, old and new value |
-| `crm_companies.sift-phone-<id>.changes.csv` | One row per change: record_id, field, old, new, row. For a CRM import |
-| `crm_companies.sift-undo-<id>.csv` | The original, rebuilt by undo |
 | `prospects.sift-ready-<id>.csv` | Rows to import, from prepare with `write` |
 | `prospects.sift-held-<id>.csv` | Rows held back, with a `sift_reason` column |
 | `crm_companies.sift-sample-<id>.csv` | A sample's trace, from `sift_sample` with `write` |
-| `crm_companies.sift-<fix>-<id>.flagged.csv` | Every flagged row, from a dry run with `flaggedFile` |
 | `.sift/ledger.jsonl` | The ledger, in the project folder, when `init` turned it on |
+| `.sift/captures/` | Tool results the hook saved, deleted after 24 hours |
+| A history file | One line per `sift_check` run, when you name one |
 
-The receipt and changes file hold real values from your file. Treat them like
-the data.
+The ready, held and sample files and the hook's saved results hold real
+values from your data. Treat them like the data.
 
-### One folder, values left out, cleared after
+### One folder, and locked settings
 
 To keep every job's files in one folder, set `SIFT_OUTPUT_DIR` in the config's
 `env`, or pass `outputDir` to a single call. Use an absolute path.
@@ -928,30 +858,23 @@ To keep every job's files in one folder, set `SIFT_OUTPUT_DIR` in the config's
 "sift": {
   "command": "npx",
   "args": ["-y", "@heyife/siftdata@0.12.2"],
-  "env": { "SIFT_OUTPUT_DIR": "/Users/you/sift-output", "SIFT_MASK_RECEIPTS": "1" }
+  "env": { "SIFT_OUTPUT_DIR": "/Users/you/sift-output" }
 }
 ```
-
-With `SIFT_MASK_RECEIPTS=1`, or `maskReceipt` on one fix, the receipt keeps
-record IDs and row numbers but no values: each old and new value becomes a
-salted hash, and the changes file leaves the old values out. The landed check
-still works. Undo doesn't, so keep the original export until you are done;
-Sift never changes it. A hash hides a value from someone reading the receipt,
-but anyone who already knows a value can test for it, so it is not encryption.
 
 `SIFT_LEDGER` (an absolute path) turns on the ledger: one line for every
 result with numbers, so a report can be checked against it. See Checking a
 report. It holds figures, file paths and names, never a value from a cell.
 
-To stop an agent loosening a guardrail, set `SIFT_STRICT=1` in the same
-`env`. Sift then refuses `maxShareChanged`, `allowPersonalFields`, `outputDir`
-and `saveAs` on any call. `SIFT_RULES_FILE` (an absolute path) pins one rules
-file: every call uses it, and a call that names another is refused.
+To stop an agent loosening a safeguard, set `SIFT_STRICT=1` in the same
+`env`. Sift then refuses `allowPersonalFields` and `outputDir` on any call.
+`SIFT_RULES_FILE` (an absolute path) pins one rules file: every call uses it,
+and a call that names another is refused.
 
-A fix loads the whole CSV into memory, so it refuses files over 250MB rather
-than run the machine out of memory. Profile and count still read them. If the
-machine has the memory, raise the limit with `SIFT_MAX_FIX_MB` (for example
-`"SIFT_MAX_FIX_MB": "600"`).
+Preparing an import loads the whole CSV into memory, so it refuses files over
+250MB rather than run the machine out of memory. Profile and count still read
+them. If the machine has the memory, raise the limit with `SIFT_MAX_FIX_MB`
+(for example `"SIFT_MAX_FIX_MB": "600"`).
 
 When a job is finished, clear the folder:
 
@@ -962,18 +885,16 @@ npx @heyife/siftdata@0.12.2 clean /Users/you/sift-output --yes
 
 The first lists the files Sift wrote. `--yes` deletes them. Only Sift's own
 file names match, so your files and any folders inside are left alone.
-`--older-than 7` keeps anything newer, for a cron job. Once a receipt is
-gone, so is its undo.
+`--older-than 7` keeps anything newer, for a cron job.
 
 ## What leaves your machine
 
 - **Sift for agents: nothing, unless you turn on the usage ping.** No
   network calls apart from a live database you turn on yourself, and the
-  ping below. Your agent gets counts and record IDs, not rows. Four things
+  ping below. Your agent gets counts and record IDs, not rows. Three things
   can return values from cells: the values in a column that are not on its
   allowed list (up to ten, each with a count), a column's common values
-  (`topValues`), `sift_sample`, and a fix dry run with `showValues` (the
-  value before and after on each changed row). Fields Sift recognises as
+  (`topValues`), and `sift_sample`. Fields Sift recognises as
   personal, by column name, are left out unless you allow them.
 - **The usage ping is off unless you set `SIFT_TELEMETRY=1`.** It tells us
   which tools get used, so we know what to improve. Each call sends the
@@ -1002,33 +923,14 @@ gone, so is its undo.
   opening a file by accident; they are not a wall. Claude Desktop has no such
   setting, so there, tell the agent to use Sift and not open the files.
 - **The website, siftdata.app,** has cookieless, EU-hosted usage analytics
-  that never include file contents. The browser cleaner works on your file
-  inside the tab. It is a hosted page, so if you would rather not trust it,
-  run it from the source: `npm install`, then `npm run dev`.
+  that never include file contents. The rules approval page works on your
+  files inside the tab and uploads nothing. It is a hosted page, so if you
+  would rather not trust it, approve from your own terminal with
+  `siftdata approve`.
 - **Each release** is built from this repository by GitHub Actions, with npm
   provenance, so npm shows the exact commit it came from. It goes live only
   after the maintainer approves it on npm with two-step sign-in.
   The [changelog](https://github.com/heyifebuilds/sift/blob/main/CHANGELOG.md) says what changed.
-
-## Sending a fix back to your CRM
-
-Sift fixes a copy. The changes file is how the fix gets back to where the data
-lives: one row per change, with the record ID (`row_id_field` in the rules
-file), the field, the old value and the new one. Import it with your CRM's
-update import, matched on the record ID. If your agent is connected to the
-CRM, it can push the same rows through that connection instead. Then export
-the records again and run `sift_check_landed` to see that every change
-arrived.
-
-Import the changes file as it is. Opening it in Excel first can turn `+44`
-numbers into formulas.
-
-## Fixes in this version
-
-The named fixes are phone, email, postcode, company_name, mark_duplicates,
-status and fill_id. The fixes for any column are trim, case, map_values,
-number, date_format, strip_currency, set_if and blank_to. Each is described
-above, and all follow the same pattern: a dry run, a receipt, an exact undo.
 
 ## Updates and feedback
 

@@ -6,7 +6,7 @@ import { isBlank } from "../lib/normalize";
 import type { Dataset } from "../lib/types";
 import { evaluate, makeContext, usesDates, validateCondition, type Condition, type RowView } from "./conditions";
 import type { Source } from "./duck";
-import { writeNew } from "./fix";
+import { writeNew } from "./exact";
 import { normaliseKey } from "./match";
 import { looksPersonal, PERSONAL, showValue } from "./profile";
 import { outputDir } from "./output";

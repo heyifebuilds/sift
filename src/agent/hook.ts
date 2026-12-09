@@ -2,6 +2,7 @@ import { appendFileSync, existsSync, lstatSync, mkdirSync, readdirSync, readFile
 import { dirname, join, resolve } from "node:path";
 import { checkSource, type CheckResult } from "./check";
 import type { Condition } from "./conditions";
+import { queryId } from "./definitions";
 import { judgeQuery, listDefinitions, type QueryVerdict } from "./held";
 import { loadRules } from "./rules";
 import type { Rules } from "./types";
@@ -101,8 +102,8 @@ export function checkHookConfig(parsed: unknown, where = "The hooks file"): Hook
       if (t[k] !== undefined && typeof t[k] !== "string") throw new Error(`${at}.${k} must be a file path.`);
     }
     if (t.query !== undefined && (typeof t.query !== "string" || t.query.trim() === "")) throw new Error(`${at}.query must name where the query's text sits in the call's input, e.g. "query".`);
-    if (t.query !== undefined && parsed.definitions === undefined) throw new Error(`${at}.query judges each query against the approved definitions, so the hooks file needs definitions: the path of the rules file that holds them.`);
     if (t.query_log !== undefined && t.query === undefined) throw new Error(`${at}.query_log goes with query.`);
+    if (t.query_log !== undefined && parsed.definitions === undefined) throw new Error(`${at}.query_log records which approved definition each query is for, so the hooks file needs definitions: the path of the rules file that holds them.`);
     if (t.write === undefined) return;
     if (!plain(t.write)) throw new Error(`${at}.write must be an object, e.g. {"rules": "rules.json", "records": "records", "fields": "fields"}.`);
     unknownKeys(t.write, WRITE_KEYS, `${at}.write`);
@@ -243,7 +244,12 @@ export async function runHook(event: HookEvent, config: HookConfig, base: string
     if (!isText && entry.check_result_with) {
       try {
         const rules = loadRules(resolve(base, entry.check_result_with));
-        const r = await checkSource({ file, ...(entry.history ? { history: resolve(base, entry.history) } : {}) }, rules);
+        // A saved result has a new path each time, so the history files it
+        // under the tool, and under the query when the hooks file says where
+        // the query is: the same query is then compared run to run.
+        const text = entry.query ? at(event.tool_input, entry.query) : undefined;
+        const as = `${tool}${typeof text === "string" && text.trim() !== "" ? ` query ${queryId(text)}` : ""}`;
+        const r = await checkSource({ file, ...(entry.history ? { history: resolve(base, entry.history), as } : {}) }, rules);
         note += r.status === "pass" ? ` Sift check: ${r.summary}` : ` Sift check FAILED on this result. Tell the person before using these rows.\n${checkLines(r)}`;
       } catch (e) {
         note += ` Sift could not check it: ${e instanceof Error ? e.message : String(e)}`;
@@ -292,7 +298,7 @@ export function sessionBrief(config: HookConfig, base: string): string {
 /** Judge the query in a call against the approved definitions, log it, and
  * say what the agent should know. Undefined when this tool has no query set. */
 function judge(entry: HookTool, event: HookEvent, config: HookConfig, base: string, now: number): string | undefined {
-  if (!entry.query || !config.definitions) return undefined;
+  if (!entry.query || !config.definitions) return undefined; // query alone only names the history
   const text = at(event.tool_input, entry.query);
   if (typeof text !== "string" || text.trim() === "") return `Sift could not find the query in this call (at "${entry.query}"), so it was not judged against the approved definitions.`;
   let v: QueryVerdict;

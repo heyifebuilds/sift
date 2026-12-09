@@ -17,10 +17,6 @@ export function checkRules(parsed: unknown, where = "The rules file", expand = t
   if (rules.as_of !== undefined && !/^\d{4}-\d{2}-\d{2}$/.test(rules.as_of)) {
     throw new Error(`rules.as_of must be an ISO date like 2026-11-01, got ${rules.as_of}.`);
   }
-  const share = rules.guardrails?.stop_if_share_of_rows_changed_over;
-  if (share !== undefined && (typeof share !== "number" || share < 0 || share > 1)) {
-    throw new Error("rules.guardrails.stop_if_share_of_rows_changed_over must be between 0 and 1.");
-  }
   const limits = rules.limits;
   if (limits !== undefined) {
     const bad = (v: unknown) => typeof v !== "number" || Number.isNaN(v) || v < 0 || v > 1;
@@ -76,13 +72,13 @@ function checkFieldLists(rules: Rules): void {
 // Sift skipped without a word would leave a check that looks on but never runs.
 const TOP_KEYS = [
   "record_type", "keep_capitals", "as_of", "row_id_field", "customer_id_field", "key_fields",
-  "allowed_stages", "duplicates", "formats", "hands_off", "value_maps", "date_order", "mappings",
-  "definitions", "row_rules", "limits", "guardrails",
+  "allowed_stages", "duplicates", "formats", "hands_off",
+  "definitions", "row_rules", "limits",
 ] as const satisfies ReadonlyArray<keyof Rules>;
+/** Settings that only ever steered a fix. Sift no longer changes data, so a
+ * file that still carries one is told plainly, not left to think it is on. */
+const WAS_FOR_FIXES = ["value_maps", "date_order", "mappings", "guardrails"];
 const LIMITS_KEYS = ["duplicates", "missing", "invalid", "not_standard", "row_rules"] as const;
-const GUARDRAILS_KEYS = [
-  "never_delete_rows", "never_edit_hands_off_fields", "stop_if_share_of_rows_changed_over", "report_only_on_first_run",
-] as const;
 const DUPLICATES_KEYS = ["match_on", "normalise", "action"] as const;
 
 /** A hint for a setting name Sift doesn't know, when the likely intent is clear. */
@@ -107,8 +103,12 @@ function unknownIn(o: Record<string, unknown>, known: readonly string[], where: 
 }
 
 function checkKnownKeys(rules: Rules): void {
+  const old = Object.keys(rules).filter((k) => WAS_FOR_FIXES.includes(k));
+  if (old.length) {
+    throw new Error(`The rules file has ${old.map((k) => `"${k}"`).join(", ")}, which only steered Sift's fixes. Sift now checks data and never changes it, so ${old.length === 1 ? "that setting does" : "those settings do"} nothing: remove ${old.length === 1 ? "it" : "them"}. hands_off is still enforced, on a write through the hook and in sift_review_change. The fixes are still in version 0.12.1.`);
+  }
   unknownIn(rules as Record<string, unknown>, TOP_KEYS, "The rules file");
-  for (const [name, known] of [["limits", LIMITS_KEYS], ["guardrails", GUARDRAILS_KEYS]] as const) {
+  for (const [name, known] of [["limits", LIMITS_KEYS]] as const) {
     const v = rules[name] as unknown;
     if (v !== undefined && typeof v === "object" && v !== null && !Array.isArray(v)) {
       unknownIn(v as Record<string, unknown>, known, `rules.${name}`);

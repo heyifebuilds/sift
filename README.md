@@ -2,15 +2,24 @@
 
 CI for agent data.
 
-Sift audits, cleans and reshapes customer data and the other files a business
-runs on: CSV, Excel, JSON and Parquet files, and read-only database tables. It works two ways:
+Agents now do most of their data work through connectors: they query the
+warehouse, update the CRM and write the report. Sift checks that work against
+rules and definitions a person approved.
 
-- **With your agent.** A local MCP server with twelve tools. Your agent sends file
-  paths; Sift counts, fixes and proves it, and sends back counts, flagged row
-  IDs and a receipt ID. The rows never pass through the model.
-- **By hand.** A browser app at [siftdata.app/app](https://siftdata.app/app/).
-  Drop a CSV, Excel or PDF, approve each fix, download a clean file. Nothing is
-  uploaded.
+- **It checks what the agent reads.** In Claude Code, a hook saves a
+  connector's exact result to a local file as the agent reads it, and checks
+  it against your rules. No export, and no row retyped by the model.
+- **It gates what the agent writes.** Before a write goes out, the hook blocks
+  a change that touches a field nobody may change, goes over the record
+  limit, or breaks one of your rules. After any change, `sift_review_change`
+  compares before with after.
+- **It traces what the agent reports.** Your definitions are held in one
+  place, each figure carries a result ID, and `sift_verify` checks a report's
+  numbers against what Sift recorded.
+
+Sift is a local MCP server with eight tools and a Claude Code hook. It checks
+and never changes your data. It connects to nothing: no CRM, no warehouse, no
+credentials.
 
 No AI runs inside Sift. The same file always gives the same answer.
 
@@ -40,7 +49,7 @@ Built and tested with Claude Code. Other MCP clients should work.
 
 The version is pinned, so Sift only changes when you change that number. Read
 [CHANGELOG.md](CHANGELOG.md) before you do. What leaves your machine (nothing
-from the agent tool, unless you turn on its usage ping), one output folder, masked receipts and `siftdata clean`
+from the agent tool, unless you turn on its usage ping), one output folder and `siftdata clean`
 are in [docs/agents.md](docs/agents.md).
 
 Sift sends nothing unless you ask it to. Set `SIFT_TELEMETRY=1` to share
@@ -57,34 +66,33 @@ agent's name, a random ID per run; never anything from your files). See
 | `sift_count` | Duplicates (exact and trimmed/lowercased), blank key fields, values not on an allowed list, and rows meeting a condition with a sum and average | No |
 | `sift_match` | Matched, left only, right only, match rate, and rows, customers, sums, averages and days between two dates for checks across the join | No |
 | `sift_prepare_import` | Rows to hold back before an import, with a reason each, and optional ready and held files | Only when asked |
-| `sift_reshape` | Proposes a column mapping to another system's layout, then with the agreed mapping writes a new CSV in that layout, with readiness counts and a receipt | Only with an agreed mapping |
 | `sift_check` | Pass or fail against the rules file's limits, and what moved since the last run | Only a history file, when asked |
 | `sift_sample` | A repeatable sample of customers, traced through every file: found, missing, and the fields you name | Only when asked |
-| `sift_fix_dry_run` | What a fix would change, how many rows each reason flagged, and a dry run ID. Fixes: phone, email, postcode, company_name, trim, case, map_values, number, date_format, strip_currency, set_if, blank_to, mark_duplicates, status, fill_id | Only the flagged-rows file, when asked |
-| `sift_fix_apply` | The new file's path, a receipt ID and a changes-only file, or why it stopped | A new copy, a receipt and a changes-only file |
-| `sift_fix_undo` | The restored file's path and whether it matches the original | A restored copy |
-| `sift_check_landed` | After an import, which changes reached the CRM, by record ID | No |
+| `sift_review_change` | Before against after, by record ID: rows added, removed and changed, which fields changed, and whether each change was allowed by the rules file and was what the work was meant to do | No |
 | `sift_definitions` | The team's approved definitions, whether a query is an approved one, how versions of a term differ on a file, and whether a source changed | No |
 | `sift_verify` | For each figure in a report: whether it matches what Sift recorded, and whether the file, a definition or the day has changed since | No |
 <!-- /docs.md:tools -->
 
-Most work uses profile, count, match, prepare, check and the fixes. A normal
-install lists twelve tools. `sift_verify` is listed once you turn on the ledger.
+Most work uses profile, count, match, check and review change. A normal
+install lists eight tools. `sift_verify` is listed once you turn on the ledger.
 
-**Your own definitions.** Write what "paying" means once, in the rules file,
-and the agent asks for it by name instead of writing its own version. An
-agent can propose rules; only you approve them, in your terminal
-or on [the rules page](https://siftdata.app/app/rules/). With the
-ledger on, every number carries a result ID, and `sift_verify` checks a
+**Your own definitions.** Your definitions are already written down, in a
+glossary, saved dashboard questions and scripts. Your agent collects them,
+Sift counts the versions that disagree, and you approve one. From then on the
+agent asks for it by name, or runs its approved query word for word, and is
+told when a figure came any other way. An agent can propose rules; only you
+approve them, in your terminal or on
+[the rules page](https://siftdata.app/app/rules/). With the ledger on, every number carries a result ID, and `sift_verify` checks a
 report's figures against what Sift recorded.
 [How it works](docs/agents.md#your-own-definitions).
 
-Set a project up in one step: `npx @heyife/siftdata@0.12.2 init`.
+Set a project up in one step: `npx @heyife/siftdata@0.12.2 init --hooks`.
+The hook needs Claude Code; the tools work in any MCP client.
+[How the hook works](docs/agents.md#sift-alongside-your-agent-the-hook).
 
 Profile, count and match read every format above. Big files and databases go
 through a DuckDB engine that runs the same checks as SQL and gives the same
-numbers. Live database connections are off until you turn them on. Fixes are
-CSV only, so undo stays exact. Details: [docs/agents.md](docs/agents.md).
+numbers. Live database connections are off until you turn them on. Details: [docs/agents.md](docs/agents.md).
 
 The same checks run without an agent, for n8n, cron or CI:
 
@@ -94,20 +102,19 @@ npx @heyife/siftdata@0.12.2 check list.csv --rules rules.contacts.json --history
 
 Exit code 0 pass, 1 a limit failed, 2 could not run.
 
-## Guardrails
+## What Sift never does
 
-These cover Sift for agents. The browser cleaner lets you remove empty or
-duplicate rows from your export if you choose to; your original is never changed.
-
-
-- Never deletes a row. Duplicates are marked, not removed.
-- Never edits a field the rules file marks hands-off.
-- Never writes over your file.
-- Always a dry run first, on the exact file you apply to.
-- Stops if a fix would change too many rows, and says why.
+- Never changes, fixes or deletes your data. It reads, checks and reports.
+- Never writes over a file. What it writes are its own new files.
+- Never connects to your CRM or warehouse, and holds no credentials for one.
+- Never passes a check it could not run: a write it can't read is blocked.
 
 What counts as complete, allowed or hands-off lives in a rules file, one per
 record type. See [rules.companies.json](rules.companies.json).
+
+Up to version 0.12.1 Sift also fixed data, with a dry run, a receipt and an
+undo, and had a browser cleaner. Both were removed in 0.13.0: checking is
+what held up in real use. 0.12.1 stays on npm for anyone who wants the fixes.
 
 ## Proof
 
@@ -130,7 +137,7 @@ npm run dev    # http://localhost:3003
 `public/docs.md` is the source. `docs/agents.md` and the tools table above are
 copied from it, so edit `public/docs.md` and run `npm run docs`. The docs page,
 `llms.txt`, this README and `SECURITY.md` are written by hand, and
-`src/agent/docs.test.ts` checks them all against the code: every tool, fix,
+`src/agent/docs.test.ts` checks them all against the code: every tool,
 setting and command must be named, none that doesn't exist, and any tool
 count must be right. The version comes from `packages/siftdata/package.json`
 and is written in by `npm run npm:pack`.

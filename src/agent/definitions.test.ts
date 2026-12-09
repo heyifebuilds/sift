@@ -9,7 +9,7 @@ import { join } from "node:path";
 import { handleMessage } from "./mcp";
 import { loadRules } from "./rules";
 import { conditionId, expandCondition } from "./definitions";
-import { describeCondition, describeSetting } from "./describe";
+import { describeCondition } from "./describe";
 import { approveProposals, listProposals, loadProposals } from "./proposals";
 import { checkSource } from "./check";
 import { at, RULES_PATH } from "./answerkey.testutil";
@@ -223,14 +223,6 @@ describe("definitions in rules and fixes", () => {
       expect(a.limits[0].count).toBe(353);
     }
   });
-
-  it("set_if on a definition changes the rows the definition counts", async () => {
-    const r = await ok("sift_fix_dry_run", {
-      file: CRM, fix: "set_if", column: "owner", rules: RULES,
-      params: { value: "Review", where: { definition: "paying but inactive" } },
-    });
-    expect(r.details.conditionMet).toBe(353);
-  });
 });
 
 describe("proposed definitions", () => {
@@ -333,11 +325,6 @@ describe("conditions in plain English", () => {
       .toBe('a is blank or (b is 1 and c is not "x")');
     expect(say({ definition: "stale", on: "right" })).toBe('meets "stale" in the right file');
     expect(say({ field: "left.status", op: "eq", value: "Paying" })).toBe('status (left file) is "Paying"');
-  });
-  it("settings", () => {
-    expect(describeSetting("duplicates", { match_on: ["email"], normalise: ["trim", "lowercase"] })).toBe("Two rows are duplicates when they share email, after trim and lowercase.");
-    expect(describeSetting("guardrails", { stop_if_share_of_rows_changed_over: 0.2 })).toBe("A fix stops if it would change more than 20% of rows.");
-    expect(describeSetting("limits", { duplicates: 0.01, missing: { email: 0.02 } })).toBe("A check fails over these limits: duplicates at most 1%; email blank at most 2%.");
   });
   it("expanding leaves a condition with no definitions exactly as it was", () => {
     const e = expandCondition(PAYING, {}, "single");

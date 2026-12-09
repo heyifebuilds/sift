@@ -45,7 +45,7 @@ export function instructionsBlock(ledger: boolean): string {
     START,
     "## Data work goes through Sift",
     "",
-    "- Use Sift for every count, match and change on a data file or table. Don't read the rows yourself, and don't write a script for a number that will be quoted.",
+    "- Use Sift for every count, match and check on a data file or table, and to review any change you make to records. Don't read the rows yourself, and don't write a script for a number that will be quoted.",
     "- If the rules file has a definition for a term, ask Sift for it by name. Don't write your own version of it.",
     "- If Sift can't give a number the way it was asked, stop and say so. Don't get it another way.",
     "- A figure with no Sift result behind it is unverified. Say so next to it.",
