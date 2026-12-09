@@ -1,4 +1,4 @@
-import { validateDefinitions, type Definition } from "./definitions";
+import { normaliseQuery, validateDefinitions, type Definition } from "./definitions";
 import { describeCondition, describeSetting, SETTING_KEYS } from "./describe";
 import { validateRowRules } from "./rulescheck";
 import type { RowRule, Rules } from "./types";
@@ -70,6 +70,17 @@ export function checkProposals(raw: unknown, path: string, approved: string[] = 
   return raw as Proposals;
 }
 
+/** A definition in plain English: its condition, its query, or both. */
+export function describeDefinition(name: string, d: Definition): string {
+  const parts: string[] = [];
+  if (d.where !== undefined) parts.push(`means: ${describeCondition(d.where)}`);
+  if (d.query !== undefined) parts.push(`is computed by this query: ${d.query.replace(/\s+/g, " ").trim()}`);
+  return `"${name}" ${parts.join(", and ")}.`;
+}
+
+/** What a definition means, without the notes around it. */
+const meaning = (d: Definition) => ({ where: d.where ?? null, query: d.query === undefined ? null : normaliseQuery(d.query) });
+
 const same = (a: unknown, b: unknown) => JSON.stringify(sorted(a)) === JSON.stringify(sorted(b));
 function sorted(v: unknown): unknown {
   if (Array.isArray(v)) return v.map(sorted);
@@ -84,10 +95,10 @@ export function listProposals(p: Proposals, rules: Rules): ProposalItem[] {
     const now = rules.definitions?.[name];
     items.push({
       kind: "definition", name, ref: `definition:${name}`,
-      text: `"${name}" means: ${describeCondition(d.where)}.`,
+      text: describeDefinition(name, d),
       ...(d.note ? { note: d.note } : {}), ...(d.source ? { source: d.source } : {}),
-      status: !now ? "new" : same(now.where, d.where) ? "same" : "changes",
-      ...(now && !same(now.where, d.where) ? { was: `"${name}" means: ${describeCondition(now.where)}.` } : {}),
+      status: !now ? "new" : same(meaning(now), meaning(d)) ? "same" : "changes",
+      ...(now && !same(meaning(now), meaning(d)) ? { was: describeDefinition(name, now) } : {}),
     });
   }
   for (const r of p.row_rules ?? []) {

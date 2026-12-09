@@ -18,7 +18,7 @@ const call = (name: string, args: Record<string, unknown>) => {
 };
 
 describe("MCP handshake", () => {
-  it("initialises and lists the eleven tools", () => {
+  it("initialises and lists the twelve tools", () => {
     const init = handleMessage({ jsonrpc: "2.0", id: 0, method: "initialize", params: { protocolVersion: "2025-06-18", capabilities: {}, clientInfo: { name: "test", version: "1" } } }) as any;
     expect(init.result.protocolVersion).toBe("2025-06-18");
     expect(init.result.capabilities.tools).toBeDefined();
@@ -26,7 +26,7 @@ describe("MCP handshake", () => {
     const list = handleMessage({ jsonrpc: "2.0", id: 1, method: "tools/list" }) as any;
     expect(list.result.tools.map((t: any) => t.name)).toEqual([
       "sift_profile", "sift_count", "sift_match", "sift_prepare_import", "sift_reshape", "sift_check", "sift_sample",
-      "sift_fix_dry_run", "sift_fix_apply", "sift_fix_undo", "sift_check_landed",
+      "sift_fix_dry_run", "sift_fix_apply", "sift_fix_undo", "sift_check_landed", "sift_definitions",
     ]);
   });
 

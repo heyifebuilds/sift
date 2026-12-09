@@ -59,7 +59,7 @@ describe("the ledger is off unless the person turns it on", () => {
     expect(r.resultId).toBeUndefined();
     expect(existsSync(w.ledger)).toBe(false);
     expect(listed()).not.toContain("sift_verify");
-    expect(listed()).toHaveLength(11);
+    expect(listed()).toHaveLength(12);
     expect((await call("sift_verify", { claims: [] })).content[0].text).toMatch(/the ledger is off/);
   });
 });

@@ -58,7 +58,9 @@ export async function review(proposalsFile: string, rulesFile: string, dataFile?
     for (const item of items) {
       if (item.kind === "setting") continue;
       try {
-        if (item.kind === "definition") {
+        if (item.kind === "definition" && proposals.definitions![item.name].where === undefined) {
+          item.countNote = "It is computed by a query, which Sift never runs. Run the query with your own tool and check the saved result.";
+        } else if (item.kind === "definition") {
           item.count = { ...(await run({ definition: item.name })), what: "rows meet it" };
         } else {
           const rule = proposals.row_rules!.find((r) => r.name === item.name)!;

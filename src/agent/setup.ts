@@ -90,6 +90,10 @@ function planHooks(folder: string, version: string): { settingsFile: string; set
     if (!Array.isArray(groups)) throw new Error(`${settingsFile}: hooks.${event} must be a list, so Sift won't change it. Nothing was written.`);
     hooks[event] = [...groups.filter((g: any) => !isSiftHook(g)), { matcher: "mcp__.*", hooks: [{ type: "command", command }] }];
   }
+  // At the start of a session the agent is told the team's approved terms.
+  const starts = hooks.SessionStart ?? [];
+  if (!Array.isArray(starts)) throw new Error(`${settingsFile}: hooks.SessionStart must be a list, so Sift won't change it. Nothing was written.`);
+  hooks.SessionStart = [...starts.filter((g: any) => !isSiftHook(g)), { hooks: [{ type: "command", command }] }];
   settings.hooks = hooks;
   return { settingsFile, settings, changed: JSON.stringify(settings) !== before, existed, hooksFile };
 }
@@ -179,7 +183,7 @@ export function init(o: InitOptions): InitResult {
   let hooks: InitResult["hooks"];
   if (hookPlan) {
     const madeConfig = !existsSync(hookPlan.hooksFile);
-    if (madeConfig) writeFileSync(hookPlan.hooksFile, JSON.stringify(STARTER_HOOKS, null, 2) + "\n");
+    if (madeConfig) writeFileSync(hookPlan.hooksFile, JSON.stringify({ ...STARTER_HOOKS, ...(o.rules ? { definitions: resolve(folder, o.rules) } : {}) }, null, 2) + "\n");
     if (hookPlan.changed) {
       mkdirSync(dirname(hookPlan.settingsFile), { recursive: true });
       writeFileSync(hookPlan.settingsFile, JSON.stringify(hookPlan.settings, null, 2) + "\n");

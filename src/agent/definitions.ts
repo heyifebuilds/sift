@@ -14,10 +14,19 @@ import type { Rules } from "./types";
 // A reference is replaced by the saved condition before anything is counted,
 // so both engines run the same plain condition and give the same number.
 
-/** One saved definition. The condition is on one file's columns, written with
- * plain column names. */
+/** One saved definition. It has a condition on one file's columns, written
+ * with plain column names, or the exact query that computes it, or both. */
 export type Definition = {
-  where: unknown;
+  where?: unknown;
+  /** The approved query, word for word, for a definition that spans tables or
+   * lives in a warehouse. Sift never runs it. The hook recognises it when the
+   * agent does. */
+  query?: string;
+  /** The source's own words for it, as read. Kept so a later read of the
+   * source can be compared with what was approved. */
+  wording?: string;
+  /** The day the source was last read, YYYY-MM-DD. */
+  source_read?: string;
   /** Plain English, for the person reading the rules file. */
   note?: string;
   /** Where the wording came from, e.g. the team's glossary page. */
@@ -70,6 +79,77 @@ export function conditionId(c: unknown): string {
   return sha256Hex(JSON.stringify(canonical(c))).slice(0, 12);
 }
 
+const MAX_QUERY = 20_000;
+
+/** A query with what can't change its meaning taken out: comments, runs of
+ * spaces, a closing semicolon, and capitals outside quotes. */
+export function normaliseQuery(text: string): string {
+  let out = "";
+  let i = 0;
+  while (i < text.length) {
+    const c = text[i];
+    if (c === "'" || c === '"' || c === "`") {
+      // Quoted text is kept exactly: capitals and spaces inside it matter.
+      let j = i + 1;
+      while (j < text.length) {
+        if (text[j] === c) { if (text[j + 1] === c) { j += 2; continue; } break; }
+        j++;
+      }
+      out += text.slice(i, j + 1);
+      i = j + 1;
+    } else if (c === "-" && text[i + 1] === "-") {
+      while (i < text.length && text[i] !== "\n") i++;
+      out += " ";
+    } else if (c === "/" && text[i + 1] === "*") {
+      const end = text.indexOf("*/", i + 2);
+      i = end === -1 ? text.length : end + 2;
+      out += " ";
+    } else if (/\s/.test(c)) {
+      out += " ";
+      i++;
+    } else {
+      out += c.toLowerCase();
+      i++;
+    }
+  }
+  // Runs of spaces outside quotes fold to one. Quoted text has no bare space
+  // run to fold only when it is walked again, so fold piece by piece.
+  return foldSpaces(out).replace(/\s*;\s*$/, "").trim();
+}
+
+function foldSpaces(text: string): string {
+  let out = "";
+  let quote = "";
+  for (let i = 0; i < text.length; i++) {
+    const c = text[i];
+    if (quote) {
+      out += c;
+      if (c === quote) { if (text[i + 1] === quote) { out += text[++i]; } else quote = ""; }
+    } else if (c === "'" || c === '"' || c === "`") {
+      quote = c;
+      out += c;
+    } else if (c === " " && out.endsWith(" ")) {
+      continue;
+    } else out += c;
+  }
+  return out;
+}
+
+/** A short fingerprint of a query, the same however it was spaced or cased. */
+export function queryId(text: string): string {
+  return sha256Hex(normaliseQuery(text)).slice(0, 12);
+}
+
+/** The approved definition this exact query computes, if any. A definition
+ * with no approved date is not approved, whatever file it sits in. */
+export function approvedQuery(rules: Rules, text: string): { name: string; approved: string } | null {
+  const id = queryId(text);
+  for (const [name, d] of Object.entries((rules.definitions ?? {}) as Record<string, Definition>)) {
+    if (d.query !== undefined && d.approved !== undefined && queryId(d.query) === id) return { name, approved: d.approved };
+  }
+  return null;
+}
+
 function nameList(names: string[]): string {
   return names.length ? names.map((n) => `"${n}"`).join(", ") : "none";
 }
@@ -88,8 +168,18 @@ export function validateDefinitions(block: unknown, at = "rules.definitions", al
     if (hasHiddenCharacters(name)) throw new Error(`${at}: a definition's name can't hold a line break, a control character or a hidden character.`);
     if (name in Object.prototype) throw new Error(`${at}: a definition can't be called "${name}". Pick another name.`);
     if (!isObject(d)) throw new Error(`${here} must be an object like {"where": <condition>, "note": "..."}.`);
-    if (!isObject(d.where)) {
-      throw new Error(`${here} needs a "where" condition on the file's columns, as in sift_count, e.g. {"field": "status", "op": "eq", "value": "Paying"}.`);
+    if (d.where === undefined && d.query === undefined) {
+      throw new Error(`${here} needs a "where" condition on the file's columns, as in sift_count, e.g. {"field": "status", "op": "eq", "value": "Paying"}, or "query", the exact query that computes it.`);
+    }
+    if (d.where !== undefined && !isObject(d.where)) {
+      throw new Error(`${here}.where must be a condition on the file's columns, as in sift_count, e.g. {"field": "status", "op": "eq", "value": "Paying"}.`);
+    }
+    if (d.query !== undefined && (typeof d.query !== "string" || normaliseQuery(d.query) === "" || d.query.length > MAX_QUERY)) {
+      throw new Error(`${here}.query must be the query's text, up to ${MAX_QUERY.toLocaleString("en-GB")} characters.`);
+    }
+    if (d.wording !== undefined && typeof d.wording !== "string") throw new Error(`${here}.wording must be text.`);
+    if (d.source_read !== undefined && (typeof d.source_read !== "string" || !/^\d{4}-\d{2}-\d{2}$/.test(d.source_read))) {
+      throw new Error(`${here}.source_read must be a date like 2026-12-05.`);
     }
     if (d.note !== undefined && typeof d.note !== "string") throw new Error(`${here}.note must be text.`);
     if (d.source !== undefined && typeof d.source !== "string") throw new Error(`${here}.source must be text.`);
@@ -97,7 +187,7 @@ export function validateDefinitions(block: unknown, at = "rules.definitions", al
       throw new Error(`${here}.approved must be a date like 2026-12-05.`);
     }
     for (const k of Object.keys(d)) {
-      if (!["where", "note", "source", "approved"].includes(k)) throw new Error(`${here} has an unknown key ${k}. A definition has where, and an optional note, source and approved date.`);
+      if (!["where", "query", "note", "source", "wording", "source_read", "approved"].includes(k)) throw new Error(`${here} has an unknown key ${k}. A definition has where or query, and an optional note, source, wording, source_read and approved date.`);
     }
     checkReferenceShape(d.where, `${here}.where`, false);
     for (const ref of references(d.where)) {
@@ -173,6 +263,9 @@ export function expandCondition(
       if ("not" in c) return { ...c, not: inner(c.not) };
       return c;
     };
+    if (from[name].where === undefined) {
+      throw new Error(`${path}: "${name}" is computed by a query, not by a condition on a file's columns, so Sift can't count it on a file. Run its approved query with your own tool; sift_definitions gives the text.`);
+    }
     return inner(from[name].where) as Condition;
   };
 
