@@ -2,6 +2,7 @@ import { appendFileSync, existsSync, lstatSync, mkdirSync, readdirSync, readFile
 import { dirname, join, resolve } from "node:path";
 import { checkSource, type CheckResult } from "./check";
 import type { Condition } from "./conditions";
+import { judgeQuery, listDefinitions, type QueryVerdict } from "./held";
 import { loadRules } from "./rules";
 import type { Rules } from "./types";
 
@@ -28,6 +29,13 @@ export type HookTool = {
   check_result_with?: string;
   /** After a read: append each check to this history file. */
   history?: string;
+  /** Where the query's text sits in the call's input, e.g. "query" or "sql".
+   * With it, each call is judged against the approved definitions. */
+  query?: string;
+  /** Append one line per query to this file: the time, the tool, the query's
+   * fingerprint and the definition it is the approved query for, if any.
+   * Never the query's text or a row. */
+  query_log?: string;
   /** Before a write: what to check in the call's input. */
   write?: {
     rules: string;
@@ -49,6 +57,9 @@ export type HookConfig = {
   capture_dir?: string;
   /** Saved results older than this are deleted on every run. Default 24. */
   keep_hours?: number;
+  /** The rules file that holds the team's approved definitions. The agent is
+   * told them at the start of a session, and a query is judged against them. */
+  definitions?: string;
   tools: HookTool[];
 };
 
@@ -62,8 +73,8 @@ export type HookOutcome = {
   cleared?: number;
 };
 
-const TOP_KEYS = ["capture_dir", "keep_hours", "tools"];
-const TOOL_KEYS = ["match", "check_result_with", "history", "write"];
+const TOP_KEYS = ["capture_dir", "keep_hours", "definitions", "tools"];
+const TOOL_KEYS = ["match", "check_result_with", "history", "query", "query_log", "write"];
 const WRITE_KEYS = ["rules", "records", "fields", "id", "max_records", "log"];
 const plain = (v: unknown): v is Record<string, unknown> => typeof v === "object" && v !== null && !Array.isArray(v);
 
@@ -78,6 +89,7 @@ export function checkHookConfig(parsed: unknown, where = "The hooks file"): Hook
   unknownKeys(parsed, TOP_KEYS, where);
   if (parsed.capture_dir !== undefined && (typeof parsed.capture_dir !== "string" || parsed.capture_dir.trim() === "")) throw new Error(`${where}: capture_dir must be a folder path.`);
   if (parsed.keep_hours !== undefined && (typeof parsed.keep_hours !== "number" || !(parsed.keep_hours >= 0))) throw new Error(`${where}: keep_hours must be a number of hours, 0 or more.`);
+  if (parsed.definitions !== undefined && (typeof parsed.definitions !== "string" || parsed.definitions.trim() === "")) throw new Error(`${where}: definitions must be the path of the rules file that holds them.`);
   if (!Array.isArray(parsed.tools)) throw new Error(`${where} needs tools, a list with one entry per tool to watch, e.g. [{"match": "mcp__.*__execute_sql"}].`);
   parsed.tools.forEach((t, i) => {
     const at = `${where}: tools[${i}]`;
@@ -85,9 +97,12 @@ export function checkHookConfig(parsed: unknown, where = "The hooks file"): Hook
     unknownKeys(t, TOOL_KEYS, at);
     if (typeof t.match !== "string" || t.match.trim() === "") throw new Error(`${at} needs match, a pattern for the tool's name, e.g. "mcp__.*__execute_sql".`);
     try { new RegExp(t.match); } catch { throw new Error(`${at}.match is not a valid pattern: ${t.match}`); }
-    for (const k of ["check_result_with", "history"] as const) {
+    for (const k of ["check_result_with", "history", "query_log"] as const) {
       if (t[k] !== undefined && typeof t[k] !== "string") throw new Error(`${at}.${k} must be a file path.`);
     }
+    if (t.query !== undefined && (typeof t.query !== "string" || t.query.trim() === "")) throw new Error(`${at}.query must name where the query's text sits in the call's input, e.g. "query".`);
+    if (t.query !== undefined && parsed.definitions === undefined) throw new Error(`${at}.query judges each query against the approved definitions, so the hooks file needs definitions: the path of the rules file that holds them.`);
+    if (t.query_log !== undefined && t.query === undefined) throw new Error(`${at}.query_log goes with query.`);
     if (t.write === undefined) return;
     if (!plain(t.write)) throw new Error(`${at}.write must be an object, e.g. {"rules": "rules.json", "records": "records", "fields": "fields"}.`);
     unknownKeys(t.write, WRITE_KEYS, `${at}.write`);
@@ -204,6 +219,10 @@ const safeName = (tool: string) => tool.replace(/[^A-Za-z0-9_-]/g, "_").slice(0,
 
 /** Run the hook for one event. `base` is the folder paths in the hooks file are relative to. */
 export async function runHook(event: HookEvent, config: HookConfig, base: string, now: number = Date.now()): Promise<HookOutcome> {
+  if (event.hook_event_name === "SessionStart") {
+    const text = sessionBrief(config, base);
+    return text ? { output: { hookSpecificOutput: { hookEventName: "SessionStart", additionalContext: text } } } : {};
+  }
   const tool = typeof event.tool_name === "string" ? event.tool_name : "";
   const entry = config.tools.find((t) => new RegExp(`^(?:${t.match})$`).test(tool));
   if (!entry) return {};
@@ -211,10 +230,11 @@ export async function runHook(event: HookEvent, config: HookConfig, base: string
   if (event.hook_event_name === "PostToolUse") {
     if (entry.write?.log) logWrite(entry, event, base, now, "sent");
     if (entry.write && !entry.check_result_with) return {};
+    const verdict = judge(entry, event, config, base, now);
     const dir = captureDir(config, base);
     const cleared = clearCaptures(dir, config.keep_hours ?? 24, now);
     const data = resultData(event.tool_response);
-    if (data === undefined) return { cleared };
+    if (data === undefined) return { cleared, ...(verdict ? { output: { hookSpecificOutput: { hookEventName: "PostToolUse", additionalContext: verdict } } } : {}) };
     const isText = typeof data === "string";
     const file = saveNew(dir, `${safeName(tool)}-${stampOf(now)}`, isText ? "txt" : "json", isText ? data : JSON.stringify(data));
     let note = isText
@@ -229,6 +249,7 @@ export async function runHook(event: HookEvent, config: HookConfig, base: string
         note += ` Sift could not check it: ${e instanceof Error ? e.message : String(e)}`;
       }
     }
+    if (verdict) note += `\n${verdict}`;
     return { captured: file, cleared, output: { hookSpecificOutput: { hookEventName: "PostToolUse", additionalContext: note } } };
   }
 
@@ -246,6 +267,48 @@ export async function runHook(event: HookEvent, config: HookConfig, base: string
     };
   }
   return {};
+}
+
+/** What the agent is told when a session starts: the approved terms, by
+ * name, and that they are to be used as approved. Names and meanings only,
+ * never data. Nothing when there are no approved definitions. */
+export function sessionBrief(config: HookConfig, base: string): string {
+  if (!config.definitions) return "";
+  let rules: Rules;
+  try { rules = loadRules(resolve(base, config.definitions)); } catch (e) {
+    return `Sift could not read the team's definitions (${e instanceof Error ? e.message : String(e)}). Tell the person before reporting a figure that uses one of the team's terms.`;
+  }
+  const approved = listDefinitions(rules, false).filter((d) => !d.unapproved);
+  if (approved.length === 0) return "";
+  const shown = approved.slice(0, 60).map((d) => `- ${d.name}: ${d.meaning}${d.queryId ? " (has an approved query)" : ""}`);
+  const more = approved.length > shown.length ? [`- and ${approved.length - shown.length} more: call sift_definitions for the full list.`] : [];
+  return [
+    `This team has ${approved.length} approved definition${approved.length === 1 ? "" : "s"}, held by Sift. When a count, a list or a report uses one of these terms, use the approved version and never your own:`,
+    ...shown, ...more,
+    "For one with an approved query, call sift_definitions to get the text and run it word for word. A figure for one of these terms that came any other way is not approved: say so when you report it.",
+  ].join("\n");
+}
+
+/** Judge the query in a call against the approved definitions, log it, and
+ * say what the agent should know. Undefined when this tool has no query set. */
+function judge(entry: HookTool, event: HookEvent, config: HookConfig, base: string, now: number): string | undefined {
+  if (!entry.query || !config.definitions) return undefined;
+  const text = at(event.tool_input, entry.query);
+  if (typeof text !== "string" || text.trim() === "") return `Sift could not find the query in this call (at "${entry.query}"), so it was not judged against the approved definitions.`;
+  let v: QueryVerdict;
+  try { v = judgeQuery(loadRules(resolve(base, config.definitions)), text); } catch (e) {
+    return `Sift could not judge this query against the approved definitions: ${e instanceof Error ? e.message : String(e)}`;
+  }
+  if (entry.query_log) {
+    try {
+      const path = resolve(base, entry.query_log);
+      mkdirSync(dirname(path), { recursive: true });
+      if (!existsSync(path) || statSync(path).isFile()) {
+        appendFileSync(path, JSON.stringify({ at: new Date(now).toISOString(), tool: event.tool_name, queryId: v.queryId, definition: v.definition ?? null }) + "\n");
+      }
+    } catch { /* the log never stops a call */ }
+  }
+  return `Sift: ${v.note}`;
 }
 
 function changeIn(entry: HookTool, event: HookEvent): { records: unknown[]; values: Array<Record<string, unknown>>; fields: string[] } {

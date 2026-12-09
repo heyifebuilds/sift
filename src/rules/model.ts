@@ -6,7 +6,7 @@ import {
   cellToDay, dateFields, evaluate, makeContext, nearMatches, numberFields, prefixFields, textTargets, usesDates,
   validateSingleCondition, type Condition, type Op, type RowView,
 } from "../agent/conditions";
-import { expandCondition, type Definition } from "../agent/definitions";
+import { expandCondition, normaliseQuery, type Definition } from "../agent/definitions";
 import { describeCondition, describeSetting, SETTING_KEYS } from "../agent/describe";
 import { checkProposals, dropProposals, mergeApproved, type Proposals } from "../agent/proposalscore";
 import { checkRules } from "../agent/rulescheck";
@@ -150,6 +150,15 @@ function groupOf(expanded: Condition | null): string {
   return fields.length === 1 ? fields[0] : fields.length === 0 ? "Other" : "Several columns";
 }
 
+/** What a definition means, for the page: its condition, its query, or both. */
+function definitionText(d: Definition): string {
+  const query = d.query === undefined ? "" : d.query.replace(/\s+/g, " ").trim();
+  if (d.where === undefined) return `the result of this query: ${query}`;
+  return describeCondition(d.where) + (query ? ` (approved query: ${query})` : "");
+}
+
+const meaningOf = (d: Definition) => ({ where: d.where ?? null, query: d.query === undefined ? null : normaliseQuery(d.query) });
+
 export type Loaded = {
   /** The rules file as written, never expanded, so saving keeps it as the person wrote it. */
   rules: Rules;
@@ -182,11 +191,11 @@ export function buildRows({ rules, proposals, data, asOf }: Loaded): Row[] {
   for (const name of defNames) {
     const cur = rules.definitions?.[name];
     const prop = proposals.definitions?.[name];
-    const pending = prop && (!cur || !same(cur.where, prop.where));
+    const pending = prop && (!cur || !same(meaningOf(cur), meaningOf(prop)));
     const curX = cur ? expand({ definition: name }, rules) : null;
     const propX = pending ? expand({ definition: name }, merged) : null;
-    const now: Side | undefined = cur ? { text: describeCondition(cur.where), count: count(curX!) } : undefined;
-    const next: Side | undefined = pending ? { text: describeCondition(prop.where), count: count(propX!) } : undefined;
+    const now: Side | undefined = cur ? { text: definitionText(cur), count: count(curX!) } : undefined;
+    const next: Side | undefined = pending ? { text: definitionText(prop), count: count(propX!) } : undefined;
     const shown = (pending ? prop : cur)!;
     const x = pending ? propX : curX;
     rows.push({
@@ -313,7 +322,7 @@ export function proposeCondition(loaded: Pick<Loaded, "rules" | "proposals">, re
   const name = rest.join(":");
   if (kind === "definition") {
     const before = p.definitions?.[name] ?? loaded.rules.definitions?.[name];
-    const d: Definition = { where: condition, ...(before?.note && same(before.where, condition) ? { note: before.note } : {}), source: EDITED };
+    const d: Definition = { where: condition, ...(before?.query !== undefined ? { query: before.query } : {}), ...(before?.note && same(before.where, condition) ? { note: before.note } : {}), source: EDITED };
     p.definitions = { ...(p.definitions ?? {}), [name]: d };
   } else if (kind === "rule") {
     const rule: RowRule = { name, must: condition as Condition };

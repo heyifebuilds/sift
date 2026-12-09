@@ -5,7 +5,7 @@ CI for agent data.
 Sift audits, cleans and reshapes customer data and the other files a business
 runs on: CSV, Excel, JSON and Parquet files, and read-only database tables. It works two ways:
 
-- **With your agent.** A local MCP server with eleven tools. Your agent sends file
+- **With your agent.** A local MCP server with twelve tools. Your agent sends file
   paths; Sift counts, fixes and proves it, and sends back counts, flagged row
   IDs and a receipt ID. The rows never pass through the model.
 - **By hand.** A browser app at [siftdata.app/app](https://siftdata.app/app/).
@@ -64,11 +64,12 @@ agent's name, a random ID per run; never anything from your files). See
 | `sift_fix_apply` | The new file's path, a receipt ID and a changes-only file, or why it stopped | A new copy, a receipt and a changes-only file |
 | `sift_fix_undo` | The restored file's path and whether it matches the original | A restored copy |
 | `sift_check_landed` | After an import, which changes reached the CRM, by record ID | No |
+| `sift_definitions` | The team's approved definitions, whether a query is an approved one, how versions of a term differ on a file, and whether a source changed | No |
 | `sift_verify` | For each figure in a report: whether it matches what Sift recorded, and whether the file, a definition or the day has changed since | No |
 <!-- /docs.md:tools -->
 
 Most work uses profile, count, match, prepare, check and the fixes. A normal
-install lists eleven tools. `sift_verify` is listed once you turn on the ledger.
+install lists twelve tools. `sift_verify` is listed once you turn on the ledger.
 
 **Your own definitions.** Write what "paying" means once, in the rules file,
 and the agent asks for it by name instead of writing its own version. An

@@ -26,6 +26,14 @@ line pins a version, so nothing changes for you until you change it.
   field, changes more records than the tool's limit, or breaks a row rule.
   `siftdata init --hooks` sets it up. Saved results are deleted after 24
   hours.
+- **Your team's definitions, held.** A definition can now carry the exact
+  query that computes it, for terms that span tables or live in a warehouse.
+  Sift never runs it. The hook recognises it when the agent does, tells the
+  agent when a query is not an approved one, and tells the agent the approved
+  terms at the start of each session. The new tool `sift_definitions` lists
+  what is approved, says whether a query is an approved one, counts versions
+  of a term that disagree on the same file so a person can pick, and says
+  when a source's wording has changed since approval.
 
 ## 0.12.2, 9 Dec 2026
 

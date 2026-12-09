@@ -91,13 +91,14 @@ rest are in [test-data/ANSWERS.md](https://github.com/heyifebuilds/sift/blob/mai
 | `sift_fix_apply` | The new file's path, a receipt ID and a changes-only file, or why it stopped | A new copy, a receipt and a changes-only file |
 | `sift_fix_undo` | The restored file's path and whether it matches the original | A restored copy |
 | `sift_check_landed` | After an import, which changes reached the CRM, by record ID | No |
+| `sift_definitions` | The team's approved definitions, whether a query is an approved one, how versions of a term differ on a file, and whether a source changed | No |
 | `sift_verify` | For each figure in a report: whether it matches what Sift recorded, and whether the file, a definition or the day has changed since | No |
 
 Every tool takes file paths or a database table, never rows. Results are
 counts, flagged row IDs, file paths and receipt IDs.
 
 Most work uses profile, count, match, prepare, check and the fixes. A normal
-install lists eleven tools. `sift_verify` checks a report against the ledger,
+install lists twelve tools. `sift_verify` checks a report against the ledger,
 so it is listed only when the ledger is
 on (see Checking a report).
 
@@ -454,8 +455,9 @@ once, in the rules file, and every count uses that meaning:
 ```
 
 A definition is a name and a `where` condition on one file's columns, in the
-`sift_count` grammar. A `note` and a `source` (where the wording came from)
-are optional. A definition can use others by name.
+`sift_count` grammar. A `note`, a `source` (where the wording came from), the
+source's own `wording` and the day it was read (`source_read`) are optional.
+A definition can use others by name.
 
 Ask for one by name wherever a condition goes: `sift_count`'s `where`, a
 `sift_match` check, a row rule's `must`, the `set_if` fix.
@@ -486,6 +488,90 @@ A name that isn't in the file stops the count, with a message listing the
 names that are. A definition can't use itself. A definition is about one
 file: something that needs two ("in the CRM but never invoiced") is a
 `sift_match` check, which can use a definition on each side.
+
+### A definition that is a query
+
+Many real definitions span tables or live in a warehouse: "activated: three
+orders within 90 days of sign-up". Those can't be written as a condition on
+one file. Give the definition the exact query that computes it instead:
+
+```json
+"activated": {
+  "query": "SELECT store_id FROM orders WHERE placed_at >= signup_at GROUP BY store_id HAVING COUNT(*) >= 3",
+  "source": "Saved question: Activated stores",
+  "wording": "A store is activated after three orders.",
+  "source_read": "2026-12-01"
+}
+```
+
+Sift never runs the query and never connects to the warehouse. Your agent
+runs it, with the tool it already has. What Sift does is recognise it: a
+query's fingerprint ignores comments, spacing, a closing semicolon and
+capitals outside quotes, and changes with anything else.
+
+### Collecting your definitions, and settling the ones that disagree
+
+Your definitions are already written down, in several places: a glossary
+page, saved dashboard questions, data model descriptions, CRM field
+descriptions, scripts. Ask your agent to onboard your data and it reads the
+places it can reach, with its own tools, and proposes each definition with
+where it came from and the source's own wording.
+
+Two sources often define one term differently. `sift_definitions` with a file
+and `versions` counts each version on the same file and, for each pair, how
+many rows only one of them counts:
+
+```text
+Glossary     orders at least 3                  3 of 6
+Dashboard    last order within 60 days          4 of 6
+Glossary and Dashboard: 3 rows in both, 0 only in Glossary, 1 only in Dashboard
+```
+
+You pick one. Sift shows the gap; it never picks, and never trusts a source
+because of where it sits.
+
+### Holding the agent to them
+
+With the hook set up and `definitions` in the hooks file naming your rules
+file:
+
+- **At the start of a session** the agent is told the approved terms by name
+  and meaning, and told to use them as approved. Names and meanings only.
+- **When the agent runs a query** through a tool you listed with `query`, Sift
+  says whether it is the approved query for a definition. If it is, the
+  agent is told which. If not, the agent is told the figure does not come
+  from an approved definition and must say so when it reports it.
+- **With `query_log`**, each query adds one line: the time, the tool, the
+  query's fingerprint and the definition it matched, if any. Never the
+  query's text.
+
+```json
+{
+  "definitions": "rules.json",
+  "tools": [
+    { "match": "mcp__.*__execute_sql", "query": "sql", "query_log": ".sift/queries.jsonl" }
+  ]
+}
+```
+
+`query` says where the query's text sits in the tool's input.
+
+To catch a source that changed after you approved: the agent re-reads each
+source and gives `sift_definitions` the wording as it is now. Sift compares
+it with the wording kept at approval and says same or changed. The approved
+definition stands until you change it.
+
+What this can't do:
+
+- **Sift can't read what a query means.** If the agent writes its own query
+  for a defined term, Sift says "not approved". It can't say whether the
+  result is the same. The verdict is approved or not approved, never right or
+  wrong.
+- **A note is not a block.** An unapproved query still runs, and the agent is
+  told. The query log is the record.
+- **It covers only what you approved.** A term nobody defined is not held.
+- **Reading the sources depends on your agent's connectors.** Sift connects
+  to nothing.
 
 ## Proposed rules, and who approves them
 

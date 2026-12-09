@@ -17,6 +17,7 @@ import { expandCondition, hasDefinitions, type Basis } from "./definitions";
 import { loadProposals } from "./proposals";
 import { describeCondition } from "./describe";
 import { ledgerPath } from "./ledger";
+import { checkSources, compareVersions, judgeQuery, listDefinitions, type SourceReading, type Version } from "./held";
 import { verifyClaims, verifyReport, type Claim } from "./verify";
 import type { Rules, ValuesRequest } from "./types";
 import { pickEngine as choose, readInput as input, toSource, type Engine, type Input } from "./engine";
@@ -759,6 +760,60 @@ export const TOOLS: ToolDef[] = [
     run: (args) => checkLanded(abs(str(args, "receipt")!), abs(str(args, "export")!), {
       recordIdColumn: str(args, "recordIdColumn", false),
     }),
+  },
+  {
+    name: "sift_definitions",
+    title: "Sift: the team's approved definitions",
+    description:
+      "What the team's own terms mean (\"active\", \"paying\", \"churned\"), as a person approved them. Call it before you count or report anything that uses one of the team's terms, and use the approved version: never your own. " +
+      "With rules alone: every definition, its meaning, where it came from, when it was approved, and the exact approved query when it has one. Run that query word for word with your own tool. " +
+      "With query: whether a query you ran or mean to run is an approved one. Sift compares the text, with comments, spacing and capitals set aside; it can't read what a query means, so another query is \"not approved\", never \"wrong\". " +
+      "With file and versions: when sources disagree about a term, count each version on the same file and see how many rows each pair disagrees on, so the person can pick one. " +
+      "With sources: the wording of each source as you read it now, compared with what was approved, to catch a source that changed. " +
+      "Sift connects to nothing here: you read the sources and run the queries. Read-only. " +
+      WHY_SIFT,
+    inputSchema: {
+      type: "object",
+      properties: {
+        rules: { type: "string", description: "Absolute path to the rules file that holds the definitions. Not needed when Sift was set up with one." },
+        query: { type: "string", maxLength: 20000, description: "Optional. A query's text, to ask whether it is an approved one." },
+        file: fileProp("the data file to count versions on"),
+        versions: {
+          type: "array", minItems: 2, maxItems: 8,
+          description: "With file: the versions of one term to compare. where uses the sift_count grammar.",
+          items: { type: "object", properties: { label: { type: "string", maxLength: 200, description: "Where this version came from." }, where: { type: "object" } }, required: ["label", "where"] },
+        },
+        asOf: { type: "string", description: "With versions that test dates: \"today\", YYYY-MM-DD." },
+        sources: {
+          type: "array", minItems: 1, maxItems: 200,
+          description: "Optional. Each source's wording as read now.",
+          items: { type: "object", properties: { definition: { type: "string" }, wording: { type: "string", maxLength: 5000 } }, required: ["definition", "wording"] },
+        },
+      },
+      additionalProperties: false,
+    },
+    annotations: { readOnlyHint: true, destructiveHint: false, idempotentHint: true, openWorldHint: false },
+    run: (args) => {
+      const rules = rulesFrom(args);
+      const file = optAbs(args, "file");
+      if ((file === undefined) !== (args.versions === undefined)) throw new Error("file and versions go together: the versions are counted on the file.");
+      if (args.asOf !== undefined && file === undefined) throw new Error("asOf only goes with versions.");
+      const asked = [args.query, file, args.sources].filter((v) => v !== undefined).length;
+      if (asked > 1) throw new Error("Ask one thing per call: query, file with versions, or sources.");
+      if (file) return compareVersions(file, rules, args.versions as Version[], str(args, "asOf", false));
+      if (asked === 1 && !hasDefinitions(rules)) throw new Error(str(args, "rules", false) ? "That rules file has no definitions." : "No rules file was given, so there are no definitions to check against. Pass rules.");
+      if (args.query !== undefined) return judgeQuery(rules, str(args, "query")!);
+      if (args.sources !== undefined) return { sources: checkSources(rules, args.sources as SourceReading[]) };
+      const definitions = listDefinitions(rules);
+      return {
+        definitions,
+        note: definitions.length === 0
+          ? "No definitions yet. To set them up, collect the team's definitions from where they are written down, propose them in a proposals file, and have the person approve them."
+          : definitions.some((d) => d.unapproved)
+            ? "A definition marked unapproved has no approval date. Don't quote a figure from it as agreed."
+            : "Use these by name. For one with a query, run that query exactly as written.",
+      };
+    },
   },
   {
     name: "sift_verify",
