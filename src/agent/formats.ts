@@ -62,27 +62,59 @@ export const ukPhone: FormatChecker = {
 };
 
 // --- UK postcode: capitals, one space before the last three characters -------
+// Only fixes that cannot be wrong: case, spacing, a full stop or comma at the
+// ends, and a letter O where the last part must start with a digit (NR28 ODS
+// is NR28 0DS: the last three characters are always a digit and two letters).
+// An Irish Eircode (A65 F4E2) is a real postcode, so it counts as standard.
 const UK_POSTCODE_STANDARD = /^[A-Z]{1,2}\d[A-Z\d]? \d[A-Z]{2}$/;
 const UK_POSTCODE_LOOSE = /^[A-Za-z]{1,2}\d[A-Za-z\d]?\s*\d[A-Za-z]{2}$/;
+const EIRCODE_STANDARD = /^(?:[AC-FHKNPRTV-Y]\d{2}|D6W) [0-9AC-FHKNPRTV-Y]{4}$/;
+const EIRCODE_LOOSE = /^(?:[AC-FHKNPRTV-Y]\d{2}|D6W)\s*[0-9AC-FHKNPRTV-Y]{4}$/i;
+const END_PUNCTUATION = /^[\s.,;:]+|[\s.,;:]+$/g;
+
+function ukForm(t: string): string | null {
+  if (!UK_POSTCODE_LOOSE.test(t)) return null;
+  const compact = t.replace(/\s+/g, "").toUpperCase();
+  return `${compact.slice(0, -3)} ${compact.slice(-3)}`;
+}
+
+function postcodeCandidate(value: string): { fixed: string; zero: boolean } | null {
+  const t = value.replace(END_PUNCTUATION, "");
+  if (EIRCODE_LOOSE.test(t)) {
+    const c = t.replace(/\s+/g, "").toUpperCase();
+    return { fixed: `${c.slice(0, 3)} ${c.slice(3)}`, zero: false };
+  }
+  const uk = ukForm(t);
+  if (uk) return { fixed: uk, zero: false };
+  // The last part always starts with a digit, so an O there can only be a zero.
+  const compact = t.replace(/\s+/g, "");
+  if (compact.length >= 5 && compact.length <= 7 && /^[oO]$/.test(compact.at(-3)!)) {
+    const swapped = ukForm(`${compact.slice(0, -3)}0${compact.slice(-2)}`);
+    if (swapped) return { fixed: swapped, zero: true };
+  }
+  return null;
+}
 
 export const ukPostcode: FormatChecker = {
   name: "capitals, one space before the last three characters",
   check(value) {
     const t = value.trim();
-    if (UK_POSTCODE_STANDARD.test(t)) return { status: "standard" };
-    if (UK_POSTCODE_LOOSE.test(t)) {
-      const compact = t.replace(/\s+/g, "").toUpperCase();
-      return { status: "fixable", fixed: `${compact.slice(0, -3)} ${compact.slice(-3)}` };
-    }
-    return { status: "flag", reason: "not a UK postcode shape" };
+    if (UK_POSTCODE_STANDARD.test(t) || EIRCODE_STANDARD.test(t)) return { status: "standard" };
+    const c = postcodeCandidate(value);
+    if (c) return { status: "fixable", fixed: c.fixed };
+    return { status: "flag", reason: "not a UK postcode or Irish Eircode shape" };
   },
   describeChange(from) {
     const t = from.trim();
+    const bare = t.replace(END_PUNCTUATION, "");
     const kinds: string[] = [];
     if (t !== from) kinds.push("spaces at the ends");
-    if (/[a-z]/.test(t)) kinds.push("lowercase letters");
-    if (!/\s/.test(t)) kinds.push("no space");
-    else if (/\s{2,}/.test(t) || !/ \d[A-Za-z]{2}$/.test(t)) kinds.push("the space in the wrong place");
+    if (bare !== t) kinds.push("a full stop or comma at the ends");
+    if (postcodeCandidate(from)?.zero) kinds.push("a letter O for a zero");
+    if (/[a-z]/.test(bare)) kinds.push("lowercase letters");
+    const eir = EIRCODE_LOOSE.test(bare);
+    if (!/\s/.test(bare) && bare.length > 0 && !(eir && bare.length === 8)) kinds.push("no space");
+    else if (/\s{2,}/.test(bare) || (!eir && !/ \S[A-Za-z]{2}$/.test(bare))) kinds.push("the space in the wrong place");
     return { from: kinds.length ? kinds.join(", ") : "other spacing", to: "capitals, one space" };
   },
 };
@@ -121,7 +153,9 @@ function recaseWord(w: string, first: boolean, keep: Set<string>): string {
   if (LEGAL_ENDINGS[w]) return LEGAL_ENDINGS[w];
   if (/\d/.test(w) || !/[AEIOUY]/.test(w)) return w;
   if (!first && SMALL_WORDS.has(w.toLowerCase())) return w.toLowerCase();
-  return w.toLowerCase().replace(/(^|[-'])([a-z])/g, (_, a: string, b: string) => a + b.toUpperCase());
+  // A letter after a hyphen, apostrophe, slash, bracket or full stop starts a
+  // word too: T/A, (Stafford 2310), O'Neill.
+  return w.toLowerCase().replace(/(^|[-'/(\[.])([a-z])/g, (_, a: string, b: string) => a + b.toUpperCase());
 }
 
 export function recaseCompanyName(name: string, keep: string[] = []): string {

@@ -15,6 +15,23 @@ two days of work. 0.1.0, 0.7.2 and 0.8.0 were tagged here and never
 published to npm; what they changed shipped in the next version. Every install
 line pins a version, so nothing changes for you until you change it.
 
+## 0.12.2, 9 Dec 2026
+
+- **Postcodes: Irish Eircodes are real postcodes.** A correct Eircode, such
+  as "A65 F4E2", was flagged as not a postcode. It now counts as standard,
+  and its case and spacing are tidied like a UK postcode's.
+- **Postcodes: two more fixes with one right answer.** A full stop or comma
+  at the ends is taken off, and a letter O where the last part must start
+  with a digit becomes a zero: "LS1 OAP" is "LS1 0AP". Both were flagged
+  before. An O anywhere else is still flagged.
+- **Company names: T/A and brackets keep their capitals.** A letter after a
+  slash, bracket or full stop now starts a word, so "T/A" stays "T/A" and
+  "(LEEDS 2310)" becomes "(Leeds 2310)". They came out as "T/a" and
+  "(leeds 2310)".
+- The docs say plainly that re-casing a name is a judgement, and that
+  initials with a vowel in them ("AJS") need `keep_capitals`.
+- 1,040 tests.
+
 ## 0.12.1, 7 Dec 2026
 
 - **A rules setting Sift doesn't know is refused.** It used to be skipped
