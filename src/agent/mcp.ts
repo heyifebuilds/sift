@@ -11,7 +11,7 @@ import { PROMPTS, getPrompt } from "./prompts";
 // a live database source (SIFT_ALLOW_DATABASES=1) or the usage ping
 // (SIFT_TELEMETRY=1, see telemetry.ts; off by default).
 
-export const SERVER_INFO = { name: "sift", title: "Sift", version: "0.12.1" };
+export const SERVER_INFO = { name: "sift", title: "Sift", version: "0.12.2" };
 const SUPPORTED_VERSIONS = ["2025-06-18", "2025-03-26", "2024-11-05"];
 
 const INSTRUCTIONS =

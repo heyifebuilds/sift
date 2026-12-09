@@ -99,7 +99,7 @@ export const ukPostcode: FormatChecker = {
   name: "capitals, one space before the last three characters",
   check(value) {
     const t = value.trim();
-    if (UK_POSTCODE_STANDARD.test(t) || EIRCODE_STANDARD.test(t)) return t === value ? { status: "standard" } : { status: "fixable", fixed: t };
+    if (UK_POSTCODE_STANDARD.test(t) || EIRCODE_STANDARD.test(t)) return { status: "standard" };
     const c = postcodeCandidate(value);
     if (c) return { status: "fixable", fixed: c.fixed };
     return { status: "flag", reason: "not a UK postcode or Irish Eircode shape" };
@@ -164,26 +164,6 @@ export function recaseCompanyName(name: string, keep: string[] = []): string {
   return name.replace(/\S+/g, (w) => recaseWord(w, i++ === 0, keepSet));
 }
 
-/** A short word in an all-capitals name that may be initials (AJS) or a real
- * word (OAK): re-casing it would be a guess, so the name is held for a person.
- * Two or three letters with a vowel, not a small word, a legal ending or on
- * keep_capitals. Single letters (T/A) and words with no vowel (BSS) are safe. */
-export function possibleInitials(name: string, keep: string[] = []): string | null {
-  const keepSet = new Set(keep);
-  for (const w of name.split(/\s+/)) {
-    if (!w || keepSet.has(w) || /\d/.test(w)) continue;
-    for (const run of w.match(/[A-Za-z]+/g) ?? []) {
-      if (run.length < 2 || run.length > 3 || keepSet.has(run)) continue;
-      if (!/[AEIOUY]/i.test(run) || LEGAL_ENDINGS[run.toUpperCase()] || SMALL_WORDS.has(run.toLowerCase())) continue;
-      return run;
-    }
-  }
-  return null;
-}
-
-const initialsReason = (w: string) =>
-  `${w} may be initials or a word, so re-casing it would be a guess: add ${w} to keep_capitals to keep it in capitals, or fix the name by hand`;
-
 export function companyNameCase(keep: string[] = []): FormatChecker {
   return {
     name: "title case",
@@ -191,9 +171,7 @@ export function companyNameCase(keep: string[] = []): FormatChecker {
       const t = value.trim();
       if (!(/[A-Za-z]/.test(t) && t === t.toUpperCase())) return { status: "standard" };
       const fixed = recaseCompanyName(value, keep);
-      if (fixed === value) return { status: "standard" };
-      const initials = possibleInitials(value, keep);
-      return initials ? { status: "flag", reason: initialsReason(initials) } : { status: "fixable", fixed };
+      return fixed === value ? { status: "standard" } : { status: "fixable", fixed };
     },
     describeChange: () => ({ from: "all capitals", to: "title case" }),
   };
@@ -280,9 +258,7 @@ export function companyNameCount(keep: string[] = []): FormatChecker {
       const flagged = titleCaseName.check(value);
       if (flagged.status !== "flag") return flagged;
       const fixed = recaseCompanyName(value, keep);
-      if (fixed === value) return flagged;
-      const initials = possibleInitials(value, keep);
-      return initials ? { status: "flag", reason: initialsReason(initials) } : { status: "fixable", fixed };
+      return fixed === value ? flagged : { status: "fixable", fixed };
     },
   };
 }
