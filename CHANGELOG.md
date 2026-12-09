@@ -15,6 +15,18 @@ two days of work. 0.1.0, 0.7.2 and 0.8.0 were tagged here and never
 published to npm; what they changed shipped in the next version. Every install
 line pins a version, so nothing changes for you until you change it.
 
+## Unreleased
+
+- **Sift alongside your agent: the hook.** In Claude Code, `siftdata hook`
+  runs around the agent's own tool calls, for the tools you list. After a
+  read it saves the tool's exact result to a local file, so a check needs no
+  export and no row is retyped by the model, and it can check the result
+  against a rules file there and then. Before a write it checks the change
+  the agent is about to send and blocks one that touches a `hands_off`
+  field, changes more records than the tool's limit, or breaks a row rule.
+  `siftdata init --hooks` sets it up. Saved results are deleted after 24
+  hours.
+
 ## 0.12.2, 9 Dec 2026
 
 - **Postcodes: Irish Eircodes are real postcodes.** A correct Eircode, such

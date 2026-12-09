@@ -3,6 +3,7 @@ import { checkSource, type CheckResult } from "./check";
 import { cleanFolder, renderClean } from "./clean";
 import type { Source } from "./duck";
 import { clean } from "./describe";
+import { hookCommand } from "./hook";
 import { loadRules } from "./rules";
 import { SERVER_INFO } from "./mcp";
 import { approveProposals } from "./proposals";
@@ -19,14 +20,15 @@ import { verifyReport, type VerifyResult } from "./verify";
 // Exit code 0 when every limit passes, 1 when one fails, 2 when Sift could not
 // run. A pipeline can stop an import on a non-zero exit.
 
-export const CLI_COMMANDS = ["check", "clean", "init", "review", "approve", "verify", "help", "--help", "-h", "version", "--version"];
+export const CLI_COMMANDS = ["check", "clean", "init", "hook", "review", "approve", "verify", "help", "--help", "-h", "version", "--version"];
 
 const USAGE = `Sift ${SERVER_INFO.version}: deterministic checks for customer data.
 
   siftdata check <file> --rules <rules.json> [options]
   siftdata check --source '<json>' --rules <rules.json> [options]
   siftdata clean <folder> [--older-than <days>] [--yes]
-  siftdata init [folder] [--rules <rules.json>] [--strict] [--ledger <file> | --no-ledger]
+  siftdata init [folder] [--rules <rules.json>] [--strict] [--hooks] [--ledger <file> | --no-ledger]
+  siftdata hook --config <sift.hooks.json>
   siftdata review <proposals.json> --rules <rules.json> [--data <file>] [--as-of <date>]
   siftdata approve <proposals.json> --rules <rules.json> [--data <file>] [--as-of <date>]
   siftdata verify <report> [--ledger <file>] [--as-of <YYYY-MM-DD>]
@@ -41,7 +43,10 @@ changes files, ready and held files, samples) and deletes them only with
 --yes. Your own files and any folders inside are left alone.
 
 init adds Sift to a project: its entry in .mcp.json and a short block in
-CLAUDE.md. review lists the rules an agent proposed, in plain English, with
+CLAUDE.md. With --hooks it also adds Sift's hook to .claude/settings.json and
+writes a starter sift.hooks.json. hook is what Claude Code then runs around
+the agent's tool calls: it reads one call on standard input, saves a listed
+tool's result for checking, and blocks a listed write that breaks the rules. review lists the rules an agent proposed, in plain English, with
 each one's count on your file. approve asks you about each one and moves the
 ones you accept into the rules file; it only runs in a terminal you are typing
 into. verify checks the figures in a report against the ledger of results
@@ -61,7 +66,7 @@ function parseArgs(argv: string[]): { positional: string[]; flags: Record<string
     const a = argv[i];
     if (a.startsWith("--")) {
       const name = a.slice(2);
-      if (["json", "yes", "strict", "no-ledger"].includes(name)) flags[name] = true;
+      if (["json", "yes", "strict", "no-ledger", "hooks"].includes(name)) flags[name] = true;
       else {
         const v = argv[i + 1];
         if (v === undefined || v.startsWith("--")) throw new Error(`--${name} needs a value.`);
@@ -141,7 +146,7 @@ function today(): string {
 }
 
 /** Run one command. Resolves to the exit code. */
-export async function runCli(argv: string[], out: Out = process.stdout, err: Out = process.stderr, terminal: Terminal = realTerminal()): Promise<number> {
+export async function runCli(argv: string[], out: Out = process.stdout, err: Out = process.stderr, terminal: Terminal = realTerminal(), stdinText?: string): Promise<number> {
   const [command, ...rest] = argv;
   if (command === "help" || command === "--help" || command === "-h" || command === undefined) {
     out.write(USAGE);
@@ -168,16 +173,29 @@ export async function runCli(argv: string[], out: Out = process.stdout, err: Out
       return 2;
     }
   }
+  if (command === "hook") {
+    try {
+      const { flags } = parseArgs(rest);
+      if (typeof flags.config !== "string") throw new Error("hook needs the hooks file: siftdata hook --config <sift.hooks.json>");
+      const { readFileSync } = await import("node:fs");
+      return await hookCommand(flags.config, stdinText ?? readFileSync(0, "utf8"), out, err);
+    } catch (e) {
+      // A hook that exits non-zero would get in the agent's way, so say why and step aside.
+      err.write(`Sift hook: ${e instanceof Error ? e.message : String(e)}\n`);
+      return 0;
+    }
+  }
   if (command === "init") {
     try {
       const { positional, flags } = parseArgs(rest);
-      if (positional.length > 1) throw new Error("init takes one folder: siftdata init [folder] [--rules <rules.json>] [--strict]");
+      if (positional.length > 1) throw new Error("init takes one folder: siftdata init [folder] [--rules <rules.json>] [--strict] [--hooks]");
       if (flags.ledger !== undefined && flags["no-ledger"]) throw new Error("Pass --ledger or --no-ledger, not both.");
       const r = init({
         folder: positional[0] ?? process.cwd(),
         version: SERVER_INFO.version,
         rules: typeof flags.rules === "string" ? flags.rules : undefined,
         strict: flags.strict === true,
+        hooks: flags.hooks === true,
         ledger: flags["no-ledger"] ? false : typeof flags.ledger === "string" ? flags.ledger : undefined,
       });
       out.write(flags.json ? JSON.stringify(r, null, 2) + "\n" : renderInit(r));

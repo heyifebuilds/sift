@@ -1,0 +1,326 @@
+import { appendFileSync, existsSync, lstatSync, mkdirSync, readdirSync, readFileSync, statSync, unlinkSync, writeFileSync } from "node:fs";
+import { dirname, join, resolve } from "node:path";
+import { checkSource, type CheckResult } from "./check";
+import type { Condition } from "./conditions";
+import { loadRules } from "./rules";
+import type { Rules } from "./types";
+
+// Sift as a hook: it tags along with the agent's own tool calls.
+//
+// Claude Code runs a hook around every tool call and hands it the call's
+// exact input and result as JSON. `siftdata hook` uses that in two ways:
+//
+//   After a read   the tool's result is saved to a local file, so Sift can
+//                  check it with no export and no row retyped by the model.
+//                  With a rules file named for that tool, it is checked there
+//                  and then, and the agent is told pass or fail.
+//   Before a write the change the agent is about to send is checked against
+//                  the rules file. A change that breaks it is blocked, with
+//                  the reason, and nothing is sent.
+//
+// Only tools the hooks file names are touched. Sift never calls the tool
+// itself, holds no credentials for it and makes no network call here.
+
+export type HookTool = {
+  /** A pattern for the whole tool name, e.g. "mcp__.*__execute_sql". */
+  match: string;
+  /** After a read: check the saved result against this rules file. */
+  check_result_with?: string;
+  /** After a read: append each check to this history file. */
+  history?: string;
+  /** Before a write: what to check in the call's input. */
+  write?: {
+    rules: string;
+    /** Where the changed records sit in the input, e.g. "records". Left out: the input itself. */
+    records?: string;
+    /** Where the new values sit in each record, e.g. "fields". Left out: the record itself. */
+    fields?: string;
+    /** Where the record's ID sits in each record, e.g. "id". Used only in the log. */
+    id?: string;
+    /** The most records one call may change. */
+    max_records?: number;
+    /** Append one line per allowed or blocked write to this file: counts, field names and IDs, never values. */
+    log?: string;
+  };
+};
+
+export type HookConfig = {
+  /** Where results are saved, relative to the hooks file. Default .sift/captures. */
+  capture_dir?: string;
+  /** Saved results older than this are deleted on every run. Default 24. */
+  keep_hours?: number;
+  tools: HookTool[];
+};
+
+export type HookEvent = { hook_event_name?: string; tool_name?: string; tool_input?: unknown; tool_response?: unknown };
+
+export type HookOutcome = {
+  /** What to print for Claude Code, as JSON. Nothing printed lets the call carry on. */
+  output?: Record<string, unknown>;
+  captured?: string;
+  blocked?: boolean;
+  cleared?: number;
+};
+
+const TOP_KEYS = ["capture_dir", "keep_hours", "tools"];
+const TOOL_KEYS = ["match", "check_result_with", "history", "write"];
+const WRITE_KEYS = ["rules", "records", "fields", "id", "max_records", "log"];
+const plain = (v: unknown): v is Record<string, unknown> => typeof v === "object" && v !== null && !Array.isArray(v);
+
+function unknownKeys(o: Record<string, unknown>, known: string[], where: string): void {
+  const bad = Object.keys(o).filter((k) => !known.includes(k));
+  if (bad.length) throw new Error(`${where} has ${bad.length === 1 ? "a setting" : "settings"} Sift doesn't know: ${bad.map((k) => `"${k}"`).join(", ")}. Known settings: ${known.join(", ")}.`);
+}
+
+/** Check a parsed hooks file. Throws with a plain message on bad input. */
+export function checkHookConfig(parsed: unknown, where = "The hooks file"): HookConfig {
+  if (!plain(parsed)) throw new Error(`${where} must hold a JSON object.`);
+  unknownKeys(parsed, TOP_KEYS, where);
+  if (parsed.capture_dir !== undefined && (typeof parsed.capture_dir !== "string" || parsed.capture_dir.trim() === "")) throw new Error(`${where}: capture_dir must be a folder path.`);
+  if (parsed.keep_hours !== undefined && (typeof parsed.keep_hours !== "number" || !(parsed.keep_hours >= 0))) throw new Error(`${where}: keep_hours must be a number of hours, 0 or more.`);
+  if (!Array.isArray(parsed.tools)) throw new Error(`${where} needs tools, a list with one entry per tool to watch, e.g. [{"match": "mcp__.*__execute_sql"}].`);
+  parsed.tools.forEach((t, i) => {
+    const at = `${where}: tools[${i}]`;
+    if (!plain(t)) throw new Error(`${at} must be an object.`);
+    unknownKeys(t, TOOL_KEYS, at);
+    if (typeof t.match !== "string" || t.match.trim() === "") throw new Error(`${at} needs match, a pattern for the tool's name, e.g. "mcp__.*__execute_sql".`);
+    try { new RegExp(t.match); } catch { throw new Error(`${at}.match is not a valid pattern: ${t.match}`); }
+    for (const k of ["check_result_with", "history"] as const) {
+      if (t[k] !== undefined && typeof t[k] !== "string") throw new Error(`${at}.${k} must be a file path.`);
+    }
+    if (t.write === undefined) return;
+    if (!plain(t.write)) throw new Error(`${at}.write must be an object, e.g. {"rules": "rules.json", "records": "records", "fields": "fields"}.`);
+    unknownKeys(t.write, WRITE_KEYS, `${at}.write`);
+    if (typeof t.write.rules !== "string") throw new Error(`${at}.write needs rules, the rules file a change is checked against.`);
+    for (const k of ["records", "fields", "id", "log"] as const) {
+      if (t.write[k] !== undefined && typeof t.write[k] !== "string") throw new Error(`${at}.write.${k} must be text.`);
+    }
+    if (t.write.max_records !== undefined && (!Number.isInteger(t.write.max_records) || (t.write.max_records as number) < 1)) throw new Error(`${at}.write.max_records must be a whole number, 1 or more.`);
+  });
+  return parsed as unknown as HookConfig;
+}
+
+export function loadHookConfig(path: string): HookConfig {
+  let text: string;
+  try { text = readFileSync(path, "utf8"); } catch { throw new Error(`No hooks file at ${path}.`); }
+  let parsed: unknown;
+  try { parsed = JSON.parse(text); } catch { throw new Error(`${path} is not valid JSON.`); }
+  return checkHookConfig(parsed, path);
+}
+
+/** JSON out of a tool's text. Some connectors wrap it in markers, such as
+ * <data boundary=...>, so when the text is not JSON as it stands, take what
+ * sits between the first { or [ and the last } or ]. */
+function jsonIn(text: string): unknown {
+  try { return JSON.parse(text); } catch { /* wrapped: look inside */ }
+  const starts = [text.indexOf("{"), text.indexOf("[")].filter((i) => i !== -1).sort((a, b) => a - b);
+  const end = Math.max(text.lastIndexOf("}"), text.lastIndexOf("]"));
+  for (const start of starts) {
+    if (end > start) { try { return JSON.parse(text.slice(start, end + 1)); } catch { /* try the next start */ } }
+  }
+  return undefined;
+}
+
+/** A query result given as column names and rows of values becomes a list of
+ * records, so every column keeps its name. Anything else is left as it is. */
+function namedRows(d: unknown): unknown {
+  if (!plain(d)) return d;
+  const cols = d.columns ?? d.cols;
+  const rows = d.rows;
+  if (!Array.isArray(cols) || !Array.isArray(rows) || !rows.every(Array.isArray)) return d;
+  const names = cols.map((c, i) => String((plain(c) ? c.name ?? c.display_name : c) ?? `column_${i + 1}`));
+  return (rows as unknown[][]).map((r) => Object.fromEntries(names.map((n, i) => [n, r[i] ?? null])));
+}
+
+/** The data in a tool's result: structured content, else JSON in its text,
+ * else the text. Undefined when the result holds neither. */
+export function resultData(r: unknown): unknown {
+  if (plain(r) && r.structuredContent !== undefined) return namedRows(r.structuredContent);
+  const parts = Array.isArray(r) ? r : plain(r) && Array.isArray(r.content) ? r.content : null;
+  const text = parts
+    ? parts.filter((p): p is { type: string; text: string } => plain(p) && p.type === "text" && typeof p.text === "string").map((p) => p.text).join("")
+    : typeof r === "string" ? r : null;
+  if (text === null) return r === undefined || r === null ? undefined : namedRows(r);
+  const parsed = jsonIn(text);
+  return parsed === undefined ? text : namedRows(parsed);
+}
+
+/** A value at a dotted path. "" is the value itself. */
+const at = (o: unknown, path: string | undefined): unknown =>
+  path ? path.split(".").reduce<unknown>((x, k) => (plain(x) ? x[k] : undefined), o) : o;
+
+/** The columns a condition reads. */
+function fieldsOf(c: Condition): string[] {
+  const o = c as Record<string, unknown>;
+  if (typeof o.field === "string") return [o.field];
+  if (Array.isArray(o.days_between)) return o.days_between as string[];
+  const inner = [...((o.all as Condition[]) ?? []), ...((o.any as Condition[]) ?? []), ...(o.not ? [o.not as Condition] : [])];
+  return inner.flatMap(fieldsOf);
+}
+
+const SAVED = /^.+-\d{4}-\d{2}-\d{2}T\d{2}-\d{2}-\d{2}-\d{3}Z(?:-\d+)?\.(?:json|txt)$/;
+
+/** Delete saved results older than the limit. Only files this hook names. */
+export function clearCaptures(dir: string, keepHours: number, now: number): number {
+  if (!existsSync(dir)) return 0;
+  let n = 0;
+  for (const name of readdirSync(dir)) {
+    if (!SAVED.test(name)) continue;
+    const p = join(dir, name);
+    try {
+      const s = lstatSync(p);
+      if (s.isFile() && now - s.mtimeMs >= keepHours * 3_600_000) { unlinkSync(p); n++; }
+    } catch { /* gone already */ }
+  }
+  return n;
+}
+
+function captureDir(config: HookConfig, base: string): string {
+  const dir = resolve(base, config.capture_dir ?? join(".sift", "captures"));
+  mkdirSync(dir, { recursive: true, mode: 0o700 });
+  if (lstatSync(dir).isSymbolicLink()) throw new Error(`${dir} is a link to another folder, so Sift won't save into it.`);
+  return dir;
+}
+
+/** Write a new file, never over an existing one or through a link. */
+function saveNew(dir: string, stem: string, ext: string, text: string): string {
+  for (let i = 0; i < 50; i++) {
+    const p = join(dir, `${stem}${i ? `-${i}` : ""}.${ext}`);
+    try { writeFileSync(p, text, { flag: "wx", mode: 0o600 }); return p; } catch (e) {
+      if ((e as NodeJS.ErrnoException).code !== "EEXIST") throw e;
+    }
+  }
+  throw new Error(`Could not save a new file in ${dir}.`);
+}
+
+function checkLines(r: CheckResult): string {
+  const broken = r.limits.filter((l) => !l.pass).map((l) => `${l.name}: ${l.count} of ${r.rows} rows (${l.sharePct}, max ${l.maxPct})`);
+  const notes = r.warnings.map((w) => `Note: ${w}`);
+  return [r.summary, ...broken, ...notes].join("\n");
+}
+
+const stampOf = (now: number) => new Date(now).toISOString().replace(/[:.]/g, "-");
+const safeName = (tool: string) => tool.replace(/[^A-Za-z0-9_-]/g, "_").slice(0, 120);
+
+/** Run the hook for one event. `base` is the folder paths in the hooks file are relative to. */
+export async function runHook(event: HookEvent, config: HookConfig, base: string, now: number = Date.now()): Promise<HookOutcome> {
+  const tool = typeof event.tool_name === "string" ? event.tool_name : "";
+  const entry = config.tools.find((t) => new RegExp(`^(?:${t.match})$`).test(tool));
+  if (!entry) return {};
+
+  if (event.hook_event_name === "PostToolUse") {
+    if (entry.write?.log) logWrite(entry, event, base, now, "sent");
+    if (entry.write && !entry.check_result_with) return {};
+    const dir = captureDir(config, base);
+    const cleared = clearCaptures(dir, config.keep_hours ?? 24, now);
+    const data = resultData(event.tool_response);
+    if (data === undefined) return { cleared };
+    const isText = typeof data === "string";
+    const file = saveNew(dir, `${safeName(tool)}-${stampOf(now)}`, isText ? "txt" : "json", isText ? data : JSON.stringify(data));
+    let note = isText
+      ? `Sift saved this tool's result to ${file}, but it is text, not a table, so Sift can't check it.`
+      : `Sift saved this tool's exact result to ${file}. To count or check it, give Sift that file. Don't retype the rows.`;
+    if (!isText && entry.check_result_with) {
+      try {
+        const rules = loadRules(resolve(base, entry.check_result_with));
+        const r = await checkSource({ file, ...(entry.history ? { history: resolve(base, entry.history) } : {}) }, rules);
+        note += r.status === "pass" ? ` Sift check: ${r.summary}` : ` Sift check FAILED on this result. Tell the person before using these rows.\n${checkLines(r)}`;
+      } catch (e) {
+        note += ` Sift could not check it: ${e instanceof Error ? e.message : String(e)}`;
+      }
+    }
+    return { captured: file, cleared, output: { hookSpecificOutput: { hookEventName: "PostToolUse", additionalContext: note } } };
+  }
+
+  if (event.hook_event_name === "PreToolUse" && entry.write) {
+    const reasons = await writeProblems(entry, event, config, base, now);
+    if (reasons.length === 0) return {};
+    if (entry.write.log) logWrite(entry, event, base, now, "blocked");
+    return {
+      blocked: true,
+      output: { hookSpecificOutput: {
+        hookEventName: "PreToolUse",
+        permissionDecision: "deny",
+        permissionDecisionReason: `Sift blocked this write. ${reasons.join(" ")} Nothing was sent. Change the call, or ask the person to change the rules file.`,
+      } },
+    };
+  }
+  return {};
+}
+
+function changeIn(entry: HookTool, event: HookEvent): { records: unknown[]; values: Array<Record<string, unknown>>; fields: string[] } {
+  const w = entry.write!;
+  const found = at(event.tool_input, w.records);
+  const records = Array.isArray(found) ? found : plain(found) ? [found] : [];
+  const values = records.map((r) => at(r, w.fields)).filter(plain);
+  return { records, values, fields: [...new Set(values.flatMap((v) => Object.keys(v)))] };
+}
+
+/** Why this write must not go, each a plain sentence. Empty when it may.
+ * A write Sift cannot read or check is blocked: a check that could not run is
+ * not a pass. */
+async function writeProblems(entry: HookTool, event: HookEvent, config: HookConfig, base: string, now: number): Promise<string[]> {
+  const w = entry.write!;
+  let rules: Rules;
+  try { rules = loadRules(resolve(base, w.rules)); } catch (e) {
+    return [`Sift could not read the rules file for this tool: ${e instanceof Error ? e.message : String(e)}`];
+  }
+  const { records, values, fields } = changeIn(entry, event);
+  if (records.length === 0 || values.length !== records.length) {
+    return [`Sift could not find the change in this call (records at "${w.records ?? ""}", new values at "${w.fields ?? ""}"), so it can't be checked.`];
+  }
+  const reasons: string[] = [];
+  const locked = fields.filter((f) => (rules.hands_off ?? []).includes(f));
+  if (locked.length) reasons.push(`It changes ${locked.join(", ")}, which the rules file lists under hands_off.`);
+  if (w.max_records !== undefined && records.length > w.max_records) reasons.push(`It changes ${records.length} records in one call; the limit for this tool is ${w.max_records}.`);
+  // A rule on a field this change doesn't set can't be judged from the call,
+  // so only rules whose fields are all in the change are run.
+  const usable = (rules.row_rules ?? []).filter((r) => { const f = fieldsOf(r.must); return f.length > 0 && f.every((x) => fields.includes(x)); });
+  if (usable.length) {
+    let file: string | undefined;
+    try {
+      const dir = captureDir(config, base);
+      const columns = Object.fromEntries(fields.map((f) => [f, null]));
+      file = saveNew(dir, `proposed-${stampOf(now)}`, "json", JSON.stringify(values.map((v) => ({ ...columns, ...v }))));
+      const r = await checkSource({ file }, { ...(rules.as_of ? { as_of: rules.as_of } : {}), row_rules: usable });
+      if (r.status === "fail") reasons.push(`The new values break ${r.failed.length === 1 ? "a team rule" : "team rules"}:\n${checkLines(r)}`);
+    } catch (e) {
+      reasons.push(`Sift could not check the new values: ${e instanceof Error ? e.message : String(e)}`);
+    } finally {
+      if (file) { try { unlinkSync(file); } catch { /* already gone */ } }
+    }
+  }
+  return reasons;
+}
+
+function logWrite(entry: HookTool, event: HookEvent, base: string, now: number, outcome: "sent" | "blocked"): void {
+  const w = entry.write!;
+  try {
+    const { records, fields } = changeIn(entry, event);
+    const ids = w.id ? records.map((r) => at(r, w.id)).filter((v) => typeof v === "string" || typeof v === "number").slice(0, 200) : [];
+    const path = resolve(base, w.log!);
+    mkdirSync(dirname(path), { recursive: true });
+    if (existsSync(path) && !statSync(path).isFile()) return;
+    appendFileSync(path, JSON.stringify({ at: new Date(now).toISOString(), tool: event.tool_name, outcome, records: records.length, fields, ...(w.id ? { ids } : {}) }) + "\n");
+  } catch { /* the log never stops a call */ }
+}
+
+/** `siftdata hook`: read one event, print the outcome. Always exits 0, so a
+ * fault in Sift never breaks the agent's call; a configured write is the one
+ * case that fails shut, and it does so by printing a block, not by crashing. */
+export async function hookCommand(configPath: string, stdin: string, out: { write: (s: string) => unknown }, err: { write: (s: string) => unknown }): Promise<number> {
+  let event: HookEvent = {};
+  try {
+    event = JSON.parse(stdin) as HookEvent;
+    const path = resolve(configPath);
+    const outcome = await runHook(event, loadHookConfig(path), dirname(path));
+    if (outcome.output) out.write(JSON.stringify(outcome.output));
+  } catch (e) {
+    const why = e instanceof Error ? e.message : String(e);
+    err.write(`Sift hook: ${why}\n`);
+    if (event.hook_event_name === "PreToolUse") {
+      out.write(JSON.stringify({ hookSpecificOutput: { hookEventName: "PreToolUse", permissionDecision: "ask", permissionDecisionReason: `Sift's hook could not run (${why}), so this call was not checked.` } }));
+    }
+  }
+  return 0;
+}
