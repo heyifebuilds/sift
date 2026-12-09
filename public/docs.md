@@ -180,8 +180,27 @@ quoted line breaks, repeated headers) gives the same rows either way. Over
 100 MB, DuckDB's own reader takes over and can read such a file differently:
 it skips blank lines and names repeated or empty headers its own way.
 
-**Warehouse exports.** Export a table from Snowflake or BigQuery as Parquet
-and point Sift at the file.
+**Data from a warehouse or another tool.** Sift doesn't connect to Snowflake,
+BigQuery, your CRM or your sending tool, and doesn't need to: have the data
+written to a file, then point Sift at the file.
+
+- **Have a command write the file.** In Claude Code, the agent can run the
+  warehouse's own command-line tool, or a short script, with the query's
+  output going straight to a CSV or Parquet file. The rows never pass through
+  the model, so ten thousand rows are as safe as ten. An export from the
+  tool's own screen works the same way.
+- **Don't pass rows through the chat.** Every MCP tool's result goes back to
+  the agent, never straight to another tool. Rows an agent read from one
+  connector and handed to Sift have been copied by the model on the way, and
+  can come back with rows missing or changed. Sift can only vouch for what it
+  was given.
+- **Keep the query with the check.** Save the query next to the history file
+  or the receipt, and write each run's file to the same path. Then the next
+  run asks the same question of fresh data, and the history compares like
+  with like.
+
+Sift never holds the warehouse's credentials and never touches the
+warehouse: it reads the file you give it, and nothing else.
 
 **Databases, read-only.** A tool can take `source` instead of `file`:
 
