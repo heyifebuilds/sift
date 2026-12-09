@@ -221,6 +221,12 @@ function checkQuery(query: string): string {
 }
 
 function connectionString(connection: string): { value: string; name: string } {
+  // A live database is the one thing Sift reaches over the network, so it is
+  // off until the person turns it on for Sift itself. This comes first, so
+  // that with it off nothing is said about which environment variables exist.
+  if (process.env.SIFT_ALLOW_DATABASES !== "1") {
+    throw new Error("Live database connections are off. To turn them on, set SIFT_ALLOW_DATABASES=1 in the env of Sift's entry in your MCP config. Sift only reads.");
+  }
   const m = /^env:([A-Za-z_][A-Za-z0-9_]*)$/.exec(connection ?? "");
   if (!m) {
     throw new Error('connection must be "env:NAME": the name of an environment variable that holds the connection string. That way a password never passes through chat.');
@@ -228,11 +234,6 @@ function connectionString(connection: string): { value: string; name: string } {
   const value = process.env[m[1]];
   if (!value) {
     throw new Error(`The environment variable ${m[1]} is not set. Put the database connection string in it before starting Sift.`);
-  }
-  // A live database is the one thing Sift reaches over the network, so it is
-  // off until the person turns it on for Sift itself.
-  if (process.env.SIFT_ALLOW_DATABASES !== "1") {
-    throw new Error("Live database connections are off. To turn them on, set SIFT_ALLOW_DATABASES=1 in the env of Sift's entry in your MCP config. Sift only reads.");
   }
   return { value, name: m[1] };
 }

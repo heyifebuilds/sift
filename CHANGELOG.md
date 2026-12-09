@@ -43,6 +43,12 @@ is what its tagline says: CI for agent data.
   query, so the same query is compared run to run.
 - `SIFT_STRICT=1` now refuses `allowPersonalFields` and `outputDir`; the two
   options it used to refuse for fixes are gone.
+- **The hook matches `hands_off` fields without regard to case,** as
+  `sift_review_change` already did. A write setting `Owner` or ` OWNER` is
+  blocked when the rules file protects `owner`.
+- **With live databases off, Sift says only that they are off.** It used to
+  check the named environment variable first, so an error could tell an
+  agent whether a variable was set on the machine. Never its value.
 
 
 - **Sift alongside your agent: the hook.** In Claude Code, `siftdata hook`
