@@ -13,6 +13,8 @@ export type InitOptions = {
   rules?: string;
   /** Refuse the options that loosen a guardrail (SIFT_STRICT=1). */
   strict?: boolean;
+  /** Also add Sift's hook to .claude/settings.json and write a starter hooks file. */
+  hooks?: boolean;
   /** The ledger file (SIFT_LEDGER). false turns the ledger off. Default: .sift/ledger.jsonl in the folder. */
   ledger?: string | false;
 };
@@ -25,6 +27,13 @@ export type InitResult = {
   env: Record<string, string>;
   /** Settings Sift's entry already had and init left in place. */
   kept?: string[];
+  /** With --hooks: Claude Code's settings file and Sift's hooks file. */
+  hooks?: {
+    settingsFile: string;
+    settings: "created" | "updated" | "unchanged";
+    hooksFile: string;
+    hooksFileStatus: "created" | "unchanged";
+  };
   next: string[];
 };
 
@@ -50,9 +59,51 @@ export function instructionsBlock(ledger: boolean): string {
   return lines.join("\n");
 }
 
+const HOOK_EVENTS = ["PreToolUse", "PostToolUse"] as const;
+const isSiftHook = (group: any) => Array.isArray(group?.hooks) && group.hooks.some((h: any) => typeof h?.command === "string" && /siftdata.* hook --config /.test(h.command));
+
+/** Read .claude/settings.json and work out what it should hold with Sift's
+ * hook in it. Nothing is written here, so a bad file stops init before it
+ * has touched anything. Every other setting and hook is kept. */
+function planHooks(folder: string, version: string): { settingsFile: string; settings: Record<string, any>; changed: boolean; existed: boolean; hooksFile: string } {
+  const settingsFile = join(folder, ".claude", "settings.json");
+  const hooksFile = join(folder, "sift.hooks.json");
+  for (const p of [join(folder, ".claude"), settingsFile, hooksFile]) {
+    let link = false;
+    try { link = lstatSync(p).isSymbolicLink(); } catch { link = false; }
+    if (link) throw new Error(`${p} is a link, so Sift won't write through it. Replace it with a real file or folder, or add the hook by hand. Nothing was written.`);
+  }
+  let settings: Record<string, any> = {};
+  const existed = existsSync(settingsFile);
+  if (existed) {
+    try { settings = JSON.parse(readFileSync(settingsFile, "utf8")); } catch {
+      throw new Error(`${settingsFile} is not valid JSON, so Sift won't change it. Fix it, or add the hook by hand. Nothing was written.`);
+    }
+    if (typeof settings !== "object" || settings === null || Array.isArray(settings)) throw new Error(`${settingsFile} must hold a JSON object. Nothing was written.`);
+  }
+  const before = JSON.stringify(settings);
+  const hooks = settings.hooks ?? {};
+  if (typeof hooks !== "object" || hooks === null || Array.isArray(hooks)) throw new Error(`${settingsFile}: hooks must be an object, so Sift won't change it. Nothing was written.`);
+  const command = `npx -y @heyife/siftdata@${version} hook --config ${JSON.stringify(hooksFile)}`;
+  for (const event of HOOK_EVENTS) {
+    const groups = hooks[event] ?? [];
+    if (!Array.isArray(groups)) throw new Error(`${settingsFile}: hooks.${event} must be a list, so Sift won't change it. Nothing was written.`);
+    hooks[event] = [...groups.filter((g: any) => !isSiftHook(g)), { matcher: "mcp__.*", hooks: [{ type: "command", command }] }];
+  }
+  settings.hooks = hooks;
+  return { settingsFile, settings, changed: JSON.stringify(settings) !== before, existed, hooksFile };
+}
+
+const STARTER_HOOKS = {
+  capture_dir: ".sift/captures",
+  keep_hours: 24,
+  tools: [],
+};
+
 export function init(o: InitOptions): InitResult {
   const folder = resolve(o.folder);
   if (!existsSync(folder)) throw new Error(`No folder at ${folder}.`);
+  const hookPlan = o.hooks ? planHooks(folder, o.version) : undefined;
 
   // init writes two files in this folder. If either name is a link, the
   // write would land somewhere else, so it stops before touching anything.
@@ -125,10 +176,30 @@ export function init(o: InitOptions): InitResult {
   const instructions = !hadDoc ? "created" : next === doc ? "unchanged" : "updated";
   if (instructions !== "unchanged") writeFileSync(instructionsFile, next);
 
+  let hooks: InitResult["hooks"];
+  if (hookPlan) {
+    const madeConfig = !existsSync(hookPlan.hooksFile);
+    if (madeConfig) writeFileSync(hookPlan.hooksFile, JSON.stringify(STARTER_HOOKS, null, 2) + "\n");
+    if (hookPlan.changed) {
+      mkdirSync(dirname(hookPlan.settingsFile), { recursive: true });
+      writeFileSync(hookPlan.settingsFile, JSON.stringify(hookPlan.settings, null, 2) + "\n");
+    }
+    hooks = {
+      settingsFile: hookPlan.settingsFile,
+      settings: !hookPlan.existed ? "created" : hookPlan.changed ? "updated" : "unchanged",
+      hooksFile: hookPlan.hooksFile,
+      hooksFileStatus: madeConfig ? "created" : "unchanged",
+    };
+  }
+
   const steps = ["Restart your agent in this folder so it picks Sift up."];
+  if (hooks) {
+    steps.push(`List the tools to watch in ${hooks.hooksFile}. For a tool that reads: {"match": "mcp__.*__execute_sql", "check_result_with": "rules.json"}. Until a tool is listed, the hook does nothing.`);
+    steps.push("Add .sift/ to .gitignore. Saved results are real data; they are deleted after 24 hours.");
+  }
   if (!o.rules) steps.push("Ask it to onboard your data with Sift. It proposes your rules and definitions; you approve them with: siftdata approve <proposals> --rules <rules.json> --data <file>");
   if (!o.rules) steps.push("Then run init again with --rules <rules.json> --strict, so no call can swap or loosen your rules.");
-  return { mcpFile, mcp, instructionsFile, instructions, env: mergedEnv, ...(kept.length ? { kept } : {}), next: steps };
+  return { mcpFile, mcp, instructionsFile, instructions, env: mergedEnv, ...(kept.length ? { kept } : {}), ...(hooks ? { hooks } : {}), next: steps };
 }
 
 export function renderInit(r: InitResult): string {
@@ -137,6 +208,7 @@ export function renderInit(r: InitResult): string {
     `${r.instructionsFile}: ${r.instructions}`,
   ];
   for (const [k, v] of Object.entries(r.env)) lines.push(`  ${k}=${v}`);
+  if (r.hooks) lines.push(`${r.hooks.settingsFile}: ${r.hooks.settings}`, `${r.hooks.hooksFile}: ${r.hooks.hooksFileStatus}`);
   if (r.kept?.length) lines.push(`Sift's entry already had these, and they were kept: ${r.kept.join(", ")}. If you did not add them, take them out of ${r.mcpFile}.`);
   lines.push("", "Next:");
   r.next.forEach((s, i) => lines.push(`${i + 1}. ${s}`));

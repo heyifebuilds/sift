@@ -153,6 +153,71 @@ it used before you quote the number.
   values are mostly emails or phone numbers) show counts only unless the
   person allows them.
 
+## Sift alongside your agent: the hook
+
+In Claude Code, Sift can tag along with the agent's own tool calls. Claude
+Code runs a hook around every call and hands it the call's exact input and
+result. Sift uses that in two ways, for the tools you list and no others:
+
+- **After a read**, it saves the tool's result to a local file and tells the
+  agent where it is. Nobody exports anything, and no row passes through the
+  model on its way to a check. Name a rules file for the tool and the result
+  is checked there and then: the agent is told pass, or which rules failed.
+- **Before a write**, it checks the change the agent is about to send. A
+  change to a `hands_off` field, more records than the tool's limit, or a
+  value that breaks a row rule is blocked with the reason, and nothing is
+  sent.
+
+Set it up once in the project:
+
+```bash
+npx @heyife/siftdata@0.12.2 init --hooks
+```
+
+That adds Sift's hook to `.claude/settings.json`, keeping every other setting,
+and writes a starter `sift.hooks.json`. Until a tool is listed there, the hook
+does nothing.
+
+```json
+{
+  "capture_dir": ".sift/captures",
+  "keep_hours": 24,
+  "tools": [
+    { "match": "mcp__.*__execute_sql", "check_result_with": "rules.json", "history": ".sift/queries.jsonl" },
+    { "match": "mcp__crm__update_records",
+      "write": { "rules": "rules.json", "records": "records", "fields": "fields", "id": "id",
+                 "max_records": 50, "log": ".sift/writes.jsonl" } }
+  ]
+}
+```
+
+`match` is a pattern for the tool's whole name, as Claude Code shows it. A
+connector's name has an ID in the middle, so match on the end:
+`mcp__.*__execute_sql`.
+
+For a write, say where the change sits in the tool's input: `records` is the
+list of records being changed (leave it out when the input is one record),
+and `fields` is the object of new values inside each one. `log` keeps one
+line per write, sent or blocked: the time, the tool, how many records, which
+fields and which record IDs. Never a value.
+
+What to know:
+
+- **Claude Code only.** The chat apps have no hooks. There, give Sift a file.
+- **Saved results are real data on your disk.** They sit in `capture_dir`,
+  readable only by you, and are deleted after `keep_hours` (24 by default).
+  Keep `.sift/` out of version control.
+- **A row rule is checked on a write only when the change sets every field
+  the rule reads.** A rule about a field the call doesn't touch can't be
+  judged from the call.
+- **A write Sift can't read is blocked.** If the change isn't where the hooks
+  file says, or the rules file won't load, the call is stopped: a check that
+  could not run is not a pass.
+- **It checks that a change is allowed, not that it is right.** A wrong value
+  in a field the agent may change will pass.
+- **It is a check, not a lock.** An agent that can edit the hooks file or the
+  settings can turn it off. Keep both in version control so a change shows.
+
 ## What Sift reads
 
 **Files.** CSV, TSV, Excel (.xlsx), JSON, JSON Lines and Parquet. Profile,
