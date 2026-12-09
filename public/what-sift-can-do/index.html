@@ -5,7 +5,7 @@
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <meta name="theme-color" content="#0b0b0c">
 <title>What Sift can do: every job, with a guide for each | Sift</title>
-<meta name="description" content="Sift counts, matches, fixes and reshapes files on your machine, for customer lists and any other business file. Every job it does, each with a tested guide.">
+<meta name="description" content="Sift checks the data your agent reads, stops a write that breaks your rules, and counts and matches files on your machine. Every job it does, each with a tested guide.">
 <link rel="canonical" href="https://siftdata.app/what-sift-can-do/">
 <meta name="robots" content="index, follow, max-snippet:-1, max-image-preview:large">
 <link rel="icon" href="/favicon.ico" sizes="any">
@@ -16,12 +16,12 @@
 <meta property="og:site_name" content="Sift">
 <meta property="og:url" content="https://siftdata.app/what-sift-can-do/">
 <meta property="og:title" content="What Sift can do: every job, with a guide for each | Sift">
-<meta property="og:description" content="Sift counts, matches, fixes and reshapes files on your machine, for customer lists and any other business file. Every job it does, each with a tested guide.">
+<meta property="og:description" content="Sift checks the data your agent reads, stops a write that breaks your rules, and counts and matches files on your machine. Every job it does, each with a tested guide.">
 <meta property="og:image" content="https://siftdata.app/og-image.png">
 <meta name="twitter:card" content="summary_large_image">
 <link rel="preload" href="/fonts/archivo-latin-400-normal.woff2" as="font" type="font/woff2" crossorigin>
 <link rel="stylesheet" href="/site.css">
-<script type="application/ld+json">{"@context": "https://schema.org", "@graph": [{"@type": "Article", "headline": "What Sift can do: every job, with a guide for each", "description": "Sift counts, matches, fixes and reshapes files on your machine, for customer lists and any other business file. Every job it does, each with a tested guide.", "url": "https://siftdata.app/what-sift-can-do/", "author": {"@type": "Person", "name": "Michael Ukaegbu", "url": "https://www.linkedin.com/in/michael-ukaegbu/", "sameAs": ["https://www.linkedin.com/in/michael-ukaegbu/", "https://x.com/heyife_", "https://github.com/heyifebuilds"]}, "about": {"@type": "SoftwareApplication", "name": "Sift", "url": "https://siftdata.app/", "codeRepository": "https://github.com/heyifebuilds/sift"}}, {"@type": "FAQPage", "mainEntity": [{"@type": "Question", "name": "Does Sift use AI?", "acceptedAnswer": {"@type": "Answer", "text": "No. Sift runs fixed, tested rules, so the same file always gives the same answer. Your agent decides what to ask; Sift does the counting and the changes."}}, {"@type": "Question", "name": "Do I need an AI agent?", "acceptedAnswer": {"@type": "Answer", "text": "No. The browser cleaner does the hand-made jobs, such as reading a PDF or mapping to a template, with nothing uploaded. The agent tools add counting, matching and fixes with a receipt."}}, {"@type": "Question", "name": "Which files does it read?", "acceptedAnswer": {"@type": "Answer", "text": "CSV, TSV, Excel, JSON, JSON Lines and Parquet, and a read-only database table. Fixes write CSV, which is what keeps the undo exact."}}]}]}</script>
+<script type="application/ld+json">{"@context": "https://schema.org", "@graph": [{"@type": "Article", "headline": "What Sift can do: every job, with a guide for each", "description": "Sift checks the data your agent reads, stops a write that breaks your rules, and counts and matches files on your machine. Every job it does, each with a tested guide.", "url": "https://siftdata.app/what-sift-can-do/", "author": {"@type": "Person", "name": "Michael Ukaegbu", "url": "https://www.linkedin.com/in/michael-ukaegbu/", "sameAs": ["https://www.linkedin.com/in/michael-ukaegbu/", "https://x.com/heyife_", "https://github.com/heyifebuilds"]}, "about": {"@type": "SoftwareApplication", "name": "Sift", "url": "https://siftdata.app/", "codeRepository": "https://github.com/heyifebuilds/sift"}}, {"@type": "FAQPage", "mainEntity": [{"@type": "Question", "name": "Does Sift use AI?", "acceptedAnswer": {"@type": "Answer", "text": "No. Sift runs fixed, tested rules, so the same data always gives the same answer. Your agent decides what to ask. Sift does the counting and the checking."}}, {"@type": "Question", "name": "Do I need Claude Code?", "acceptedAnswer": {"@type": "Answer", "text": "For the hook, yes. The tools for counting, matching and checking files work in any agent that takes an MCP server, and the checks also run from the command line with no agent."}}, {"@type": "Question", "name": "Which files does it read?", "acceptedAnswer": {"@type": "Answer", "text": "CSV, TSV, Excel, JSON, JSON Lines and Parquet, and a read-only database table."}}, {"@type": "Question", "name": "Does Sift fix my data?", "acceptedAnswer": {"@type": "Answer", "text": "No. It checks and never changes your data. It says what is wrong, with counts, and the fix happens at the source."}}]}]}</script>
 </head>
 <body>
 <header class="hdr wrap">
@@ -30,30 +30,38 @@
 <a class="hdr-cta hdr-cta-agent" href="/docs/#install">Add to Claude</a>
 </header>
 <main class="wrap">
-<p class="mono" style="margin: 32px 0 0"><a href="/guides/" style="color: inherit; text-decoration: none">Guides</a> · Start here</p>
+<p class="mono" style="margin: 32px 0 0"><a href="/guides/#about" style="color: inherit; text-decoration: none">Guides</a> · About Sift</p>
 <h1 style="margin-top: 12px">What Sift can do: every job, with a guide for each</h1>
-<div class="byline mono"><span>Agent tools and browser cleaner</span><span>Free and open source</span></div>
-<p class="lead">Sift counts, matches, fixes and reshapes files on your own machine: customer lists, CRM exports, invoices and payments, and any other table. Your AI agent asks; Sift reads the file and sends back exact counts, never the rows. Every change is a dry run first, then a new file with a receipt and an exact undo.</p>
+<div class="byline mono"><span>Claude Code hook and agent tools</span><span>Free and open source</span></div>
+<p class="lead">Sift checks the data work your AI agent does. In Claude Code it runs beside the agent: it checks what the agent reads through its connectors and stops a write that breaks your rules. On files, your agent asks and Sift sends back exact counts, never the rows. Sift checks and never changes your data.</p>
+<h2>Alongside your agent</h2>
+<div class="panel">
+<div class="row"><span class="v"><a href="/set-up-sift-hook-in-claude-code/">Set up the hook in Claude Code</a></span></div>
+<div class="row"><span class="v"><a href="/check-what-your-agent-reads/">Check what your agent reads through a connector</a></span></div>
+<div class="row"><span class="v"><a href="/stop-an-agent-write-that-breaks-your-rules/">Stop a write that breaks your rules</a></span></div>
+<div class="row"><span class="v"><a href="/check-crm-import-landed/">Review a change after it was made</a></span></div>
+</div>
 
 <h2>Agree your numbers and check them</h2>
 <div class="panel">
 <div class="row"><span class="v"><a href="/write-a-rules-file-for-your-crm/">Agree what your words mean, with a count beside each</a></span></div>
 <div class="row"><span class="v"><a href="/app/rules/">Approve what an agent proposed, in your browser</a></span></div>
+<div class="row"><span class="v"><a href="/docs/#definitions">Hold an agent to your approved definitions</a></span></div>
 <div class="row"><span class="v"><a href="/docs/#verify">Check a report&#x27;s figures before it goes out</a></span></div>
 </div>
 
-<h2>Change a file, with a dry run and an undo</h2>
-<div class="panel">
-<div class="row"><span class="v"><a href="/how-sift-changes-a-file-safely/">How the dry run, receipt and undo work</a></span></div>
-<div class="row"><span class="v"><a href="/phone-numbers-e164-crm/">Fix phone numbers, with a receipt and an undo</a></span></div>
-</div>
 <h2>Count, match and measure</h2>
 <div class="panel">
+<div class="row"><span class="v"><a href="/audit-crm-export-with-ai-agent/">Audit a CRM export with your agent</a></span></div>
 <div class="row"><span class="v"><a href="/reconcile-invoices-and-payments/">Unpaid invoices</a></span></div>
+<div class="row"><span class="v"><a href="/check-who-you-should-not-email/">Who you shouldn&#x27;t be emailing</a></span></div>
 <div class="row"><span class="v"><a href="/countifs-sumifs-file-too-big-for-excel/">COUNTIFS and SUMIFS on a file too big for Excel</a></span></div>
 <div class="row"><span class="v"><a href="/random-sample-of-customers-to-spot-check/">A fair random sample to spot-check</a></span></div>
+</div>
+
+<h2>Checks that pass or fail</h2>
+<div class="panel">
 <div class="row"><span class="v"><a href="/clean-prospect-list-before-sending-tool/">A prospect list, before it goes into a sending tool</a></span></div>
-<div class="row"><span class="v"><a href="/check-crm-import-landed/">Whether an import landed</a></span></div>
 <div class="row"><span class="v"><a href="/check-a-csv-every-night/">A check that runs every night</a></span></div>
 </div>
 
@@ -61,31 +69,28 @@
 <div class="panel">
 <div class="row"><span class="v"><a href="/compare-two-excel-files/">Compare two Excel files</a></span></div>
 <div class="row"><span class="v"><a href="/see-whats-in-a-parquet-or-json-file/">See what&#x27;s in a Parquet or JSON file</a></span></div>
-<div class="row"><span class="v"><a href="/convert-pdf-table-to-csv/">A PDF into rows, nothing uploaded</a></span></div>
 <div class="row"><span class="v"><a href="/ai-agent-count-postgres-mysql-table-read-only/">Count a Postgres or MySQL table, read-only</a></span></div>
 </div>
 
-<h2>Customer lists and CRM imports</h2>
-<div class="panel">
-<div class="row"><span class="v"><a href="/audit-crm-export-with-ai-agent/">Audit a CRM export with your agent</a></span></div>
-<div class="row"><span class="v"><a href="/prepare-a-list-for-crm-import/">Prepare a list for a CRM import</a></span></div>
-<div class="row"><span class="v"><a href="/remove-duplicates-csv/">Remove duplicates, including fuzzy ones</a></span></div>
-<div class="row"><span class="v"><a href="/check-who-you-should-not-email/">Who you shouldn't be emailing</a></span></div>
-</div>
+<h2>What Sift does not do</h2>
+<ul class="plain">
+<li><strong>It does not change your data.</strong> When something is wrong, Sift says so with counts. The fix happens in the system that owns the data, then Sift checks again.</li>
+<li><strong>It does not connect to your warehouse, CRM or sending tool.</strong> It reads files, and the results Claude Code hands it.</li>
+<li><strong>It does not say a value is right.</strong> It says a count is exact, a change is allowed, and a figure matches its record.</li>
+</ul>
 
 <h2>Questions</h2>
 <div class="panel">
-<div class="row"><span class="v"><strong>Does Sift use AI?</strong><br>No. Sift runs fixed, tested rules, so the same file always gives the same answer. Your agent decides what to ask; Sift does the counting and the changes.</span></div>
-<div class="row"><span class="v"><strong>Do I need an AI agent?</strong><br>No. The browser cleaner does the hand-made jobs, such as reading a PDF or mapping to a template, with nothing uploaded. The agent tools add counting, matching and fixes with a receipt.</span></div>
-<div class="row"><span class="v"><strong>Which files does it read?</strong><br>CSV, TSV, Excel, JSON, JSON Lines and Parquet, and a read-only database table. Fixes write CSV, which is what keeps the undo exact.</span></div>
+<div class="row"><span class="v"><strong>Does Sift use AI?</strong><br>No. Sift runs fixed, tested rules, so the same data always gives the same answer. Your agent decides what to ask. Sift does the counting and the checking.</span></div>
+<div class="row"><span class="v"><strong>Do I need Claude Code?</strong><br>For the hook, yes. The tools for counting, matching and checking files work in any agent that takes an MCP server, and the checks also run from the command line with no agent.</span></div>
+<div class="row"><span class="v"><strong>Which files does it read?</strong><br>CSV, TSV, Excel, JSON, JSON Lines and Parquet, and a read-only database table.</span></div>
+<div class="row"><span class="v"><strong>Does Sift fix my data?</strong><br>No. It checks and never changes your data. It says what is wrong, with counts, and the fix happens at the source.</span></div>
 </div>
-
-<p class="quiet" style="margin-top: 28px"><a href="/add-sift-to-claude-code/">Add Sift to Claude Code</a>, or <a href="/app/">open the browser cleaner</a>.</p>
 
 <h2>More guides</h2>
 <div class="cards">
 <a class="card" href="/add-sift-to-claude-code/"><span class="mono">Guide <span class="arr" aria-hidden="true">→</span></span><span class="v">Add Sift to Claude Code</span></a>
-<a class="card" href="/how-sift-changes-a-file-safely/"><span class="mono">Guide <span class="arr" aria-hidden="true">→</span></span><span class="v">Dry run, receipt and undo: how Sift changes a file safely</span></a>
+<a class="card" href="/set-up-sift-hook-in-claude-code/"><span class="mono">Guide <span class="arr" aria-hidden="true">→</span></span><span class="v">Set up Sift&#x27;s hook in Claude Code</span></a>
 <a class="card" href="/guides/"><span class="mono">Guide <span class="arr" aria-hidden="true">→</span></span><span class="v">All guides</span></a>
 </div>
 

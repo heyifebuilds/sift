@@ -200,8 +200,8 @@
     }
   }
 
-  // The check: click a figure to see the record behind it, or run the check
-  // and each one gets its verdict in turn. Everything shown is in the page.
+  // The session: click a step to see what Sift did with it, or play the
+  // session and each one gets its verdict in turn. Everything shown is in the page.
   document.querySelectorAll("[data-check]").forEach(function (box) {
     var figs = Array.prototype.slice.call(box.querySelectorAll("[data-fig]"));
     var traces = box.querySelectorAll("[data-trace]");
@@ -221,14 +221,15 @@
       });
       var v = verdictOf(f);
       f.classList.add(v);
-      f.setAttribute("title", v === "ok" ? "Match" : v === "bad" ? "Fail" : "Stale");
+      var label = box.querySelector('[data-trace="' + key + '"] .v');
+      if (label) f.setAttribute("title", label.textContent);
       tally();
     };
     var tally = function () {
       var seen = figs.filter(function (f) { return /\b(ok|bad|old)\b/.test(f.className); });
       if (!status) return;
       if (seen.length < figs.length) { status.textContent = seen.length + " of " + figs.length + " checked."; return; }
-      status.textContent = "Fail: 1 of 4 figures did not pass, and 1 matches a result whose definition has changed since.";
+      status.textContent = status.getAttribute("data-done") || "All " + figs.length + " checked.";
     };
     // Without this script every record stays open and the page reads in full.
     traces.forEach(function (t) { t.hidden = t.getAttribute("data-trace") !== "none"; });
@@ -245,7 +246,7 @@
           if (i === figs.length - 1) {
             var wrong = figs.filter(function (x) { return verdictOf(x) === "bad"; })[0];
             if (wrong) show(wrong);
-            runBtn.textContent = "Checked";
+            runBtn.textContent = "Played";
           }
         }, still ? 0 : 260 * (i + 1));
       });

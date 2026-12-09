@@ -268,7 +268,7 @@ export async function runHook(event: HookEvent, config: HookConfig, base: string
       output: { hookSpecificOutput: {
         hookEventName: "PreToolUse",
         permissionDecision: "deny",
-        permissionDecisionReason: `Sift blocked this write. ${reasons.join(" ")} Nothing was sent. Change the call, or ask the person to change the rules file.`,
+        permissionDecisionReason: `Sift blocked this write.\n${reasons.join("\n")}\nNothing was sent. Change the call, or ask the person to change the rules file.`,
       } },
     };
   }

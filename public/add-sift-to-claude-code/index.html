@@ -61,6 +61,12 @@
   }
 }</pre>
 
+<h2>Or let Sift write it</h2>
+<p>In the project folder, run:</p>
+<div class="code-head"><button type="button" class="ghost small" data-copy="cmd-init">Copy command</button></div>
+<pre class="code small" id="cmd-init" style="white-space: pre-wrap; overflow-wrap: anywhere">npx @heyife/siftdata@0.12.2 init</pre>
+<p class="quiet">It adds the same <code>sift</code> entry to <code>.mcp.json</code>, turns on the ledger, and adds a short block to <code>CLAUDE.md</code> telling the agent that counts and checks go through Sift. Everything else in both files is left as it was. Add <code>--hooks</code> to also set up Sift&#x27;s hook, which checks what the agent reads through its connectors and blocks a write that breaks your rules. See <a href="/set-up-sift-hook-in-claude-code/">Set up Sift&#x27;s hook in Claude Code</a>.</p>
+
 <h2>3. Start a session and check it</h2>
 <ul class="plain">
 <li>Open a new Claude Code session in that folder. A server from a .mcp.json file asks you to approve it the first time. Approve <code>sift</code>.</li>
@@ -100,13 +106,13 @@
 <div class="row"><span class="v"><strong>Does Sift send my data anywhere?</strong><br>No. Sift runs on your machine and makes no network calls, unless you turn on a live database connection or the usage ping yourself.</span></div>
 </div>
 
-<p class="quiet" style="margin-top: 28px">Claude Desktop and building from source are covered in the <a href="/docs/#connect">docs</a>.</p>
+<p class="quiet" style="margin-top: 28px">Claude Desktop and building from source are covered in the <a href="/docs/#install">docs</a>.</p>
 
 <h2>More guides</h2>
 <div class="cards">
 <a class="card" href="/ai-agent-customer-csv-without-seeing-rows/"><span class="mono">Guide <span class="arr" aria-hidden="true">→</span></span><span class="v">Let an AI agent work on a customer CSV without seeing the rows</span></a>
 <a class="card" href="/audit-crm-export-with-ai-agent/"><span class="mono">Guide <span class="arr" aria-hidden="true">→</span></span><span class="v">Audit a CRM export with your agent</span></a>
-<a class="card" href="/how-sift-changes-a-file-safely/"><span class="mono">Guide <span class="arr" aria-hidden="true">→</span></span><span class="v">Dry run, receipt and undo: how Sift changes a file safely</span></a>
+<a class="card" href="/set-up-sift-hook-in-claude-code/"><span class="mono">Guide <span class="arr" aria-hidden="true">→</span></span><span class="v">Set up Sift&#x27;s hook in Claude Code</span></a>
 </div>
 
 <footer class="foot">

@@ -47,7 +47,7 @@
 <div class="row"><span class="k wide">Statuses not allowed</span><span class="v">9: TBC, Cancelled?, paying customer, Payng</span></div>
 <div class="row"><span class="k wide">Duplicate rows on email, exact</span><span class="v">27</span></div>
 <div class="row"><span class="k wide">Same, trimmed and lowercased</span><span class="v">37</span></div>
-<div class="row"><span class="k wide">Phones fixable / too short to fix</span><span class="v">260 / 15</span></div>
+<div class="row"><span class="k wide">Phones not in standard form</span><span class="v">275</span></div>
 <div class="row"><span class="k wide">Postcodes not in standard form</span><span class="v">140</span></div>
 </div>
 <p class="quiet" style="margin-top: 12px">From the fake 1,200-row export in the repo. Every number is checked against the answer key.</p>
@@ -56,7 +56,7 @@
 <ul class="plain">
 <li>The ten extra duplicates only show up once emails are trimmed and lowercased, so always ask for both counts.</li>
 <li>112 rows with no customer ID can&#x27;t be matched to anything else. Fix those before any join.</li>
-<li>The 260 fixable phones can be fixed safely with a dry run and a receipt. The 15 too-short ones need a person.</li>
+<li>Sift reports the 275 phones and 140 postcodes that are not in standard form. It does not rewrite them. Put them right in the CRM, then export again and run the audit again.</li>
 </ul>
 
 <h2>Questions</h2>
@@ -65,12 +65,10 @@
 <div class="row"><span class="v"><strong>Why not just ask Claude to count?</strong><br>Counting 1,200 rows by reading them is slow, burns usage and can give a different number each time. Sift counts with tested rules, so the same file always gives the same answer.</span></div>
 </div>
 
-<p class="quiet" style="margin-top: 28px">One file, no agent? <a href="/app/">Clean a file by hand</a> in your browser, with nothing uploaded.</p>
-
 <h2>More guides for agents</h2>
 <div class="cards">
 <a class="card" href="/check-who-you-should-not-email/"><span class="mono">Guide <span class="arr" aria-hidden="true">→</span></span><span class="v">Check who you&#x27;re emailing that you shouldn&#x27;t</span></a>
-<a class="card" href="/phone-numbers-e164-crm/"><span class="mono">Guide <span class="arr" aria-hidden="true">→</span></span><span class="v">Convert phone numbers to E.164 for your CRM</span></a>
+<a class="card" href="/check-crm-import-landed/"><span class="mono">Guide <span class="arr" aria-hidden="true">→</span></span><span class="v">Review a change your agent made</span></a>
 </div>
 
 <footer class="foot">

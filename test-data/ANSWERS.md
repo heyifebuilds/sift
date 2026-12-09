@@ -15,9 +15,9 @@ Sift must hit these numbers every time. All data is fake.
 | Blank status | 9 |
 | Invalid status (not Trial, Paying, Paused or Cancelled) | 9 |
 | Phone not in standard form (+44 then 10 digits) | 275 |
-| Phone fixable | 260 |
-| Phone too short to fix, flag only | 15 |
-| Phone already fine | 925 |
+| Of those, could be put in standard form (`fixable` in the profile) | 260 |
+| Of those, too short to be a phone number, for review only (`flagOnly`) | 15 |
+| Phone already in standard form | 925 |
 | Postcode not in standard form (capitals, one space) | 140 |
 | Company name in all capitals | 80 |
 | Duplicate rows, email compared exactly | 27 |
@@ -52,20 +52,7 @@ Join: `customer_id` to `customer_id`.
 | Sent to in the last 30 days, CRM status is Cancelled | 23 |
 | Sent to in the last 30 days, unsubscribed | 12 |
 
-## After the phone fix (slices 4 and 5)
-
-| Check | Answer |
-| --- | --- |
-| Rows in | 1,200 |
-| Rows out | 1,200 |
-| Rows changed | 260 |
-| Rows flagged, not changed | 15 |
-| Share changed | 21.7% |
-| Undo gives back the original file, byte for byte | Yes |
-
-The phone fix changes 21.7% of rows, which is over the 20% guardrail in the sample rules. That is on purpose: Sift should stop and say why, and only run when the limit is raised for that job.
-
-## Sum and average (slice 7)
+## Sum and average
 
 A match check can add up one column over the rows it counts. The column must be on the side being counted. Values are added in whole pence and the average is rounded half up to the penny. Worked out separately in plain Python over the same files, not with Sift's code.
 
@@ -81,7 +68,7 @@ Join: `crm_companies.csv` `customer_id` to `product_accounts.csv` `account_id`. 
 
 Messy values: a blank, `n/a` or any value that isn't a number is skipped and counted as skipped, never as 0. `1,200.50`, `£1,200.50` and `-12.5` are numbers. With no numbers to add, the sum is 0 and the average is empty.
 
-## Days between two dates (slice 8)
+## Days between two dates
 
 A condition can compare the days between two dates in the same row, and a match check can sum up those gaps. Days are counted from the first date to the second. Worked out separately in plain Python over the same files, not with Sift's code. "Today" is 2026-11-01.
 
@@ -117,46 +104,7 @@ Median and average are given to one decimal, rounded half up. A blank or unreada
 
 The 12 are on purpose. A summary table that has drifted from the order records is a real audit finding.
 
-## Status fix (fix mode, from slice 1)
-
-`status.sample.json` sets `status` on each `crm_companies.csv` row from its product record, through `customer_id` to `account_id`. Four rules, first match wins: Cancelled (last order more than 180 days before today), Paused (more than 60), Paying (0 to 60), Trial (never ordered). "Today" is 2026-11-01. Worked out by `answer_key_status.py` in plain Python, not with Sift's code, which also writes `status-key.json`.
-
-| Check | Answer |
-| --- | --- |
-| Rows | 1,200 |
-| Given a status | 1,047 |
-| Paying | 400 |
-| Paused | 239 |
-| Cancelled | 146 |
-| Trial | 262 |
-| Flagged, no customer ID | 112 |
-| Flagged, no record in the product file | 41 |
-| Would change | 597 |
-| Already right | 450 |
-| Share of rows that would change | 49.8%, over the 20% guardrail |
-| Marked Cancelled but never ordered, so Trial by these rules | 59 |
-| Marked Paying but last ordered more than 60 days ago, so Paused | 143 |
-
-Flagged rows keep the status they have. Sift never guesses a status.
-
-## Fill blank customer IDs (fix mode, from slice 4)
-
-`account_users.csv` is a fake product user list made by `make_account_users.py` with a fixed seed: 392 users, each with an email and an account. `fill.sample.json` fills blank `customer_id` in `crm_companies.csv` from it by email, trimmed and lowercased on both sides. Worked out by `answer_key_fill_id.py` in plain Python, not with Sift's code, which also writes `fill-id-key.json`.
-
-| Check | Answer |
-| --- | --- |
-| CRM rows | 1,200 |
-| Already have a customer ID, never touched | 1,088 |
-| Would fill | 70 |
-| Flagged, no match in the user list | 28 |
-| Flagged, the email matches two different accounts | 8 |
-| Flagged, the matching account is already on another CRM record | 6 |
-| Share of rows that would change | 5.8%, within the 20% guardrail |
-| Would fill without trimming and lowercasing | 0 |
-
-`customer_id` is hands-off in the sample rules. The fill may still fill a blank one, and Sift checks before writing that no existing value changed.
-
-## Other formats, the DuckDB engine and the changes file
+## Other formats and the DuckDB engine
 
 No new numbers. Every number above must come out the same however the data
 arrives:
@@ -170,10 +118,6 @@ arrives:
 
 The DuckDB engine must also read every date to the same day as the in-memory
 engine, and blank or unreadable dates the same way.
-
-Applying the phone fix to `crm_companies.csv` also writes a changes file: a
-header of `record_id,field,old,new,row`, then 260 rows, one per changed row, each with the
-same record ID and new phone as the receipt.
 
 ## An outreach list before it goes into a sending tool
 
@@ -192,45 +136,33 @@ Python by `scripts/outreach_answers.py`, not with Sift's code. Rules:
 | Blank first_name | 11 |
 | Emails already in standard form | 669 |
 | Emails not in standard form | 117 |
-| Of those, fixable | 96 |
-| Of those, for review only | 21 |
+| Of those, could be put in standard form (`fixable` in the profile) | 96 |
+| Of those, for review only (`flagOnly`) | 21 |
 | Duplicate rows on email, exact | 18 |
 | Duplicate rows on email, trimmed and lowercased | 26 |
 
 Standard form for an email: lowercase, no spaces, one @ and a dotted domain.
-Fixable: capitals, stray spaces, a `mailto:` prefix, a name around the address
-(`Jane Smith <jane@x.example>`), spaces around the @, a comma for a dot. For
-review only, never guessed: no @, a domain with no dot, a space inside the
-address, and a typo of a public mail domain such as `gmial.com`.
-
-### The email fix
-
-| Check | Answer |
-| --- | --- |
-| Rows the fix changes | 96 (12.0%, under the 20% limit) |
-| Rows flagged, not changed | 21 |
-| Changes file | header `lead_id,email`, 96 rows |
-| After the fix: standard, not standard | 765, 21 |
-| After the fix: duplicates, trimmed and lowercased | 27 |
-
-One more duplicate after the fix is right: a `mailto:` address becomes the
-same as an address already on the list.
+Could be put in standard form: capitals, stray spaces, a `mailto:` prefix, a
+name around the address (`Jane Smith <jane@x.example>`), spaces around the @,
+a comma for a dot. Sift counts these and never rewrites them. For review
+only, never guessed: no @, a domain with no dot, a space inside the address,
+and a typo of a public mail domain such as `gmial.com`.
 
 ### Holding rows back before the import
 
 Emails compared trimmed and lowercased. A row is held if any of these is true;
 a row can have more than one reason.
 
-| Reason | Original list | After the email fix |
-| --- | --- | --- |
-| Blank email | 14 | 14 |
-| Email not usable (for review only) | 21 | 21 |
-| Already in the sending tool (`sending_tool_existing.csv`) | 56 | 56 |
-| Cancelled in the CRM (`crm_companies.csv`, status Cancelled) | 21 | 21 |
-| Unsubscribed (`comms_contacts.csv`, subscribed no) | 16 | 16 |
-| Same email as an earlier row on the list | 26 | 27 |
-| Rows held, any reason | 148 | 149 |
-| Rows ready to import | 652 | 651 |
+| Reason | Rows |
+| --- | --- |
+| Blank email | 14 |
+| Email not usable (for review only) | 21 |
+| Already in the sending tool (`sending_tool_existing.csv`) | 56 |
+| Cancelled in the CRM (`crm_companies.csv`, status Cancelled) | 21 |
+| Unsubscribed (`comms_contacts.csv`, subscribed no) | 16 |
+| Same email as an earlier row on the list | 26 |
+| Rows held, any reason | 148 |
+| Rows ready to import | 652 |
 
 Every row lands in exactly one of the two files, so held plus ready is always
 800.
@@ -241,17 +173,13 @@ Every row lands in exactly one of the two files, so held plus ready is always
 exactly on it passes. Shares are worked out exactly and rounded half up to
 four decimals (117 of 800 is exactly 0.14625, so 0.1463).
 
-| Limit | Max | Original list | After the fix | Ready to import (651 rows) |
-| --- | --- | --- | --- | --- |
-| duplicates | 1% | 3.25% fail | 3.38% fail | 0% pass |
-| missing.email | 2% | 1.75% pass | 1.75% pass | 0% pass |
-| missing.first_name | 5% | 1.38% pass | 1.38% pass | 1.69% pass |
-| not_standard.email | 5% | 14.63% fail | 2.63% pass | 0% pass |
-| Overall | | fail | fail | pass |
-
-Run against the original list and then the fixed list with the same history
-file, the check reports not_standard.email going from 117 to 21 and duplicates
-from 26 to 27.
+| Limit | Max | The list |
+| --- | --- | --- |
+| duplicates | 1% | 3.25% fail |
+| missing.email | 2% | 1.75% pass |
+| missing.first_name | 5% | 1.38% pass |
+| not_standard.email | 5% | 14.63% fail |
+| Overall | | fail |
 
 ## Sample and trace customers across files
 
@@ -294,72 +222,7 @@ What the trace shows for the first of each:
 Two findings an audit would write down: CUS-00479 is still Trial in the CRM after
 21 orders, and one won customer has no comms record at all.
 
-## More fixes: postcode, company name casing, mark duplicates
-
-Worked out by `answer_key_more_fixes.py` in plain Python, not with Sift's code, which also writes `more-fixes-key.json`.
-
-| Fix | Check | Answer |
-| --- | --- | --- |
-| postcode | Already standard | 1,060 |
-| postcode | Fixable: lowercase or spacing only | 140 |
-| postcode | Flagged | 0 |
-| postcode | Share changed | 11.7%, within the 20% guardrail |
-| company_name | Names in capitals | 80 |
-| company_name | Re-cased | 80, every one listed in the key |
-| company_name | Share changed | 6.7% |
-| mark_duplicates | Rows marked, email trimmed and lowercased | 37 |
-| mark_duplicates | First copies they point to | 37 |
-| mark_duplicates | Share changed | 3.1% |
-
-The company name fix re-cases only names in capitals. It keeps "&", a word with a digit, a word with no vowels (an acronym) and the rules' `keep_capitals` in capitals; legal endings become Ltd, Limited, PLC or LLP; and, of, the go lower case unless first. Marking duplicates adds a last column, `sift_duplicate_of`, with the first copy's record ID; undo takes it off byte for byte.
-
-## General jobs: any column, any layout
-
-Small files, so every number can be checked by eye. Each fix keeps the dry
-run, the share-of-rows limit, the receipt and a byte-for-byte undo.
-
-### price_list.csv (12 products)
-
-| Fix | Changes | Flagged | Already fine | Blank |
-| --- | --- | --- | --- | --- |
-| trim on product | 4 | 0 | 7 | 1 |
-| case upper on supplier_status | 11 | 0 | 1 | 0 |
-| map_values on category, CW and cookware dept to Cookware, Gardening Stuff to Garden | 4 | 4 (not in the table) | 4 | 0 |
-| number on price, add +10% | 8 | 3 | 0 | 1 |
-| number on price, round to 1 decimal place | 7 | 3 | 1 | 1 |
-
-The three prices flagged by number: £4.99 (a currency symbol), abc (not a
-number) and 7.1.2 (two decimal points). +10% gives 11.00, 4.95, 1375.55, 3.9,
-13.580, -2.20, 65.99 and 1.09: exact decimals, rounded half up to each
-price's own decimal places.
-
-### bookings_export.csv (10 bookings)
-
-| Fix | Changes | Flagged | Already fine | Blank |
-| --- | --- | --- | --- | --- |
-| date_format on arrival to DD/MM/YYYY, no order given | 3 | 4 | 2 | 1 |
-| date_format on arrival to YYYY-MM-DD, order day_first | 5 | 3 | 1 | 1 |
-| strip_currency on rate (the column mixes £ and $) | 1 | 8 | 1 | 0 |
-| blank_to unknown on channel | 3 | 0 | 7 | 0 |
-| set_if status to review where pending and 4 nights or more | 2 | 0 | 8 | 0 |
-
-The four dates flagged with no order: 03/04/2026 (either way round),
-2026-04-05T15:00 (a time of day), 05/05/26 (a two-digit year) and 2026-02-30
-(no such day).
-
-### supplier_rooms.csv into booking_form_template.csv (sift_reshape)
-
-| Check | Answer |
-| --- | --- |
-| Rows in, rows out | 8, 8 |
-| Pairs proposed from the names | 3 (Guest, No. of nights, Room), none high confidence |
-| Blank guest name, a required field | 1, the one blocker |
-| Nights that aren't a number | 1 |
-| Room types outside Double, Single, Twin, Suite | 1 |
-| Rates that aren't a plain number | 1 |
-| Arrival dates that could be either way round | 1 |
-
-### invoices.csv matched to payments.csv
+## invoices.csv matched to payments.csv
 
 Join: `invoice_no` to `invoice_no`, exactly. "Today" is 2026-11-01.
 
@@ -390,7 +253,7 @@ The average is 6,123.75 over the 6 amounts given, 1,020.625, rounded half up.
 M-04 renewed yesterday, so it is past, not due. M-05 is blank and M-06
 ("soon") is not a date: neither counts.
 
-## Guide files: jobs, column fixes, formats and tools
+## Guide files: jobs, formats and tools
 
 Small files behind the guides on siftdata.app. Each has its own test in
 `src/agent/guides-*.test.ts`, with answers worked out by hand first.
@@ -461,61 +324,18 @@ Join: `donor_id` to `donor_id`, exactly, the same file on both sides. "Today" is
 
 Boundaries: 2025-01-01 (D06) and 2025-12-31 (D03) count as last year; 2024-12-31 (D05) does not; D04's gift on 2026-01-01 counts as this year.
 
-### Layouts and lettings
+### Counts and lettings
 
-### bank_statement_nov.csv reshaped into xero_statement_template.csv
+Tested in `src/agent/guides-layout-jobs.test.ts`, both engines.
 
-Mapping agreed: Date to Date, Amount to Amount, Counterparty to Payee, Details to Description, Ref to Reference. Rules: `rules.bank-statement.json` (no record ID, share-of-rows limit 0.9). Tested in `src/agent/guides-layout-jobs.test.ts`.
+### shop_transactions_nov.csv, refunds of 100 or more and orders of 1,000 or more
 
-| Check | Answer |
-| --- | --- |
-| Lines in, lines out | 16, 16 |
-| Proposed from the names | All five, high: Date and Amount by name; Counterparty to Payee, Details to Description, Ref to Reference by synonym |
-| Source columns left out | Type, Balance |
-| Blank Date (required, a blocker) | 1 (pending card payment) |
-| Blank Amount (required, a blocker) | 1 (opening balance line) |
-| Amounts not a plain number | 2 (-£24.00, £640.00) |
-| Dates that could be either way round | 1 (05/11/2026) |
-| date_format to DD/MM/YYYY, day first: change / already right / blank / flagged | 14 / 1 / 1 / 0 (87.5% of rows) |
-| strip_currency on Amount: change / flagged / already plain / blank | 5 / 1 / 9 / 1 |
-| Flag reason | has a currency symbol but is not a plain amount (-£24.00: a minus before the £) |
-
-### supplier_products.csv reshaped into shopify_product_template.csv
-
-Template: 12 of Shopify's product CSV columns (names checked against help.shopify.com) and 10 made-up products. Mapping agreed: Title from Product name, Description, Vendor from Brand, Type from Category, SKU from Item code, Price from RRP, Inventory quantity from Stock, Status fixed "draft", Published on online store fixed "false", URL handle, Tags and Compare-at price blank. Rules: `rules.shopify-products.json` (record ID SKU, limit 0.9).
-
-| Check | Answer |
-| --- | --- |
-| Products in, out | 12, 12 |
-| Proposed from the names | 6, high: Description; Brand to Vendor, Category to Type, Item code to SKU, RRP to Price, Stock to Inventory quantity by synonym. Title unpaired; Trade price never paired with Price |
-| Source column left out | Trade price |
-| Blank Title (required, the one blocker) | 1 |
-| Price values not a plain number | 11 (10 with £, 1 POA) |
-| Inventory quantity not a number | 2 (10+, n/a) |
-| strip_currency on Price: change / already plain / flagged | 10 / 1 / 1 (FP-JG-03, POA, "not an amount") |
-| Left after the price fix | blank title 1, Price not a number 1, stock not a number 2 |
-
-### card_spend_october.csv, map_values with accounts_categories
-
-Rules: `rules.card-spend.json` (record ID txn_id; txn_id and amount hands-off; limit 0.6; lookup table of 8 entries to Travel, Meals, Software, Office supplies).
-
-| Check | Answer |
-| --- | --- |
-| Rows | 20 |
-| Would change | 11 (55%) |
-| Already one of the targets | 5 |
-| Flagged, not in the table | 3 (CS-13 travel, CS-14 Postage, CS-15 Misc) |
-| Blank | 1 (CS-16) |
-
-### shop_transactions_nov.csv, review marked where refund >= 100 or order >= 1,000
-
-Condition: any of (type = refund and amount >= 100), (type = order and amount >= 1000). Rules: `rules.shop-review.json` (record ID txn_id; txn_id, type, amount hands-off; limit 0.4).
+Condition: any of (type = refund and amount >= 100), (type = order and amount >= 1000).
 
 | Check | Answer |
 | --- | --- |
 | Rows meeting it (sift_count) | 7 of 18 (T-04, T-05, T-07, T-10, T-11, T-14, T-18) |
 | Sum of amount over them | 5,465.00 (average 780.71) |
-| set_if review = check: change / already check / blank left / flagged | 6 / 1 / 11 / 0 (33.3%) |
 | Edge cases | 100.00 counts (gte), 99.99 does not, blank amount not met |
 
 ### lettings_tenants.csv matched to lettings_rent_payments_nov.csv
@@ -545,35 +365,6 @@ Join: `tenancy_ref` to `reference`. No as-of date needed.
 | Monthly rent on those 6 | 6,900.00 (average 1,150.00) |
 | End dates not readable (TBC) | 1, counted as not met, with a warning |
 | Edges | 2026-11-30 counts (0 days), 2027-01-29 counts (60), 2027-01-30 does not, 2026-11-29 does not, blank end date not met |
-
-### Fixes for any column
-
-### expense_claims.csv (12 expense claims, one currency)
-
-Tested in src/agent/guides-column-fixes.test.ts, with the existing
-bookings_export.csv and price_list.csv checks the column-fix guides quote.
-
-| Fix | Changes | Flagged | Already fine | Blank |
-| --- | --- | --- | --- | --- |
-| strip_currency on amount | 6 | 3 | 2 | 1 |
-
-The six changes: £45.00 to 45.00, £12.50 to 12.50, £1,250.00 to 1250.00,
-1,200.00 to 1200.00 (no symbol, comma only), £ 9.99 to 9.99 and £310 to 310.
-The three flagged: TBC (not an amount), £2,50.00 (a comma in the wrong place)
-and -£15.00 (a minus sign before the £). 6 of 12 is 50%: a 0.6 limit lets it
-through, the usual 0.2 stops it.
-
-### Column-fix guides on the existing fixtures
-
-| Check | Answer |
-| --- | --- |
-| bookings_export date_format to YYYY-MM-DD, day_first: share changed | 50%, stopped at a 0.2 limit, applied with maxShareChanged 0.5 |
-| bookings_export date_format to YYYY-MM-DD, no order | 4 change, 4 flagged, 1 already fine, 1 blank |
-| bookings_export blank_to unknown on channel: share changed | 30%, stopped at 0.2, applied with maxShareChanged 0.3 |
-| bookings_export set_if review where pending and nights 4 or more: share changed | 20%, within a 0.2 limit (stops only when over) |
-| bookings_export set_if phone where channel blank and status pending | 2 (BK-1006, BK-1008) |
-| price_list map_values with Tableware and Appliances mapped to themselves | 4 change, 0 flagged, 8 already fine |
-| price_list map_values (3-entry table): share changed | 33.3%, within a 0.4 limit |
 
 ### Other formats
 
@@ -671,28 +462,6 @@ table `subscriptions` with typed columns (mrr DECIMAL(10,2), started DATE).
 The sample guide reuses the answers above ("Sample and trace customers").
 `src/agent/guides-tools.test.ts` checks every number it quotes again.
 
-### landed_crm_contacts.csv and landed_crm_reexport.csv (did the import land)
-
-25 fake CRM records (`record_id`, `company_name`, `phone`, `owner`), fixed with
-the phone fix and `rules.companies.json`, then checked against a hand-made
-re-export from the CRM: rows in reverse order, columns moved, a
-`last_modified` column added, CRM-011 gone.
-
-| Check | Answer |
-| --- | --- |
-| Rows | 25 |
-| Phones already standard | 19 |
-| Would change | 5 (CRM-003, 007, 011, 016, 022) |
-| Flagged | 1 (CRM-019, only 8 digits) |
-| Share changed | 20.0%, exactly on the 20% guardrail, so it applies |
-| Changes file | header `record_id,field,old,new,row`, 5 rows |
-| Landed check: checked | 5 |
-| Landed | 2 (CRM-003, CRM-022) |
-| Still the old value | 1 (CRM-007) |
-| Changed by someone since | 1 (CRM-016) |
-| Not in the export | 1 (CRM-011) |
-| Against the fixed file itself | all 5 landed |
-
 ### nightly_signups_night1.csv and nightly_signups_night2.csv (command-line check)
 
 20 fake sign-ups each, checked with `rules.contacts.json` from the command
@@ -732,17 +501,16 @@ there exits with 2.
 Edge days: M-004's only visit is 2026-10-02, exactly 30 days, so recent;
 M-005's is 2026-10-01, 31 days, so not.
 
-### Safety, setup and memberships
+### Memberships
 
 ### Lapsed memberships (club_memberships.csv)
 
 New files: `club_memberships.csv`, 24 invented club members (member_id,
 first_name, plan, annual_fee, end_date, renewed_on, follow_up), and
 `rules.memberships.json` (row_id_field member_id, as_of 2026-11-01, hands-off
-member_id, end_date, renewed_on, share-of-rows limit 0.5, first run report
-only). Written by hand; answers worked out by hand and checked with Python's
-csv, datetime and decimal modules, not with Sift's code. As of 2026-11-01.
-Tested in `src/agent/guides-general.test.ts`, both engines for the counts.
+member_id, end_date, renewed_on). Written by hand; answers worked out by hand
+and checked with Python's csv, datetime and decimal modules, not with Sift's code. As of 2026-11-01.
+Tested in `src/agent/guides-general.test.ts`, both engines.
 
 | Check | Answer |
 | --- | --- |
@@ -755,32 +523,11 @@ Tested in `src/agent/guides-general.test.ts`, both engines for the counts.
 | ... and renewed_on blank | 3, fees 450.00 |
 | end_date not a readable date ("TBC") | 1, counted in no date condition, warned |
 | Blank end_date | 1 |
-| set_if follow_up = Lapsed on the lapsed condition | 8 would change, 0 flagged, 33.3%, conditionMet 8, unreadableDates 1 |
-| After apply | 24 rows in, 24 out, 8 changed; changes file IDs M-1001, M-1003, M-1005, M-1007, M-1011, M-1012, M-1015, M-1019 |
-| Undo | Original back, byte for byte |
 
 Edges: M-1003 ends 2026-10-02 (30 days before, counts); M-1004 ends
 2026-10-01 (31 days, older than 30). M-1023 ends 2026-12-01 (30 days after,
 due); M-1024 ends 2026-12-02 (31 days, not due). M-1020 ends 2026-11-15 but
 renewed early, so it is due but not counted as not yet renewed.
-
-### The safety model on the phone fix (crm_companies.csv)
-
-Rules: `rules.companies.json`. Numbers from "After the phone fix" above,
-re-run in `src/agent/guides-general.test.ts`.
-
-| Check | Answer |
-| --- | --- |
-| Dry run | 260 would change, 15 flagged, 925 fine, 21.7%, limit 20% would stop, nothing written |
-| Apply with no dryRunId | Stopped: first run is report only |
-| Apply with the dryRunId | Stopped: over the 20% limit |
-| Apply with maxShareChanged 0.25 | Applied: 1,200 in, 1,200 out, 260 changed, 15 flagged, limit raised for this job |
-| Changes file | Header record_id, field, old, new, row; 260 rows |
-| Landed check against the fixed copy | 260 of 260 landed |
-| Landed check against the original | 0 landed, 260 still old |
-| Undo | 260 restored, matches the original byte for byte |
-| Masked receipt (maskReceipt) | No values, salted hashes; landed check 260 landed; undo refuses |
-| trim on customer_id (hands-off) | Refused at the dry run |
 
 ## Row rules: deals_pipeline.csv
 

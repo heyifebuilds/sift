@@ -4,16 +4,16 @@
     <meta charset="UTF-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1.0" />
     <meta name="theme-color" content="#0a0a0a" />
-    <title>Sift guides: count, match, fix and import your business files</title>
+    <title>Sift guides: check the data your agent reads, writes and reports</title>
     <meta
       name="description"
-      content="Every Sift guide in one place: count, match and fix customer lists, CRM exports and invoices, fix failed CRM imports, and clean a CSV for HubSpot or Salesforce. All free."
+      content="Every Sift guide in one place: set up the hook in Claude Code, check what your agent reads, stop a write that breaks your rules, review a change, and count and match files without the rows leaving your machine. All free."
     />
     <link rel="canonical" href="https://siftdata.app/guides/" />
     <meta name="robots" content="index, follow, max-snippet:-1" />
     <meta property="og:type" content="website" />
     <meta property="og:url" content="https://siftdata.app/guides/" />
-    <meta property="og:title" content="Sift guides: count, match, fix and import your business files" />
+    <meta property="og:title" content="Sift guides: check the data your agent reads, writes and reports" />
     <meta property="og:description" content="Count, match and fix customer lists, CRM exports and invoices. Fix failed CRM imports and files Excel mangled. Free and private." />
     <link rel="stylesheet" href="/site.css" />
     <link rel="stylesheet" href="/page.css" />
@@ -30,7 +30,7 @@
       "@type": "CollectionPage",
       "name": "Sift guides",
       "url": "https://siftdata.app/guides/",
-      "description": "Guides to counting, matching, fixing and importing business files with Sift: customer lists, CRM exports, invoices, Excel, PDF and more.",
+      "description": "Guides to checking the data an AI agent reads, writes and reports with Sift: the Claude Code hook, rules files, reviewing a change, and counting and matching files.",
       "isPartOf": { "@type": "WebSite", "name": "Sift", "url": "https://siftdata.app/" }
     }
     </script>
@@ -40,22 +40,22 @@
       <header class="hdr">
 <a class="logo" href="/" aria-label="Sift home"><svg class="sm" viewBox="80 80 300 140" role="img" aria-label="Sift" shape-rendering="crispEdges"><g class="sw" fill="#ecebe6"><rect x="100" y="120" width="60" height="20"/><rect x="80" y="140" width="20" height="20"/><rect x="100" y="160" width="40" height="20"/><rect x="140" y="180" width="20" height="20"/><rect x="80" y="200" width="60" height="20"/><rect x="180" y="120" width="20" height="100"/><rect x="260" y="80" width="40" height="20"/><rect x="240" y="100" width="20" height="20"/><rect x="220" y="120" width="80" height="20"/><rect x="240" y="140" width="20" height="80"/><rect x="340" y="100" width="20" height="20"/><rect x="320" y="120" width="60" height="20"/><rect x="340" y="140" width="20" height="60"/><rect x="340" y="200" width="40" height="20"/><g class="sd" fill="#ff7a45"><rect x="180" y="80" width="20" height="20"/></g></g></svg></a>
 <nav class="hdr-nav" aria-label="Main"><a class="navl" href="/docs/">Docs</a><a class="navl" href="/proof/">Proof</a><a class="navl" href="/guides/">Guides</a><a class="navl" href="https://github.com/heyifebuilds/sift">GitHub ↗</a></nav>
-<a class="hdr-cta" href="/app/">Open cleaner</a>
+<a class="hdr-cta hdr-cta-agent" href="/docs/#install">Add to Claude</a>
 </header>
 
       <p class="eyebrow">Library</p>
       <h1>Guides</h1>
       <p class="lede">
-        Every guide in one place. Count, match and fix customer lists, CRM exports and invoices, with an AI agent or by hand. Fix failed CRM imports and files Excel mangled.
-        Everything here is free, and your file stays on your machine.
+        Every guide in one place. Check what your agent reads, stop a write that breaks your rules, review a change, and count and match files.
+        Everything here is free, and your data stays on your machine.
       </p>
 
       <section class="next-step" aria-label="Next step">
-      <p class="ns-k">Got a file to fix?</p>
-      <p class="ns-t">Clean a file by hand</p>
-      <p class="ns-v">Load your CSV or Excel file and fix it in your browser. Nothing is uploaded, and you approve every change.</p>
-      <p><a class="btn primary cta" href="/app/">Clean a file by hand →</a></p>
-      <p class="ns-alt quiet">Using an AI agent? Start with the <a href="/docs/">docs</a> or the guides marked For agents.</p>
+      <p class="ns-k">New here?</p>
+      <p class="ns-t">Set up Sift&#x27;s hook in Claude Code</p>
+      <p class="ns-v">One command adds the hook to a project. Then list the tools to watch.</p>
+      <p><a class="btn primary cta" href="/set-up-sift-hook-in-claude-code/">Set up the hook →</a></p>
+      <p class="ns-alt quiet">Not in Claude Code? Start with the <a href="/docs/">docs</a>. Sift works on files in any agent that takes an MCP server.</p>
       </section>
 
       <div class="guide-toolbar">
@@ -63,24 +63,18 @@
           type="search"
           id="guide-search"
           class="guide-search"
-          placeholder="Search guides, e.g. duplicates, salesforce, dates, phones"
+          placeholder="Search guides, e.g. hook, import, count, rules"
           aria-label="Search guides"
           autocomplete="off"
         />
         <div class="guide-chips" id="guide-chips" aria-label="Filter guides by topic">
           <button type="button" class="chip is-active" data-cat="all" aria-pressed="true">All</button>
-          <button type="button" class="chip" data-cat="agents" aria-pressed="false">For agents</button>
+          <button type="button" class="chip" data-cat="hook" aria-pressed="false">The hook</button>
+          <button type="button" class="chip" data-cat="rules" aria-pressed="false">Rules and checks</button>
+          <button type="button" class="chip" data-cat="agents" aria-pressed="false">Count and match</button>
+          <button type="button" class="chip" data-cat="why" aria-pressed="false">Why not the model alone</button>
           <button type="button" class="chip" data-cat="formats" aria-pressed="false">Other formats</button>
-          <button type="button" class="chip" data-cat="start" aria-pressed="false">Start here</button>
-          <button type="button" class="chip" data-cat="crm" aria-pressed="false">By CRM</button>
-          <button type="button" class="chip" data-cat="errors" aria-pressed="false">Import errors</button>
-          <button type="button" class="chip" data-cat="excel" aria-pressed="false">Excel damage</button>
-          <button type="button" class="chip" data-cat="dedupe" aria-pressed="false">Dedupe</button>
-          <button type="button" class="chip" data-cat="format" aria-pressed="false">Formatting</button>
-          <button type="button" class="chip" data-cat="events" aria-pressed="false">Events and sales</button>
-          <button type="button" class="chip" data-cat="score" aria-pressed="false">Scoring</button>
-          <button type="button" class="chip" data-cat="compare" aria-pressed="false">Comparisons</button>
-          <button type="button" class="chip" data-cat="privacy" aria-pressed="false">Privacy and GDPR</button>
+          <button type="button" class="chip" data-cat="about" aria-pressed="false">About Sift</button>
         </div>
       </div>
       <p class="guide-noresults" id="guide-noresults" hidden>
@@ -88,142 +82,63 @@
         <button type="button" class="linklike" id="guide-clear">clear the filters</button>.
       </p>
 
-      <section class="guide-section" id="agents" data-cat="agents">
-        <h2>For agents</h2>
+      <section class="guide-section" id="hook" data-cat="hook">
+        <h2>Alongside your agent: the hook</h2>
         <div class="related">
-          <a href="/docs/">Add Sift to your agent: install, connect Claude, the tools</a>
-          <a href="/audit-crm-export-with-ai-agent/">Audit a CRM export with your AI agent, without pasting the data</a>
-          <a href="/check-who-you-should-not-email/">Check who you are emailing that you should not be</a>
-          <a href="/write-a-rules-file-for-your-crm/">Write a rules file for your CRM</a>
-          <a href="/reconcile-invoices-and-payments/">Find unpaid invoices: match invoices to payments</a>
-          <a href="/why-your-agent-shouldnt-clean-a-big-csv/">Why your AI agent should not clean a big CSV by itself</a>
-          <a href="/ai-agent-customer-csv-without-seeing-rows/">Let an AI agent work on a customer CSV without seeing the rows</a>
-          <a href="/check-ai-csv-count/">ChatGPT gave the wrong count from my CSV: how to check it</a>
-          <a href="/csv-too-big-for-chatgpt/">My CSV is too big for ChatGPT, Claude or Gemini</a>
-          <a href="/reconcile-invoices-and-payments/">Find unpaid invoices: match invoices to payments</a>
-          <a href="/what-sift-can-do/">What Sift can do: every job, with a guide for each</a>
+          <a href="/set-up-sift-hook-in-claude-code/">Set up Sift&#x27;s hook in Claude Code</a>
+          <a href="/check-what-your-agent-reads/">Check what your agent reads through a connector</a>
+          <a href="/stop-an-agent-write-that-breaks-your-rules/">Stop an agent&#x27;s write that breaks your rules</a>
           <a href="/add-sift-to-claude-code/">Add Sift to Claude Code as an MCP server</a>
-          <a href="/how-sift-changes-a-file-safely/">Dry run, receipt and undo: how Sift changes a file safely</a>
-          <a href="/clean-prospect-list-before-sending-tool/">Clean a prospect list before it goes into your sending tool</a>
-          <a href="/check-crm-import-landed/">Did my CRM import actually land? Check it against a fresh export</a>
+        </div>
+      </section>
+
+      <section class="guide-section" id="rules" data-cat="rules">
+        <h2>Rules, checks and changes</h2>
+        <div class="related">
+          <a href="/write-a-rules-file-for-your-crm/">Write a rules file for your CRM</a>
+          <a href="/check-crm-import-landed/">Review a change your agent made</a>
+          <a href="/clean-prospect-list-before-sending-tool/">Check a prospect list before it goes into your sending tool</a>
           <a href="/check-a-csv-every-night/">Check a CSV every night automatically (n8n, cron or GitHub Actions)</a>
           <a href="/random-sample-of-customers-to-spot-check/">Pick a fair random sample of customers to spot-check</a>
         </div>
       </section>
 
+      <section class="guide-section" id="agents" data-cat="agents">
+        <h2>Count and match</h2>
+        <div class="related">
+          <a href="/audit-crm-export-with-ai-agent/">Audit a CRM export with your AI agent, without pasting the data</a>
+          <a href="/check-who-you-should-not-email/">Check who you are emailing that you should not be</a>
+          <a href="/reconcile-invoices-and-payments/">Find unpaid invoices: match invoices to payments</a>
+          <a href="/ai-agent-customer-csv-without-seeing-rows/">Let an AI agent work on a customer CSV without seeing the rows</a>
+        </div>
+      </section>
+
+      <section class="guide-section" id="why" data-cat="why">
+        <h2>Why not the model alone</h2>
+        <div class="related">
+          <a href="/why-your-agent-shouldnt-clean-a-big-csv/">Why your AI agent should not work through a big CSV by itself</a>
+          <a href="/check-ai-csv-count/">ChatGPT gave the wrong count from my CSV: how to check it</a>
+          <a href="/csv-too-big-for-chatgpt/">My CSV is too big for ChatGPT, Claude or Gemini</a>
+        </div>
+      </section>
 
       <section class="guide-section" id="formats" data-cat="formats">
-        <h2>Excel, JSON, Parquet, PDF and databases</h2>
+        <h2>Excel, JSON, Parquet and databases</h2>
         <div class="related">
           <a href="/compare-two-excel-files/">Compare two Excel files and find what&#x27;s missing</a>
           <a href="/countifs-sumifs-file-too-big-for-excel/">COUNTIFS and SUMIFS on a file too big for Excel</a>
           <a href="/see-whats-in-a-parquet-or-json-file/">See what&#x27;s in a Parquet or JSON file without writing code</a>
           <a href="/ai-agent-count-postgres-mysql-table-read-only/">Let an AI agent count a Postgres or MySQL table without write access</a>
-          <a href="/convert-pdf-table-to-csv/">Convert a PDF table to CSV without uploading it</a>
         </div>
       </section>
 
-      <section class="guide-section" data-cat="start">
-        <h2>Start here</h2>
+      <section class="guide-section" id="about" data-cat="about">
+        <h2>About Sift</h2>
         <div class="related">
-          <a href="/guide/">How to use Sift: clean a CSV and get it import-ready (step by step)</a>
-          <a href="/prepare-a-list-for-crm-import/">How to prepare a list for a CRM import (without failed imports)</a>
-        </div>
-      </section>
-
-      <section class="guide-section" data-cat="crm">
-        <h2>Clean a CSV for your CRM</h2>
-        <div class="related">
-          <a href="/how-to-clean-a-csv-for-hubspot/">Clean a CSV before importing into HubSpot</a>
-          <a href="/how-to-clean-a-csv-for-salesforce/">Clean a CSV before importing into Salesforce</a>
-        </div>
-      </section>
-
-      <section class="guide-section" data-cat="errors">
-        <h2>Fix a failed import</h2>
-        <div class="related">
-          <a href="/salesforce-required-field-missing/">Salesforce: REQUIRED_FIELD_MISSING, what it means and the fix</a>
-          <a href="/salesforce-restricted-picklist-error/">Salesforce: bad value for a restricted picklist</a>
-          <a href="/salesforce-duplicates-detected/">Salesforce: DUPLICATES_DETECTED on import</a>
-          <a href="/salesforce-invalid-email-address/">Salesforce: INVALID_EMAIL_ADDRESS on import</a>
-          <a href="/salesforce-data-loader-date-format/">Salesforce Data Loader date format (and off-by-one-day)</a>
-          <a href="/salesforce-malformed-id/">Salesforce: MALFORMED_ID on import</a>
-          <a href="/hubspot-import-errors/">HubSpot import errors: what they mean and how to fix them</a>
-          <a href="/hubspot-incorrect-number-of-columns/">HubSpot: incorrect number of columns</a>
-          <a href="/hubspot-could-not-parse-date/">HubSpot: could not parse date</a>
-          <a href="/dynamics-365-source-data-not-in-required-format/">Dynamics 365: source data is not in the required format</a>
-          <a href="/pipedrive-import-skipped/">Pipedrive: why rows were skipped on import</a>
-          <a href="/mailchimp-contacts-didnt-import/">Mailchimp: why your contacts didn't import</a>
-          <a href="/gohighlevel-could-not-parse-phone/">GoHighLevel: "Could not parse the phone number" on import</a>
-        </div>
-      </section>
-
-      <section class="guide-section" data-cat="excel">
-        <h2>Excel broke my file</h2>
-        <div class="related">
-          <a href="/excel-ruined-my-csv/">Excel ruined your CSV: leading zeros, dates, huge numbers, and the fix that sticks</a>
-          <a href="/contact-export-too-big-for-excel/">My contact export is too big for Excel (over 1,048,576 rows)</a>
-          <a href="/csv-opens-in-one-column/">My CSV opens in one column in Excel (semicolons vs commas)</a>
-          <a href="/fix-garbled-accents-csv/">Fix garbled accents in a CSV (Ã© instead of é)</a>
-          <a href="/clean-excel-data-without-formulas/">Clean up data in Excel without formulas</a>
-        </div>
-      </section>
-
-      <section class="guide-section" data-cat="dedupe">
-        <h2>Dedupe and merge</h2>
-        <div class="related">
-          <a href="/dedupe-contacts-golden-record/">Dedupe contacts into a golden record</a>
-          <a href="/remove-duplicates-csv/">Remove duplicates from a CSV or mailing list, free</a>
-          <a href="/fuzzy-duplicates-excel/">Find the fuzzy duplicates Excel can't see</a>
-          <a href="/emails-already-in-another-list/">Find which emails in one list are already in another</a>
-        </div>
-      </section>
-
-      <section class="guide-section" data-cat="format">
-        <h2>Format fields for import</h2>
-        <div class="related">
-          <a href="/phone-numbers-e164-crm/">Convert phone numbers to E.164 for your CRM</a>
-          <a href="/csv-date-format-crm-import/">CSV date format for a CRM import (dd/mm vs mm/dd)</a>
-          <a href="/standardize-country-names/">Standardize country names ('USA' is not a valid Country)</a>
-          <a href="/split-full-names/">Split a full name into first and last name</a>
-          <a href="/fix-all-caps-names/">Fix ALL CAPS contact names before importing</a>
-        </div>
-      </section>
-
-      <section class="guide-section" data-cat="events">
-        <h2>Events and sales lists</h2>
-        <div class="related">
-          <a href="/clean-apollo-zoominfo-sales-navigator-export/">Clean an Apollo, ZoomInfo, or Sales Navigator export</a>
-          <a href="/import-zoom-webinar-attendees/">Import Zoom webinar attendees (fix the CSV first)</a>
-        </div>
-      </section>
-
-      <section class="guide-section" data-cat="score">
-        <h2>Score and segment</h2>
-        <div class="related">
-          <a href="/score-and-qualify-leads/">Score and qualify a lead list (without a black box)</a>
-        </div>
-      </section>
-
-      <section class="guide-section" data-cat="compare">
-        <h2>Comparisons</h2>
-        <div class="related">
-          <a href="/sift-vs-excel/">Cleaning a contact list in Excel vs Sift</a>
-          <a href="/chatgpt-csv-cleaning/">Should you paste your contact list into ChatGPT?</a>
-          <a href="/flatfile-alternative/">Looking for a Flatfile alternative?</a>
-          <a href="/insycle-alternative/">Looking for a free Insycle alternative?</a>
-          <a href="/openrefine-alternative/">Looking for an easier alternative to OpenRefine?</a>
-          <a href="/demandtools-cloudingo-alternative/">A free alternative to DemandTools and Cloudingo</a>
-          <a href="/email-verification-vs-list-cleaning/">Email verification vs list cleaning: what each does</a>
-        </div>
-      </section>
-
-      <section class="guide-section" data-cat="privacy">
-        <h2>Privacy and GDPR</h2>
-        <div class="related">
-          <a href="/is-sift-gdpr-compliant/">Is Sift GDPR-compliant? How browser-based cleaning works</a>
+          <a href="/what-sift-can-do/">What Sift can do: every job, with a guide for each</a>
+          <a href="/docs/">Docs: install, the hook, the tools, your rules</a>
           <a href="/proof/">Proof: verify Sift yourself</a>
-          <a href="/privacy/">Privacy policy: your files never leave your browser</a>
+          <a href="/privacy/">Privacy policy</a>
           <a href="/terms/">Terms of service</a>
         </div>
       </section>

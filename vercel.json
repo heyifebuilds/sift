@@ -54,52 +54,52 @@
     },
     {
       "source": "/bulk-change-prices-with-undo",
-      "destination": "/how-sift-changes-a-file-safely/",
+      "destination": "/check-crm-import-landed/",
       "permanent": true
     },
     {
       "source": "/bulk-change-prices-with-undo/",
-      "destination": "/how-sift-changes-a-file-safely/",
+      "destination": "/check-crm-import-landed/",
       "permanent": true
     },
     {
       "source": "/change-value-where-condition-is-true",
-      "destination": "/how-sift-changes-a-file-safely/",
+      "destination": "/check-crm-import-landed/",
       "permanent": true
     },
     {
       "source": "/change-value-where-condition-is-true/",
-      "destination": "/how-sift-changes-a-file-safely/",
+      "destination": "/check-crm-import-landed/",
       "permanent": true
     },
     {
       "source": "/convert-mixed-date-formats-csv",
-      "destination": "/csv-date-format-crm-import/",
+      "destination": "/",
       "permanent": true
     },
     {
       "source": "/convert-mixed-date-formats-csv/",
-      "destination": "/csv-date-format-crm-import/",
+      "destination": "/",
       "permanent": true
     },
     {
       "source": "/crm-list-upload-checklist",
-      "destination": "/prepare-a-list-for-crm-import/",
+      "destination": "/clean-prospect-list-before-sending-tool/",
       "permanent": true
     },
     {
       "source": "/crm-list-upload-checklist/",
-      "destination": "/prepare-a-list-for-crm-import/",
+      "destination": "/clean-prospect-list-before-sending-tool/",
       "permanent": true
     },
     {
       "source": "/fill-blank-cells-in-csv",
-      "destination": "/how-sift-changes-a-file-safely/",
+      "destination": "/check-crm-import-landed/",
       "permanent": true
     },
     {
       "source": "/fill-blank-cells-in-csv/",
-      "destination": "/how-sift-changes-a-file-safely/",
+      "destination": "/check-crm-import-landed/",
       "permanent": true
     },
     {
@@ -114,12 +114,12 @@
     },
     {
       "source": "/find-and-replace-with-a-lookup-table",
-      "destination": "/how-sift-changes-a-file-safely/",
+      "destination": "/check-crm-import-landed/",
       "permanent": true
     },
     {
       "source": "/find-and-replace-with-a-lookup-table/",
-      "destination": "/how-sift-changes-a-file-safely/",
+      "destination": "/check-crm-import-landed/",
       "permanent": true
     },
     {
@@ -174,12 +174,12 @@
     },
     {
       "source": "/fix-phone-numbers-with-receipt-and-undo",
-      "destination": "/phone-numbers-e164-crm/",
+      "destination": "/",
       "permanent": true
     },
     {
       "source": "/fix-phone-numbers-with-receipt-and-undo/",
-      "destination": "/phone-numbers-e164-crm/",
+      "destination": "/",
       "permanent": true
     },
     {
@@ -194,52 +194,52 @@
     },
     {
       "source": "/format-uk-postcodes",
-      "destination": "/prepare-a-list-for-crm-import/",
+      "destination": "/clean-prospect-list-before-sending-tool/",
       "permanent": true
     },
     {
       "source": "/format-uk-postcodes/",
-      "destination": "/prepare-a-list-for-crm-import/",
+      "destination": "/clean-prospect-list-before-sending-tool/",
       "permanent": true
     },
     {
       "source": "/gdpr-compliant-data-cleaning",
-      "destination": "/is-sift-gdpr-compliant/",
+      "destination": "/privacy/",
       "permanent": true
     },
     {
       "source": "/gdpr-compliant-data-cleaning/",
-      "destination": "/is-sift-gdpr-compliant/",
+      "destination": "/privacy/",
       "permanent": true
     },
     {
       "source": "/how-to-clean-a-csv-for-dynamics-365",
-      "destination": "/dynamics-365-source-data-not-in-required-format/",
+      "destination": "/",
       "permanent": true
     },
     {
       "source": "/how-to-clean-a-csv-for-dynamics-365/",
-      "destination": "/dynamics-365-source-data-not-in-required-format/",
+      "destination": "/",
       "permanent": true
     },
     {
       "source": "/how-to-clean-a-csv-for-pipedrive",
-      "destination": "/pipedrive-import-skipped/",
+      "destination": "/",
       "permanent": true
     },
     {
       "source": "/how-to-clean-a-csv-for-pipedrive/",
-      "destination": "/pipedrive-import-skipped/",
+      "destination": "/",
       "permanent": true
     },
     {
       "source": "/how-to-clean-a-csv-for-zoho-crm",
-      "destination": "/prepare-a-list-for-crm-import/",
+      "destination": "/clean-prospect-list-before-sending-tool/",
       "permanent": true
     },
     {
       "source": "/how-to-clean-a-csv-for-zoho-crm/",
-      "destination": "/prepare-a-list-for-crm-import/",
+      "destination": "/clean-prospect-list-before-sending-tool/",
       "permanent": true
     },
     {
@@ -254,12 +254,12 @@
     },
     {
       "source": "/local-vs-cloud-data-cleaner",
-      "destination": "/is-sift-gdpr-compliant/",
+      "destination": "/privacy/",
       "permanent": true
     },
     {
       "source": "/local-vs-cloud-data-cleaner/",
-      "destination": "/is-sift-gdpr-compliant/",
+      "destination": "/privacy/",
       "permanent": true
     },
     {
@@ -294,22 +294,22 @@
     },
     {
       "source": "/pdf-to-rows-when-its-not-a-table",
-      "destination": "/convert-pdf-table-to-csv/",
+      "destination": "/",
       "permanent": true
     },
     {
       "source": "/pdf-to-rows-when-its-not-a-table/",
-      "destination": "/convert-pdf-table-to-csv/",
+      "destination": "/",
       "permanent": true
     },
     {
       "source": "/remove-currency-symbols-from-csv-column",
-      "destination": "/how-sift-changes-a-file-safely/",
+      "destination": "/check-crm-import-landed/",
       "permanent": true
     },
     {
       "source": "/remove-currency-symbols-from-csv-column/",
-      "destination": "/how-sift-changes-a-file-safely/",
+      "destination": "/check-crm-import-landed/",
       "permanent": true
     },
     {
@@ -370,6 +370,446 @@
     {
       "source": "/tidy-expense-categories-for-your-accountant/",
       "destination": "/guides/",
+      "permanent": true
+    },
+    {
+      "source": "/chatgpt-csv-cleaning",
+      "destination": "/csv-too-big-for-chatgpt/",
+      "permanent": true
+    },
+    {
+      "source": "/chatgpt-csv-cleaning/",
+      "destination": "/csv-too-big-for-chatgpt/",
+      "permanent": true
+    },
+    {
+      "source": "/clean-apollo-zoominfo-sales-navigator-export",
+      "destination": "/",
+      "permanent": true
+    },
+    {
+      "source": "/clean-apollo-zoominfo-sales-navigator-export/",
+      "destination": "/",
+      "permanent": true
+    },
+    {
+      "source": "/clean-excel-data-without-formulas",
+      "destination": "/",
+      "permanent": true
+    },
+    {
+      "source": "/clean-excel-data-without-formulas/",
+      "destination": "/",
+      "permanent": true
+    },
+    {
+      "source": "/contact-export-too-big-for-excel",
+      "destination": "/countifs-sumifs-file-too-big-for-excel/",
+      "permanent": true
+    },
+    {
+      "source": "/contact-export-too-big-for-excel/",
+      "destination": "/countifs-sumifs-file-too-big-for-excel/",
+      "permanent": true
+    },
+    {
+      "source": "/convert-pdf-table-to-csv",
+      "destination": "/",
+      "permanent": true
+    },
+    {
+      "source": "/convert-pdf-table-to-csv/",
+      "destination": "/",
+      "permanent": true
+    },
+    {
+      "source": "/csv-date-format-crm-import",
+      "destination": "/",
+      "permanent": true
+    },
+    {
+      "source": "/csv-date-format-crm-import/",
+      "destination": "/",
+      "permanent": true
+    },
+    {
+      "source": "/csv-opens-in-one-column",
+      "destination": "/",
+      "permanent": true
+    },
+    {
+      "source": "/csv-opens-in-one-column/",
+      "destination": "/",
+      "permanent": true
+    },
+    {
+      "source": "/dedupe-contacts-golden-record",
+      "destination": "/",
+      "permanent": true
+    },
+    {
+      "source": "/dedupe-contacts-golden-record/",
+      "destination": "/",
+      "permanent": true
+    },
+    {
+      "source": "/demandtools-cloudingo-alternative",
+      "destination": "/",
+      "permanent": true
+    },
+    {
+      "source": "/demandtools-cloudingo-alternative/",
+      "destination": "/",
+      "permanent": true
+    },
+    {
+      "source": "/dynamics-365-source-data-not-in-required-format",
+      "destination": "/",
+      "permanent": true
+    },
+    {
+      "source": "/dynamics-365-source-data-not-in-required-format/",
+      "destination": "/",
+      "permanent": true
+    },
+    {
+      "source": "/email-verification-vs-list-cleaning",
+      "destination": "/clean-prospect-list-before-sending-tool/",
+      "permanent": true
+    },
+    {
+      "source": "/email-verification-vs-list-cleaning/",
+      "destination": "/clean-prospect-list-before-sending-tool/",
+      "permanent": true
+    },
+    {
+      "source": "/emails-already-in-another-list",
+      "destination": "/clean-prospect-list-before-sending-tool/",
+      "permanent": true
+    },
+    {
+      "source": "/emails-already-in-another-list/",
+      "destination": "/clean-prospect-list-before-sending-tool/",
+      "permanent": true
+    },
+    {
+      "source": "/excel-ruined-my-csv",
+      "destination": "/",
+      "permanent": true
+    },
+    {
+      "source": "/excel-ruined-my-csv/",
+      "destination": "/",
+      "permanent": true
+    },
+    {
+      "source": "/fix-all-caps-names",
+      "destination": "/",
+      "permanent": true
+    },
+    {
+      "source": "/fix-all-caps-names/",
+      "destination": "/",
+      "permanent": true
+    },
+    {
+      "source": "/fix-garbled-accents-csv",
+      "destination": "/",
+      "permanent": true
+    },
+    {
+      "source": "/fix-garbled-accents-csv/",
+      "destination": "/",
+      "permanent": true
+    },
+    {
+      "source": "/flatfile-alternative",
+      "destination": "/",
+      "permanent": true
+    },
+    {
+      "source": "/flatfile-alternative/",
+      "destination": "/",
+      "permanent": true
+    },
+    {
+      "source": "/fuzzy-duplicates-excel",
+      "destination": "/",
+      "permanent": true
+    },
+    {
+      "source": "/fuzzy-duplicates-excel/",
+      "destination": "/",
+      "permanent": true
+    },
+    {
+      "source": "/gohighlevel-could-not-parse-phone",
+      "destination": "/",
+      "permanent": true
+    },
+    {
+      "source": "/gohighlevel-could-not-parse-phone/",
+      "destination": "/",
+      "permanent": true
+    },
+    {
+      "source": "/guide",
+      "destination": "/guides/",
+      "permanent": true
+    },
+    {
+      "source": "/guide/",
+      "destination": "/guides/",
+      "permanent": true
+    },
+    {
+      "source": "/how-sift-changes-a-file-safely",
+      "destination": "/check-crm-import-landed/",
+      "permanent": true
+    },
+    {
+      "source": "/how-sift-changes-a-file-safely/",
+      "destination": "/check-crm-import-landed/",
+      "permanent": true
+    },
+    {
+      "source": "/how-to-clean-a-csv-for-hubspot",
+      "destination": "/",
+      "permanent": true
+    },
+    {
+      "source": "/how-to-clean-a-csv-for-hubspot/",
+      "destination": "/",
+      "permanent": true
+    },
+    {
+      "source": "/how-to-clean-a-csv-for-salesforce",
+      "destination": "/",
+      "permanent": true
+    },
+    {
+      "source": "/how-to-clean-a-csv-for-salesforce/",
+      "destination": "/",
+      "permanent": true
+    },
+    {
+      "source": "/hubspot-could-not-parse-date",
+      "destination": "/",
+      "permanent": true
+    },
+    {
+      "source": "/hubspot-could-not-parse-date/",
+      "destination": "/",
+      "permanent": true
+    },
+    {
+      "source": "/hubspot-import-errors",
+      "destination": "/",
+      "permanent": true
+    },
+    {
+      "source": "/hubspot-import-errors/",
+      "destination": "/",
+      "permanent": true
+    },
+    {
+      "source": "/hubspot-incorrect-number-of-columns",
+      "destination": "/",
+      "permanent": true
+    },
+    {
+      "source": "/hubspot-incorrect-number-of-columns/",
+      "destination": "/",
+      "permanent": true
+    },
+    {
+      "source": "/import-zoom-webinar-attendees",
+      "destination": "/",
+      "permanent": true
+    },
+    {
+      "source": "/import-zoom-webinar-attendees/",
+      "destination": "/",
+      "permanent": true
+    },
+    {
+      "source": "/insycle-alternative",
+      "destination": "/",
+      "permanent": true
+    },
+    {
+      "source": "/insycle-alternative/",
+      "destination": "/",
+      "permanent": true
+    },
+    {
+      "source": "/is-sift-gdpr-compliant",
+      "destination": "/privacy/",
+      "permanent": true
+    },
+    {
+      "source": "/is-sift-gdpr-compliant/",
+      "destination": "/privacy/",
+      "permanent": true
+    },
+    {
+      "source": "/mailchimp-contacts-didnt-import",
+      "destination": "/",
+      "permanent": true
+    },
+    {
+      "source": "/mailchimp-contacts-didnt-import/",
+      "destination": "/",
+      "permanent": true
+    },
+    {
+      "source": "/openrefine-alternative",
+      "destination": "/",
+      "permanent": true
+    },
+    {
+      "source": "/openrefine-alternative/",
+      "destination": "/",
+      "permanent": true
+    },
+    {
+      "source": "/phone-numbers-e164-crm",
+      "destination": "/",
+      "permanent": true
+    },
+    {
+      "source": "/phone-numbers-e164-crm/",
+      "destination": "/",
+      "permanent": true
+    },
+    {
+      "source": "/pipedrive-import-skipped",
+      "destination": "/",
+      "permanent": true
+    },
+    {
+      "source": "/pipedrive-import-skipped/",
+      "destination": "/",
+      "permanent": true
+    },
+    {
+      "source": "/prepare-a-list-for-crm-import",
+      "destination": "/clean-prospect-list-before-sending-tool/",
+      "permanent": true
+    },
+    {
+      "source": "/prepare-a-list-for-crm-import/",
+      "destination": "/clean-prospect-list-before-sending-tool/",
+      "permanent": true
+    },
+    {
+      "source": "/remove-duplicates-csv",
+      "destination": "/",
+      "permanent": true
+    },
+    {
+      "source": "/remove-duplicates-csv/",
+      "destination": "/",
+      "permanent": true
+    },
+    {
+      "source": "/salesforce-data-loader-date-format",
+      "destination": "/",
+      "permanent": true
+    },
+    {
+      "source": "/salesforce-data-loader-date-format/",
+      "destination": "/",
+      "permanent": true
+    },
+    {
+      "source": "/salesforce-duplicates-detected",
+      "destination": "/",
+      "permanent": true
+    },
+    {
+      "source": "/salesforce-duplicates-detected/",
+      "destination": "/",
+      "permanent": true
+    },
+    {
+      "source": "/salesforce-invalid-email-address",
+      "destination": "/",
+      "permanent": true
+    },
+    {
+      "source": "/salesforce-invalid-email-address/",
+      "destination": "/",
+      "permanent": true
+    },
+    {
+      "source": "/salesforce-malformed-id",
+      "destination": "/",
+      "permanent": true
+    },
+    {
+      "source": "/salesforce-malformed-id/",
+      "destination": "/",
+      "permanent": true
+    },
+    {
+      "source": "/salesforce-required-field-missing",
+      "destination": "/",
+      "permanent": true
+    },
+    {
+      "source": "/salesforce-required-field-missing/",
+      "destination": "/",
+      "permanent": true
+    },
+    {
+      "source": "/salesforce-restricted-picklist-error",
+      "destination": "/",
+      "permanent": true
+    },
+    {
+      "source": "/salesforce-restricted-picklist-error/",
+      "destination": "/",
+      "permanent": true
+    },
+    {
+      "source": "/score-and-qualify-leads",
+      "destination": "/",
+      "permanent": true
+    },
+    {
+      "source": "/score-and-qualify-leads/",
+      "destination": "/",
+      "permanent": true
+    },
+    {
+      "source": "/sift-vs-excel",
+      "destination": "/what-sift-can-do/",
+      "permanent": true
+    },
+    {
+      "source": "/sift-vs-excel/",
+      "destination": "/what-sift-can-do/",
+      "permanent": true
+    },
+    {
+      "source": "/split-full-names",
+      "destination": "/",
+      "permanent": true
+    },
+    {
+      "source": "/split-full-names/",
+      "destination": "/",
+      "permanent": true
+    },
+    {
+      "source": "/standardize-country-names",
+      "destination": "/",
+      "permanent": true
+    },
+    {
+      "source": "/standardize-country-names/",
+      "destination": "/",
       "permanent": true
     }
   ],
