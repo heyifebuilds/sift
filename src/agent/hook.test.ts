@@ -104,7 +104,8 @@ describe("after a read", () => {
     const old = new Date(Date.now() - 25 * 3_600_000);
     utimesSync(first.captured!, old, old);
     utimesSync(mine, old, old);
-    const second = await runHook(read(wrapped(STORES)), config, dir);
+    // A later moment, so the second result can't take the first one's name.
+    const second = await runHook(read(wrapped(STORES)), config, dir, Date.now() + 1000);
     expect(second.cleared).toBe(1);
     expect(existsSync(first.captured!)).toBe(false);
     expect(existsSync(mine)).toBe(true);

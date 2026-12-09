@@ -544,3 +544,20 @@ Checked in `src/agent/rowrules.test.ts` on both engines.
 
 Of 500 rows: 11 stage values are `won` or `Won ` (not Won, and warned about),
 23 start dates read `tbc` (unreadable, warned about), 5 values are `n/a`.
+
+## Review a change: landed_crm_contacts.csv to landed_crm_reexport.csv
+
+25 made-up CRM records, exported before and after an import of phone changes.
+The second export has the rows in reverse order, the columns moved and a
+`last_modified` column added. The import carried 5 phone changes: 3 records changed, 1
+record still holds its old phone, and 1 record (CRM-011) is missing from the
+second export. Reviewed with `rules.companies.json`, record ID `record_id`,
+and only `phone` expected to change. Tested in `src/agent/change.test.ts`.
+
+| Check | Answer |
+| --- | --- |
+| Rows before, after | 25, 24 |
+| Changed, unchanged | 3, 21 |
+| Added, removed | 0, 1 (CRM-011) |
+| Fields changed | phone on 3 records, each one value replaced by another |
+| Result | Fail: a record is gone, and the work was not meant to remove any |

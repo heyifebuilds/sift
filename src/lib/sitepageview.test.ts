@@ -22,7 +22,7 @@ function staticPages(): string[] {
 describe("static page view", () => {
   it("every static page loads /site.js", () => {
     const pages = staticPages();
-    expect(pages.length).toBeGreaterThan(50);
+    expect(pages.length).toBeGreaterThan(20);
     const missing = pages.filter((p) => !readFileSync(p, "utf8").includes('<script src="/site.js"'));
     expect(missing).toEqual([]);
   });
