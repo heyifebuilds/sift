@@ -84,7 +84,9 @@ describe("one version everywhere", () => {
     expect(SERVER_INFO.version).toBe(version);
   });
   it("every install snippet is pinned to it, and none is left unpinned", () => {
-    const files = ["README.md", "docs/agents.md", "public/docs.md", "public/docs/index.html", "public/llms.txt", "packages/siftdata/README.md", "src/agent/tools.ts"];
+    // Every guide page too: two new pages once kept an old version.
+    const pages = readdirSync(root("public"), { withFileTypes: true }).filter((d) => d.isDirectory()).map((d) => `public/${d.name}/index.html`).filter((f) => existsSync(root(f)));
+    const files = ["README.md", "docs/agents.md", "public/docs.md", "public/llms.txt", "packages/siftdata/README.md", "src/agent/tools.ts", ...pages];
     let pinned = 0;
     for (const f of files) {
       const s = readFileSync(root(f), "utf8");

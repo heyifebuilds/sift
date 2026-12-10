@@ -3,20 +3,24 @@
 // registry entry) and the docs' release line, so a pinned install always names the version the docs describe.
 // Runs first in `npm run npm:pack`; docs/agents.md is then copied from
 // public/docs.md. security.test.ts fails on any drift.
-import { readFileSync, writeFileSync } from "node:fs";
+import { existsSync, readdirSync, readFileSync, writeFileSync } from "node:fs";
 import { fileURLToPath } from "node:url";
 
 const root = (p) => fileURLToPath(new URL(`../${p}`, import.meta.url));
 const version = JSON.parse(readFileSync(root("packages/siftdata/package.json"), "utf8")).version;
 const V = /\d+\.\d+\.\d+/.source;
 
+// Every guide page with an install snippet is found, not listed, so a new
+// page can't be left on an old version.
+const guides = readdirSync(root("public"), { withFileTypes: true })
+  .filter((d) => d.isDirectory())
+  .map((d) => `public/${d.name}/index.html`)
+  .filter((f) => existsSync(root(f)) && /@heyife\/siftdata@\d/.test(readFileSync(root(f), "utf8")));
+
 export const PINNED_FILES = [
   "README.md", "public/docs.md", "public/docs/index.html",
   "public/llms.txt", "packages/siftdata/README.md", "src/agent/tools.ts",
-  // Guide pages that carry an install snippet.
-  "public/add-sift-to-claude-code/index.html",
-  "public/ai-agent-count-postgres-mysql-table-read-only/index.html",
-  "public/check-a-csv-every-night/index.html",
+  ...guides.filter((f) => f !== "public/docs/index.html"),
 ];
 
 const rules = [

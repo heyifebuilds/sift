@@ -33,6 +33,8 @@ jobs:
       - run: npm test
       - name: Build the package
         run: npm run npm:pack
+      - name: Probe the package that will be published
+        run: node scripts/probe.mjs packages/siftdata/sift.mjs
       - name: The tag, the package and the docs name one version
         run: |
           v="v$(node -p "require('./packages/siftdata/package.json').version")"

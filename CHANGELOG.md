@@ -12,10 +12,11 @@ Sift is MIT licensed. See [LICENSE](LICENSE).
 Sift for agents was written and first published in one week, starting
 28 Nov 2026, so the early versions sit close together: 0.1.0 to 0.7.2 are
 two days of work. 0.1.0, 0.7.2 and 0.8.0 were tagged here and never
-published to npm; what they changed shipped in the next version. Every install
+published to npm; what they changed shipped in the next version. 0.12.2 was
+never tagged or published: its fixes were removed in 0.13.0. Every install
 line pins a version, so nothing changes for you until you change it.
 
-## Unreleased
+## 0.13.0, 10 Dec 2026
 
 **Sift now checks data and never changes it.** In real use the checking held
 up and the fixing did not, and agents now do most of their data work through
@@ -49,8 +50,15 @@ is what its tagline says: CI for agent data.
 - **With live databases off, Sift says only that they are off.** It used to
   check the named environment variable first, so an error could tell an
   agent whether a variable was set on the machine. Never its value.
-
-
+- **The hook reads a large call in full.** Claude Code sends the call through
+  a pipe, and a big write arrives in pieces. The hook read it in one go,
+  failed on a piece that hadn't arrived, and stepped aside, so the write went
+  out unchecked. It now waits for the whole call, and if it still can't read
+  one it asks the person instead of passing it.
+- **`npm run probe` checks the built server from the outside,** as an agent
+  and Claude Code meet it: every tool on test data, the refusals, the hook
+  against bad writes and broken settings, and no network with telemetry off.
+  CI runs it on every change and before every release.
 - **Sift alongside your agent: the hook.** In Claude Code, `siftdata hook`
   runs around the agent's own tool calls, for the tools you list. After a
   read it saves the tool's exact result to a local file, so a check needs no
@@ -68,6 +76,7 @@ is what its tagline says: CI for agent data.
   what is approved, says whether a query is an approved one, counts versions
   of a term that disagree on the same file so a person can pick, and says
   when a source's wording has changed since approval.
+- 667 tests, and 49 probes of the built server.
 
 ## 0.12.2, 9 Dec 2026
 

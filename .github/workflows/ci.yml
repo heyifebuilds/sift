@@ -27,3 +27,7 @@ jobs:
           for f in test-data/answer_key_*.py scripts/outreach_answers.py; do python3 "$f" > /dev/null; done
           git diff --exit-code -- test-data
       - run: npm run build
+      # The built server, probed from outside as an agent and Claude Code use
+      # it: tools, refusals, the hook against bad writes, and no network.
+      - run: npm run agent:build
+      - run: npm run probe
