@@ -686,27 +686,6 @@ This is a speed bump, not a lock. An agent that can run any command on your
 machine could fake a terminal, or edit the rules file itself. Keep the rules
 file in version control so a change you did not make shows up.
 
-**Or approve in the browser.** [siftdata.app/app/rules/](https://siftdata.app/app/rules/)
-does the same job on a page. Open the proposals file, your rules file if you
-have one, and a data file. It shows one table: what the rules file says now
-against what is proposed, each with its count on your file.
-
-- What needs you is at the top, the biggest change in the number first.
-  Rules that have not changed are folded away.
-- Find a rule by name, column or wording, or group them by the column they
-  test.
-- Approve, edit or say no to each. An edit shows its new number as you type,
-  and still needs your Approve.
-- "Review one at a time" shows each proposal on its own screen with its
-  number large; Y and N decide.
-- Each definition and row rule is approved on its own. Only plain settings
-  can be approved together.
-- Save writes the rules file. In Chrome and Edge it writes back to the file
-  you opened; in other browsers it downloads the new file.
-
-The page runs in your browser and uploads nothing. It uses the same code as
-the command line to read, check and count, so the two always agree.
-
 The number is the check. If "paying" comes back as 12 companies and you have
 about a thousand, the definition is wrong, and you have caught it before it
 was used.
@@ -925,10 +904,8 @@ file names match, so your files and any folders inside are left alone.
   opening a file by accident; they are not a wall. Claude Desktop has no such
   setting, so there, tell the agent to use Sift and not open the files.
 - **The website, siftdata.app,** has cookieless, EU-hosted usage analytics
-  that never include file contents. The rules approval page works on your
-  files inside the tab and uploads nothing. It is a hosted page, so if you
-  would rather not trust it, approve from your own terminal with
-  `siftdata approve`.
+  that never include file contents. The site is docs and guides only, with
+  nowhere to open a file.
 - **Each release** is built from this repository by GitHub Actions, with npm
   provenance, so npm shows the exact commit it came from. It goes live only
   after the maintainer approves it on npm with two-step sign-in.

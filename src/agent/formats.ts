@@ -178,7 +178,7 @@ export function companyNameCase(keep: string[] = []): FormatChecker {
 }
 
 // --- Email: lowercase, no spaces, one @ and a dotted domain -------------------
-// Fixes only mechanical damage, using the browser cleaner's own repair: stray
+// Fixes only mechanical damage, using lib/normalize's repair: stray
 // spaces and capitals, a mailto: prefix, a name around the address, spaces
 // around the @, a comma for a dot. Anything that would need a guess (no @, no
 // dot in the domain, a space inside the address, a typo of a mail domain) is

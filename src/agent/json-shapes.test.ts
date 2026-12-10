@@ -173,7 +173,7 @@ describe("rules file: the lists the counting tools read", () => {
   });
 
   it("accepts the example rules files as they are", () => {
-    for (const f of ["../../rules.contacts.json", "../../rules.companies.json", "../../public/rules-example/rules.json"]) {
+    for (const f of ["../../rules.contacts.json", "../../rules.companies.json"]) {
       expect(() => loadRules(new URL(f, import.meta.url).pathname)).not.toThrow();
     }
   });

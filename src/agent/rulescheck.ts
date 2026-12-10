@@ -2,8 +2,7 @@ import { expandRowRules, validateDefinitions } from "./definitions";
 import { hasHiddenCharacters } from "./describe";
 import type { Rules } from "./types";
 
-// The checks on a rules file's contents. No imports that need Node, so the
-// rules page in the browser runs the same checks as the agent tool.
+// The checks on a rules file's contents.
 
 /** Check a parsed rules file. Throws with a plain message on bad input.
  * `expand` swaps definitions used in row rules for their conditions, ready

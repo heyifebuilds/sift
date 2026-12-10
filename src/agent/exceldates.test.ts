@@ -34,7 +34,7 @@ describe("Excel date cells", () => {
   });
 });
 
-describe("Excel date cells in the browser cleaner", () => {
+describe("Excel date cells read by lib/parse", () => {
   it("parseFile reads the same ISO dates as the agent", async () => {
     const { parseFile } = await import("../lib/parse");
     const { readFileSync } = await import("node:fs");
