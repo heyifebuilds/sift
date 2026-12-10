@@ -35,17 +35,17 @@
 </nav>
 <main>
 <h1>Add Sift to your agent.</h1>
-<div class="byline mono"><span>Three steps</span><span>About two minutes</span><span>Node 18 or newer</span><span><a href="https://github.com/heyifebuilds/sift/blob/main/CHANGELOG.md">Release 0.13.0</a></span><span>MIT licence</span></div>
+<div class="byline mono"><span>Three steps</span><span>About two minutes</span><span>Node 18 or newer</span><span><a href="https://github.com/heyifebuilds/sift/blob/main/CHANGELOG.md">Release 0.14.0</a></span><span>MIT licence</span></div>
 <p class="lead">Sift checks the data work your agent does: what it reads, what it is about to write, and the figures it reports. It runs on your own machine as an MCP server and a Claude Code hook. Nothing is hosted, no file leaves your computer, and Sift never changes your data.</p>
 <p class="quiet">Built and tested with Claude Code. Other MCP clients should work. Plain-text version: <a href="/docs.md">/docs.md</a>.</p>
 <p class="quiet">Sift is new. The first release was on 28 November 2026 and one person maintains it. Check it against the answer key in step 3, and cross-check any number that matters.</p>
 
 <h2 id="install">1. Install</h2>
 <p>Needs Node 18 or newer. Nothing else: Claude starts Sift with npx, which fetches the published package (<a href="https://www.npmjs.com/package/@heyife/siftdata">@heyife/siftdata</a>) the first time.</p>
-<p>The config pins a version (@0.13.0), so Sift only changes when you change that number. Read the <a href="https://github.com/heyifebuilds/sift/blob/main/CHANGELOG.md">changelog</a> first. Leave the version off and npx fetches the newest release on any start.</p>
+<p>The config pins a version (@0.14.0), so Sift only changes when you change that number. Read the <a href="https://github.com/heyifebuilds/sift/blob/main/CHANGELOG.md">changelog</a> first. Leave the version off and npx fetches the newest release on any start.</p>
 <p><strong>One step.</strong> Run this in a project folder. It adds Sift to .mcp.json, turns on the ledger (see <a href="#verify">Checking a report</a>) and adds a short block to CLAUDE.md telling the agent that counts and checks go through Sift. With --hooks it also sets up <a href="#hook">the hook</a> in Claude Code. Add --no-ledger to leave the ledger off. Or do it by hand in step 2.</p>
 <div class="code-head"><button type="button" class="ghost small" data-copy="cmd-init">Copy</button></div>
-<pre class="code small" id="cmd-init">npx @heyife/siftdata@0.13.0 init --hooks</pre>
+<pre class="code small" id="cmd-init">npx @heyife/siftdata@0.14.0 init --hooks</pre>
 
 <h2 id="connect">2. Connect Claude</h2>
 <p><strong>Claude Code.</strong> Add .mcp.json to the folder you work in, then approve sift in a new session.</p>
@@ -54,7 +54,7 @@
   "mcpServers": {
     "sift": {
       "command": "npx",
-      "args": ["-y", "@heyife/siftdata@0.13.0"]
+      "args": ["-y", "@heyife/siftdata@0.14.0"]
     }
   }
 }</pre>
@@ -77,11 +77,12 @@
 <div class="row"><span class="k code">sift_check</span><span class="v quiet">Pass or fail against your limits and your own row rules, and what moved since the last run</span></div>
 <div class="row"><span class="k code">sift_sample</span><span class="v quiet">A repeatable sample of customers, traced through every file: found, missing, and what each holds</span></div>
 <div class="row"><span class="k code">sift_review_change</span><span class="v quiet">Before against after, by record ID: what changed, and whether each change was allowed by your rules and was what the work was meant to do</span></div>
-<div class="row"><span class="k code">sift_definitions</span><span class="v quiet">The team's approved definitions, whether a query is an approved one, how versions of a term differ on a file, and whether a source changed</span></div>
+<div class="row"><span class="k code">sift_definitions</span><span class="v quiet">The team's approved definitions, whether a query is an approved one, how versions of a term differ on a file or between two saved results, and whether a source changed</span></div>
+<div class="row"><span class="k code">sift_terms</span><span class="v quiet">The terms seen in your agent's queries, which are computed two ways, and a way for you to approve one from the chat</span></div>
 <div class="row"><span class="k code">sift_verify</span><span class="v quiet">For each figure in a report: whether it matches what Sift recorded, and whether the file, a definition or the day has changed since</span></div>
 </div>
 <p class="quiet">No tool changes your data. Every tool takes file paths or a database table, never rows, and gives back counts, row IDs and file paths. A match check counts rows and customers, says how keys were compared, and warns when a customer is on several rows of the other file. topValues on sift_profile lists a column's common values, never a one-row value, and never a personal field unless allowed.</p>
-<p class="quiet">Most work uses profile, count, match, check and review change. A normal install lists eight tools. sift_verify checks a report against the ledger, so it is listed only when the ledger is on (SIFT_LEDGER).</p>
+<p class="quiet">Most work uses profile, count, match, check and review change. A normal install lists nine tools. sift_verify checks a report against the ledger, so it is listed only when the ledger is on (SIFT_LEDGER).</p>
 
 <h2 id="hook">The hook: Sift alongside your agent</h2>
 <p>In Claude Code, Sift can tag along with the agent's own tool calls. Claude Code runs a hook around every call and hands it the call's exact input and result. Sift uses that for the tools you list in sift.hooks.json, and no others.</p>
@@ -120,13 +121,14 @@
 <h2 id="definitions">Your definitions</h2>
 <p>Your definitions are already written down, in a glossary, saved dashboard questions, data models and scripts. Your agent collects them with its own tools and proposes each one with where it came from. Where two sources disagree, sift_definitions counts each version on the same file and how many rows they disagree on. You pick one.</p>
 <p>A definition is a condition on one file's columns, asked for by name: {"definition": "paying"}. One that spans tables or lives in a warehouse carries its exact approved query instead. Sift never runs the query; the hook recognises it when your agent does. Every count says which definitions it used, in a field called basis. A name the rules file doesn't have stops the count. It never returns zero.</p>
+<p><strong>A glossary that builds as you work.</strong> With terms in the hooks file, Sift notes each calculation your agent's queries name, such as count(*) AS activated_accounts. The first times it says nothing. When a name already in use is computed another way, the agent is told at once and asks you which is meant. You can approve a definition from the chat: Claude Code shows you the exact definition with allow and deny, and only your allow writes it. Each approval writes GLOSSARY.md beside the rules file. An approved definition is listed as due a re-check after 90 days, or as needing re-approval when its source changes.</p>
 <p><strong>Proposed, then approved.</strong> An agent can draft definitions, row rules and settings in a proposals file, which Sift never enforces. You read proposals with siftdata review and accept them one at a time with siftdata approve, which only runs in a terminal someone is typing into.</p>
 <p class="quiet">Sift can't read what a query means. A different query for a defined term is "not approved", never "wrong". On your own machine an agent that can edit files can edit the rules file. SIFT_RULES_FILE, SIFT_STRICT=1 and version control make that hard and visible. It is a strong speed bump, not a lock. Full detail in <a href="/docs.md">docs.md</a>.</p>
 
 <h2 id="verify">Checking a report</h2>
 <p>Set SIFT_LEDGER to a file (a full path; init does this for you) and every result with numbers carries a resultId and is recorded: figures, file fingerprints and definitions, never a value from a cell. Put the ID after each figure in a report, like 534 [sift:r_3f9a2c81d0]. Then sift_verify, or this from the command line or CI, checks each tagged figure against the record.</p>
 <div class="code-head"><button type="button" class="ghost small" data-copy="cmd-verify">Copy</button></div>
-<pre class="code small" id="cmd-verify">npx @heyife/siftdata@0.13.0 verify report.md --ledger /Users/you/sift/ledger.jsonl</pre>
+<pre class="code small" id="cmd-verify">npx @heyife/siftdata@0.14.0 verify report.md --ledger /Users/you/sift/ledger.jsonl</pre>
 <div class="panel">
 <div class="row"><span class="k">Match</span><span class="v quiet">The figure is what Sift recorded. A rounded figure matches when it is close: 44.5% for 0.4451, 1.2k for 1,204.</span></div>
 <div class="row"><span class="k">Fail</span><span class="v quiet">A different number, an ID the ledger doesn't have, or a figure from a proposed definition nobody approved, even when the number is right.</span></div>
@@ -171,7 +173,7 @@
 }</pre>
 <p>The same check runs without an agent, for n8n, cron or CI. Exit code 1 on a fail, so a pipeline can stop the import:</p>
 <div class="code-head"><button type="button" class="ghost small" data-copy="cmd-check">Copy command</button></div>
-<pre class="code small" id="cmd-check">npx @heyife/siftdata@0.13.0 check prospects.csv --rules rules.contacts.json --history runs.jsonl</pre>
+<pre class="code small" id="cmd-check">npx @heyife/siftdata@0.14.0 check prospects.csv --rules rules.contacts.json --history runs.jsonl</pre>
 <p class="quiet">Point it at a warehouse table with --source and run it on a schedule to watch the source, not just one export.</p>
 
 <h2 id="reads">What Sift reads</h2>
@@ -185,7 +187,7 @@
 <div class="code-head"><button type="button" class="ghost small" data-copy="cmd-db">Copy config</button></div>
 <pre class="code small" id="cmd-db">"sift": {
   "command": "npx",
-  "args": ["-y", "@heyife/siftdata@0.13.0"],
+  "args": ["-y", "@heyife/siftdata@0.14.0"],
   "env": {
     "SIFT_ALLOW_DATABASES": "1",
     "CRM_DB": "postgres://readonly_user:password@host:5432/crm"
@@ -228,8 +230,8 @@
 <p><strong>Big files.</strong> Preparing an import loads the whole CSV into memory, so it refuses files over 250MB rather than run the machine out of memory. Profile and count still read them. If the machine has the memory, raise the limit with SIFT_MAX_FIX_MB (for example "SIFT_MAX_FIX_MB": "600").</p>
 <p><strong>Cleared after.</strong> The first command lists the files Sift wrote; --yes deletes them. Your own files and any folders inside are left alone. --older-than 7 keeps anything newer, for a cron job.</p>
 <div class="code-head"><button type="button" class="ghost small" data-copy="cmd-clean">Copy</button></div>
-<pre class="code small" id="cmd-clean">npx @heyife/siftdata@0.13.0 clean /Users/you/sift-output
-npx @heyife/siftdata@0.13.0 clean /Users/you/sift-output --yes</pre>
+<pre class="code small" id="cmd-clean">npx @heyife/siftdata@0.14.0 clean /Users/you/sift-output
+npx @heyife/siftdata@0.14.0 clean /Users/you/sift-output --yes</pre>
 
 <h2 id="privacy">What leaves your machine</h2>
 <div class="panel">

@@ -20,6 +20,9 @@ export type Claim = {
   resultId: string;
   /** Optional: which figure of the result, e.g. where.count. */
   figure?: string;
+  /** Optional: the team's term this figure is for, e.g. paying. The result
+   * must then have used the approved definition of that term. */
+  term?: string;
   /** In a report: the line it is on. */
   line?: number;
 };
@@ -33,7 +36,11 @@ export type ClaimResult = {
   resultId: string;
   /** unapproved: the number is right, but it came from a proposed definition
    * nobody had approved, so it is not an agreed figure. */
-  status: "match" | "mismatch" | "unknown_result" | "unknown_figure" | "unreadable" | "unapproved";
+  /** not_the_definition: the figure is said to be for one of the team's
+   * terms, and the result did not use the approved definition of it. */
+  status: "match" | "mismatch" | "unknown_result" | "unknown_figure" | "unreadable" | "unapproved" | "not_the_definition";
+  /** The term the figure was tagged with. */
+  term?: string;
   /** The figure it matched, or the one named. */
   figure?: string;
   /** What Sift recorded, when it differs. */
@@ -202,9 +209,24 @@ export function verifyClaims(ledger: string, claims: Claim[], options: VerifyOpt
     const improvised = e.writtenForThisCall ? { note: "The condition was written for this call, not taken from an approved definition." } : {};
     const proposed = e.definitions.filter((d) => d.unapproved).map((d) => `"${d.name}"`);
     /** A right number from a definition nobody approved is still not an agreed figure. */
-    const settle = (hit: ClaimResult): ClaimResult => proposed.length === 0 ? { ...hit, ...from, ...improvised } : {
-      ...hit, ...from, status: "unapproved",
-      why: `The number is what Sift recorded, but it used the proposed definition ${proposed.join(", ")}, which nobody had approved.`,
+    const term = typeof c.term === "string" && c.term.trim() !== "" ? c.term.trim().slice(0, 200) : undefined;
+    const key = (name: string) => name.toLowerCase().replace(/[^a-z0-9]+/g, " ").trim();
+    /** A figure tagged with a term must come from that term's approved definition. */
+    const offTerm = (): string | undefined => {
+      if (!term) return undefined;
+      const used = e.definitions.filter((d) => key(d.name) === key(term));
+      if (used.some((d) => !d.unapproved)) return undefined;
+      if (used.length) return `The number is what Sift recorded, but "${term}" was only a proposed definition when it was counted. Nobody had approved it.`;
+      const others = e.definitions.filter((d) => !d.unapproved).map((d) => `"${d.name}"`);
+      return `The number is what Sift recorded, but that result did not use the approved definition of "${term}". ${others.length ? `It used ${others.join(", ")}.` : "It used no approved definition."} Count it again with the approved definition, or take the term off the figure and say how it was counted.`;
+    };
+    const settle = (hit: ClaimResult): ClaimResult => {
+      const off = offTerm();
+      if (off) return { ...hit, ...from, ...(term ? { term } : {}), status: "not_the_definition", why: off };
+      return proposed.length === 0 ? { ...hit, ...from, ...(term ? { term } : {}), ...improvised } : {
+        ...hit, ...from, status: "unapproved",
+        why: `The number is what Sift recorded, but it used the proposed definition ${proposed.join(", ")}, which nobody had approved.`,
+      };
     };
     if (c.figure !== undefined) {
       // Only a name the result really has is repeated back.
@@ -259,7 +281,17 @@ const REPORT_TYPES = [".md", ".markdown", ".txt", ".html", ".htm"];
 // the next thing on the line.
 const DIGITS = String.raw`(?:\d{1,3}(?:,\d{3}){1,6}|\d{1,18})(?:\.\d{1,12})?`;
 const NUMBER = String.raw`(?<![\d.,])[-+−]?[£$€]?${DIGITS}\s?(?:%|k|m|bn)?`;
-const TAG = String.raw`\[sift:(r_[0-9a-f]{1,64})(?:#([^\]\n]{1,200}))?\]`;
+const TAG = String.raw`\[sift:(r_[0-9a-f]{1,64})((?:#| term=)[^\]\n]{1,400})?\]`;
+
+/** What follows the result ID in a tag: #figure, then term=name, either or both. */
+function tagTail(tail: string | undefined): { figure?: string; term?: string } {
+  if (!tail) return {};
+  const m = /^(?:#(.*?))?(?: term=(.+))?$/.exec(tail);
+  if (!m) return {};
+  const figure = m[1]?.trim();
+  const term = m[2]?.trim();
+  return { ...(figure ? { figure } : {}), ...(term ? { term } : {}) };
+}
 
 /** Cut out <script> and <style> blocks, one pass. */
 function withoutBlocks(text: string): string {
@@ -282,15 +314,15 @@ export function scanReport(text: string): { claims: Claim[]; untagged: { count: 
   // Blank a claim out, keeping every offset, so a later pass can't read it twice.
   const blank = (all: string) => all.replace(/[^\n]/g, " ");
   // HTML: <span data-sift="r_...#figure">1,010</span>
-  let rest = text.replace(/data-sift="(r_[0-9a-f]{1,64})(?:#([^"\n]{1,200}))?"[^<>]{0,300}>([^<]{0,80})</g, (all, id: string, figure: string | undefined, value: string, at: number) => {
+  let rest = text.replace(/data-sift="(r_[0-9a-f]{1,64})((?:#| term=)[^"\n]{1,400})?"[^<>]{0,300}>([^<]{0,80})</g, (all, id: string, tail: string | undefined, value: string, at: number) => {
     // Only a number is kept: the text inside a tag is the report's own.
     const v = value.trim();
-    found.push({ value: parseFigure(v) ? v : "(not a number)", resultId: id, ...(figure ? { figure } : {}), at });
+    found.push({ value: parseFigure(v) ? v : "(not a number)", resultId: id, ...tagTail(tail), at });
     return blank(all);
   });
   // Text and Markdown: 1,010 [sift:r_...] with optional bold or code marks between.
-  rest = rest.replace(new RegExp(`(${NUMBER})[*_\`]{0,3}[ \\t]{0,4}${TAG}`, "gi"), (all, value: string, id: string, figure: string | undefined, at: number) => {
-    found.push({ value: value.trim(), resultId: id, ...(figure ? { figure } : {}), at });
+  rest = rest.replace(new RegExp(`(${NUMBER})[*_\`]{0,3}[ \\t]{0,4}${TAG}`, "gi"), (all, value: string, id: string, tail: string | undefined, at: number) => {
+    found.push({ value: value.trim(), resultId: id, ...tagTail(tail), at });
     return blank(all);
   });
   // A tag with no number in front is a claim Sift can't read, not one to skip.

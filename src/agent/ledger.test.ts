@@ -50,6 +50,33 @@ function workspace(name: string) {
   return { folder, crm, rules, ledger };
 }
 
+describe("a figure tagged with a term must come from its approved definition", () => {
+  afterEach(() => { delete process.env.SIFT_LEDGER; });
+  it("passes from the approved definition, fails from a condition written for the call or a draft", async () => {
+    const w = workspace("term");
+    writeFileSync(w.rules, JSON.stringify({ ...base, definitions: { paying: { where: PAYING, approved: "2026-12-01" } } }, null, 2));
+    process.env.SIFT_LEDGER = w.ledger;
+    const held = await ok("sift_count", { file: w.crm, rules: w.rules, where: { definition: "paying" } });
+    const own = await ok("sift_count", { file: w.crm, rules: w.rules, where: PAYING });
+    const n = String(held.where.count);
+    const good = await ok("sift_verify", { claims: [{ value: n, resultId: held.resultId, term: "Paying" }] });
+    expect(good.status).toBe("pass");
+    expect(good.claims[0]).toMatchObject({ status: "match", term: "Paying" });
+    const bad = await ok("sift_verify", { claims: [{ value: n, resultId: own.resultId, term: "paying" }] });
+    expect(bad.status).toBe("fail");
+    expect(bad.claims[0].status).toBe("not_the_definition");
+    expect(bad.claims[0].why).toMatch(/did not use the approved definition of "paying"\. It used no approved definition\./);
+    // The same number with no term on it still matches: the tag is the claim.
+    expect((await ok("sift_verify", { claims: [{ value: n, resultId: own.resultId }] })).status).toBe("pass");
+
+    const report = join(w.folder, "report.md");
+    writeFileSync(report, `Paying accounts: ${n} [sift:${own.resultId} term=paying]\n`);
+    const cli = capture();
+    expect(await runCli(["verify", report, "--ledger", w.ledger], cli.out, cli.out)).toBe(1);
+    expect(cli.text()).toMatch(/FAIL[\s\S]*did not use the approved definition of "paying"/);
+  });
+});
+
 describe("the ledger is off unless the person turns it on", () => {
   beforeEach(() => { delete process.env.SIFT_LEDGER; });
   it("no resultId, no file, and sift_verify is not listed", async () => {
@@ -58,7 +85,7 @@ describe("the ledger is off unless the person turns it on", () => {
     expect(r.resultId).toBeUndefined();
     expect(existsSync(w.ledger)).toBe(false);
     expect(listed()).not.toContain("sift_verify");
-    expect(listed()).toHaveLength(8);
+    expect(listed()).toHaveLength(9);
     expect((await call("sift_verify", { claims: [] })).content[0].text).toMatch(/the ledger is off/);
   });
 });

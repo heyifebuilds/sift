@@ -2,6 +2,8 @@ import { countTable, type CountRequest } from "./count";
 import { approvedQuery, conditionId, expandCondition, normaliseQuery, queryId, type Definition } from "./definitions";
 import { describeCondition } from "./describe";
 import { pickEngine, toSource } from "./engine";
+import { looksPersonal, PERSONAL, showValue } from "./profile";
+import { readTable, requireColumn } from "./read";
 import type { Rules } from "./types";
 
 // The team's definitions, held. Three jobs, all read-only:
@@ -138,4 +140,85 @@ export function checkSources(rules: Rules, readings: SourceReading[]): SourceChe
       note: "The source no longer says what was approved. The approved definition still stands until a person changes it: tell them, and propose the new wording if they want it.",
     };
   });
+}
+
+/** What Sift has noted about sources since approval, kept in the terms file. */
+export type SourceNotes = { changed?: Record<string, { at: string; wording: string }>; reread?: Record<string, string> };
+
+/** Approved definitions that want a second look: `changed` are those whose
+ * source no longer says what was approved, `old` those nobody has looked at
+ * for `days`. A definition is dated by the last read of its source, or by its
+ * approval when it has no source to read. */
+export function dueForRecheck(rules: Rules, now: number, days: number, notes: SourceNotes = {}): { changed: string[]; old: string[] } {
+  const cutoff = new Date(now - days * 86_400_000).toISOString().slice(0, 10);
+  const approved = defs(rules).filter(([, d]) => d.approved !== undefined);
+  // A change noted before the latest approval has been dealt with.
+  const changed = approved.filter(([n, d]) => notes.changed?.[n] && notes.changed[n].at.slice(0, 10) >= d.approved!).map(([n]) => n);
+  const old = approved
+    .filter(([n, d]) => !changed.includes(n) && [d.source_read, d.approved, notes.reread?.[n]].filter((x): x is string => !!x).sort().pop()! < cutoff)
+    .map(([n]) => n);
+  return { changed, old };
+}
+
+/** Keep what a source check found, so the next session knows. */
+export function noteSources(notes: SourceNotes, checks: SourceCheck[], now: number): void {
+  const at = new Date(now).toISOString();
+  for (const c of checks) {
+    if (c.status === "changed") (notes.changed ??= {})[c.definition] = { at, wording: (c.wordingNow ?? "").slice(0, 5000) };
+    if (c.status === "same") { delete notes.changed?.[c.definition]; (notes.reread ??= {})[c.definition] = at.slice(0, 10); }
+  }
+}
+
+export type GapTrait = { column: string; value: string; inGap: string; inShared: string };
+export type ResultSide = { label: string; rows: number; only: number; whatTheyShare: GapTrait[]; sampleKeys?: string[] };
+export type ResultGap = { key: string; both: number; a: ResultSide; b: ResultSide; agree: boolean; note: string };
+
+/**
+ * Two results for one term, each a saved file with a record key. How many
+ * records are in both, how many in only one, and what the records in each
+ * gap have in common that the shared records mostly don't. That last part
+ * is usually what tells a person which version they meant.
+ *
+ * A value is shown only when nine in ten of a gap's records hold it, and
+ * never from a column that looks personal.
+ */
+export async function compareResults(a: { label: string; file: string }, b: { label: string; file: string }, key: string): Promise<ResultGap> {
+  if (!a?.label || !b?.label || a.label === b.label) throw new Error("results needs two, each with its own label, e.g. where the version came from.");
+  const [da, db] = [await readTable(a.file), await readTable(b.file)];
+  const [ka, kb] = [requireColumn(da, key, `The ${a.label} result`), requireColumn(db, key, `The ${b.label} result`)];
+  const keys = (rows: string[][], k: number) => new Set(rows.map((r) => (r[k] ?? "").trim()).filter((v) => v !== ""));
+  const [sa, sb] = [keys(da.rows, ka), keys(db.rows, kb)];
+  const side = (label: string, ds: typeof da, k: number, mine: Set<string>, other: Set<string>): ResultSide => {
+    const gap = ds.rows.filter((r) => { const v = (r[k] ?? "").trim(); return v !== "" && !other.has(v); });
+    const shared = ds.rows.filter((r) => other.has((r[k] ?? "").trim()));
+    const traits: Array<GapTrait & { sharedShare: number }> = [];
+    if (gap.length >= 3) {
+      ds.columns.forEach((column, c) => {
+        if (c === k || PERSONAL.test(column) || looksPersonal(gap.map((r) => r[c] ?? ""))) return;
+        const counts = new Map<string, number>();
+        for (const r of gap) { const v = (r[c] ?? "").trim(); counts.set(v, (counts.get(v) ?? 0) + 1); }
+        const [value, n] = [...counts].sort((x, y) => y[1] - x[1])[0];
+        if (n / gap.length < 0.9) return;
+        const inShared = shared.filter((r) => (r[c] ?? "").trim() === value).length;
+        const sharedShare = shared.length ? inShared / shared.length : 0;
+        if (sharedShare >= 0.9) return; // the shared records hold it too: it tells nothing apart
+        traits.push({ column, value: value === "" ? "(blank)" : showValue(value), inGap: `${n} of ${gap.length}`, inShared: `${inShared} of ${shared.length}`, sharedShare });
+      });
+    }
+    const keyPersonal = PERSONAL.test(ds.columns[k]) || looksPersonal(gap.map((r) => r[k] ?? ""));
+    return {
+      label, rows: mine.size, only: [...mine].filter((v) => !other.has(v)).length,
+      whatTheyShare: traits.sort((x, y) => x.sharedShare - y.sharedShare).slice(0, 5).map(({ sharedShare: _drop, ...t }) => t),
+      ...(keyPersonal ? {} : { sampleKeys: gap.slice(0, 5).map((r) => showValue((r[k] ?? "").trim())) }),
+    };
+  };
+  const both = [...sa].filter((v) => sb.has(v)).length;
+  const [ra, rb] = [side(a.label, da, ka, sa, sb), side(b.label, db, kb, sb, sa)];
+  const agree = ra.only === 0 && rb.only === 0;
+  return {
+    key, both, a: ra, b: rb, agree,
+    note: agree
+      ? "Both results hold the same records."
+      : "The two results hold different records. Show the person each count, the size of each gap and what the records in it have in common, and let them pick. Don't pick for them.",
+  };
 }
