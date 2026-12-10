@@ -184,16 +184,44 @@ describe("the hook holds the agent to them", () => {
     const o = await runHook({ hook_event_name: "SessionStart" }, config(), dir);
     expect(o.output!.hookSpecificOutput).toMatchObject({ hookEventName: "SessionStart" });
     const text = context(o);
-    expect(text).toMatch(/2 approved definitions/);
-    expect(text).toMatch(/- paying: /);
-    expect(text).toMatch(/- activated: computed by its approved query \(has an approved query\)/);
+    expect(text).toMatch(/^Approved terms, held by Sift: /);
+    expect(text).toMatch(/paying/);
+    expect(text).toMatch(/activated/);
+    expect(text).toMatch(/call sift_definitions for the approved version/);
+    expect(text.split("\n")).toHaveLength(1);
     expect(text).not.toMatch(/drafted|SELECT|select/);
   });
 
-  it("says nothing at session start with no definitions set or none approved", async () => {
+  it("says nothing at session start unless definitions are turned on", async () => {
     const dir = project({ definitions: { drafted: { query: "select 1" } } });
-    expect(await runHook({ hook_event_name: "SessionStart" }, config(), dir)).toEqual({});
     expect(await runHook({ hook_event_name: "SessionStart" }, { tools: [] }, dir)).toEqual({});
+  });
+
+  it("with definitions on and none approved, says so in one line and never names a draft", async () => {
+    const dir = project({ definitions: { drafted: { query: "select 1" } } });
+    const text = context(await runHook({ hook_event_name: "SessionStart" }, config(), dir));
+    expect(text).toMatch(/has approved none yet/);
+    expect(text).toMatch(/say the definition is your own/);
+    expect(text.split("\n")).toHaveLength(1);
+    expect(text).not.toMatch(/drafted|select/);
+  });
+
+  it("a long list is a count, not a list of names", () => {
+    const definitions: Record<string, unknown> = {};
+    for (let i = 0; i < 13; i++) definitions[`term ${i}`] = { where: { field: "plan", op: "in", value: ["Pro"] }, approved: "2026-12-02" };
+    const dir = project({ definitions } as Rules);
+    const text = sessionBrief(config(), dir, Date.parse("2026-12-09T10:00:00Z"));
+    expect(text).toMatch(/13 approved terms/);
+    expect(text).toMatch(/sift_definitions \(term\)/);
+    expect(text).not.toMatch(/term 3/);
+  });
+
+  it("says which approved terms are due a re-check, by age", () => {
+    const dir = project();
+    expect(sessionBrief(config(), dir, Date.parse("2026-12-09T10:00:00Z"))).not.toMatch(/re-check/);
+    const later = sessionBrief(config(), dir, Date.parse("2027-04-01T10:00:00Z"));
+    expect(later).toMatch(/Due a re-check \(not looked at in 90 days or more\): /);
+    expect(sessionBrief({ ...config(), recheck_days: 365 }, dir, Date.parse("2027-04-01T10:00:00Z"))).not.toMatch(/re-check/);
   });
 
   it("a rules file that won't load is said, not hidden", () => {
@@ -211,8 +239,13 @@ describe("the hook holds the agent to them", () => {
   it("flags a query the agent wrote itself", async () => {
     const dir = project();
     const o = await runHook(ran("select store_id from orders group by 1 having count(*) >= 2"), config(), dir);
-    expect(context(o)).toMatch(/not the approved query for any definition/);
-    expect(context(o)).toMatch(/tell the person the figure does not come from an approved definition/);
+    expect(context(o)).not.toMatch(/approved/);
+  });
+
+  it("flags a query that computes an approved name another way", async () => {
+    const dir = project();
+    const o = await runHook(ran("select count(*) as activated from orders where total > 0"), config(), dir);
+    expect(context(o)).toMatch(/not the way the approved definition/);
   });
 
   it("logs each query by fingerprint and definition, never its text", async () => {

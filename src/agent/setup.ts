@@ -183,7 +183,7 @@ export function init(o: InitOptions): InitResult {
   let hooks: InitResult["hooks"];
   if (hookPlan) {
     const madeConfig = !existsSync(hookPlan.hooksFile);
-    if (madeConfig) writeFileSync(hookPlan.hooksFile, JSON.stringify({ ...STARTER_HOOKS, ...(o.rules ? { definitions: resolve(folder, o.rules) } : {}) }, null, 2) + "\n");
+    if (madeConfig) writeFileSync(hookPlan.hooksFile, JSON.stringify({ ...STARTER_HOOKS, ...(o.rules ? { definitions: resolve(folder, o.rules), terms: ".sift/terms.json" } : {}) }, null, 2) + "\n");
     if (hookPlan.changed) {
       mkdirSync(dirname(hookPlan.settingsFile), { recursive: true });
       writeFileSync(hookPlan.settingsFile, JSON.stringify(hookPlan.settings, null, 2) + "\n");

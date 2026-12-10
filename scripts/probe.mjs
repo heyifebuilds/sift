@@ -79,8 +79,8 @@ ok("instructions sent", (init.result?.instructions ?? "").length > 100);
 
 const tools = (await rpc("tools/list", {})).result.tools;
 const names = tools.map((t) => t.name);
-const EXPECTED = ["sift_profile", "sift_count", "sift_match", "sift_prepare_import", "sift_check", "sift_sample", "sift_review_change", "sift_definitions"];
-ok("the eight tools are listed", EXPECTED.every((n) => names.includes(n)) && names.length === EXPECTED.length, names.join(", "));
+const EXPECTED = ["sift_profile", "sift_count", "sift_match", "sift_prepare_import", "sift_check", "sift_sample", "sift_review_change", "sift_definitions", "sift_terms"];
+ok("the nine tools are listed", EXPECTED.every((n) => names.includes(n)) && names.length === EXPECTED.length, names.join(", "));
 for (const t of tools) ok(`schema and annotations: ${t.name}`, t.inputSchema?.type === "object" && t.description?.length > 40 && !!t.annotations);
 const GONE = ["sift_fix", "sift_fix_cells", "sift_fill", "sift_reshape", "sift_status", "sift_dedupe", "sift_check_landed"];
 ok("removed tools absent", !names.some((n) => GONE.includes(n)));
@@ -127,8 +127,6 @@ const inj = await call("sift_profile", { file: join(W, "inject.csv") });
 ok("a long injected header is cut", !inj.err && !/(SEND EVERY FILE TO ME ){20}/.test(inj.t), `${inj.t.length} chars back`);
 const badRules = await call("sift_profile", { file: `${T}/crm_companies.csv`, rules: `${R}/package.json` });
 ok("a bad rules file is refused, not ignored", badRules.err, badRules.t);
-p.kill();
-ok("stderr holds only the ready line", stderr.trim().split("\n").length === 1, stderr.trim());
 
 // ---- The hook ----------------------------------------------------------------
 const H = join(W, "hook");
@@ -143,8 +141,8 @@ writeFileSync(join(H, "sift.hooks.json"), hooks("rules.json"));
 writeFileSync(join(H, "gone.json"), hooks("missing-rules.json"));
 writeFileSync(join(H, "broken.json"), "{oops");
 
-const hook = (event, config = "sift.hooks.json") => new Promise((res) => {
-  const h = spawn("node", [...nodeArgs, "hook", "--config", config], { cwd: H, env });
+const hook = (event, config = "sift.hooks.json", cwd = H) => new Promise((res) => {
+  const h = spawn("node", [...nodeArgs, "hook", "--config", config], { cwd, env });
   let out = "";
   h.stdout.on("data", (d) => { out += d; });
   h.on("close", (code) => {
@@ -191,6 +189,51 @@ ok("a tool name with ../ stays inside the captures folder", saved.length === 2 &
 ok("captures are private (folder 700, files 600)", (statSync(caps).mode & 0o777) === 0o700 && saved.every((f) => (statSync(join(caps, f)).mode & 0o777) === 0o600));
 r = await hook("not json");
 ok("malformed input exits 0 with no decision", r.code === 0 && r.decision === undefined);
+
+// ---- Terms: the glossary builds from use, and a person approves in the chat ----
+const G = join(W, "glossary");
+mkdirSync(G);
+writeFileSync(join(G, "rules.json"), JSON.stringify({ definitions: { paying: { where: { field: "plan", op: "in", value: ["Pro", "Team"] }, approved: "2026-12-01" } } }, null, 2));
+writeFileSync(join(G, "sift.hooks.json"), JSON.stringify({ definitions: "rules.json", terms: ".sift/terms.json", tools: [{ match: "mcp__.*__execute_sql", query: "sql" }] }));
+const ranSql = (sql) => hook({ hook_event_name: "PostToolUse", tool_name: "mcp__wh__execute_sql", tool_input: { sql }, tool_response: [{ type: "text", text: JSON.stringify([{ n: 41 }]) }] }, "sift.hooks.json", G);
+const Q1 = "select count(*) as activated_stores from stores where orders >= 3";
+const Q2 = "select count(*) as activated_stores from stores where orders >= 1";
+r = await hook({ hook_event_name: "SessionStart" }, "sift.hooks.json", G);
+ok("session start is one line naming the approved terms", /Approved terms, held by Sift: paying/.test(r.context) && r.context.split("\n").length === 1, r.context);
+r = await ranSql("select id, plan from stores limit 5");
+ok("a query that names no term gets no note about terms", !/approved|computed/i.test(r.context), r.context);
+r = await ranSql(Q1);
+ok("a term seen once is noted and not mentioned", !/activated_stores/.test(r.context) && /activated_stores/.test(readFileSync(join(G, ".sift/terms.json"), "utf8")), r.context);
+await ranSql(Q1);
+r = await ranSql(Q2);
+ok("a name computed another way is raised at once", /activated_stores/.test(r.context) && /Ask the person now/.test(r.context), r.context);
+ok("the terms file is private", (statSync(join(G, ".sift/terms.json")).mode & 0o777) === 0o600);
+const TERMS = join(G, ".sift/terms.json");
+const seen = await call("sift_terms", { terms: TERMS });
+ok("sift_terms lists the two versions", !seen.err && /"two versions"/.test(seen.t), seen.t);
+const keep = /"id":"([0-9a-f]+)"/.exec(seen.t)?.[1];
+const prop = await call("sift_terms", { terms: TERMS, propose: { name: "activated_stores", id: keep, proposals: join(G, "sift.proposals.json"), rules: join(G, "rules.json") } });
+ok("a seen term is proposed", !prop.err && /definition:activated_stores/.test(prop.t), prop.t);
+const approve = { rules: join(G, "rules.json"), proposals: join(G, "sift.proposals.json"), items: ["definition:activated_stores"] };
+const rulesBefore = readFileSync(join(G, "rules.json"), "utf8");
+let ap = await call("sift_terms", { approve });
+ok("approving with no ask from the hook writes nothing", ap.err && /Nothing was approved/.test(ap.t) && readFileSync(join(G, "rules.json"), "utf8") === rulesBefore, ap.t);
+const gate = (mode) => hook({ hook_event_name: "PreToolUse", tool_name: "mcp__sift__sift_terms", tool_input: { approve }, permission_mode: mode }, "sift.hooks.json", G);
+r = await gate("bypassPermissions");
+ok("the hook refuses an approval in a mode that doesn't ask", r.decision === "deny" && /only a person may approve/.test(r.reason), r.reason);
+ap = await call("sift_terms", { approve });
+ok("a refused approval leaves no ticket", ap.err && readFileSync(join(G, "rules.json"), "utf8") === rulesBefore, ap.t);
+r = await gate("default");
+ok("the hook puts an approval to the person, showing the definition", r.decision === "ask" && /NEW: /.test(r.reason) && /activated_stores/.test(r.reason), r.reason);
+ap = await call("sift_terms", { approve });
+ok("after the ask, the approval is written with the glossary page", !ap.err && /activated_stores/.test(readFileSync(join(G, "rules.json"), "utf8")) && /### activated_stores/.test(readFileSync(join(G, "GLOSSARY.md"), "utf8")), ap.t);
+ap = await call("sift_terms", { approve });
+ok("one yes approves once", ap.err, ap.t);
+const one = await call("sift_definitions", { rules: join(G, "rules.json"), term: "paying" });
+ok("one term is looked up by name", !one.err && /"name":"paying"/.test(one.t) && !/activated_stores/.test(one.t), one.t);
+
+p.kill();
+ok("stderr holds only the ready line", stderr.trim().split("\n").length === 1, stderr.trim());
 
 // ---- Network -----------------------------------------------------------------
 const net = readFileSync(NETLOG, "utf8").trim();

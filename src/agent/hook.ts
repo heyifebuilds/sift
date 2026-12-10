@@ -2,8 +2,10 @@ import { appendFileSync, existsSync, lstatSync, mkdirSync, readdirSync, readFile
 import { dirname, join, resolve } from "node:path";
 import { checkSource, type CheckResult } from "./check";
 import type { Condition } from "./conditions";
-import { queryId } from "./definitions";
-import { judgeQuery, listDefinitions, type QueryVerdict } from "./held";
+import { approvalPrompt, ASKING_MODES, issueTicket, readApproveArgs } from "./approval";
+import { approvedQuery, queryId } from "./definitions";
+import { dueForRecheck, listDefinitions, type SourceNotes } from "./held";
+import { notice, openConflicts, readTerms, withTerms } from "./seen";
 import { loadRules } from "./rules";
 import type { Rules } from "./types";
 
@@ -33,6 +35,9 @@ export type HookTool = {
   /** Where the query's text sits in the call's input, e.g. "query" or "sql".
    * With it, each call is judged against the approved definitions. */
   query?: string;
+  /** Where a title sits in the call's input, e.g. "name" on a tool that saves
+   * a dashboard question. The title names what the query computes. */
+  title?: string;
   /** Append one line per query to this file: the time, the tool, the query's
    * fingerprint and the definition it is the approved query for, if any.
    * Never the query's text or a row. */
@@ -61,10 +66,16 @@ export type HookConfig = {
   /** The rules file that holds the team's approved definitions. The agent is
    * told them at the start of a session, and a query is judged against them. */
   definitions?: string;
+  /** Sift's record of terms seen in use. With it, the hook notes each named
+   * calculation in a query and says when a name is computed two ways. */
+  terms?: string;
+  /** A definition whose source was last read this many days ago is due a
+   * re-check. Default 90. */
+  recheck_days?: number;
   tools: HookTool[];
 };
 
-export type HookEvent = { hook_event_name?: string; tool_name?: string; tool_input?: unknown; tool_response?: unknown };
+export type HookEvent = { hook_event_name?: string; tool_name?: string; tool_input?: unknown; tool_response?: unknown; permission_mode?: string };
 
 export type HookOutcome = {
   /** What to print for Claude Code, as JSON. Nothing printed lets the call carry on. */
@@ -74,8 +85,8 @@ export type HookOutcome = {
   cleared?: number;
 };
 
-const TOP_KEYS = ["capture_dir", "keep_hours", "definitions", "tools"];
-const TOOL_KEYS = ["match", "check_result_with", "history", "query", "query_log", "write"];
+const TOP_KEYS = ["capture_dir", "keep_hours", "definitions", "terms", "recheck_days", "tools"];
+const TOOL_KEYS = ["match", "check_result_with", "history", "query", "title", "query_log", "write"];
 const WRITE_KEYS = ["rules", "records", "fields", "id", "max_records", "log"];
 const plain = (v: unknown): v is Record<string, unknown> => typeof v === "object" && v !== null && !Array.isArray(v);
 
@@ -91,6 +102,8 @@ export function checkHookConfig(parsed: unknown, where = "The hooks file"): Hook
   if (parsed.capture_dir !== undefined && (typeof parsed.capture_dir !== "string" || parsed.capture_dir.trim() === "")) throw new Error(`${where}: capture_dir must be a folder path.`);
   if (parsed.keep_hours !== undefined && (typeof parsed.keep_hours !== "number" || !(parsed.keep_hours >= 0))) throw new Error(`${where}: keep_hours must be a number of hours, 0 or more.`);
   if (parsed.definitions !== undefined && (typeof parsed.definitions !== "string" || parsed.definitions.trim() === "")) throw new Error(`${where}: definitions must be the path of the rules file that holds them.`);
+  if (parsed.terms !== undefined && (typeof parsed.terms !== "string" || parsed.terms.trim() === "")) throw new Error(`${where}: terms must be the path of the file Sift keeps seen terms in, e.g. ".sift/terms.json".`);
+  if (parsed.recheck_days !== undefined && (!Number.isInteger(parsed.recheck_days) || (parsed.recheck_days as number) < 1)) throw new Error(`${where}: recheck_days must be a whole number of days, 1 or more.`);
   if (!Array.isArray(parsed.tools)) throw new Error(`${where} needs tools, a list with one entry per tool to watch, e.g. [{"match": "mcp__.*__execute_sql"}].`);
   parsed.tools.forEach((t, i) => {
     const at = `${where}: tools[${i}]`;
@@ -102,6 +115,8 @@ export function checkHookConfig(parsed: unknown, where = "The hooks file"): Hook
       if (t[k] !== undefined && typeof t[k] !== "string") throw new Error(`${at}.${k} must be a file path.`);
     }
     if (t.query !== undefined && (typeof t.query !== "string" || t.query.trim() === "")) throw new Error(`${at}.query must name where the query's text sits in the call's input, e.g. "query".`);
+    if (t.title !== undefined && (typeof t.title !== "string" || t.title.trim() === "")) throw new Error(`${at}.title must name where a title sits in the call's input, e.g. "name".`);
+    if (t.title !== undefined && t.query === undefined) throw new Error(`${at}.title goes with query.`);
     if (t.query_log !== undefined && t.query === undefined) throw new Error(`${at}.query_log goes with query.`);
     if (t.query_log !== undefined && parsed.definitions === undefined) throw new Error(`${at}.query_log records which approved definition each query is for, so the hooks file needs definitions: the path of the rules file that holds them.`);
     if (t.write === undefined) return;
@@ -221,20 +236,24 @@ const safeName = (tool: string) => tool.replace(/[^A-Za-z0-9_-]/g, "_").slice(0,
 /** Run the hook for one event. `base` is the folder paths in the hooks file are relative to. */
 export async function runHook(event: HookEvent, config: HookConfig, base: string, now: number = Date.now()): Promise<HookOutcome> {
   if (event.hook_event_name === "SessionStart") {
-    const text = sessionBrief(config, base);
+    const text = sessionBrief(config, base, now);
     return text ? { output: { hookSpecificOutput: { hookEventName: "SessionStart", additionalContext: text } } } : {};
   }
   const tool = typeof event.tool_name === "string" ? event.tool_name : "";
+  // Approving a definition in the chat: put it to the person.
+  if (event.hook_event_name === "PreToolUse" && /(?:^|__)sift_terms$/.test(tool) && plain(event.tool_input) && event.tool_input.approve !== undefined) {
+    return approvalGate(event, now);
+  }
   const entry = config.tools.find((t) => new RegExp(`^(?:${t.match})$`).test(tool));
   if (!entry) return {};
 
   if (event.hook_event_name === "PostToolUse") {
     if (entry.write?.log) logWrite(entry, event, base, now, "sent");
     if (entry.write && !entry.check_result_with) return {};
-    const verdict = judge(entry, event, config, base, now);
     const dir = captureDir(config, base);
     const cleared = clearCaptures(dir, config.keep_hours ?? 24, now);
     const data = resultData(event.tool_response);
+    const verdict = judge(entry, event, config, base, now, Array.isArray(data) ? data.length : undefined);
     if (data === undefined) return { cleared, ...(verdict ? { output: { hookSpecificOutput: { hookEventName: "PostToolUse", additionalContext: verdict } } } : {}) };
     const isText = typeof data === "string";
     const file = saveNew(dir, `${safeName(tool)}-${stampOf(now)}`, isText ? "txt" : "json", isText ? data : JSON.stringify(data));
@@ -275,46 +294,102 @@ export async function runHook(event: HookEvent, config: HookConfig, base: string
   return {};
 }
 
-/** What the agent is told when a session starts: the approved terms, by
- * name, and that they are to be used as approved. Names and meanings only,
- * never data. Nothing when there are no approved definitions. */
-export function sessionBrief(config: HookConfig, base: string): string {
-  if (!config.definitions) return "";
-  let rules: Rules;
-  try { rules = loadRules(resolve(base, config.definitions)); } catch (e) {
-    return `Sift could not read the team's definitions (${e instanceof Error ? e.message : String(e)}). Tell the person before reporting a figure that uses one of the team's terms.`;
+/** An approval is only the person's if Claude Code stops and asks them. */
+function approvalGate(event: HookEvent, now: number): HookOutcome {
+  const decide = (permissionDecision: "ask" | "deny", permissionDecisionReason: string): HookOutcome =>
+    ({ ...(permissionDecision === "deny" ? { blocked: true } : {}), output: { hookSpecificOutput: { hookEventName: "PreToolUse", permissionDecision, permissionDecisionReason } } });
+  try {
+    const a = readApproveArgs((event.tool_input as Record<string, unknown>).approve);
+    if (!ASKING_MODES.includes(event.permission_mode ?? "")) {
+      return decide("deny", `Sift did not ask for this approval. Claude Code is in a mode that doesn't stop to ask the person (${event.permission_mode ?? "not stated"}), and only a person may approve a definition. They can approve in their own terminal: npx @heyife/siftdata approve ${a.proposals} --rules ${a.rules}. Do not run that for them.`);
+    }
+    const { text, id } = approvalPrompt(a);
+    issueTicket(a, id, now);
+    return decide("ask", text);
+  } catch (e) {
+    return decide("deny", `Sift could not put this approval to the person: ${e instanceof Error ? e.message : String(e)}`);
   }
-  const approved = listDefinitions(rules, false).filter((d) => !d.unapproved);
-  if (approved.length === 0) return "";
-  const shown = approved.slice(0, 60).map((d) => `- ${d.name}: ${d.meaning}${d.queryId ? " (has an approved query)" : ""}`);
-  const more = approved.length > shown.length ? [`- and ${approved.length - shown.length} more: call sift_definitions for the full list.`] : [];
-  return [
-    `This team has ${approved.length} approved definition${approved.length === 1 ? "" : "s"}, held by Sift. When a count, a list or a report uses one of these terms, use the approved version and never your own:`,
-    ...shown, ...more,
-    "For one with an approved query, call sift_definitions to get the text and run it word for word. A figure for one of these terms that came any other way is not approved: say so when you report it.",
-  ].join("\n");
 }
 
-/** Judge the query in a call against the approved definitions, log it, and
- * say what the agent should know. Undefined when this tool has no query set. */
-function judge(entry: HookTool, event: HookEvent, config: HookConfig, base: string, now: number): string | undefined {
-  if (!entry.query || !config.definitions) return undefined; // query alone only names the history
+/** What the agent is told when a session starts. It is kept short: the
+ * approved terms by name when there are a few, a count when there are many,
+ * and anything waiting on the person. Names only, never data. Nothing at all
+ * unless the hooks file turns definitions or terms on. */
+export function sessionBrief(config: HookConfig, base: string, now: number = Date.now()): string {
+  if (!config.definitions && !config.terms) return "";
+  const lines: string[] = [];
+  if (config.definitions) {
+    let rules: Rules;
+    try { rules = loadRules(resolve(base, config.definitions)); } catch (e) {
+      return `Sift could not read the team's definitions (${e instanceof Error ? e.message : String(e)}). Tell the person before reporting a figure that uses one of the team's terms.`;
+    }
+    const approved = listDefinitions(rules, false).filter((d) => !d.unapproved);
+    if (approved.length === 0) {
+      lines.push("This team keeps its definitions in Sift and has approved none yet. If you report a figure for a business term, say the definition is your own, and offer once to set it up as an approved one.");
+    } else {
+      lines.push(approved.length <= 12
+        ? `Approved terms, held by Sift: ${approved.map((d) => d.name).join(", ")}. Before you report a figure for one, call sift_definitions for the approved version and use it, never your own.`
+        : `This team has ${approved.length} approved terms, held by Sift. Before you report a figure for a business term, look it up with sift_definitions (term) and use the approved version, never your own.`);
+      const due = dueForRecheck(rules, now, config.recheck_days ?? 90, sourceNotes(config, base));
+      if (due.changed.length) lines.push(`Needs re-approval, because the source no longer says what was approved: ${due.changed.join(", ")}. Say so if you report a figure for one.`);
+      if (due.old.length) lines.push(`Due a re-check (not looked at in ${config.recheck_days ?? 90} days or more): ${due.old.slice(0, 12).join(", ")}${due.old.length > 12 ? ` and ${due.old.length - 12} more` : ""}. When one comes up, re-read its source or ask the person if it still holds, then tell Sift (sift_definitions with sources).`);
+    }
+  }
+  if (config.terms) {
+    try {
+      const open = openConflicts(readTerms(resolve(base, config.terms)));
+      if (open.length) lines.push(`Computed two ways and not settled: ${open.slice(0, 12).join(", ")}. If one comes up, ask the person which is meant (sift_terms shows both).`);
+    } catch { /* a broken terms file is reported when a query is judged */ }
+  }
+  return lines.join("\n");
+}
+
+function sourceNotes(config: HookConfig, base: string): SourceNotes {
+  if (!config.terms) return {};
+  try { return readTerms(resolve(base, config.terms)); } catch { return {}; }
+}
+
+/** Judge the query in a call against the approved definitions and the terms
+ * seen in use, log it, and say what the agent should know. Most queries have
+ * nothing to do with a term, and for those this says nothing. */
+function judge(entry: HookTool, event: HookEvent, config: HookConfig, base: string, now: number, rows?: number): string | undefined {
+  if (!entry.query || (!config.definitions && !config.terms)) return undefined; // query alone only names the history
   const text = at(event.tool_input, entry.query);
   if (typeof text !== "string" || text.trim() === "") return `Sift could not find the query in this call (at "${entry.query}"), so it was not judged against the approved definitions.`;
-  let v: QueryVerdict;
-  try { v = judgeQuery(loadRules(resolve(base, config.definitions)), text); } catch (e) {
-    return `Sift could not judge this query against the approved definitions: ${e instanceof Error ? e.message : String(e)}`;
+  let rules: Rules | undefined;
+  if (config.definitions) {
+    try { rules = loadRules(resolve(base, config.definitions)); } catch (e) {
+      return `Sift could not judge this query against the approved definitions: ${e instanceof Error ? e.message : String(e)}`;
+    }
+  }
+  const exact = rules ? approvedQuery(rules, text) : null;
+  const title = entry.title ? at(event.tool_input, entry.title) : undefined;
+  const ctx = { tool: String(event.tool_name ?? ""), ...(typeof title === "string" && title.trim() ? { title: title.trim() } : {}), now, rules, ...(exact ? { exactFor: exact.name } : {}) };
+  const notes: string[] = exact ? [`This is the approved query for "${exact.name}" (approved ${exact.approved}). A figure from it can be called ${exact.name}.`] : [];
+  let sameAs: string[] = [];
+  try {
+    const seen = config.terms
+      ? withTerms(resolve(base, config.terms), (store) => {
+          const n = notice(store, text, ctx);
+          for (const name of [...(exact ? [exact.name] : []), ...n.approvedAs]) (store.runs ??= {})[name] = { at: new Date(now).toISOString(), ...(rows !== undefined ? { rows } : {}) };
+          return n;
+        })
+      : notice({ kind: "sift-terms", terms: {} }, text, ctx);
+    notes.push(...seen.notes);
+    sameAs = seen.approvedAs;
+  } catch (e) {
+    notes.push(`Sift could not record the terms in this query: ${e instanceof Error ? e.message : String(e)}`);
   }
   if (entry.query_log) {
     try {
       const path = resolve(base, entry.query_log);
       mkdirSync(dirname(path), { recursive: true });
       if (!existsSync(path) || statSync(path).isFile()) {
-        appendFileSync(path, JSON.stringify({ at: new Date(now).toISOString(), tool: event.tool_name, queryId: v.queryId, definition: v.definition ?? null }) + "\n");
+        appendFileSync(path, JSON.stringify({ at: new Date(now).toISOString(), tool: event.tool_name, queryId: queryId(text), definition: exact?.name ?? sameAs[0] ?? null }) + "\n");
       }
     } catch { /* the log never stops a call */ }
   }
-  return `Sift: ${v.note}`;
+  return notes.length ? notes.map((n) => `Sift: ${n}`).join("\n") : undefined;
 }
 
 function changeIn(entry: HookTool, event: HookEvent): { records: unknown[]; values: Array<Record<string, unknown>>; fields: string[] } {

@@ -17,7 +17,7 @@ rules and definitions a person approved.
   place, each figure carries a result ID, and `sift_verify` checks a report's
   numbers against what Sift recorded.
 
-Sift is a local MCP server with eight tools and a Claude Code hook. It checks
+Sift is a local MCP server with nine tools and a Claude Code hook. It checks
 and never changes your data. It connects to nothing: no CRM, no warehouse, no
 credentials.
 
@@ -36,7 +36,7 @@ Desktop's config:
 ```json
 {
   "mcpServers": {
-    "sift": { "command": "npx", "args": ["-y", "@heyife/siftdata@0.13.0"] }
+    "sift": { "command": "npx", "args": ["-y", "@heyife/siftdata@0.14.0"] }
   }
 }
 ```
@@ -69,12 +69,13 @@ agent's name, a random ID per run; never anything from your files). See
 | `sift_check` | Pass or fail against the rules file's limits, and what moved since the last run | Only a history file, when asked |
 | `sift_sample` | A repeatable sample of customers, traced through every file: found, missing, and the fields you name | Only when asked |
 | `sift_review_change` | Before against after, by record ID: rows added, removed and changed, which fields changed, and whether each change was allowed by the rules file and was what the work was meant to do | No |
-| `sift_definitions` | The team's approved definitions, whether a query is an approved one, how versions of a term differ on a file, and whether a source changed | No |
+| `sift_definitions` | The team's approved definitions, whether a query is an approved one, how versions of a term differ on a file or between two saved results, and whether a source changed | Only Sift's terms file, when asked |
+| `sift_terms` | The terms seen in your agent's queries, which are computed two ways, and a way for you to approve one from the chat | Sift's terms and proposals files, and the rules file when you approve |
 | `sift_verify` | For each figure in a report: whether it matches what Sift recorded, and whether the file, a definition or the day has changed since | No |
 <!-- /docs.md:tools -->
 
 Most work uses profile, count, match, check and review change. A normal
-install lists eight tools. `sift_verify` is listed once you turn on the ledger.
+install lists nine tools. `sift_verify` is listed once you turn on the ledger.
 
 **Your own definitions.** Your definitions are already written down, in a
 glossary, saved dashboard questions and scripts. Your agent collects them,
@@ -85,7 +86,7 @@ approve them, in your terminal. With the ledger on, every number carries a resul
 report's figures against what Sift recorded.
 [How it works](docs/agents.md#your-own-definitions).
 
-Set a project up in one step: `npx @heyife/siftdata@0.13.0 init --hooks`.
+Set a project up in one step: `npx @heyife/siftdata@0.14.0 init --hooks`.
 The hook needs Claude Code; the tools work in any MCP client.
 [How the hook works](docs/agents.md#sift-alongside-your-agent-the-hook).
 
@@ -96,7 +97,7 @@ numbers. Live database connections are off until you turn them on. Details: [doc
 The same checks run without an agent, for n8n, cron or CI:
 
 ```bash
-npx @heyife/siftdata@0.13.0 check list.csv --rules rules.contacts.json --history runs.jsonl
+npx @heyife/siftdata@0.14.0 check list.csv --rules rules.contacts.json --history runs.jsonl
 ```
 
 Exit code 0 pass, 1 a limit failed, 2 could not run.

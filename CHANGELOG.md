@@ -16,12 +16,63 @@ published to npm; what they changed shipped in the next version. 0.12.2 was
 never tagged or published: its fixes were removed in 0.13.0. Every install
 line pins a version, so nothing changes for you until you change it.
 
-## Unreleased
+## 0.14.0, 10 Dec 2026
 
-- **Removed: the rules approval page** at siftdata.app/app/rules. You approve
-  an agent's proposals in your own terminal with `siftdata approve`, as
-  before. The site is now docs and guides only: no app, and nowhere on it to
-  open a file. The old address goes to the rules guide.
+**A glossary that builds as you work.** You no longer have to write your
+definitions down before Sift can hold an agent to them. Sift notes the terms
+your agent's queries use, speaks up when one is computed two ways, and lets
+you approve a definition from the chat.
+
+- **Terms are noted from use.** With `terms` in the hooks file, Sift notes
+  each calculation a query names: `count(*) AS activated_accounts` is the
+  term "activated_accounts", computed that way, over those tables and
+  conditions. The first times it says nothing. Used the same way three
+  times, the agent is told once to offer it for approval.
+- **A name computed two ways is raised at once.** When a query gives a name
+  already in use to a different calculation, the agent is told there and
+  then to ask you which is meant. A different date in the same calculation
+  is not a new version.
+- **New tool: `sift_terms`.** It lists the terms seen, records your answer
+  about one, puts a seen term into the proposals file, and asks you to
+  approve.
+- **Approve in the chat.** The agent asks through `sift_terms`; Sift's hook
+  stops the call and Claude Code shows you the exact definition with allow
+  and deny. Only your allow writes it. In a mode where Claude Code does not
+  stop to ask, the hook refuses and you approve in a terminal as before.
+- **`GLOSSARY.md`.** Each approval writes the glossary as a plain page
+  beside the rules file: what is approved, what has been seen and not
+  approved, and what needs a decision. `siftdata glossary` writes it on
+  demand.
+- **What the records in a gap have in common.** `sift_definitions` with two
+  saved results and a key column says how many records are in both, how
+  many in only one, and what the ones in each gap share ("all 6 are on
+  Trial"). Never from a column that looks personal.
+- **Definitions go stale, and Sift says so.** One not approved or re-read
+  in 90 days is listed as due a re-check (`recheck_days` changes the 90).
+  One whose source wording changed is marked "needs re-approval" at the
+  start of every session until you deal with it. Neither is a failure.
+- **Quieter.** The session start is one line: the approved terms by name,
+  or a count when there are more than twelve. On a query that has nothing
+  to do with a term, the hook says nothing about definitions.
+  `sift_definitions` with `term` looks one up.
+- **A figure tagged with a term must come from its approved definition.**
+  `534 [sift:r_3f9a2c81d0 term=paying]` fails in `siftdata verify` and
+  `sift_verify` unless that result was counted with the approved definition
+  of "paying", even when the number is right.
+- **Removed: the rules approval page** at siftdata.app/app/rules. The site
+  is now docs and guides only: no app, and nowhere on it to open a file. The
+  old address goes to the rules guide.
+- **Changed: what the hook says about a query.** It used to tell the agent
+  that any query it wrote itself was "not the approved query for any
+  definition". It now speaks only when a query is an approved one, or gives
+  an approved name to another calculation.
+- 696 tests, and 64 probes of the built server.
+
+What to know: Sift compares how a figure is calculated as written, so two
+queries that mean the same thing but are written differently look different
+to it. It sees only a name the query gives. The terms file holds the text of
+your queries, on your disk. Chat approval is a speed bump, not a lock, like
+the terminal one.
 
 ## 0.13.0, 10 Dec 2026
 

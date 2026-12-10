@@ -12,7 +12,13 @@ import { expandCondition, hasDefinitions, type Basis } from "./definitions";
 import { loadProposals } from "./proposals";
 import { describeCondition } from "./describe";
 import { ledgerPath } from "./ledger";
-import { checkSources, compareVersions, judgeQuery, listDefinitions, type SourceReading, type Version } from "./held";
+import { checkSources, compareResults, compareVersions, judgeQuery, listDefinitions, noteSources, type SourceReading, type Version } from "./held";
+import { approveProposals, checkProposals, type Proposals } from "./proposals";
+import { readApproveArgs, redeemTicket } from "./approval";
+import { writeGlossary } from "./glossary";
+import { asProposal, listTerms, readTerms, settle, termKey, withTerms, type Settle } from "./seen";
+import { existsSync, readFileSync, renameSync, writeFileSync } from "node:fs";
+import { pinnedRules } from "./locks";
 import { verifyClaims, verifyReport, type Claim } from "./verify";
 import type { Rules, ValuesRequest } from "./types";
 import { pickEngine as choose, readInput as input, toSource, type Engine, type Input } from "./engine";
@@ -96,6 +102,13 @@ function rulesFrom(args: Record<string, unknown>): Rules {
 }
 
 const abs = (p: string) => resolve(p);
+
+/** A rules file named inside an argument, where the server's own check does
+ * not look: with SIFT_RULES_FILE set, it must be that file. */
+function onlyPinned(rulesFile: string): void {
+  const pinned = pinnedRules();
+  if (pinned && resolve(rulesFile) !== pinned) throw new Error(`This Sift is set to one rules file (SIFT_RULES_FILE: ${pinned}), so it won't use ${rulesFile}. Nothing was changed.`);
+}
 
 /** Run f on a result, whether it came back at once or as a promise. */
 function after<T>(r: T | Promise<T>, f: (r: T) => void): T | Promise<T> {
@@ -417,7 +430,7 @@ export const TOOLS: ToolDef[] = [
       "Check a file or table against the limits in the rules file (largest share of rows allowed for duplicates, blank fields, values off the allowed list, values not in standard form) and say pass or fail, with the count and share for each limit. " +
       "It also counts the rows breaking each of the rules file's row_rules: the team's own rules, each a name and a must condition in the sift_count where grammar (fields as plain column names), e.g. {\"name\": \"won deals have a close date\", \"must\": {\"any\": [{\"field\": \"stage\", \"op\": \"neq\", \"value\": \"Won\"}, {\"field\": \"close_date\", \"op\": \"not_blank\"}]}}. A rule allows no breaks unless limits.row_rules gives it a share. When a person states a rule about their data, write it here once rather than judging rows yourself. " +
       "With a history file, appends this run and reports what moved since the last run of the same source, so data quality can be watched over time. " +
-      "Use it before an import (check the ready file) and on a schedule against the source. The same check runs without an agent: npx @heyife/siftdata@0.13.0 check <file> --rules <rules.json>, exit code 1 on a fail. " +
+      "Use it before an import (check the ready file) and on a schedule against the source. The same check runs without an agent: npx @heyife/siftdata@0.14.0 check <file> --rules <rules.json>, exit code 1 on a fail. " +
       WHY_SIFT,
     inputSchema: {
       type: "object",
@@ -564,8 +577,10 @@ export const TOOLS: ToolDef[] = [
       "With rules alone: every definition, its meaning, where it came from, when it was approved, and the exact approved query when it has one. Run that query word for word with your own tool. " +
       "With query: whether a query you ran or mean to run is an approved one. Sift compares the text, with comments, spacing and capitals set aside; it can't read what a query means, so another query is \"not approved\", never \"wrong\". " +
       "With file and versions: when sources disagree about a term, count each version on the same file and see how many rows each pair disagrees on, so the person can pick one. " +
-      "With sources: the wording of each source as you read it now, compared with what was approved, to catch a source that changed. " +
-      "Sift connects to nothing here: you read the sources and run the queries. Read-only. " +
+      "With term: look one term up by name, for a long list. " +
+      "With sources: the wording of each source as you read it now, compared with what was approved, to catch a source that changed. Pass terms (Sift's terms file) too and Sift keeps what it found, so the next session is told. " +
+      "With results and key: two saved results for one term, such as two files Sift's hook saved. How many records are in both, how many in only one, and what the records in each gap have in common, so the person can see which version they meant. " +
+      "Sift connects to nothing here: you read the sources and run the queries. It changes no data. " +
       WHY_SIFT,
     inputSchema: {
       type: "object",
@@ -579,6 +594,14 @@ export const TOOLS: ToolDef[] = [
           items: { type: "object", properties: { label: { type: "string", maxLength: 200, description: "Where this version came from." }, where: { type: "object" } }, required: ["label", "where"] },
         },
         asOf: { type: "string", description: "With versions that test dates: \"today\", YYYY-MM-DD." },
+        term: { type: "string", maxLength: 200, description: "Optional. A term's name or part of it, to list only the definitions that match." },
+        terms: { type: "string", description: "With sources: absolute path to Sift's terms file, to keep what the check found." },
+        results: {
+          type: "array", minItems: 2, maxItems: 2,
+          description: "With key: two saved results for one term, to compare record by record.",
+          items: { type: "object", properties: { label: { type: "string", maxLength: 200 }, file: { type: "string", description: "Absolute path." } }, required: ["label", "file"] },
+        },
+        key: { type: "string", maxLength: 200, description: "With results: the column that identifies a record in both, e.g. account_id." },
         sources: {
           type: "array", minItems: 1, maxItems: 200,
           description: "Optional. Each source's wording as read now.",
@@ -587,26 +610,140 @@ export const TOOLS: ToolDef[] = [
       },
       additionalProperties: false,
     },
-    annotations: { readOnlyHint: true, destructiveHint: false, idempotentHint: true, openWorldHint: false },
+    annotations: { readOnlyHint: false, destructiveHint: false, idempotentHint: true, openWorldHint: false },
     run: (args) => {
       const rules = rulesFrom(args);
       const file = optAbs(args, "file");
       if ((file === undefined) !== (args.versions === undefined)) throw new Error("file and versions go together: the versions are counted on the file.");
       if (args.asOf !== undefined && file === undefined) throw new Error("asOf only goes with versions.");
-      const asked = [args.query, file, args.sources].filter((v) => v !== undefined).length;
-      if (asked > 1) throw new Error("Ask one thing per call: query, file with versions, or sources.");
+      if ((args.results === undefined) !== (args.key === undefined)) throw new Error("results and key go together: key is the column that identifies a record in both results.");
+      const termsFile = optAbs(args, "terms");
+      if (termsFile !== undefined && args.sources === undefined) throw new Error("terms only goes with sources.");
+      const asked = [args.query, file, args.sources, args.results, args.term].filter((v) => v !== undefined).length;
+      if (asked > 1) throw new Error("Ask one thing per call: term, query, file with versions, results with key, or sources.");
+      if (args.results !== undefined) {
+        const r = args.results as Array<{ label: string; file: string }>;
+        if (!Array.isArray(r) || r.length !== 2 || !r.every((x) => x && typeof x.label === "string" && typeof x.file === "string" && isAbsolute(x.file))) throw new Error("results needs two, each {\"label\": \"where it came from\", \"file\": \"/absolute/path\"}.");
+        return compareResults(r[0], r[1], str(args, "key")!);
+      }
       if (file) return compareVersions(file, rules, args.versions as Version[], str(args, "asOf", false));
       if (asked === 1 && !hasDefinitions(rules)) throw new Error(str(args, "rules", false) ? "That rules file has no definitions." : "No rules file was given, so there are no definitions to check against. Pass rules.");
       if (args.query !== undefined) return judgeQuery(rules, str(args, "query")!);
-      if (args.sources !== undefined) return { sources: checkSources(rules, args.sources as SourceReading[]) };
-      const definitions = listDefinitions(rules);
+      if (args.sources !== undefined) {
+        const sources = checkSources(rules, args.sources as SourceReading[]);
+        if (termsFile) withTerms(termsFile, (store) => noteSources(store, sources, Date.now()));
+        return { sources, ...(termsFile ? { kept: termsFile } : {}) };
+      }
+      let definitions = listDefinitions(rules);
+      if (args.term !== undefined) {
+        const want = termKey(str(args, "term")!);
+        const hits = definitions.filter((d) => termKey(d.name).includes(want) || want.includes(termKey(d.name)));
+        return {
+          definitions: hits,
+          note: hits.length === 0
+            ? `No definition matches "${str(args, "term")}". The rules file has ${definitions.length}. A figure for this term comes from no approved definition: say so when you report it.`
+            : "Use the approved version. For one with a query, run that query exactly as written.",
+        };
+      }
       return {
         definitions,
         note: definitions.length === 0
-          ? "No definitions yet. To set them up, collect the team's definitions from where they are written down, propose them in a proposals file, and have the person approve them."
+          ? "No definitions yet. They build up from use: sift_terms lists the terms seen in your queries, and the person approves the ones that are theirs."
           : definitions.some((d) => d.unapproved)
             ? "A definition marked unapproved has no approval date. Don't quote a figure from it as agreed."
             : "Use these by name. For one with a query, run that query exactly as written.",
+      };
+    },
+  },
+  {
+    name: "sift_terms",
+    title: "Sift: terms seen in use, and approving them",
+    description:
+      "The team's glossary builds up from real work. Sift's hook notes each calculation a query names (count(*) AS activated_accounts) and says when one name is computed two ways. This tool is how you act on that. " +
+      "With terms alone: every term seen, how it was computed, how often and where, and which have two versions nobody has settled. " +
+      "With settle: record the person's answer about a term. keep (a version's id) when they say which version is meant, rename when a version is really another term, ignore when it is not one of their terms. Only record what the person said. " +
+      "With propose: put a seen term into the proposals file as a definition, ready for the person to approve. " +
+      "With approve: ask the person to approve proposals. Sift's hook makes Claude Code show them the exact definitions with allow and deny; only their allow writes the rules file. Show them each count first. If it is refused, tell them the terminal command it gives. Never work around a refusal. " +
+      "It changes Sift's own files and, on approval, the rules file. Never your data. " +
+      WHY_SIFT,
+    inputSchema: {
+      type: "object",
+      properties: {
+        terms: { type: "string", description: "Absolute path to Sift's terms file, as named in the hooks file (terms). Not needed with approve." },
+        settle: {
+          type: "object",
+          description: "The person's answer about one term.",
+          properties: {
+            name: { type: "string", maxLength: 200 },
+            keep: { type: "string", maxLength: 40, description: "The id of the version they mean." },
+            ignore: { type: "boolean", description: "true: this name is not one of their terms." },
+            rename: { type: "object", properties: { id: { type: "string" }, to: { type: "string", maxLength: 200 } }, required: ["id", "to"] },
+          },
+          required: ["name"],
+        },
+        propose: {
+          type: "object",
+          description: "Put a seen term into a proposals file.",
+          properties: {
+            name: { type: "string", maxLength: 200 },
+            id: { type: "string", maxLength: 40, description: "Which version, when the term has more than one and none is settled." },
+            proposals: { type: "string", description: "Absolute path to the proposals file. Made if it is not there." },
+            rules: { type: "string", description: "Optional. Absolute path to the rules file, so the proposal is checked against what is approved." },
+          },
+          required: ["name", "proposals"],
+        },
+        approve: {
+          type: "object",
+          description: "Ask the person to approve up to 5 proposals.",
+          properties: {
+            rules: { type: "string", description: "Absolute path to the rules file." },
+            proposals: { type: "string", description: "Absolute path to the proposals file." },
+            items: { type: "array", minItems: 1, maxItems: 5, items: { type: "string" }, description: "e.g. [\"definition:activated accounts\"]." },
+          },
+          required: ["rules", "proposals", "items"],
+        },
+      },
+      additionalProperties: false,
+    },
+    annotations: { readOnlyHint: false, destructiveHint: false, idempotentHint: false, openWorldHint: false },
+    run: (args) => {
+      const asked = [args.settle, args.propose, args.approve].filter((v) => v !== undefined).length;
+      if (asked > 1) throw new Error("Do one thing per call: settle, propose or approve.");
+      const today = new Date().toISOString().slice(0, 10);
+      if (args.approve !== undefined) {
+        const a = readApproveArgs(args.approve);
+        onlyPinned(a.rules);
+        const seen = redeemTicket(a, Date.now());
+        const done = approveProposals(a.rules, a.proposals, a.items, today, seen);
+        const glossary = writeGlossary(a.rules, today, optAbs(args, "terms"));
+        return { ...done, approvedBy: "the person, through Claude Code's prompt", ...(glossary.written ? { glossary: glossary.written } : { glossaryNote: glossary.skipped }) };
+      }
+      const termsFile = optAbs(args, "terms");
+      if (!termsFile) throw new Error("Pass terms: the absolute path of Sift's terms file, as the hooks file names it (terms), e.g. /project/.sift/terms.json.");
+      if (args.settle !== undefined) return { done: withTerms(termsFile, (store) => settle(store, args.settle as Settle)) };
+      if (args.propose !== undefined) {
+        const p = args.propose as { name?: unknown; id?: unknown; proposals?: unknown; rules?: unknown };
+        if (typeof p.name !== "string" || typeof p.proposals !== "string" || !isAbsolute(p.proposals)) throw new Error("propose needs name and proposals, the absolute path of the proposals file.");
+        if (p.rules !== undefined && (typeof p.rules !== "string" || !isAbsolute(p.rules))) throw new Error("propose.rules must be an absolute path.");
+        if (typeof p.rules === "string") onlyPinned(p.rules);
+        const { name, definition } = asProposal(readTerms(termsFile), p.name, typeof p.id === "string" ? p.id : undefined);
+        const approved = p.rules && existsSync(p.rules as string) ? Object.keys(loadRules(p.rules as string).definitions ?? {}) : [];
+        const before: Proposals = existsSync(p.proposals) ? checkProposals(JSON.parse(readFileSync(p.proposals, "utf8")), p.proposals, approved) : { kind: "sift-proposals" };
+        const after = checkProposals({ ...before, definitions: { ...(before.definitions ?? {}), [name]: definition } }, p.proposals, approved);
+        const tmp = `${p.proposals}.tmp-${process.pid}`;
+        writeFileSync(tmp, JSON.stringify(after, null, 2) + "\n");
+        renameSync(tmp, p.proposals);
+        return { proposed: `definition:${name}`, proposals: p.proposals, next: "Show the person what it means and a figure from it, then ask them to approve it: sift_terms with approve." };
+      }
+      const terms = listTerms(readTerms(termsFile));
+      const open = terms.filter((t) => t.status === "two versions").map((t) => t.name);
+      return {
+        terms,
+        note: terms.length === 0
+          ? "No terms seen yet. They are noted as your queries name calculations, on the tools the hooks file gives a query for."
+          : open.length
+            ? `Two versions, not settled: ${open.join(", ")}. Ask the person which is meant, then record it with settle.`
+            : "None of these is approved. A term the person relies on can be proposed and approved.",
       };
     },
   },
@@ -616,6 +753,7 @@ export const TOOLS: ToolDef[] = [
     description:
       "Before a report, dashboard or message with numbers goes out, check each figure against the ledger of results Sift gave. " +
       "Every Sift result carries a resultId when the ledger is on. Put it after the figure in the report, like 1,010 [sift:r_3f9a2c81d0], or name the figure with 64 [sift:r_3f9a2c81d0#checks.active stale.count]; in HTML use <span data-sift=\"r_3f9a2c81d0\">1,010</span>. " +
+      "When the figure is for one of the team's terms, say so: 1,010 [sift:r_3f9a2c81d0 term=paying]. It then fails unless that result used the approved definition of the term. " +
       "Pass report (the file) or claims (a list). Each figure comes back as a match, a mismatch with what Sift recorded, or an unknown result, and says when the file, a definition or the day it was counted against has changed since. A rounded figure matches (44.5% for 0.4451, 1.2k for 1,204). " +
       "With a report, each figure comes back by its line, not its text, and Sift also counts the numbers that carry no result. A report is a .md, .txt or .html file up to 2 MB; a data file is refused. Fix the report to match Sift; never the other way round. Read-only.",
     inputSchema: {
@@ -632,6 +770,7 @@ export const TOOLS: ToolDef[] = [
               value: { type: "string", maxLength: 60, description: "The figure as written, e.g. 1,010 or 44.5%." },
               resultId: { type: "string", maxLength: 80 },
               figure: { type: "string", maxLength: 200, description: "Optional. Which figure of the result, e.g. where.count." },
+              term: { type: "string", maxLength: 200, description: "Optional. The team's term the figure is for. The result must have used its approved definition." },
             },
             required: ["value", "resultId"],
           },

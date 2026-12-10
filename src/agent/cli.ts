@@ -3,6 +3,7 @@ import { checkSource, type CheckResult } from "./check";
 import { cleanFolder, renderClean } from "./clean";
 import type { Source } from "./duck";
 import { clean } from "./describe";
+import { writeGlossary } from "./glossary";
 import { hookCommand } from "./hook";
 import { loadRules } from "./rules";
 import { SERVER_INFO } from "./mcp";
@@ -20,7 +21,7 @@ import { verifyReport, type VerifyResult } from "./verify";
 // Exit code 0 when every limit passes, 1 when one fails, 2 when Sift could not
 // run. A pipeline can stop an import on a non-zero exit.
 
-export const CLI_COMMANDS = ["check", "clean", "init", "hook", "review", "approve", "verify", "help", "--help", "-h", "version", "--version"];
+export const CLI_COMMANDS = ["check", "clean", "init", "hook", "review", "approve", "glossary", "verify", "help", "--help", "-h", "version", "--version"];
 
 const USAGE = `Sift ${SERVER_INFO.version}: deterministic checks for customer data.
 
@@ -31,6 +32,7 @@ const USAGE = `Sift ${SERVER_INFO.version}: deterministic checks for customer da
   siftdata hook --config <sift.hooks.json>
   siftdata review <proposals.json> --rules <rules.json> [--data <file>] [--as-of <date>]
   siftdata approve <proposals.json> --rules <rules.json> [--data <file>] [--as-of <date>]
+  siftdata glossary --rules <rules.json> [--terms <terms.json>]
   siftdata verify <report> [--ledger <file>] [--as-of <YYYY-MM-DD>]
 
 Options:
@@ -49,7 +51,9 @@ the agent's tool calls: it reads one call on standard input, saves a listed
 tool's result for checking, and blocks a listed write that breaks the rules. review lists the rules an agent proposed, in plain English, with
 each one's count on your file. approve asks you about each one and moves the
 ones you accept into the rules file; it only runs in a terminal you are typing
-into. verify checks the figures in a report against the ledger of results
+into. glossary writes GLOSSARY.md beside the rules file: the approved
+definitions, the terms seen in use, and what needs a decision. approve writes
+it too. verify checks the figures in a report against the ledger of results
 Sift gave. With --as-of, a figure that tested dates against another day is
 stale.
 
@@ -268,9 +272,28 @@ export async function runCli(argv: string[], out: Out = process.stdout, err: Out
       }
       const done = approveProposals(rulesFile, proposals, yes, today(), r.seen);
       out.write(`Approved ${done.approved.length}: ${done.approved.map(clean).join(", ")}\nWritten to ${done.rulesFile}. ${done.remaining} left in the proposals file.\n`);
+      try {
+        const g = writeGlossary(rulesFile, today(), typeof flags.terms === "string" ? resolve(flags.terms) : undefined);
+        out.write(g.written ? `Glossary: ${g.written}\n` : `${g.skipped}\n`);
+      } catch (e) {
+        err.write(`The rules were approved, but the glossary was not written: ${e instanceof Error ? e.message : String(e)}\n`);
+      }
       return 0;
     } catch (e) {
       err.write(`Sift could not ${command}: ${e instanceof Error ? e.message : String(e)}\n`);
+      return 2;
+    }
+  }
+  if (command === "glossary") {
+    try {
+      const { positional, flags } = parseArgs(rest);
+      if (positional.length !== 0 || typeof flags.rules !== "string") throw new Error("glossary needs the rules file: siftdata glossary --rules <rules.json> [--terms <terms.json>]");
+      const g = writeGlossary(resolve(flags.rules), today(), typeof flags.terms === "string" ? resolve(flags.terms) : undefined);
+      if (!g.written) throw new Error(g.skipped);
+      out.write(`Glossary: ${g.written}\n`);
+      return 0;
+    } catch (e) {
+      err.write(`Sift could not write the glossary: ${e instanceof Error ? e.message : String(e)}\n`);
       return 2;
     }
   }
