@@ -3,8 +3,10 @@
 CI for agent data. Sift checks the data work an AI agent does: what it reads
 through its connectors, what it is about to write, and the figures it
 reports, against rules and definitions a person approved. It counts and
-checks deterministically, never returns rows to the model and never changes
-your data. No AI runs inside.
+checks deterministically, gives the model counts and record IDs in place of
+rows, and never changes your data. No AI runs inside. Rows an agent reads
+through its own connectors still reach the model; Sift saves a copy and
+checks it.
 
 Sift makes the answer exact, not the question right: your agent still picks
 the columns and the condition. It is new, first released on 28 November 2026
