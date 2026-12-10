@@ -81,8 +81,7 @@ glossary, saved dashboard questions and scripts. Your agent collects them,
 Sift counts the versions that disagree, and you approve one. From then on the
 agent asks for it by name, or runs its approved query word for word, and is
 told when a figure came any other way. An agent can propose rules; only you
-approve them, in your terminal or on
-[the rules page](https://siftdata.app/app/rules/). With the ledger on, every number carries a result ID, and `sift_verify` checks a
+approve them, in your terminal. With the ledger on, every number carries a result ID, and `sift_verify` checks a
 report's figures against what Sift recorded.
 [How it works](docs/agents.md#your-own-definitions).
 

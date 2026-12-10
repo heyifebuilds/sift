@@ -16,6 +16,13 @@ published to npm; what they changed shipped in the next version. 0.12.2 was
 never tagged or published: its fixes were removed in 0.13.0. Every install
 line pins a version, so nothing changes for you until you change it.
 
+## Unreleased
+
+- **Removed: the rules approval page** at siftdata.app/app/rules. You approve
+  an agent's proposals in your own terminal with `siftdata approve`, as
+  before. The site is now docs and guides only: no app, and nowhere on it to
+  open a file. The old address goes to the rules guide.
+
 ## 0.13.0, 10 Dec 2026
 
 **Sift now checks data and never changes it.** In real use the checking held

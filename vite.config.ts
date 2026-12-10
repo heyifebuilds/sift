@@ -1,16 +1,13 @@
 import { defineConfig, loadEnv, type Plugin } from "vite";
 import { readFileSync, writeFileSync, existsSync } from "node:fs";
 import { resolve } from "node:path";
-import react from "@vitejs/plugin-react";
 import { fileURLToPath } from "node:url";
 
-// Sift runs entirely client-side. No backend, no uploads, the whole point.
+// The site is static pages: no app, no backend, nowhere to send a file.
 //
-// This CSP is the browser-enforced version of that promise: it allows the app
-// to load only its own assets and forbids connecting anywhere except the same
-// origin (which is a static host with no backend to receive data). Result: your
-// rows and cells have no network path off the device. 'unsafe-inline' is needed
-// only for React's inline style attributes; no inline scripts are allowed.
+// This CSP lets a page load only the site's own assets and connect only to
+// the site and PostHog's EU servers. 'unsafe-inline' is for the pages' inline
+// style attributes; no inline scripts are allowed.
 const CSP = [
   "default-src 'self'",
   "script-src 'self'",
@@ -67,20 +64,12 @@ function siteKeyPlugin(): Plugin {
 }
 
 export default defineConfig({
-  plugins: [react(), cspPlugin(), siteKeyPlugin()],
+  plugins: [cspPlugin(), siteKeyPlugin()],
   build: {
     rollupOptions: {
-      // Two pages: the static home at /, and the rules approval page at
-      // /app/rules/.
-      input: {
-        main: fileURLToPath(new URL("./index.html", import.meta.url)),
-        rules: fileURLToPath(new URL("./app/rules/index.html", import.meta.url)),
-      },
-      output: {
-        // Keep heavy SheetJS out of the main bundle; it loads on demand only
-        // when an Excel file is opened.
-        manualChunks: { xlsx: ["xlsx"] },
-      },
+      // One built page: the static home at /. Every other page is copied
+      // from public/ as it is.
+      input: { main: fileURLToPath(new URL("./index.html", import.meta.url)) },
     },
   },
   server: {

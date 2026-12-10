@@ -7,7 +7,7 @@
     <title>Privacy policy</title>
     <meta
       name="description"
-      content="Sift's privacy policy. Sift runs on your own computer and sends us nothing unless you turn on its usage ping. The website counts page views with cookieless analytics that never include file contents. The rules approval page reads your files in the tab and uploads nothing."
+      content="Sift's privacy policy. Sift runs on your own computer and sends us nothing unless you turn on its usage ping. The website counts page views with cookieless analytics that never include file contents. The website takes no files."
     />
     <link rel="canonical" href="https://siftdata.app/privacy/" />
     <meta name="robots" content="index, follow, max-snippet:-1" />
@@ -30,7 +30,7 @@
       "@type": "WebPage",
       "name": "Privacy policy",
       "url": "https://siftdata.app/privacy/",
-      "description": "Sift runs on your own computer and sends us nothing unless you turn on its usage ping. The website counts page views with cookieless analytics that never include file contents. The rules approval page reads your files in the tab and uploads nothing.",
+      "description": "Sift runs on your own computer and sends us nothing unless you turn on its usage ping. The website counts page views with cookieless analytics that never include file contents. The website takes no files.",
       "isPartOf": { "@type": "WebSite", "name": "Sift", "url": "https://siftdata.app/" }
     }
     </script>
@@ -49,7 +49,7 @@
         The short version: Sift is a program your AI agent runs on your own computer. It reads
         your files there and sends us nothing unless you turn on its usage ping. This website
         counts page views with cookieless analytics that never include the contents of your
-        files. The rules approval page reads your files inside the browser tab and uploads nothing.
+        files. There is nowhere on the website to open or upload a file.
       </p>
 
       <div class="note">
@@ -89,18 +89,12 @@
           package. We get npm's public download counts, never who installed it.</li>
       </ul>
 
-      <h2>The rules approval page</h2>
+      <h2>This website</h2>
       <p>
-        The page at <a href="/app/rules/">siftdata.app/app/rules/</a> is where you can read and
-        approve the rules your agent proposed. It reads the files you open inside the browser tab
-        and uploads nothing. Your rows, columns and cell values are never sent to a server.
+        The site is docs and guides. It has no app, no account and no sign-in, and there is nowhere
+        on it to open or upload a file. You approve rules on your own machine, with
+        <code>siftdata approve</code>.
       </p>
-      <ul>
-        <li>No account and no sign-in are needed.</li>
-        <li>A content-security policy limits the site's connections to this site and PostHog's EU servers (cookieless page view counts). Nothing on the page sends your file to either.</li>
-        <li>We never see, store, or have any access to the contents of the files you open there.</li>
-        <li>It is a hosted page. If you would rather not trust it, approve from your own terminal with <code>siftdata approve</code>.</li>
-      </ul>
 
       <h2>What we do collect</h2>
       <p>Sift has no mailing list and does not send marketing email. What we collect is separate

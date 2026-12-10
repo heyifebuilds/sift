@@ -1,5 +1,4 @@
-// A condition in plain English, for the person approving a rule. No imports
-// that need Node, so the browser app can use it too.
+// A condition in plain English, for the person approving a rule.
 
 type Raw = Record<string, unknown>;
 const isObject = (v: unknown): v is Raw => typeof v === "object" && v !== null && !Array.isArray(v);

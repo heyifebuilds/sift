@@ -60,7 +60,7 @@ Only propose a definition the person or one of their sources stated. If two sour
 
 npx @heyife/siftdata approve <proposals file> --rules <rules file> --data <data file>
 
-It shows each proposal with its count and asks them yes or no, one at a time. It is theirs to run, in their own terminal. Do not run it for them, and do not answer it. If they would rather use a page, https://siftdata.app/app/rules/ does the same in their browser: they open the proposals file, the rules file and the data file there, and nothing is uploaded. Wait until they say it is done.
+It shows each proposal with its count and asks them yes or no, one at a time. It is theirs to run, in their own terminal. Do not run it for them, and do not answer it. Wait until they say it is done.
 
 6. When they have approved, tell them the last step: run \`npx @heyife/siftdata init --rules <rules file> --strict\` in the project folder. That pins the rules file so no call can swap it and turns on the ledger. They then restart the agent so it takes effect.
 

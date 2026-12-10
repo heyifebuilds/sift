@@ -3,9 +3,6 @@ import { describeCondition, describeSetting, SETTING_KEYS } from "./describe";
 import { validateRowRules } from "./rulescheck";
 import type { RowRule, Rules } from "./types";
 
-// No imports that need Node: the rules page in the browser uses this file as
-// it is, so the page and `siftdata approve` can never disagree.
-//
 // Proposed rules. An agent may draft rules and definitions into a proposals
 // file. Sift never enforces that file. A person reads each one and approves
 // it, and only then does it move into the rules file.

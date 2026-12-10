@@ -1,7 +1,6 @@
 # Security headers for static hosting (Netlify/Cloudflare Pages style).
 # The CSP allows connections only to this origin and PostHog (cookieless page
-# views). The rules approval page has no upload step, so your file has no path
-# off the device.
+# views). The site is static pages with nowhere to open or upload a file.
 /*
   Content-Security-Policy: default-src 'self'; script-src 'self'; style-src 'self' 'unsafe-inline'; img-src 'self' data: blob:; font-src 'self'; connect-src 'self' https://eu.i.posthog.com https://eu-assets.i.posthog.com; worker-src 'self'; object-src 'none'; base-uri 'self'; form-action 'none'; frame-ancestors 'none'
   X-Content-Type-Options: nosniff

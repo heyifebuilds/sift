@@ -6,7 +6,7 @@ import type { Rules } from "./types";
 export { checkProposals, dropProposals, listProposals, mergeApproved, type ProposalItem, type Proposals } from "./proposalscore";
 
 // Reading and writing the proposals file. What a proposal is, and how one is
-// approved, is in proposalscore.ts, which the browser shares.
+// approved, is in proposalscore.ts.
 
 function readText(path: string, what: string): string {
   try {

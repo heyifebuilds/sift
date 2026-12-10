@@ -23,6 +23,16 @@
       "permanent": true
     },
     {
+      "source": "/app/rules",
+      "destination": "/write-a-rules-file-for-your-crm/",
+      "permanent": true
+    },
+    {
+      "source": "/app/rules/",
+      "destination": "/write-a-rules-file-for-your-crm/",
+      "permanent": true
+    },
+    {
       "source": "/security",
       "destination": "/proof/",
       "permanent": true
