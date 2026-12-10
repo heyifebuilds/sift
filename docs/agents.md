@@ -963,11 +963,18 @@ file names match, so your files and any folders inside are left alone.
 
 - **Sift for agents: nothing, unless you turn on the usage ping.** No
   network calls apart from a live database you turn on yourself, and the
-  ping below. Your agent gets counts and record IDs, not rows. Three things
+  ping below. From a file or table Sift reads itself, your agent gets counts
+  and record IDs, not rows. Rows your agent reads through a connector reach
+  the model as they always did: the hook saves a copy for Sift to check, and
+  does not hide them. Three things
   can return values from cells: the values in a column that are not on its
   allowed list (up to ten, each with a count), a column's common values
   (`topValues`), and `sift_sample`. Fields Sift recognises as
   personal, by column name, are left out unless you allow them.
+- **What does touch the network.** `npx` downloads the package from npm the
+  first time, and again when you change the pinned version. The first
+  connection to a Postgres or MySQL database downloads DuckDB's extension
+  for it. After that, Sift itself makes no network calls.
 - **The usage ping is off unless you set `SIFT_TELEMETRY=1`.** It tells us
   which tools get used, so we know what to improve. Each call sends the
   tool's name, Sift's version, whether it worked, the row count in a band
@@ -1001,6 +1008,52 @@ file names match, so your files and any folders inside are left alone.
   provenance, so npm shows the exact commit it came from. It goes live only
   after the maintainer approves it on npm with two-step sign-in.
   The [changelog](https://github.com/heyifebuilds/sift/blob/main/CHANGELOG.md) says what changed.
+
+## What works where, and moving between versions
+
+| Part | Works in |
+| --- | --- |
+| The tools (profile, count, match, check and the rest) | Any agent that speaks MCP. Built and tested with Claude Code |
+| The command line (`check`, `review`, `approve`, `verify`, `glossary`) | Any terminal, n8n, cron or CI. No agent needed |
+| The hook: checking a read, blocking a write, noting terms, approving in the chat | Claude Code only. The chat apps have no hooks |
+
+Sift is new and still changing. The first release was on 28 November 2026.
+Version 0.13.0 removed every fix, and more may change before 1.0. What that
+means for you:
+
+- **Nothing changes until you change it.** Every install line pins a
+  version. A pinned version keeps working as it did.
+- **Read the changelog before you move the pin.** Each release says what was
+  added, changed and removed.
+- **A rules file is never read wrongly.** If a newer version no longer knows
+  a setting, it refuses the file and names the setting. It never skips one
+  in silence.
+
+Moving a rules file to 0.13.0 or later: take out `value_maps`, `date_order`,
+`mappings` and `guardrails`. They only steered the fixes, which are gone.
+Every other setting reads as before. Then run `siftdata check` on a file you
+know: the same file and rules should give the same counts as before.
+
+A whole rules file, for a prospect list:
+
+```json
+{
+  "record_type": "contacts",
+  "as_of": "2026-11-01",
+  "row_id_field": "lead_id",
+  "key_fields": ["email", "first_name", "company_name"],
+  "duplicates": { "match_on": ["email"], "normalise": ["trim", "lowercase"] },
+  "formats": { "email": "lowercase, no spaces, one @ and a dotted domain" },
+  "hands_off": ["lead_id", "do_not_contact"],
+  "definitions": {
+    "paying": { "where": { "field": "plan", "op": "in", "value": ["Pro", "Team"] }, "approved": "2026-12-01" }
+  },
+  "row_rules": [
+    { "name": "stage allowed", "must": { "field": "stage", "op": "in", "value": ["Lead", "Trial", "Paying", "Cancelled"] } }
+  ],
+  "limits": { "duplicates": 0.01, "missing": { "email": 0.02, "first_name": 0.05 }, "not_standard": { "email": 0.05 } }
+}
+```
 
 ## Updates and feedback
 
