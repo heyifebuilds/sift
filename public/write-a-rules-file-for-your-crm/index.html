@@ -38,7 +38,9 @@
 <h2>Ask your agent</h2>
 <p class="quiet">With Sift connected (<a href="/docs/#install">one command</a>), paste this and swap in your own paths.</p>
 <div class="code-head"><button type="button" class="ghost small" data-copy="prompt">Copy prompt</button></div>
-<p class="quote" id="prompt">Use Sift&#x27;s onboard prompt to set up rules for /path/to/accounts.csv. Our definitions are in /path/to/glossary.md. Write your proposals to sift.proposals.json, count each one with Sift, and show me the numbers. Do not write the rules file.</p>
+<p class="quote" id="prompt">Set up Sift rules for /path/to/accounts.csv. Our definitions are in /path/to/glossary.md. Write your proposals to sift.proposals.json, count each one with Sift, and show me the numbers. Do not write the rules file.</p>
+
+<p class="quiet">In Claude Code you can type <code>/mcp__sift__onboard</code> instead. It walks the agent through the same steps.</p>
 
 <h2>What the agent proposes</h2>
 <div class="panel">
@@ -55,7 +57,7 @@
 <p class="quiet" style="margin-top: 12px">A proposals file is never enforced. Nothing counts until you approve it.</p>
 
 <h2>Approve it yourself</h2>
-<p>In your own terminal. It shows each proposal in plain English with its count, and asks yes or no, one at a time.</p>
+<p>In your own terminal. It shows each proposal in plain English with its count, and asks yes or no, one at a time. With Sift's hook set up in Claude Code, you can also approve a definition from the chat: Claude Code shows it to you with allow and deny, and only your allow writes it.</p>
 <div class="code-head"><button type="button" class="ghost small" data-copy="cmd-approve">Copy</button></div>
 <pre class="code small" id="cmd-approve">npx @heyife/siftdata@0.14.0 approve sift.proposals.json --rules rules.json --data accounts.csv</pre>
 
