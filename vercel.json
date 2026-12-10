@@ -174,12 +174,12 @@
     },
     {
       "source": "/find-unused-software-licences",
-      "destination": "/compare-two-excel-files/",
+      "destination": "/reconcile-invoices-and-payments/",
       "permanent": true
     },
     {
       "source": "/find-unused-software-licences/",
-      "destination": "/compare-two-excel-files/",
+      "destination": "/reconcile-invoices-and-payments/",
       "permanent": true
     },
     {
@@ -274,12 +274,12 @@
     },
     {
       "source": "/match-csv-against-excel",
-      "destination": "/compare-two-excel-files/",
+      "destination": "/reconcile-invoices-and-payments/",
       "permanent": true
     },
     {
       "source": "/match-csv-against-excel/",
-      "destination": "/compare-two-excel-files/",
+      "destination": "/reconcile-invoices-and-payments/",
       "permanent": true
     },
     {
@@ -384,12 +384,12 @@
     },
     {
       "source": "/chatgpt-csv-cleaning",
-      "destination": "/csv-too-big-for-chatgpt/",
+      "destination": "/why-your-agent-shouldnt-clean-a-big-csv/",
       "permanent": true
     },
     {
       "source": "/chatgpt-csv-cleaning/",
-      "destination": "/csv-too-big-for-chatgpt/",
+      "destination": "/why-your-agent-shouldnt-clean-a-big-csv/",
       "permanent": true
     },
     {
@@ -414,12 +414,12 @@
     },
     {
       "source": "/contact-export-too-big-for-excel",
-      "destination": "/countifs-sumifs-file-too-big-for-excel/",
+      "destination": "/what-sift-can-do/",
       "permanent": true
     },
     {
       "source": "/contact-export-too-big-for-excel/",
-      "destination": "/countifs-sumifs-file-too-big-for-excel/",
+      "destination": "/what-sift-can-do/",
       "permanent": true
     },
     {
@@ -820,6 +820,66 @@
     {
       "source": "/standardize-country-names/",
       "destination": "/",
+      "permanent": true
+    },
+    {
+      "source": "/compare-two-excel-files",
+      "destination": "/reconcile-invoices-and-payments/",
+      "permanent": true
+    },
+    {
+      "source": "/compare-two-excel-files/",
+      "destination": "/reconcile-invoices-and-payments/",
+      "permanent": true
+    },
+    {
+      "source": "/countifs-sumifs-file-too-big-for-excel",
+      "destination": "/what-sift-can-do/",
+      "permanent": true
+    },
+    {
+      "source": "/countifs-sumifs-file-too-big-for-excel/",
+      "destination": "/what-sift-can-do/",
+      "permanent": true
+    },
+    {
+      "source": "/see-whats-in-a-parquet-or-json-file",
+      "destination": "/docs/",
+      "permanent": true
+    },
+    {
+      "source": "/see-whats-in-a-parquet-or-json-file/",
+      "destination": "/docs/",
+      "permanent": true
+    },
+    {
+      "source": "/ai-agent-count-postgres-mysql-table-read-only",
+      "destination": "/docs/",
+      "permanent": true
+    },
+    {
+      "source": "/ai-agent-count-postgres-mysql-table-read-only/",
+      "destination": "/docs/",
+      "permanent": true
+    },
+    {
+      "source": "/check-ai-csv-count",
+      "destination": "/why-your-agent-shouldnt-clean-a-big-csv/",
+      "permanent": true
+    },
+    {
+      "source": "/check-ai-csv-count/",
+      "destination": "/why-your-agent-shouldnt-clean-a-big-csv/",
+      "permanent": true
+    },
+    {
+      "source": "/csv-too-big-for-chatgpt",
+      "destination": "/why-your-agent-shouldnt-clean-a-big-csv/",
+      "permanent": true
+    },
+    {
+      "source": "/csv-too-big-for-chatgpt/",
+      "destination": "/why-your-agent-shouldnt-clean-a-big-csv/",
       "permanent": true
     }
   ],

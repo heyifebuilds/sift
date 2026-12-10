@@ -80,16 +80,6 @@
     <priority>0.8</priority>
   </url>
   <url>
-    <loc>https://siftdata.app/check-ai-csv-count/</loc>
-    <changefreq>monthly</changefreq>
-    <priority>0.8</priority>
-  </url>
-  <url>
-    <loc>https://siftdata.app/csv-too-big-for-chatgpt/</loc>
-    <changefreq>monthly</changefreq>
-    <priority>0.8</priority>
-  </url>
-  <url>
     <loc>https://siftdata.app/reconcile-invoices-and-payments/</loc>
     <changefreq>monthly</changefreq>
     <priority>0.8</priority>
@@ -121,26 +111,6 @@
   </url>
   <url>
     <loc>https://siftdata.app/random-sample-of-customers-to-spot-check/</loc>
-    <changefreq>monthly</changefreq>
-    <priority>0.8</priority>
-  </url>
-  <url>
-    <loc>https://siftdata.app/compare-two-excel-files/</loc>
-    <changefreq>monthly</changefreq>
-    <priority>0.8</priority>
-  </url>
-  <url>
-    <loc>https://siftdata.app/countifs-sumifs-file-too-big-for-excel/</loc>
-    <changefreq>monthly</changefreq>
-    <priority>0.8</priority>
-  </url>
-  <url>
-    <loc>https://siftdata.app/see-whats-in-a-parquet-or-json-file/</loc>
-    <changefreq>monthly</changefreq>
-    <priority>0.8</priority>
-  </url>
-  <url>
-    <loc>https://siftdata.app/ai-agent-count-postgres-mysql-table-read-only/</loc>
     <changefreq>monthly</changefreq>
     <priority>0.8</priority>
   </url>
