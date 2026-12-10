@@ -145,6 +145,18 @@ function today(): string {
 }
 
 /** Run one command. Resolves to the exit code. */
+/** All of stdin, read as a stream. readFileSync(0) fails with EAGAIN when
+ * stdin is a pipe that isn't full yet, which is how Claude Code sends a large
+ * tool call, so the hook must not use it. */
+export function readStdin(stream: NodeJS.ReadableStream = process.stdin): Promise<string> {
+  return new Promise((resolve, reject) => {
+    const chunks: Buffer[] = [];
+    stream.on("data", (c: Buffer | string) => chunks.push(typeof c === "string" ? Buffer.from(c) : c));
+    stream.on("end", () => resolve(Buffer.concat(chunks).toString("utf8")));
+    stream.on("error", reject);
+  });
+}
+
 export async function runCli(argv: string[], out: Out = process.stdout, err: Out = process.stderr, terminal: Terminal = realTerminal(), stdinText?: string): Promise<number> {
   const [command, ...rest] = argv;
   if (command === "help" || command === "--help" || command === "-h" || command === undefined) {
@@ -176,8 +188,16 @@ export async function runCli(argv: string[], out: Out = process.stdout, err: Out
     try {
       const { flags } = parseArgs(rest);
       if (typeof flags.config !== "string") throw new Error("hook needs the hooks file: siftdata hook --config <sift.hooks.json>");
-      const { readFileSync } = await import("node:fs");
-      return await hookCommand(flags.config, stdinText ?? readFileSync(0, "utf8"), out, err);
+      let input = stdinText;
+      if (input === undefined) {
+        try { input = await readStdin(); } catch (e) {
+          // Without the event Sift can't tell what is being called, so it can't
+          // pass it: ask the person, as for a broken hooks file.
+          out.write(JSON.stringify({ hookSpecificOutput: { hookEventName: "PreToolUse", permissionDecision: "ask", permissionDecisionReason: `Sift's hook could not read the call (${e instanceof Error ? e.message : String(e)}), so it was not checked.` } }));
+          return 0;
+        }
+      }
+      return await hookCommand(flags.config, input, out, err);
     } catch (e) {
       // A hook that exits non-zero would get in the agent's way, so say why and step aside.
       err.write(`Sift hook: ${e instanceof Error ? e.message : String(e)}\n`);

@@ -36,7 +36,7 @@ Desktop's config:
 ```json
 {
   "mcpServers": {
-    "sift": { "command": "npx", "args": ["-y", "@heyife/siftdata@0.12.2"] }
+    "sift": { "command": "npx", "args": ["-y", "@heyife/siftdata@0.13.0"] }
   }
 }
 ```
@@ -86,7 +86,7 @@ approve them, in your terminal or on
 report's figures against what Sift recorded.
 [How it works](docs/agents.md#your-own-definitions).
 
-Set a project up in one step: `npx @heyife/siftdata@0.12.2 init --hooks`.
+Set a project up in one step: `npx @heyife/siftdata@0.13.0 init --hooks`.
 The hook needs Claude Code; the tools work in any MCP client.
 [How the hook works](docs/agents.md#sift-alongside-your-agent-the-hook).
 
@@ -97,7 +97,7 @@ numbers. Live database connections are off until you turn them on. Details: [doc
 The same checks run without an agent, for n8n, cron or CI:
 
 ```bash
-npx @heyife/siftdata@0.12.2 check list.csv --rules rules.contacts.json --history runs.jsonl
+npx @heyife/siftdata@0.13.0 check list.csv --rules rules.contacts.json --history runs.jsonl
 ```
 
 Exit code 0 pass, 1 a limit failed, 2 could not run.

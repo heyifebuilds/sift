@@ -6,7 +6,8 @@ import { afterAll, describe, expect, it } from "vitest";
 import { existsSync, mkdirSync, mkdtempSync, readdirSync, readFileSync, rmSync, utimesSync, writeFileSync } from "node:fs";
 import { tmpdir } from "node:os";
 import { join } from "node:path";
-import { runCli } from "./cli";
+import { readStdin, runCli } from "./cli";
+import { PassThrough } from "node:stream";
 import { checkHookConfig, hookCommand, resultData, runHook, type HookConfig } from "./hook";
 
 const root = mkdtempSync(join(tmpdir(), "sift-hook-"));
@@ -265,5 +266,22 @@ describe("history for a saved result", () => {
     expect(lines[0].source).toMatch(/^mcp__1a2b3c4d-0000__execute_sql query [0-9a-f]{12}$/);
     expect(lines[2].source).not.toBe(lines[0].source);
     expect([lines[0].rows, lines[1].rows]).toEqual([1, 2]);
+  });
+});
+
+describe("reading the event from stdin", () => {
+  // Claude Code pipes the event in. A large write arrives in pieces, and
+  // readFileSync(0) on a pipe that isn't full yet fails with EAGAIN: the hook
+  // then let the write through unchecked. Found by scripts/probe.mjs.
+  it("waits for every piece of a large event", async () => {
+    const pipe = new PassThrough();
+    const event = JSON.stringify({ hook_event_name: "PreToolUse", records: Array.from({ length: 10000 }, (_, i) => ({ id: `C${i}` })) });
+    const read = readStdin(pipe);
+    for (let i = 0; i < event.length; i += 65536) {
+      pipe.write(event.slice(i, i + 65536));
+      await new Promise((r) => setTimeout(r, 1));
+    }
+    pipe.end();
+    expect(await read).toBe(event);
   });
 });

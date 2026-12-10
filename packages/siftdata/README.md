@@ -19,19 +19,19 @@ Add this to `.mcp.json` (Claude Code) or Claude Desktop's config:
 ```json
 {
   "mcpServers": {
-    "sift": { "command": "npx", "args": ["-y", "@heyife/siftdata@0.12.2"] }
+    "sift": { "command": "npx", "args": ["-y", "@heyife/siftdata@0.13.0"] }
   }
 }
 ```
 
-In Claude Code, `npx @heyife/siftdata@0.12.2 init --hooks` also sets up the
+In Claude Code, `npx @heyife/siftdata@0.13.0 init --hooks` also sets up the
 hook: it saves a connector's exact result for checking as the agent reads
 it, and blocks a write that breaks your rules.
 
 ## On the command line
 
 ```bash
-npx @heyife/siftdata@0.12.2 check list.csv --rules rules.json --history runs.jsonl
+npx @heyife/siftdata@0.13.0 check list.csv --rules rules.json --history runs.jsonl
 ```
 
 Exit code 0 when every limit in the rules file passes, 1 when one fails, 2 when
