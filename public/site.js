@@ -237,20 +237,62 @@
       f.setAttribute("aria-pressed", "false");
       f.addEventListener("click", function () { show(f); });
     });
-    if (runBtn) runBtn.addEventListener("click", function () {
-      var still = window.matchMedia && window.matchMedia("(prefers-reduced-motion: reduce)").matches;
-      figs.forEach(function (f, i) {
-        setTimeout(function () {
-          f.classList.add(verdictOf(f));
-          tally();
-          if (i === figs.length - 1) {
-            var wrong = figs.filter(function (x) { return verdictOf(x) === "bad"; })[0];
-            if (wrong) show(wrong);
-            runBtn.textContent = "Played";
-          }
-        }, still ? 0 : 260 * (i + 1));
+    // Playing: each line arrives, Sift's verdict follows it, and the record
+    // opens beside it. A click on a step, or reduced motion, skips to the end.
+    var sess = box.querySelector("[data-sess]");
+    var lines = sess ? Array.prototype.slice.call(sess.children) : [];
+    var still = window.matchMedia && window.matchMedia("(prefers-reduced-motion: reduce)").matches;
+    var timers = [];
+    var playing = false;
+    var at = function (ms, fn) { timers.push(setTimeout(fn, ms)); };
+    var finish = function () {
+      timers.forEach(clearTimeout); timers = []; playing = false;
+      if (sess) sess.classList.remove("armed");
+      figs.forEach(function (f) { f.classList.add(verdictOf(f)); });
+      tally();
+      if (runBtn) runBtn.textContent = sess ? "Replay" : "Played";
+    };
+    var play = function () {
+      if (playing) return;
+      timers.forEach(clearTimeout); timers = [];
+      if (still || !sess) {
+        finish();
+        var w = figs.filter(function (x) { return verdictOf(x) === "bad"; })[0];
+        if (w) show(w);
+        return;
+      }
+      playing = true;
+      figs.forEach(function (f) { f.classList.remove("ok", "bad", "old"); f.setAttribute("aria-pressed", "false"); });
+      lines.forEach(function (l) { l.classList.remove("in"); });
+      traces.forEach(function (t) { t.hidden = t.getAttribute("data-trace") !== "none"; });
+      sess.classList.add("armed");
+      if (runBtn) runBtn.textContent = "Playing";
+      if (status) status.textContent = "Playing. " + figs.length + " steps.";
+      var t = 150;
+      lines.forEach(function (l) {
+        var isStep = l.hasAttribute("data-fig");
+        at(t, function () { l.classList.add("in"); });
+        if (isStep) at(t + 750, function () { show(l); });
+        t += isStep ? 1650 : 1100;
       });
-    });
+      at(t + 300, function () {
+        var wrong = figs.filter(function (x) { return verdictOf(x) === "bad"; })[0];
+        if (wrong) show(wrong);
+        finish();
+      });
+    };
+    figs.forEach(function (f) { f.addEventListener("click", function () { if (playing) finish(); }, true); });
+    if (runBtn) runBtn.addEventListener("click", function () { if (playing) finish(); else play(); });
+    // Plays once by itself when the session scrolls into view.
+    if (sess && !still && "IntersectionObserver" in window) {
+      sess.classList.add("armed");
+      var seen = new IntersectionObserver(function (entries) {
+        entries.forEach(function (e) {
+          if (e.isIntersecting) { seen.disconnect(); play(); }
+        });
+      }, { threshold: 0.35 });
+      seen.observe(sess);
+    }
   });
 
   // The comparison switch: both sides stay in the page; the switch picks one.

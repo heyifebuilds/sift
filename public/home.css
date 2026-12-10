@@ -110,10 +110,11 @@
   .home .bandfoot figcaption { margin-left: 0; }
 }
 
-/* The check: a short report whose figures can be clicked. Each one opens
+/* The check: a short session whose steps can be clicked. Each one opens
    the record behind it. Squares mark the verdict, as everywhere else. */
-.home .check { margin: 0; }
+.home .check { margin: 0; scroll-margin-top: 56px; }
 .home .rep { display: grid; grid-template-columns: repeat(12, minmax(0, 1fr)); gap: 24px; align-items: start; padding: 28px 0; border-top: 1px solid var(--line); border-bottom: 1px solid var(--line); }
+/* The report on the agents page still uses these. */
 .home .rep-t { grid-column: 1 / span 7; margin: 0; font-size: clamp(22px, 2.5vw, 34px); line-height: 1.35; letter-spacing: -.03em; font-weight: 500; color: var(--muted); }
 .home .fig { font: inherit; letter-spacing: inherit; font-variant-numeric: tabular-nums; color: var(--text); background: #141417; border: 0; border-radius: 3px; padding: 0 .28em; margin: 0 .04em; cursor: pointer; box-shadow: inset 0 0 0 1px var(--line2), inset 0 -3px 0 #0a0a0b; transition: background-color .12s, color .12s, scale .12s, box-shadow .12s; }
 .home .fig:hover { background: #1b1b1f; }
@@ -122,6 +123,26 @@
 .home .fig.bad, .home .fig.old { box-shadow: inset 0 0 0 1px var(--accent), inset 0 -3px 0 #0a0a0b; color: var(--accent); }
 .home .fig.bad[aria-pressed="true"], .home .fig.old[aria-pressed="true"] { background: var(--accent); color: var(--on-accent); box-shadow: inset 0 -3px 0 #c95a2e; }
 .home .fig.ok { box-shadow: inset 0 0 0 1px var(--muted), inset 0 -3px 0 #0a0a0b; }
+.home .sess { grid-column: 1 / span 7; display: grid; gap: 8px; }
+.home .sess .you, .home .step { display: grid; grid-template-columns: 62px minmax(0, 1fr); gap: 6px 14px; align-items: baseline; margin: 0; padding: 13px 16px; border-radius: 4px; text-align: left; font-size: clamp(16px, 1.45vw, 20px); line-height: 1.35; letter-spacing: -.015em; }
+.home .sess .you { background: #141417; color: var(--text); margin-bottom: 6px; }
+.home .step { font-family: inherit; width: 100%; border: 0; background: transparent; color: var(--muted); cursor: pointer; box-shadow: inset 0 0 0 1px var(--line); transition: background-color .15s ease-out, box-shadow .15s ease-out; }
+.home .step:hover { background: #111113; }
+.home .step[aria-pressed="true"] { background: #141417; box-shadow: inset 0 0 0 1px var(--muted); }
+.home .step.bad[aria-pressed="true"] { box-shadow: inset 0 0 0 1px var(--accent); }
+.home .sess .who { font-size: 11px; letter-spacing: .1em; text-transform: uppercase; color: var(--dim); }
+.home .sess .act b { color: var(--text); font-weight: 500; font-variant-numeric: tabular-nums; }
+.home .sess .sv { display: flex; align-items: baseline; flex-wrap: wrap; gap: 0 8px; font-size: 12.5px; letter-spacing: 0; text-transform: none; color: var(--muted); }
+.home .sess .sv i { width: 8px; height: 8px; background: var(--text); display: inline-block; align-self: center; }
+.home .sess .sv b { font-weight: 500; color: var(--text); text-transform: uppercase; letter-spacing: .1em; font-size: 11px; }
+.home .sess .sv.bad b { color: var(--accent); }
+.home .sess .sv.bad i { background: var(--accent); }
+/* Armed by the script only: lines wait, then arrive in order. Their space is
+   kept, so nothing below moves while the session plays. */
+.home .sess.armed .you, .home .sess.armed .step { opacity: 0; visibility: hidden; translate: 0 8px; }
+.home .sess.armed .in { opacity: 1; visibility: visible; translate: 0 0; transition: opacity .35s var(--ease-out), translate .35s var(--ease-out), background-color .15s ease-out, box-shadow .15s ease-out; }
+.home .sess.armed .step .sw, .home .sess.armed .step .sv { opacity: 0; }
+.home .sess.armed .step.ok .sw, .home .sess.armed .step.ok .sv, .home .sess.armed .step.bad .sw, .home .sess.armed .step.bad .sv { opacity: 1; transition: opacity .3s ease-out; }
 .home .trace { grid-column: 8 / span 5; min-height: 232px; padding: 20px; border-radius: 6px; background: #0d0d0f; box-shadow: inset 0 0 0 1px var(--line); }
 .home .tr p { margin: 10px 0 0; color: var(--muted); font-size: 15px; }
 .home .tr .v { display: flex; align-items: center; gap: 8px; }
@@ -134,7 +155,7 @@
 .home .tr dt { font-family: var(--mono); font-size: 11px; letter-spacing: .1em; text-transform: uppercase; color: var(--dim); padding-top: 4px; }
 .home .tr dd { margin: 0; color: var(--muted); overflow-wrap: anywhere; }
 .home .check .bandfoot .status span { flex: 0 1 auto; }
-@media (max-width: 960px) { .home .rep-t, .home .trace { grid-column: 1 / -1; } .home .trace { min-height: 0; } }
+@media (max-width: 960px) { .home .rep-t, .home .sess, .home .trace { grid-column: 1 / -1; } .home .trace { min-height: 0; } }
 
 /* Sections: square marker, number, big heading, aside on the right */
 .home .sec { padding-top: clamp(96px, 11vw, 150px); }
