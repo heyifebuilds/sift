@@ -70,12 +70,12 @@
 
 <section class="sec" id="jobs"><div class="wrap">
 <div class="sh" data-rv><span class="mono idx"><i></i>01 · What it does</span><h2>Three checks on your agent's work</h2>
-<p>Sift checks and never changes your data. No AI inside: the same input gives the same answer.</p></div>
+<p>Sift checks and never changes your data. No AI inside: the same input gives the same answer. The read and write checks run in Claude Code, through its hook. The rest works with any agent that speaks MCP, or from the command line.</p></div>
 <div class="sec-b" data-rv>
 <div class="cards">
 <a class="card lead-edge" href="/check-what-your-agent-reads/"><span class="ct mono"><span>01</span><span class="arr" aria-hidden="true">→</span></span><span class="h">Checks what it reads</span><span class="v">Sift sees the exact result of each query. No export, nothing retyped.</span></a>
-<a class="card" href="/stop-an-agent-write-that-breaks-your-rules/"><span class="ct mono"><span>02</span><span class="arr" aria-hidden="true">→</span></span><span class="h">Gates what it writes</span><span class="v">A change that breaks your rules is stopped before it is sent.</span></a>
-<a class="card" href="/docs/#verify"><span class="ct mono"><span>03</span><span class="arr" aria-hidden="true">→</span></span><span class="h">Traces what it reports</span><span class="v">Any figure in a report leads back to its source and its definition.</span></a>
+<a class="card" href="/stop-an-agent-write-that-breaks-your-rules/"><span class="ct mono"><span>02</span><span class="arr" aria-hidden="true">→</span></span><span class="h">Gates what it writes</span><span class="v">In Claude Code, a change that breaks your rules is stopped before it is sent. It is a check, not a lock.</span></a>
+<a class="card" href="/docs/#verify"><span class="ct mono"><span>03</span><span class="arr" aria-hidden="true">→</span></span><span class="h">Traces what it reports</span><span class="v">Every figure Sift counted leads back to its source and its definition. A number from somewhere else is counted as untraced.</span></a>
 </div>
 </div>
 </div>
@@ -96,7 +96,7 @@
 </section>
 
 <figure class="demo" data-demo>
-<div class="wrap bandhead" data-rv><div><span class="mono">What leaves your machine</span><p class="q">2,350 rows read. Claude saw three numbers.</p><p class="ask">You asked Claude how many paying accounts have an invoice overdue. Sift did the counting, so the rows never went through the model.</p></div><button type="button" class="ghost small" data-run>Run it again</button></div>
+<div class="wrap bandhead" data-rv><div><span class="mono">What leaves your machine</span><p class="q">2,350 rows read. Claude saw three numbers.</p><p class="ask">You asked Claude how many paying accounts have an invoice overdue. Sift read the two files and did the counting, so those rows never went through the model. Rows your agent reads through a connector still reach it; Sift saves a copy and checks that.</p></div><button type="button" class="ghost small" data-run>Run it again</button></div>
 <div class="wrap nums">
 <div class="big" data-to="2350">2,350<small>rows Sift read</small></div>
 <div class="big" data-to="3">3<small>numbers sent to Claude</small></div>
@@ -143,7 +143,7 @@
 <div class="row"><span class="k">Your data</span><span class="v quiet">Stays on your machine, until the script prints rows.</span></div>
 <div class="row"><span class="k">Writes</span><span class="v quiet">Whatever the script sends. Nothing checks it first.</span></div>
 </div>
-<p class="quiet" style="margin-top: 24px">What Sift can't do is choose the question, or say a value is right. It checks that a change is allowed and that a number is the one it counted.</p>
+<p class="quiet" style="margin-top: 24px">What Sift can't do is choose the question, or say a value is right. It checks that a change is allowed and that a number is the one it counted. The counts are tested against a published answer key you can run yourself: see <a href="/proof/">Proof</a>.</p>
 </div>
 </div>
 </section>
