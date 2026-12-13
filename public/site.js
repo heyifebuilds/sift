@@ -464,6 +464,19 @@
     };
     figs.forEach(function (f) { f.addEventListener("click", function () { if (playing) finish(); }, true); });
     if (runBtn) runBtn.addEventListener("click", function () { if (playing) finish(); else play(); });
+    // "Find the wrong number" links here: glide to the check, then run it.
+    if (box.id) document.querySelectorAll('a[href="#' + box.id + '"]').forEach(function (a) {
+      a.addEventListener("click", function (e) {
+        e.preventDefault();
+        var hdr = document.getElementById("hdr");
+        var y = Math.max(0, box.getBoundingClientRect().top + window.scrollY - (hdr ? hdr.offsetHeight : 0));
+        window.scrollTo({ top: y, behavior: still ? "auto" : "smooth" });
+        var from = window.scrollY;
+        setTimeout(function () { if (Math.abs(window.scrollY - from) < 4 && Math.abs(y - from) > 4) window.scrollTo(0, y); }, 700);
+        if (history.replaceState) history.replaceState(null, "", "#" + box.id);
+        setTimeout(function () { if (!playing) play(); }, still ? 0 : 800);
+      });
+    });
     // Plays once by itself when the session scrolls into view.
     if (sess && !still && "IntersectionObserver" in window) {
       sess.classList.add("armed");
