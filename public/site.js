@@ -4,80 +4,230 @@
   "use strict";
   var reduce = window.matchMedia && window.matchMedia("(prefers-reduced-motion: reduce)").matches;
 
-  function replay(el, cls, ms) {
-    el.classList.remove(cls);
-    void el.getBoundingClientRect();
-    el.classList.add(cls);
-    setTimeout(function () { el.classList.remove(cls); }, ms);
+  var hover = window.matchMedia && window.matchMedia("(hover: hover)").matches;
+  var F = window.FORGE;
+  var NS = "http://www.w3.org/2000/svg";
+  function tool(box, k, o) { o = o || {}; if (reduce) o.instant = true; return F.melter(box, k, o); }
+  function forged(k, cls) {
+    var g = document.createElementNS(NS, "svg");
+    g.setAttribute("viewBox", "0 0 100 100");
+    g.setAttribute("aria-hidden", "true");
+    g.setAttribute("class", "fg" + (cls ? " " + cls : ""));
+    F.fill(g, k);
+    return g;
   }
 
-  // The Sift mark: the dot drops in on load; a sieve shake and a hop on hover.
-  document.querySelectorAll("svg.sm").forEach(function (svg) {
-    if (!reduce) replay(svg, "load", 1100);
-    var busy = false;
-    (svg.closest("a") || svg).addEventListener("mouseenter", function () {
-      if (busy || reduce) return;
-      busy = true;
-      replay(svg, "hp", 1050);
-      setTimeout(function () { busy = false; }, 1050);
+  if (F) {
+    // The heyife mark in the footer: still, flat steel.
+    document.querySelectorAll(".wm .lgo").forEach(function (l) {
+      l.innerHTML = '<span class="mk"></span><span class="tx">heyife</span>';
+      tool(l.querySelector(".mk"), "hi", { instant: true });
     });
-  });
-
-  // The heyife mark: folds to "hi" on hover, as on heyife.io.
-  document.querySelectorAll("svg.hm").forEach(function (svg) {
-    var busy = false;
-    (svg.closest("a") || svg).addEventListener("mouseenter", function () {
-      if (busy || reduce) return;
-      busy = true;
-      replay(svg, "hp", 1550);
-      setTimeout(function () { busy = false; }, 1550);
+    // Arrows are forged tools. On a button the arrow melts on hover
+    // (arrow to check, out to arrow); everywhere else it stays still.
+    var MAP = [["M3 8h10M9 4l4 4-4 4", "arrow", "check"], ["M5 11 11 5M6 5h5v5", "out", "arrow"]];
+    document.querySelectorAll('svg[viewBox="0 0 16 16"]').forEach(function (s) {
+      var p = s.querySelector("path"), d = p && p.getAttribute("d");
+      var hit = MAP.filter(function (x) { return x[0] === d; })[0];
+      if (!hit) return;
+      var b = s.closest(".btn, .ghost");
+      if (b) {
+        var box = document.createElement("span");
+        box.className = "fx";
+        s.replaceWith(box);
+        var m = tool(box, hit[1], { instant: true, dur: 800, max: 6, sheen: b.classList.contains("btn") ? "light" : "dark" });
+        if (hover) F.hoverPair(b, m, hit[1], hit[2]);
+        return;
+      }
+      s.replaceWith(forged(hit[1]));
     });
-  });
+    // Library rows carry a still arrow.
+    document.querySelectorAll(".related a").forEach(function (a) { a.appendChild(forged("arrow")); });
+    // Verdicts: the forged check for a pass, the close for a fail, the minus for stale.
+    var mark = function (i, v) { if (!i || i.firstChild) return; i.appendChild(forged(v === "ok" ? "check" : v === "old" ? "minus" : "close")); };
+    document.querySelectorAll(".sv").forEach(function (sv) { mark(sv.querySelector("i"), sv.classList.contains("ok") ? "ok" : "bad"); });
+    document.querySelectorAll("[data-verdict]").forEach(function (t) { mark(t.querySelector(".v i"), t.getAttribute("data-verdict")); });
+  }
 
-  // Home only: the headline rises
-  // word by word, and sections fade up as they arrive. Nothing is hidden
-  // without JS or with reduced motion.
-  // Every page: the top bar turns solid once you scroll.
-  var hdr = document.querySelector(".hdr");
+  // The steel bar: sits under the active item and slides, stopping sharply.
+  function steelBar(wrap, gap) {
+    var bar = document.createElement("span");
+    bar.className = "sbar";
+    bar.setAttribute("aria-hidden", "true");
+    wrap.appendChild(bar);
+    var cur = null, moved = false;
+    var place = function () {
+      if (!cur || !cur.offsetWidth) { bar.style.width = "0"; return; }
+      var r = wrap.getBoundingClientRect(), c = cur.getBoundingClientRect();
+      bar.style.width = c.width + "px";
+      bar.style.transform = "translate(" + (c.left - r.left + wrap.scrollLeft) + "px," + (c.bottom - r.top + wrap.scrollTop - gap) + "px)";
+    };
+    window.addEventListener("resize", place);
+    if (document.fonts) document.fonts.ready.then(place);
+    return function (el) {
+      cur = el;
+      if (moved && !reduce) bar.style.transition = "transform .45s var(--snap), width .45s var(--snap)";
+      place();
+      moved = true;
+    };
+  }
+  window.SIFT_BAR = steelBar;
+
+  // Header: solid once scrolled, and the bar under the current page.
+  var hdr = document.getElementById("hdr");
   if (hdr) {
-    var solid = function () { hdr.classList.toggle("solid", window.scrollY > 8); };
+    var solid = function () { hdr.classList.toggle("sc", window.scrollY > 8); };
     solid();
     window.addEventListener("scroll", solid, { passive: true });
   }
-  if (document.body.classList.contains("home")) {
-    if (!reduce) {
-      document.querySelectorAll("[data-words]").forEach(function (h) {
-        h.setAttribute("aria-label", h.textContent);
-        var tail = h.querySelector(".dot");
-        if (tail) h.removeChild(tail);
-        var words = h.textContent.split(" ");
-        h.textContent = "";
-        words.forEach(function (word, i) {
-          var w = document.createElement("span");
-          w.className = "w";
-          w.setAttribute("aria-hidden", "true");
-          var inner = document.createElement("span");
-          inner.style.setProperty("--i", i);
-          inner.textContent = word;
-          w.appendChild(inner);
-          h.appendChild(w);
-          if (i < words.length - 1) h.appendChild(document.createTextNode(" "));
-          else if (tail) inner.appendChild(tail);
-        });
+  var nav = document.querySelector(".fd-r");
+  var here = nav && nav.querySelector('[aria-current="page"]');
+  if (nav && here) steelBar(nav, 10)(here);
+
+  // Phone menu: three bars melt into a close.
+  var rg = document.getElementById("rg"), pn = document.getElementById("pn");
+  if (rg && pn) {
+    var mt = F ? tool(rg.querySelector(".fx"), "menu", { instant: true, dur: 800, max: 6 }) : null;
+    var set = function (open) { pn.hidden = !open; rg.setAttribute("aria-expanded", String(open)); if (mt) mt.to(open ? "close" : "menu"); };
+    rg.addEventListener("click", function (e) { e.stopPropagation(); set(pn.hidden); });
+    document.addEventListener("click", function (e) { if (!pn.hidden && !pn.contains(e.target)) set(false); });
+    document.addEventListener("keydown", function (e) { if (e.key === "Escape" && !pn.hidden) { set(false); rg.focus(); } });
+  }
+
+  // Home and agents: sections slide in as they arrive. Nothing is hidden
+  // without JS, with reduced motion, or for what is already on screen.
+  if (document.body.classList.contains("home") && !reduce && "IntersectionObserver" in window) {
+    var rv = new IntersectionObserver(function (entries) {
+      entries.forEach(function (e) {
+        if (e.isIntersecting) { e.target.classList.add("in"); rv.unobserve(e.target); }
       });
-      if ("IntersectionObserver" in window) {
-        var rv = new IntersectionObserver(function (entries) {
-          entries.forEach(function (e) {
-            if (e.isIntersecting) { e.target.classList.add("in"); rv.unobserve(e.target); }
-          });
-        }, { rootMargin: "0px 0px -8% 0px" });
-        document.querySelectorAll("[data-rv]").forEach(function (el) {
-          if (el.getBoundingClientRect().top < window.innerHeight) return;
-          el.classList.add("rv");
-          rv.observe(el);
-        });
+    }, { rootMargin: "0px 0px -8% 0px" });
+    document.querySelectorAll("[data-rv]").forEach(function (el) {
+      if (el.getBoundingClientRect().top < window.innerHeight) return;
+      el.classList.add("rv");
+      rv.observe(el);
+    });
+  }
+
+  // Home: small forged marks in the typed session.
+  if (F) document.querySelectorAll("[data-ic]").forEach(function (i) { i.appendChild(forged(i.getAttribute("data-ic"))); });
+
+  // The typed agent session: lines type in once, when it comes into view.
+  var tsb = document.getElementById("tsb");
+  if (tsb && !reduce && "IntersectionObserver" in window) {
+    tsb.classList.add("arm");
+    var tio = new IntersectionObserver(function (es) {
+      if (es[0].isIntersecting) { tsb.classList.add("go"); tio.disconnect(); }
+    }, { threshold: 0.3 });
+    tio.observe(tsb);
+  }
+
+  // The walkthrough: one step at a time. Tabs carry Sift's verdict, the bar
+  // slides to the open one, Back and Next step through. It steps on by itself
+  // once, only while on screen, and stops for good when the reader takes over.
+  document.querySelectorAll("[data-walk]").forEach(function (sec) {
+    var ol = sec.querySelector(".wk");
+    if (!ol) return;
+    var steps = Array.prototype.slice.call(ol.children);
+    var tabs = document.createElement("div");
+    tabs.className = "wk-t";
+    tabs.setAttribute("role", "tablist");
+    tabs.setAttribute("aria-label", "Steps");
+    var foot = document.createElement("div");
+    foot.className = "wk-f";
+    foot.innerHTML = '<span class="n"></span><div><button type="button" class="ghost small" data-d="-1">Back</button><button type="button" class="ghost small" data-d="1">Next</button></div>';
+    var cur = 0, auto = null, taken = false;
+    var btns = steps.map(function (li, i) {
+      var b = document.createElement("button");
+      b.type = "button";
+      b.setAttribute("role", "tab");
+      var ic = document.createElement("i");
+      var v = li.getAttribute("data-verdict");
+      if (F) ic.appendChild(forged(v === "ok" ? "check" : "close"));
+      var no = document.createElement("span");
+      no.className = "no";
+      no.textContent = String(i + 1).padStart(2, "0");
+      b.appendChild(no);
+      b.appendChild(ic);
+      b.appendChild(document.createTextNode(li.querySelector(".wk-n").textContent));
+      b.addEventListener("click", function () { stop(); go(i); });
+      li.setAttribute("role", "tabpanel");
+      tabs.appendChild(b);
+      return b;
+    });
+    ol.classList.add("js");
+    ol.before(tabs);
+    ol.after(foot);
+    var move = steelBar(tabs, 3);
+    var back = foot.querySelectorAll("button")[0], next = foot.querySelectorAll("button")[1];
+    function go(i) {
+      cur = Math.max(0, Math.min(steps.length - 1, i));
+      steps.forEach(function (s, k) { s.classList.toggle("on", k === cur); });
+      btns.forEach(function (t, k) { t.setAttribute("aria-selected", String(k === cur)); t.tabIndex = k === cur ? 0 : -1; });
+      foot.querySelector(".n").textContent = (cur + 1) + " of " + steps.length;
+      back.disabled = cur === 0;
+      next.disabled = cur === steps.length - 1;
+      move(btns[cur]);
+      if (tabs.scrollWidth > tabs.clientWidth) tabs.scrollTo({ left: btns[cur].offsetLeft - 20, behavior: reduce ? "auto" : "smooth" });
+    }
+    function stop() { taken = true; if (auto) { clearInterval(auto); auto = null; } }
+    foot.addEventListener("click", function (e) { var b = e.target.closest("button"); if (b) { stop(); go(cur + Number(b.getAttribute("data-d"))); } });
+    tabs.addEventListener("keydown", function (e) {
+      if (e.key !== "ArrowRight" && e.key !== "ArrowLeft") return;
+      stop(); go(cur + (e.key === "ArrowRight" ? 1 : -1)); btns[cur].focus();
+    });
+    var hold = function () {
+      ol.style.minHeight = "";
+      steps.forEach(function (s) { s.classList.add("on"); });
+      var m = Math.max.apply(null, steps.map(function (s) { return s.offsetHeight; }));
+      steps.forEach(function (s, k) { s.classList.toggle("on", k === cur); });
+      ol.style.minHeight = m + "px";
+    };
+    go(0);
+    hold();
+    window.addEventListener("resize", hold);
+    if (document.fonts) document.fonts.ready.then(hold);
+    if (!reduce && "IntersectionObserver" in window) {
+      var wio = new IntersectionObserver(function (es) {
+        var on = es[0].isIntersecting;
+        if (on && !auto && !taken && cur < steps.length - 1) {
+          auto = setInterval(function () { if (cur >= steps.length - 1) { stop(); return; } go(cur + 1); }, 4200);
+        } else if (!on && auto) { clearInterval(auto); auto = null; }
+      }, { threshold: 0.5 });
+      wio.observe(ol);
+    }
+  });
+
+  // Timeline: the first step is current; pointing at another makes it current.
+  document.querySelectorAll(".tl").forEach(function (tl) {
+    var items = Array.prototype.slice.call(tl.children);
+    var set = function (li) { items.forEach(function (x) { x.classList.toggle("on", x === li); }); };
+    set(items[0]);
+    items.forEach(function (li) {
+      li.addEventListener("mouseenter", function () { set(li); });
+      li.addEventListener("focusin", function () { set(li); });
+    });
+  });
+
+  // Offcuts on a rack, once, quietly, behind the closing call.
+  var start = document.getElementById("start");
+  if (start && document.body.classList.contains("home")) {
+    var sv = document.createElementNS(NS, "svg");
+    sv.setAttribute("class", "pat");
+    sv.setAttribute("viewBox", "0 0 600 260");
+    sv.setAttribute("preserveAspectRatio", "xMidYMid slice");
+    sv.setAttribute("aria-hidden", "true");
+    var pth = "";
+    for (var row = 0; row < 9; row++) {
+      var y = row * 30, x = -40 + (row % 2) * 22, n = 0;
+      while (x < 640) {
+        var lg = ((n * 7 + row * 5) % 11) === 0, L = lg ? 96 : 30;
+        pth += '<path d="M' + x + " " + (y + 14) + "L" + (x + 9) + " " + y + "H" + (x + L) + "L" + (x + L - 9) + " " + (y + 14) + 'Z" opacity="' + (lg ? 0.85 : 0.16) + '"/>';
+        x += L + 14; n++;
       }
     }
+    sv.innerHTML = '<g fill="#f4f4f6">' + pth + "</g>";
+    start.insertBefore(sv, start.firstChild);
   }
 
   // The demo: a short run, then the numbers count up to the same answer.
@@ -96,8 +246,8 @@
     var steps = ["Reading accounts.csv and invoices.csv", "Matching on account_id", "Checking due dates"];
 
     // The band under the numbers: one square per row read, filled in order,
-    // so it reads as a count: the answer in orange, the other matches in
-    // grey, the rows that didn't match left dark.
+    // so it reads as a count: the answer in off-white, the other matches in
+    // muted steel, the rows that didn't match left dark.
     var cv = demo.querySelector("canvas[data-rows]");
     var ROWS = 2350, MATCHED = 1010, ANSWER = 64;
     var readP = 1, countT = 1;
@@ -109,11 +259,13 @@
       var ctx = cv.getContext("2d");
       ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
       ctx.clearRect(0, 0, w, h);
-      var css = getComputedStyle(document.body);
-      var cLine = css.getPropertyValue("--line").trim() || "#232327";
-      var cRead = css.getPropertyValue("--line2").trim() || "#34343a";
-      var cText = css.getPropertyValue("--dim").trim() || "#7c7b75";
-      var cAcc = css.getPropertyValue("--accent").trim() || "#ff7a45";
+      // Steel only: unread rows faint, read rows graphite, matches muted,
+      // the answer off-white.
+      var cs = getComputedStyle(cv);
+      var cLine = cs.getPropertyValue("--c0").trim() || "#1c1c20";
+      var cRead = cs.getPropertyValue("--c1").trim() || "#4a4f57";
+      var cText = cs.getPropertyValue("--c2").trim() || "#a8a8b0";
+      var cAcc = cs.getPropertyValue("--c3").trim() || "#f4f4f6";
       var rows = Math.max(1, Math.floor(h / Math.sqrt((w * h) / ROWS)));
       var cols = Math.ceil(ROWS / rows);
       while (cols * (h / rows) > w) { rows += 1; cols = Math.ceil(ROWS / rows); }
@@ -300,10 +452,14 @@
     var buttons = wrap.querySelectorAll("[data-show]");
     var panels = wrap.querySelectorAll("[data-panel]");
     panels.forEach(function (p, i) { p.hidden = i > 0; });
+    var seg = wrap.querySelector(".seg");
+    var move = seg ? steelBar(seg, 6) : null;
+    if (move) move(wrap.querySelector('[data-show][aria-pressed="true"]') || buttons[0]);
     buttons.forEach(function (b) {
       b.addEventListener("click", function () {
         var which = b.getAttribute("data-show");
         buttons.forEach(function (x) { x.setAttribute("aria-pressed", String(x === b)); });
+        if (move) move(b);
         panels.forEach(function (p) {
           var on = p.getAttribute("data-panel") === which;
           p.hidden = !on;
@@ -332,13 +488,15 @@
   var rail = document.querySelector(".rail");
   if (rail && "IntersectionObserver" in window) {
     var links = Array.prototype.slice.call(rail.querySelectorAll('a[href^="#"]'));
+    var railBar = steelBar(rail, 4);
     var spy = new IntersectionObserver(function (entries) {
       var hit = entries.filter(function (e) { return e.isIntersecting; })[0];
       if (!hit) return;
       links.forEach(function (a) {
         var on = a.getAttribute("href") === "#" + hit.target.id;
         a.classList.toggle("on", on);
-        if (on) a.setAttribute("aria-current", "location"); else a.removeAttribute("aria-current");
+        if (on) { a.setAttribute("aria-current", "location"); railBar(a); if (rail.scrollWidth > rail.clientWidth) rail.scrollTo({ left: a.offsetLeft - 24, behavior: reduce ? "auto" : "smooth" }); }
+        else a.removeAttribute("aria-current");
       });
     }, { rootMargin: "0px 0px -65% 0px" });
     links.forEach(function (a) {

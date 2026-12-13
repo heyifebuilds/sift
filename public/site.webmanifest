@@ -1,8 +1,8 @@
 {
   "name": "Sift",
   "short_name": "Sift",
-  "theme_color": "#0b0b0c",
-  "background_color": "#0b0b0c",
+  "theme_color": "#0a0a0b",
+  "background_color": "#0a0a0b",
   "display": "standalone",
   "icons": [
     {
