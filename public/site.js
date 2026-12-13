@@ -187,13 +187,34 @@
     hold();
     window.addEventListener("resize", hold);
     if (document.fonts) document.fonts.ready.then(hold);
+    var tick = function () { if (cur >= steps.length - 1) { stop(); return; } go(cur + 1); };
+    // Play from the first step, whatever happened before. "Watch a session"
+    // links here, so the session always plays when someone asks to watch it.
+    function play() {
+      if (auto) clearInterval(auto);
+      auto = null;
+      taken = false;
+      go(0);
+      if (!reduce) auto = setInterval(tick, 4200);
+    }
+    document.querySelectorAll('a[href="#' + sec.id + '"]').forEach(function (a) {
+      a.addEventListener("click", function (e) {
+        e.preventDefault();
+        var hdr = document.getElementById("hdr");
+        var y = sec.getBoundingClientRect().top + window.scrollY - (hdr ? hdr.offsetHeight : 0);
+        window.scrollTo({ top: Math.max(0, y), behavior: reduce ? "auto" : "smooth" });
+        if (history.replaceState) history.replaceState(null, "", "#" + sec.id);
+        play();
+        btns[0].focus({ preventScroll: true });
+      });
+    });
     if (!reduce && "IntersectionObserver" in window) {
       var wio = new IntersectionObserver(function (es) {
         var on = es[0].isIntersecting;
         if (on && !auto && !taken && cur < steps.length - 1) {
-          auto = setInterval(function () { if (cur >= steps.length - 1) { stop(); return; } go(cur + 1); }, 4200);
+          auto = setInterval(tick, 4200);
         } else if (!on && auto) { clearInterval(auto); auto = null; }
-      }, { threshold: 0.5 });
+      }, { threshold: 0.25 });
       wio.observe(ol);
     }
   });
