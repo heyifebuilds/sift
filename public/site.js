@@ -203,8 +203,15 @@
         e.preventDefault();
         play();
         var hdr = document.getElementById("hdr");
-        var y = sec.getBoundingClientRect().top + window.scrollY - (hdr ? hdr.offsetHeight : 0);
+        // On a phone the heading fills the screen, so land on the step tabs
+        // and show the first step; wider screens show the whole section.
+        var phone = window.matchMedia("(max-width: 860px)").matches;
+        var target = phone ? tabs : sec;
+        var y = target.getBoundingClientRect().top + window.scrollY - (hdr ? hdr.offsetHeight : 0) - (phone ? 12 : 0);
         window.scrollTo({ top: Math.max(0, y), behavior: reduce ? "auto" : "smooth" });
+        // If the smooth scroll did not start (Chrome sometimes drops it), jump.
+        var from = window.scrollY;
+        setTimeout(function () { if (Math.abs(window.scrollY - from) < 4 && Math.abs(y - from) > 4) window.scrollTo(0, Math.max(0, y)); }, 700);
         if (history.replaceState) history.replaceState(null, "", "#" + sec.id);
         btns[0].focus({ preventScroll: true });
       });
