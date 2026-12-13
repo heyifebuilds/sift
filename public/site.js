@@ -168,7 +168,8 @@
       back.disabled = cur === 0;
       next.disabled = cur === steps.length - 1;
       move(btns[cur]);
-      if (tabs.scrollWidth > tabs.clientWidth) tabs.scrollTo({ left: btns[cur].offsetLeft - 20, behavior: reduce ? "auto" : "smooth" });
+      // Instant: in Chrome a smooth scroll here cancels a smooth page scroll.
+      if (tabs.scrollWidth > tabs.clientWidth) tabs.scrollLeft = Math.max(0, btns[cur].offsetLeft - 20);
     }
     function stop() { taken = true; if (auto) { clearInterval(auto); auto = null; } }
     foot.addEventListener("click", function (e) { var b = e.target.closest("button"); if (b) { stop(); go(cur + Number(b.getAttribute("data-d"))); } });
@@ -200,11 +201,11 @@
     document.querySelectorAll('a[href="#' + sec.id + '"]').forEach(function (a) {
       a.addEventListener("click", function (e) {
         e.preventDefault();
+        play();
         var hdr = document.getElementById("hdr");
         var y = sec.getBoundingClientRect().top + window.scrollY - (hdr ? hdr.offsetHeight : 0);
         window.scrollTo({ top: Math.max(0, y), behavior: reduce ? "auto" : "smooth" });
         if (history.replaceState) history.replaceState(null, "", "#" + sec.id);
-        play();
         btns[0].focus({ preventScroll: true });
       });
     });
