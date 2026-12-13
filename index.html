@@ -3,13 +3,13 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<meta name="theme-color" content="#0b0b0c">
+<meta name="theme-color" content="#0a0a0b">
 <title>Sift: CI for agent data</title>
 <meta name="description" content="Sift is free, open-source CI for the data work your agent does. It checks what your agent reads, stops a write that breaks your rules, and traces each figure in a report to its source and definition. Runs on your machine, next to Claude Code.">
 <link rel="canonical" href="https://siftdata.app/">
 <meta name="robots" content="index, follow, max-snippet:-1, max-image-preview:large">
 <link rel="icon" href="/favicon.ico" sizes="any">
-<link rel="icon" type="image/svg+xml" href="/favicon.svg">
+<link rel="icon" type="image/png" sizes="32x32" href="/favicon-32.png">
 <link rel="apple-touch-icon" sizes="180x180" href="/apple-touch-icon.png">
 <link rel="alternate" type="text/markdown" href="/docs.md" title="Sift docs for agents">
 <meta property="og:type" content="website">
@@ -19,96 +19,100 @@
 <meta property="og:description" content="Sift is free, open-source CI for the data work your agent does. It checks what your agent reads, stops a write that breaks your rules, and traces each figure in a report to its source and definition. Runs on your machine, next to Claude Code.">
 <meta property="og:image" content="https://siftdata.app/og-image.png">
 <meta name="twitter:card" content="summary_large_image">
-<link rel="preload" href="/fonts/archivo-latin-400-normal.woff2" as="font" type="font/woff2" crossorigin>
+<link rel="preload" href="/fonts/funnel-sans-latin-var.woff2" as="font" type="font/woff2" crossorigin>
+<link rel="preload" href="/fonts/funnel-display-latin-var.woff2" as="font" type="font/woff2" crossorigin>
 <link rel="preload" href="/fonts/ibm-plex-mono-latin-400-normal.woff2" as="font" type="font/woff2" crossorigin>
 <link rel="stylesheet" href="/site.css">
 <link rel="stylesheet" href="/home.css">
 <script type="application/ld+json">{"@context": "https://schema.org", "@type": "SoftwareApplication", "name": "Sift", "url": "https://siftdata.app/", "applicationCategory": "BusinessApplication", "operatingSystem": "macOS, Windows, Linux (Node 18+)", "description": "Free, open-source CI for agent data. A local MCP server and Claude Code hook that checks the data an AI agent reads, stops a write that breaks the team's rules, and traces each figure in a report to its source and definition. It checks and never changes data. Runs on your machine.", "offers": {"@type": "Offer", "price": "0", "priceCurrency": "USD"}, "license": "https://opensource.org/licenses/MIT", "author": {"@type": "Person", "name": "Michael Ukaegbu", "url": "https://heyife.io"}}</script>
 </head>
 <body class="home">
-<header class="hdr" data-hdr><div class="hdr-in wrap">
-<a class="logo" href="/" aria-label="Sift home"><svg class="sm" viewBox="80 80 300 140" role="img" aria-label="Sift" shape-rendering="crispEdges"><g class="sw" fill="#ecebe6"><rect x="100" y="120" width="60" height="20"/><rect x="80" y="140" width="20" height="20"/><rect x="100" y="160" width="40" height="20"/><rect x="140" y="180" width="20" height="20"/><rect x="80" y="200" width="60" height="20"/><rect x="180" y="120" width="20" height="100"/><rect x="260" y="80" width="40" height="20"/><rect x="240" y="100" width="20" height="20"/><rect x="220" y="120" width="80" height="20"/><rect x="240" y="140" width="20" height="80"/><rect x="340" y="100" width="20" height="20"/><rect x="320" y="120" width="60" height="20"/><rect x="340" y="140" width="20" height="60"/><rect x="340" y="200" width="40" height="20"/><g class="sd" fill="#ff7a45"><rect x="180" y="80" width="20" height="20"/></g></g></svg></a>
-<nav class="hdr-nav" aria-label="Main"><a class="navl" href="/agents/">For agents</a><a class="navl" href="/docs/">Docs</a><a class="navl" href="/proof/">Proof</a><a class="navl" href="/guides/">Guides</a><a class="navl" href="https://github.com/heyifebuilds/sift">GitHub ↗</a></nav>
-<a class="hdr-cta hdr-cta-agent" href="/docs/#install">Add to Claude</a>
+<header class="hdr" id="hdr"><div class="hw">
+<a class="wm" href="/" aria-label="Sift home"><span class="sift">Sift</span></a>
+<div class="fd"><span class="fd-s" aria-hidden="true"></span><nav class="fd-r" aria-label="Main"><a href="/agents/">For agents</a><a href="/docs/">Docs</a><a href="/proof/">Proof</a><a href="/guides/">Guides</a><a href="https://github.com/heyifebuilds/sift">GitHub <svg viewBox="0 0 16 16" aria-hidden="true"><path d="M5 11 11 5M6 5h5v5"/></svg></a></nav></div>
+<a class="btn btn-sm" href="/docs/#install">Add to Claude <svg viewBox="0 0 16 16" aria-hidden="true"><path d="M3 8h10M9 4l4 4-4 4"/></svg></a>
+<button type="button" class="rg" id="rg" aria-expanded="false" aria-controls="pn" aria-label="Menu"><span class="fx"></span></button>
+<nav class="pn" id="pn" aria-label="Menu" hidden><a href="/agents/">For agents</a><a href="/docs/">Docs</a><a href="/proof/">Proof</a><a href="/guides/">Guides</a><a href="https://github.com/heyifebuilds/sift">GitHub <svg viewBox="0 0 16 16" aria-hidden="true"><path d="M5 11 11 5M6 5h5v5"/></svg></a></nav>
 </div></header>
 <main>
 <section class="stage">
-<div class="dotbg" aria-hidden="true"></div>
-<div class="wrap meta"><div class="byline mono rise" style="--d:200ms"><a href="https://github.com/heyifebuilds/sift/blob/main/LICENSE"><span class="pulse" aria-hidden="true"></span>Free and open source (MIT)</a><span>Runs on your machine</span><span>No AI inside</span></div></div>
-<div class="wrap"><div class="bigmark" aria-hidden="true"><svg class="sm" viewBox="80 80 300 140" aria-hidden="true" focusable="false" shape-rendering="crispEdges"><g class="sw" fill="#ecebe6"><rect x="100" y="120" width="60" height="20"/><rect x="80" y="140" width="20" height="20"/><rect x="100" y="160" width="40" height="20"/><rect x="140" y="180" width="20" height="20"/><rect x="80" y="200" width="60" height="20"/><rect x="180" y="120" width="20" height="100"/><rect x="260" y="80" width="40" height="20"/><rect x="240" y="100" width="20" height="20"/><rect x="220" y="120" width="80" height="20"/><rect x="240" y="140" width="20" height="80"/><rect x="340" y="100" width="20" height="20"/><rect x="320" y="120" width="60" height="20"/><rect x="340" y="140" width="20" height="60"/><rect x="340" y="200" width="40" height="20"/><g class="sd" fill="#ff7a45"><rect x="180" y="80" width="20" height="20"/></g></g></svg></div></div>
-<div class="wrap hero-t">
-<h1 data-words>CI for agent data<span class="dot">.</span></h1>
-<div class="hero-r">
-<p class="lead rise" style="--d:450ms">Your agent reads and writes real data through its tools. Sift checks that work against your team's rules, the way tests check code.</p>
-<div class="actions rise" style="--d:550ms">
-<a class="btn" href="/docs/">Add Sift to Claude <span class="arr" aria-hidden="true">→</span></a>
+<div class="wrap hero">
+<div class="hero-l">
+<div class="byline mono"><a href="https://github.com/heyifebuilds/sift/blob/main/LICENSE">Free and open source (MIT)</a><span>Runs on your machine</span><span>No AI inside</span></div>
+<h1>CI for <span class="chr">agent data</span></h1>
+<p class="lead">Your agent reads and writes real data through its tools. Sift checks that work against your team's rules, the way tests check code.</p>
+<div class="actions">
+<a class="btn" href="/docs/">Add Sift to Claude <svg viewBox="0 0 16 16" aria-hidden="true"><path d="M3 8h10M9 4l4 4-4 4"/></svg></a>
 <a class="ghost" href="#check">Watch a session</a>
 </div>
 </div>
-</div>
-</section>
-
-
-<figure class="check" id="check" data-check>
-<div class="wrap bandhead" data-rv><div><span class="mono">A session in Claude Code · illustration</span><p class="q">Three sources, one table. Sift catches the join.</p></div><button type="button" class="ghost small" data-check-run>Play the session</button></div>
-<div class="wrap"><div class="rep" data-rv>
-<div class="sess" data-sess>
-<p class="you"><span class="who mono">You</span><span class="act">Build me an account health table: every customer from the CRM, with their monthly revenue from billing and last login from the product database.</span></p>
-<button type="button" class="step" data-fig="a"><span class="who mono">Claude</span><span class="act">Pulls the three sources: <b>1,200</b> accounts, <b>1,200</b> billing rows, <b>1,340</b> workspaces</span><span class="who mono sw">Sift</span><span class="sv mono ok"><i></i><b>Pass</b> Each exact result saved and checked.</span></button>
-<button type="button" class="step" data-fig="b"><span class="who mono">Claude</span><span class="act">Joins them. Monthly revenue comes to <b>91,750</b></span><span class="who mono sw">Sift</span><span class="sv mono bad"><i></i><b>Counted twice</b> 187 accounts match more than one workspace.</span></button>
-<button type="button" class="step" data-fig="c"><span class="who mono">Claude</span><span class="act">Keeps one row per account. The table has <b>1,087</b> rows</span><span class="who mono sw">Sift</span><span class="sv mono bad"><i></i><b>Missing</b> 113 CRM accounts are not in the table.</span></button>
-<button type="button" class="step" data-fig="d"><span class="who mono">Claude</span><span class="act">Keeps every account, with a blank last login where there is none: <b>1,200</b> rows</span><span class="who mono sw">Sift</span><span class="sv mono ok"><i></i><b>Pass</b> One row per account. Revenue is 84,200.</span></button>
-<button type="button" class="step" data-fig="e"><span class="who mono">Claude</span><span class="act">Reports the table: <b>1,200</b> accounts, <b>84,200</b> a month</span><span class="who mono sw">Sift</span><span class="sv mono ok"><i></i><b>Match</b> Both figures are the ones Sift counted.</span></button>
-</div>
-<div class="trace" aria-live="polite">
-<div class="tr" data-trace="none"><span class="mono">Click a step</span><p>Sift&#x27;s hook saves and checks what each connector returns. For the joins, Claude asks Sift to count. Click a step to see what Sift said.</p></div>
-<div class="tr" data-trace="a" data-verdict="ok"><span class="mono v"><i></i>Pass</span><p class="big">3 sources</p><dl><dt>Read</dt><dd>Each connector's exact result, saved to a file on your machine. No export, nothing retyped.</dd><dt>Checked</dt><dd>Against rules.json. Every limit held.</dd><dt>Billing</dt><dd>1,200 rows. Revenue adds up to 84,200.</dd></dl></div>
-<div class="tr" data-trace="b" data-verdict="bad"><span class="mono v"><i></i>Counted twice</span><p class="big">91,750 <small>billing says 84,200</small></p><dl><dt>Why</dt><dd>187 accounts have more than one workspace, so the join gave them a row for each and added their revenue each time.</dd><dt>How</dt><dd>Claude asked Sift to match the saved results, as the project's instructions say to. Sift counted from the files.</dd><dt>Note</dt><dd>Sift gives both totals. It changes nothing.</dd></dl></div>
-<div class="tr" data-trace="c" data-verdict="bad"><span class="mono v"><i></i>Missing</span><p class="big">113 accounts <small>of 1,200</small></p><dl><dt>Why</dt><dd>They are in the CRM result and not in the table. None has a workspace, so the join dropped them.</dd><dt>Count</dt><dd>1,087 matched, 113 in the CRM only</dd><dt>Keys</dt><dd>Sift says how the IDs were compared.</dd></dl></div>
-<div class="tr" data-trace="d" data-verdict="ok"><span class="mono v"><i></i>Pass</span><p class="big">1,200 rows</p><dl><dt>Rows</dt><dd>One per account. No account ID repeats, none is missing.</dd><dt>Rules</dt><dd>Against rules.json. Every limit held.</dd><dt>Revenue</dt><dd>84,200, the same total Sift counted in the billing result.</dd></dl></div>
-<div class="tr" data-trace="e" data-verdict="ok"><span class="mono v"><i></i>Match</span><p class="big">1,200 · 84,200</p><dl><dt>Means</dt><dd>Each figure in the report is the one Sift recorded.</dd><dt>Source</dt><dd>The finished table and the saved billing result</dd><dt>When</dt><dd>Before the report goes out. A changed number would fail.</dd></dl></div>
-</div>
-</div></div>
-<div class="wrap bandfoot">
-<div class="status mono"><span data-check-status data-done="3 steps passed. 2 join mistakes caught before the table was used." aria-live="polite">Not played yet. 5 steps.</span></div>
-<figcaption class="mono">This is <span class="accent">Sift's hook</span>. It runs beside Claude Code, on the tools you list.</figcaption>
+<figure class="ts">
+<figcaption class="mono">Claude Code hook · illustration</figcaption>
+<div class="tsb" id="tsb">
+<p class="ts-p" style="--i:0">› update two contacts in the CRM</p>
+<p class="ts-x" style="--i:1"><i data-ic="close"></i>It changes do_not_contact, which the rules file lists under hands_off.</p>
+<p class="ts-x" style="--i:2"><i data-ic="close"></i>rule.stage allowed: 1 of 2 rows</p>
+<p class="ts-s" style="--i:3">Sift blocked this write. Nothing was sent.</p>
 </div>
 </figure>
+</div>
+</section>
 
+<section class="sec walk" id="check" data-walk aria-labelledby="check-h"><div class="wrap">
+<div class="sh" data-rv><span class="dv" aria-hidden="true"><i></i><s></s></span><span class="mono idx">A session in Claude Code · illustration</span><h2 id="check-h">Three sources, one table. Sift catches the join.</h2>
+<p>Sift's hook saves and checks what each connector returns. For the joins, Claude asks Sift to count.</p></div>
+<p class="you" data-rv><span class="mono">You</span><span>Build me an account health table: every customer from the CRM, with their monthly revenue from billing and last login from the product database.</span></p>
+<ol class="wk" data-rv>
+<li data-verdict="ok"><span class="mono wk-n">Pass</span>
+<div class="wk-l"><p class="wk-a"><span class="mono">Claude</span>Pulls the three sources: <b>1,200</b> accounts, <b>1,200</b> billing rows, <b>1,340</b> workspaces</p><p class="wk-s"><span class="mono">Sift</span><span class="v"><i></i>Pass</span> Each exact result saved and checked.</p></div>
+<div class="wk-r"><p class="big">3 sources</p><dl><dt>Read</dt><dd>Each connector's exact result, saved to a file on your machine. No export, nothing retyped.</dd><dt>Checked</dt><dd>Against rules.json. Every limit held.</dd><dt>Billing</dt><dd>1,200 rows. Revenue adds up to 84,200.</dd></dl></div></li>
+<li data-verdict="bad"><span class="mono wk-n">Counted twice</span>
+<div class="wk-l"><p class="wk-a"><span class="mono">Claude</span>Joins them. Monthly revenue comes to <b>91,750</b></p><p class="wk-s"><span class="mono">Sift</span><span class="v"><i></i>Counted twice</span> 187 accounts match more than one workspace.</p></div>
+<div class="wk-r"><p class="big">91,750 <small>billing says 84,200</small></p><dl><dt>Why</dt><dd>187 accounts have more than one workspace, so the join gave them a row for each and added their revenue each time.</dd><dt>How</dt><dd>Claude asked Sift to match the saved results, as the project's instructions say to. Sift counted from the files.</dd><dt>Note</dt><dd>Sift gives both totals. It changes nothing.</dd></dl></div></li>
+<li data-verdict="bad"><span class="mono wk-n">Missing</span>
+<div class="wk-l"><p class="wk-a"><span class="mono">Claude</span>Keeps one row per account. The table has <b>1,087</b> rows</p><p class="wk-s"><span class="mono">Sift</span><span class="v"><i></i>Missing</span> 113 CRM accounts are not in the table.</p></div>
+<div class="wk-r"><p class="big">113 accounts <small>of 1,200</small></p><dl><dt>Why</dt><dd>They are in the CRM result and not in the table. None has a workspace, so the join dropped them.</dd><dt>Count</dt><dd>1,087 matched, 113 in the CRM only</dd><dt>Keys</dt><dd>Sift says how the IDs were compared.</dd></dl></div></li>
+<li data-verdict="ok"><span class="mono wk-n">Pass</span>
+<div class="wk-l"><p class="wk-a"><span class="mono">Claude</span>Keeps every account, with a blank last login where there is none: <b>1,200</b> rows</p><p class="wk-s"><span class="mono">Sift</span><span class="v"><i></i>Pass</span> One row per account. Revenue is 84,200.</p></div>
+<div class="wk-r"><p class="big">1,200 rows</p><dl><dt>Rows</dt><dd>One per account. No account ID repeats, none is missing.</dd><dt>Rules</dt><dd>Against rules.json. Every limit held.</dd><dt>Revenue</dt><dd>84,200, the same total Sift counted in the billing result.</dd></dl></div></li>
+<li data-verdict="ok"><span class="mono wk-n">Match</span>
+<div class="wk-l"><p class="wk-a"><span class="mono">Claude</span>Reports the table: <b>1,200</b> accounts, <b>84,200</b> a month</p><p class="wk-s"><span class="mono">Sift</span><span class="v"><i></i>Match</span> Both figures are the ones Sift counted.</p></div>
+<div class="wk-r"><p class="big">1,200 · 84,200</p><dl><dt>Means</dt><dd>Each figure in the report is the one Sift recorded.</dd><dt>Source</dt><dd>The finished table and the saved billing result</dd><dt>When</dt><dd>Before the report goes out. A changed number would fail.</dd></dl></div></li>
+</ol>
+<div class="bandfoot">
+<p class="status mono">3 steps passed. 2 join mistakes caught before the table was used.</p>
+<p class="mono cap">This is Sift's hook. It runs beside Claude Code, on the tools you list.</p>
+</div>
+</div></section>
 
 <section class="sec" id="jobs"><div class="wrap">
-<div class="sh" data-rv><span class="mono idx"><i></i>01 · What it does</span><h2>Three checks on your agent's work</h2>
+<div class="sh" data-rv><span class="mono idx">What it does</span><h2>Three checks on your agent's work</h2>
 <p>Sift checks and never changes your data. No AI inside: the same input gives the same answer. The read and write checks run in Claude Code, through its hook. The rest works with any agent that speaks MCP, or from the command line.</p></div>
-<div class="sec-b" data-rv>
-<div class="cards">
-<a class="card lead-edge" href="/check-what-your-agent-reads/"><span class="ct mono"><span>01</span><span class="arr" aria-hidden="true">→</span></span><span class="h">Checks what it reads</span><span class="v">Sift sees the exact result of each query. No export, nothing retyped.</span></a>
-<a class="card" href="/stop-an-agent-write-that-breaks-your-rules/"><span class="ct mono"><span>02</span><span class="arr" aria-hidden="true">→</span></span><span class="h">Gates what it writes</span><span class="v">In Claude Code, a change that breaks your rules is stopped before it is sent. It is a check, not a lock.</span></a>
-<a class="card" href="/docs/#verify"><span class="ct mono"><span>03</span><span class="arr" aria-hidden="true">→</span></span><span class="h">Traces what it reports</span><span class="v">Every figure Sift counted leads back to its source and its definition. A number from somewhere else is counted as untraced.</span></a>
+<div class="rows3" data-rv>
+<a class="rw" href="/check-what-your-agent-reads/"><span class="rw-h"><span class="h">Checks what it reads</span><svg viewBox="0 0 16 16" aria-hidden="true"><path d="M3 8h10M9 4l4 4-4 4"/></svg></span><span class="v">Sift sees the exact result of each query. No export, nothing retyped.</span></a>
+<a class="rw" href="/stop-an-agent-write-that-breaks-your-rules/"><span class="rw-h"><span class="h">Gates what it writes</span><svg viewBox="0 0 16 16" aria-hidden="true"><path d="M3 8h10M9 4l4 4-4 4"/></svg></span><span class="v">In Claude Code, a change that breaks your rules is stopped before it is sent. It is a check, not a lock.</span></a>
+<a class="rw" href="/docs/#verify"><span class="rw-h"><span class="h">Traces what it reports</span><svg viewBox="0 0 16 16" aria-hidden="true"><path d="M3 8h10M9 4l4 4-4 4"/></svg></span><span class="v">Every figure Sift counted leads back to its source and its definition. A number from somewhere else is counted as untraced.</span></a>
 </div>
-</div>
-</div>
-</section>
+</div></section>
 
 <section class="sec" id="how"><div class="wrap">
-<div class="sh" data-rv><span class="mono idx"><i></i>02 · How it works</span><h2>Set up once, then work as normal</h2>
+<div class="sh" data-rv><span class="mono idx">How it works</span><h2>Set up once, then work as normal</h2>
 <p>Your agent drafts. You approve. Sift holds it to what you approved.</p></div>
-<div class="sec-b" data-rv>
-<div class="cards">
-<a class="card lead-edge" href="/set-up-sift-hook-in-claude-code/"><span class="ct mono"><span>01</span><span class="arr" aria-hidden="true">→</span></span><span class="h">Add Sift to a project</span><span class="v">One command adds the hook to Claude Code. It does nothing until you list a tool.</span></a>
-<a class="card" href="/write-a-rules-file-for-your-crm/"><span class="ct mono"><span>02</span><span class="arr" aria-hidden="true">→</span></span><span class="h">Approve your rules</span><span class="v">The agent proposes what "paying" means. You see the count on your real data, then say yes or no yourself, in the chat or in your own terminal.</span></a>
-<a class="card" href="/docs/#hook"><span class="ct mono"><span>03</span><span class="arr" aria-hidden="true">→</span></span><span class="h">List the tools to watch</span><span class="v">Name the read tools to check and the write tools to gate. Sift leaves every other tool alone.</span></a>
-<a class="card" href="/docs/#verify"><span class="ct mono"><span>04</span><span class="arr" aria-hidden="true">→</span></span><span class="h">Check before it ships</span><span class="v">Each figure that carries a Sift result ID is checked against what Sift recorded. A changed number fails.</span></a>
-</div>
-</div>
-</div>
-</section>
+<ol class="tl" data-rv>
+<li><a href="/set-up-sift-hook-in-claude-code/"><span class="mono">01</span><span class="h">Add Sift to a project</span><span class="v">One command adds the hook to Claude Code. It does nothing until you list a tool.</span></a></li>
+<li><a href="/write-a-rules-file-for-your-crm/"><span class="mono">02</span><span class="h">Approve your rules</span><span class="v">The agent proposes what "paying" means. You see the count on your real data, then say yes or no yourself, in the chat or in your own terminal.</span></a></li>
+<li><a href="/docs/#hook"><span class="mono">03</span><span class="h">List the tools to watch</span><span class="v">Name the read tools to check and the write tools to gate. Sift leaves every other tool alone.</span></a></li>
+<li><a href="/docs/#verify"><span class="mono">04</span><span class="h">Check before it ships</span><span class="v">Each figure that carries a Sift result ID is checked against what Sift recorded. A changed number fails.</span></a></li>
+</ol>
+</div></section>
 
+<section class="sec light" id="leaves">
 <figure class="demo" data-demo>
-<div class="wrap bandhead" data-rv><div><span class="mono">What leaves your machine</span><p class="q">2,350 rows read. Claude saw three numbers.</p><p class="ask">You asked Claude how many paying accounts have an invoice overdue. Sift read the two files and did the counting, so those rows never went through the model. Rows your agent reads through a connector still reach it; Sift saves a copy and checks that.</p></div><button type="button" class="ghost small" data-run>Run it again</button></div>
+<div class="wrap bandhead" data-rv><div><span class="dv" aria-hidden="true"><i></i><s></s></span><span class="mono">What leaves your machine</span><p class="q">2,350 rows read. Claude saw three numbers.</p><p class="ask">You asked Claude how many paying accounts have an invoice overdue. Sift read the two files and did the counting, so those rows never went through the model. Rows your agent reads through a connector still reach it; Sift saves a copy and checks that.</p></div><button type="button" class="ghost small" data-run>Run it again</button></div>
 <div class="wrap nums">
 <div class="big" data-to="2350">2,350<small>rows Sift read</small></div>
 <div class="big" data-to="3">3<small>numbers sent to Claude</small></div>
-<div class="big accent" data-to="0">0<small>rows sent to Claude</small></div>
+<div class="big" data-to="0">0<small>rows sent to Claude</small></div>
 </div>
 <div class="wrap"><div class="band">
 <canvas data-rows aria-hidden="true"></canvas>
@@ -121,12 +125,13 @@
 <div class="wrap bandfoot">
 <span class="mono key"><i aria-hidden="true"></i>1 square = 1 row, read on your machine</span>
 <div class="status mono"><span data-status aria-live="polite">Done. 2,350 rows read, three numbers back.</span><span data-pct></span></div>
-<figcaption class="mono"><span data-caption>Claude called sift_match on two files.</span> <span class="accent">Sift sent Claude counts, not rows.</span></figcaption>
+<figcaption class="mono cap"><span data-caption>Claude called sift_match on two files.</span> Sift sent Claude counts, not rows.</figcaption>
 </div>
 </figure>
+</section>
 
 <section class="sec" id="compare"><div class="wrap">
-<div class="sh" data-rv><span class="mono idx"><i></i>03 · Compare</span><h2>Why not just let Claude do it?</h2>
+<div class="sh" data-rv><span class="mono idx">Compare</span><h2>Why not just let Claude do it?</h2>
 <p>Claude does the thinking. Sift does the part that has to be exact, and checks the part that could do harm.</p></div>
 <div class="sec-b" data-rv data-compare>
 <div class="seg" role="group" aria-label="Compare"><button type="button" data-show="sift" aria-pressed="true">With Sift</button><button type="button" data-show="alone" aria-pressed="false">Claude alone</button><button type="button" data-show="script" aria-pressed="false">Claude with a script</button></div>
@@ -151,42 +156,47 @@
 <div class="row"><span class="k">Your data</span><span class="v quiet">Stays on your machine, until the script prints rows.</span></div>
 <div class="row"><span class="k">Writes</span><span class="v quiet">Whatever the script sends. Nothing checks it first.</span></div>
 </div>
-<p class="quiet" style="margin-top: 24px">What Sift can't do is choose the question, or say a value is right. It checks that a change is allowed and that a number is the one it counted. The counts are tested against a published answer key you can run yourself: see <a href="/proof/">Proof</a>.</p>
+<p class="quiet">What Sift can't do is choose the question, or say a value is right. It checks that a change is allowed and that a number is the one it counted. The counts are tested against a published answer key you can run yourself: see <a href="/proof/">Proof</a>.</p>
 </div>
 </div>
 </section>
 
 <section class="sec" id="examples"><div class="wrap">
-<div class="sh" data-rv><span class="mono idx"><i></i>04 · Examples</span><h2>Jobs people start with</h2>
+<div class="sh" data-rv><span class="mono idx">Examples</span><h2>Jobs people start with</h2>
 <p>The same checks on a file, a query result or a change on its way out.</p></div>
 <div class="sec-b" data-rv>
 <div class="cards">
-<a class="card" href="/check-what-your-agent-reads/"><span class="ct mono"><span>01</span><span class="arr" aria-hidden="true">→</span></span><span class="h">Check a query result</span><span class="v">The exact rows your agent read through a connector, checked against your limits. Pass or fail.</span></a>
-<a class="card" href="/stop-an-agent-write-that-breaks-your-rules/"><span class="ct mono"><span>02</span><span class="arr" aria-hidden="true">→</span></span><span class="h">Gate a CRM update</span><span class="v">Block a write that touches a protected field, breaks a row rule or changes too many records.</span></a>
-<a class="card" href="/check-crm-import-landed/"><span class="ct mono"><span>03</span><span class="arr" aria-hidden="true">→</span></span><span class="h">Review a change</span><span class="v">Compare the data before and after. What changed, what you expected, and anything outside it.</span></a>
-<a class="card" href="/clean-prospect-list-before-sending-tool/"><span class="ct mono"><span>04</span><span class="arr" aria-hidden="true">→</span></span><span class="h">Before an import</span><span class="v">Hold back anyone already in your sending tool, marked do-not-contact or unsubscribed. A reason for every row.</span></a>
-<a class="card" href="/check-who-you-should-not-email/"><span class="ct mono"><span>05</span><span class="arr" aria-hidden="true">→</span></span><span class="h">Who not to email</span><span class="v">Contacts you emailed this month who cancelled or unsubscribed, matched to your CRM.</span></a>
-<a class="card" href="/reconcile-invoices-and-payments/"><span class="ct mono"><span>06</span><span class="arr" aria-hidden="true">→</span></span><span class="h">Find unpaid invoices</span><span class="v">Match invoices to payments. What's unpaid, what it's worth, what's overdue.</span></a>
+<a class="card" href="/check-crm-import-landed/"><span class="ct mono"><span>01</span><span class="arr" aria-hidden="true"><svg viewBox="0 0 16 16" aria-hidden="true"><path d="M3 8h10M9 4l4 4-4 4"/></svg></span></span><span class="h">Review a change</span><span class="v">Compare the data before and after. What changed, what you expected, and anything outside it.</span></a>
+<a class="card" href="/clean-prospect-list-before-sending-tool/"><span class="ct mono"><span>02</span><span class="arr" aria-hidden="true"><svg viewBox="0 0 16 16" aria-hidden="true"><path d="M3 8h10M9 4l4 4-4 4"/></svg></span></span><span class="h">Before an import</span><span class="v">Hold back anyone already in your sending tool, marked do-not-contact or unsubscribed. A reason for every row.</span></a>
+<a class="card" href="/check-who-you-should-not-email/"><span class="ct mono"><span>03</span><span class="arr" aria-hidden="true"><svg viewBox="0 0 16 16" aria-hidden="true"><path d="M3 8h10M9 4l4 4-4 4"/></svg></span></span><span class="h">Who not to email</span><span class="v">Contacts you emailed this month who cancelled or unsubscribed, matched to your CRM.</span></a>
+<a class="card" href="/reconcile-invoices-and-payments/"><span class="ct mono"><span>04</span><span class="arr" aria-hidden="true"><svg viewBox="0 0 16 16" aria-hidden="true"><path d="M3 8h10M9 4l4 4-4 4"/></svg></span></span><span class="h">Find unpaid invoices</span><span class="v">Match invoices to payments. What's unpaid, what it's worth, what's overdue.</span></a>
 </div>
 </div>
 </div>
 </section>
 
 <section class="sec" id="using"><div class="wrap">
-<div class="sh" data-rv><span class="mono idx"><i></i>05 · Using it</span><h2>Using Sift?</h2>
+<div class="sh" data-rv><span class="mono idx">Using it</span><h2>Using Sift?</h2>
 <p>Sift doesn't ask who you are, so I only hear how it's used if you tell me.</p></div>
-<div class="sec-b" data-rv>
-<div class="cards">
-<a class="card" href="https://github.com/heyifebuilds/sift/releases"><span class="ct mono"><span>01</span><span class="arr" aria-hidden="true">→</span></span><span class="h">Follow releases</span><span class="v">Watch the repo for releases on GitHub. Each one says what changed.</span></a>
-<a class="card" href="https://github.com/heyifebuilds/sift/discussions/categories/show-and-tell"><span class="ct mono"><span>02</span><span class="arr" aria-hidden="true">→</span></span><span class="h">Tell me how you use it</span><span class="v">A post in Show and tell on GitHub. Describe what you do, never your data.</span></a>
+<div class="rows3 two" data-rv>
+<a class="rw" href="https://github.com/heyifebuilds/sift/releases"><span class="rw-h"><span class="h">Follow releases</span><svg viewBox="0 0 16 16" aria-hidden="true"><path d="M5 11 11 5M6 5h5v5"/></svg></span><span class="v">Watch the repo for releases on GitHub. Each one says what changed.</span></a>
+<a class="rw" href="https://github.com/heyifebuilds/sift/discussions/categories/show-and-tell"><span class="rw-h"><span class="h">Tell me how you use it</span><svg viewBox="0 0 16 16" aria-hidden="true"><path d="M5 11 11 5M6 5h5v5"/></svg></span><span class="v">A post in Show and tell on GitHub. Describe what you do, never your data.</span></a>
 </div>
-<p class="quiet">Rather keep it private? <a href="https://www.linkedin.com/in/michael-ukaegbu/">Message me on LinkedIn</a>. Prefer RSS? The <a href="https://github.com/heyifebuilds/sift/releases.atom">release feed</a>.</p>
+<p class="quiet after">Rather keep it private? <a href="https://www.linkedin.com/in/michael-ukaegbu/">Message me on LinkedIn</a>. Prefer RSS? The <a href="https://github.com/heyifebuilds/sift/releases.atom">release feed</a>.</p>
+</div></section>
+
+<section class="sec" id="start" aria-labelledby="start-h"><div class="wrap">
+<span class="dv" aria-hidden="true"><i></i><s></s></span>
+<p class="mono">Start</p>
+<h2 id="start-h">Check your agent&#x27;s work <span class="chr">before it ships.</span></h2>
+<div class="actions">
+<a class="btn" href="/docs/">Add Sift to Claude <svg viewBox="0 0 16 16" aria-hidden="true"><path d="M3 8h10M9 4l4 4-4 4"/></svg></a>
+<a class="ghost" href="/proof/">Proof</a>
 </div>
-</div>
-</section>
+</div></section>
 
 <section class="sec" id="agents"><div class="wrap">
-<div class="sh" data-rv><span class="mono idx"><i></i>06 · For agents</span><h2 id="ai-h">How agents use Sift</h2></div>
+<div class="sh" data-rv><span class="mono idx">For agents</span><h2 id="ai-h">How agents use Sift</h2></div>
 <div class="sec-b ai" data-rv>
 <p>Sift is a local MCP server with nine tools for the files a business runs on (CSV, Excel, JSON, Parquet) and read-only database tables: profile, count, match, prepare an import, check against limits, sample and trace records, review a change, hold an agent to your definitions, and build a glossary from the terms your queries use. It checks and never changes your data. sift_verify is listed when the ledger is on. The same checks run from the command line, with pass or fail exit codes.</p>
 <p>It is built for data over a few hundred rows, counts that will be quoted, and changes that have to be checked. In Claude Code, a hook runs it beside the agent's own tool calls: it checks a read tool's exact result and blocks a write that breaks the rules. Definitions in the rules file are called by name, so "paying" means what a person approved, not what the agent guessed. Agents can propose rules; a person approves them.</p>
@@ -195,12 +205,13 @@
 </div>
 </section>
 </main>
-
-<footer class="foot wrap">
+<footer class="ft"><div class="hw">
 <p class="contact">Questions or a bug? Email <a href="mailto:hello@heyife.io">hello@heyife.io</a> or <a href="https://github.com/heyifebuilds/sift/issues">open an issue on GitHub</a>.</p>
-<a class="by" href="https://heyife.io" aria-label="By heyife">by <svg class="hm" viewBox="80 80 520 180" role="img" aria-label="heyife" shape-rendering="crispEdges"><g class="lh" fill="#ecebe6"><rect x="80" y="80" width="20" height="20"/><rect x="80" y="100" width="20" height="20"/><rect x="80" y="120" width="60" height="20"/><rect x="80" y="140" width="20" height="20"/><rect x="140" y="140" width="20" height="20"/><rect x="80" y="160" width="20" height="20"/><rect x="140" y="160" width="20" height="20"/><rect x="80" y="180" width="20" height="20"/><rect x="140" y="180" width="20" height="20"/><rect x="80" y="200" width="20" height="20"/><rect x="140" y="200" width="20" height="20"/></g><g class="lo" fill="#ecebe6"><rect x="460" y="80" width="40" height="20"/><rect x="440" y="100" width="20" height="20"/><rect x="200" y="120" width="40" height="20"/><rect x="280" y="120" width="20" height="20"/><rect x="340" y="120" width="20" height="20"/><rect x="420" y="120" width="80" height="20"/><rect x="540" y="120" width="40" height="20"/><rect x="180" y="140" width="20" height="20"/><rect x="240" y="140" width="20" height="20"/><rect x="280" y="140" width="20" height="20"/><rect x="340" y="140" width="20" height="20"/><rect x="440" y="140" width="20" height="20"/><rect x="520" y="140" width="20" height="20"/><rect x="580" y="140" width="20" height="20"/><rect x="180" y="160" width="80" height="20"/><rect x="280" y="160" width="20" height="20"/><rect x="340" y="160" width="20" height="20"/><rect x="440" y="160" width="20" height="20"/><rect x="520" y="160" width="80" height="20"/><rect x="180" y="180" width="20" height="20"/><rect x="280" y="180" width="20" height="20"/><rect x="340" y="180" width="20" height="20"/><rect x="440" y="180" width="20" height="20"/><rect x="520" y="180" width="20" height="20"/><rect x="200" y="200" width="60" height="20"/><rect x="300" y="200" width="60" height="20"/><rect x="440" y="200" width="20" height="20"/><rect x="540" y="200" width="60" height="20"/><rect x="340" y="220" width="20" height="20"/><rect x="300" y="240" width="40" height="20"/></g><g class="li" fill="#ecebe6"><rect x="380" y="120" width="20" height="20"/><rect x="380" y="140" width="20" height="20"/><rect x="380" y="160" width="20" height="20"/><rect x="380" y="180" width="20" height="20"/><rect x="380" y="200" width="20" height="20"/><g class="ld" fill="#ff7a45"><rect x="380" y="80" width="20" height="20"/></g></g></svg></a>
-<span class="end"><span class="links"><a href="/llms.txt">llms.txt</a><a href="/privacy/">Privacy</a><a href="/terms/">Terms</a></span><span class="social"><a href="https://www.linkedin.com/in/michael-ukaegbu/" aria-label="LinkedIn" rel="me"><svg viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path d="M20.45 20.45h-3.55v-5.57c0-1.33-.03-3.04-1.85-3.04-1.85 0-2.14 1.45-2.14 2.94v5.67H9.35V9h3.41v1.56h.05c.48-.9 1.64-1.83 3.37-1.83 3.6 0 4.27 2.37 4.27 4.46v6.26ZM5.34 7.43a2.06 2.06 0 1 1 0-4.13 2.06 2.06 0 0 1 0 4.13ZM7.12 20.45H3.56V9h3.56v11.45ZM22.22 0H1.77C.79 0 0 .77 0 1.73v20.54C0 23.23.79 24 1.77 24h20.45c.98 0 1.78-.77 1.78-1.73V1.73C24 .77 23.2 0 22.22 0Z"/></svg></a><a href="https://x.com/heyife_" aria-label="X" rel="me"><svg viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path d="M18.9 1.15h3.68l-8.04 9.19L24 22.85h-7.41l-5.8-7.59-6.64 7.59H.47l8.6-9.83L0 1.15h7.59l5.24 6.93ZM17.61 20.64h2.04L6.49 3.24H4.3Z"/></svg></a><a href="https://github.com/heyifebuilds/sift" aria-label="GitHub"><svg viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path d="M12 .3a12 12 0 0 0-3.8 23.38c.6.12.82-.26.82-.57v-2.04c-3.34.72-4.04-1.61-4.04-1.61-.55-1.39-1.33-1.76-1.33-1.76-1.09-.74.08-.73.08-.73 1.2.08 1.84 1.24 1.84 1.24 1.07 1.83 2.81 1.3 3.5 1 .1-.78.42-1.31.76-1.61-2.67-.3-5.47-1.33-5.47-5.93 0-1.31.47-2.38 1.24-3.22-.14-.3-.54-1.52.1-3.18 0 0 1.01-.32 3.3 1.23a11.5 11.5 0 0 1 6 0c2.28-1.55 3.29-1.23 3.29-1.23.64 1.66.24 2.88.12 3.18a4.65 4.65 0 0 1 1.23 3.22c0 4.61-2.8 5.63-5.48 5.92.43.37.81 1.1.81 2.22v3.29c0 .32.21.69.82.57A12 12 0 0 0 12 .3Z"/></svg></a></span></span>
-</footer>
+<a class="wm" href="https://heyife.io" aria-label="By heyife"><span class="by">by</span><span class="lgo">heyife</span></a>
+<nav aria-label="Footer"><a class="txl" href="/llms.txt">llms.txt</a><a class="txl" href="/privacy/">Privacy</a><a class="txl" href="/terms/">Terms</a><a class="txl out" href="https://www.linkedin.com/in/michael-ukaegbu/" rel="me">LinkedIn <svg viewBox="0 0 16 16" aria-hidden="true"><path d="M5 11 11 5M6 5h5v5"/></svg></a><a class="txl out" href="https://github.com/heyifebuilds/sift">GitHub <svg viewBox="0 0 16 16" aria-hidden="true"><path d="M5 11 11 5M6 5h5v5"/></svg></a></nav>
+<a class="ghost btn-sm" href="/docs/#install">Add to Claude <svg viewBox="0 0 16 16" aria-hidden="true"><path d="M3 8h10M9 4l4 4-4 4"/></svg></a>
+</div></footer>
+<script src="/forged.js" defer></script>
 <script src="/site.js" defer></script>
 </body>
 </html>

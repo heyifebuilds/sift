@@ -13,6 +13,8 @@
   var sections = Array.prototype.slice.call(document.querySelectorAll(".guide-section"));
   var chips = Array.prototype.slice.call(chipsWrap.querySelectorAll(".chip"));
   var activeCat = "all";
+  // The steel bar under the active topic (site.js makes it).
+  var move = window.SIFT_BAR ? window.SIFT_BAR(chipsWrap, 6) : null;
 
   function apply() {
     var q = (search.value || "").trim().toLowerCase();
@@ -44,6 +46,8 @@
       var on = c.getAttribute("data-cat") === activeCat;
       c.classList.toggle("is-active", on);
       c.setAttribute("aria-pressed", on ? "true" : "false");
+      if (on && move) move(c);
+      if (on && chipsWrap && chipsWrap.scrollWidth > chipsWrap.clientWidth) chipsWrap.scrollTo({ left: c.offsetLeft - 20, behavior: "smooth" });
     });
   }
 
@@ -65,5 +69,6 @@
     });
   }
 
+  setActive(activeCat);
   apply();
 })();
