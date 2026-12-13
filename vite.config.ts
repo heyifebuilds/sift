@@ -63,8 +63,34 @@ function siteKeyPlugin(): Plugin {
   };
 }
 
+// The dev server answers any unknown path with the home page, so /docs/ would
+// show the home page locally. Production serves public/docs/index.html there;
+// this does the same in dev, so the nav works in the local preview.
+function pageRoutesPlugin(): Plugin {
+  return {
+    name: "sift-dev-page-routes",
+    apply: "serve",
+    configureServer(server) {
+      const pub = resolve(server.config.root, "public");
+      server.middlewares.use((req, res, next) => {
+        const [path, query] = (req.url ?? "/").split("?");
+        if (path === "/" || path.includes(".") || path.includes("..")) return next();
+        const dir = path.replace(/\/+$/, "");
+        if (!existsSync(resolve(pub, "." + dir, "index.html"))) return next();
+        if (!path.endsWith("/")) {
+          res.statusCode = 308;
+          res.setHeader("Location", dir + "/" + (query ? "?" + query : ""));
+          return res.end();
+        }
+        req.url = dir + "/index.html" + (query ? "?" + query : "");
+        next();
+      });
+    },
+  };
+}
+
 export default defineConfig({
-  plugins: [cspPlugin(), siteKeyPlugin()],
+  plugins: [cspPlugin(), siteKeyPlugin(), pageRoutesPlugin()],
   build: {
     rollupOptions: {
       // One built page: the static home at /. Every other page is copied
