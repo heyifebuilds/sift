@@ -431,7 +431,7 @@
       if (sess) sess.classList.remove("armed");
       figs.forEach(function (f) { f.classList.add(verdictOf(f)); });
       tally();
-      if (runBtn) runBtn.textContent = sess ? "Replay" : "Played";
+      if (runBtn) runBtn.textContent = sess ? "Replay" : "Run it again";
     };
     var play = function () {
       if (playing) return;
