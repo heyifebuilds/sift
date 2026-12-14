@@ -57,7 +57,7 @@ svg[viewBox="0 0 16 16"] { width: 14px; height: 14px; flex: none; fill: none; st
 
 /* The marks: Sift as a wordmark, the forged heyife mark in the footer */
 .wm { display: inline-flex; align-items: center; gap: 8px; min-height: 44px; color: var(--head); text-decoration: none; border-radius: 8px; }
-.wm .sift { background-image: var(--chrome-txt); -webkit-background-clip: text; background-clip: text; color: transparent; -webkit-text-fill-color: transparent; font: 600 25px/1 var(--disp); letter-spacing: -.01em; color: var(--head); margin-top: -2px; }
+.wm .sift { display: block; width: 38px; height: 19px; background: url("/sift-wordmark.svg?v=3") left center / contain no-repeat; font-size: 0; color: transparent; overflow: hidden; }
 .wm .lgo { display: inline-flex; align-items: center; gap: 9px; font: 600 22px/1 var(--disp); letter-spacing: -.01em; color: var(--head); }
 .wm .mk { display: block; width: 25px; height: 25px; }
 .wm .mk svg { display: block; width: 100%; height: 100%; overflow: visible; }
