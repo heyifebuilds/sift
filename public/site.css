@@ -41,7 +41,7 @@ img, svg { display: block; }
 .mono { font: 500 12.5px/1.2 var(--mono); text-transform: uppercase; letter-spacing: .08em; color: var(--mute); }
 .quiet { color: var(--mute); }
 .accent { color: var(--head); }
-.chr { background-image: var(--chrome-txt); -webkit-background-clip: text; background-clip: text; color: transparent; -webkit-text-fill-color: transparent; -webkit-box-decoration-break: clone; box-decoration-break: clone; padding-right: .03em; }
+.chr { background-image: var(--chrome-txt); -webkit-background-clip: text; background-clip: text; color: transparent; -webkit-text-fill-color: transparent; -webkit-box-decoration-break: clone; box-decoration-break: clone; padding-right: .03em; padding-bottom: .14em; margin-bottom: -.14em; }
 
 /* Frames: the bar and footer are full width, reading pages a 700px column */
 .hw, .wrap, .wrap-wide { max-width: var(--wrap); margin: 0 auto; padding: 0 var(--pad); }
