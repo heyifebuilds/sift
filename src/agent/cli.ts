@@ -4,7 +4,7 @@ import { cleanFolder, renderClean } from "./clean";
 import type { Source } from "./duck";
 import { clean } from "./describe";
 import { writeGlossary } from "./glossary";
-import { hookCommand } from "./hook";
+import { hookCommand, unchecked, HOOK_CLIENTS, type HookClient } from "./hook";
 import { loadRules } from "./rules";
 import { SERVER_INFO } from "./mcp";
 import { approveProposals } from "./proposals";
@@ -29,7 +29,7 @@ const USAGE = `Sift ${SERVER_INFO.version}: deterministic checks for customer da
   siftdata check --source '<json>' --rules <rules.json> [options]
   siftdata clean <folder> [--older-than <days>] [--yes]
   siftdata init [folder] [--rules <rules.json>] [--strict] [--hooks] [--ledger <file> | --no-ledger]
-  siftdata hook --config <sift.hooks.json>
+  siftdata hook --config <sift.hooks.json> [--client claude|codex]
   siftdata review <proposals.json> --rules <rules.json> [--data <file>] [--as-of <date>]
   siftdata approve <proposals.json> --rules <rules.json> [--data <file>] [--as-of <date>]
   siftdata glossary --rules <rules.json> [--terms <terms.json>]
@@ -194,17 +194,19 @@ export async function runCli(argv: string[], out: Out = process.stdout, err: Out
   if (command === "hook") {
     try {
       const { flags } = parseArgs(rest);
-      if (typeof flags.config !== "string") throw new Error("hook needs the hooks file: siftdata hook --config <sift.hooks.json>");
+      if (typeof flags.config !== "string") throw new Error("hook needs the hooks file: siftdata hook --config <sift.hooks.json> [--client claude|codex]");
+      const named = flags.client;
+      if (named !== undefined && !HOOK_CLIENTS.includes(named as HookClient)) throw new Error(`--client is claude or codex, not ${String(named)}.`);
       let input = stdinText;
       if (input === undefined) {
         try { input = await readStdin(); } catch (e) {
           // Without the event Sift can't tell what is being called, so it can't
-          // pass it: ask the person, as for a broken hooks file.
-          out.write(JSON.stringify({ hookSpecificOutput: { hookEventName: "PreToolUse", permissionDecision: "ask", permissionDecisionReason: `Sift's hook could not read the call (${e instanceof Error ? e.message : String(e)}), so it was not checked.` } }));
+          // pass it: ask the person (refuse under Codex), as for a broken hooks file.
+          out.write(JSON.stringify(unchecked(`Sift's hook could not read the call (${e instanceof Error ? e.message : String(e)}), so it was not checked.`, (named as HookClient | undefined) ?? "claude")));
           return 0;
         }
       }
-      return await hookCommand(flags.config, input, out, err);
+      return await hookCommand(flags.config, input, out, err, named as HookClient | undefined);
     } catch (e) {
       // A hook that exits non-zero would get in the agent's way, so say why and step aside.
       err.write(`Sift hook: ${e instanceof Error ? e.message : String(e)}\n`);

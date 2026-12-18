@@ -285,3 +285,24 @@ describe("reading the event from stdin", () => {
     expect(await read).toBe(event);
   });
 });
+
+describe("the hook under Codex", () => {
+  it("a call Sift could not check is refused, not put to an ask Codex doesn't have", async () => {
+    const dir = mkdtempSync(join(tmpdir(), "sift-codex-"));
+    const cfg = join(dir, "sift.hooks.json");
+    writeFileSync(cfg, "{ not json");
+    const event = JSON.stringify({ hook_event_name: "PreToolUse", tool_name: "mcp__crm__update_records", tool_input: {} });
+    for (const [args, want] of [[["--client", "codex"], "deny"], [[], "ask"]] as const) {
+      let text = "";
+      const out = { write: (s: string) => { text += s; } };
+      expect(await runCli(["hook", "--config", cfg, ...args], out, { write: () => {} }, undefined, event)).toBe(0);
+      expect(JSON.parse(text).hookSpecificOutput.permissionDecision).toBe(want);
+    }
+  });
+  it("refuses an unknown client", async () => {
+    let err = "";
+    await runCli(["hook", "--config", "x.json", "--client", "cursor"], { write: () => {} }, { write: (s: string) => { err += s; } }, undefined, "{}");
+    expect(err).toMatch(/--client is claude or codex/);
+  });
+});
+

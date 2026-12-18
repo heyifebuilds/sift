@@ -109,7 +109,7 @@
   ]
 }</pre>
 <p class="quiet">match is a pattern for the tool's whole name. A connector's name has an ID in the middle, so match on the end. Saved results are real data on your disk: readable only by you, deleted after 24 hours. Keep .sift/ out of version control.</p>
-<p class="quiet">What it can't do. It works in Claude Code only; the chat apps have no hooks. A row rule is checked on a write only when the change sets every field the rule reads. It checks that a change is allowed, not that it is right. And it is a check, not a lock: an agent that can edit the hooks file can turn it off, so keep it in version control. A write Sift can't read is blocked, never waved through.</p>
+<p class="quiet">What it can't do. It works in Claude Code and Codex (in Codex, approve definitions in your terminal); the chat apps have no hooks. A row rule is checked on a write only when the change sets every field the rule reads. It checks that a change is allowed, not that it is right. And it is a check, not a lock: an agent that can edit the hooks file can turn it off, so keep it in version control. A write Sift can't read is blocked, never waved through.</p>
 
 <h2 id="change">Review a change</h2>
 <p>CI checks a change, not the whole codebase. sift_review_change does the same for records: give it the records as they were before some work and as they are after, matched by record ID, and it says what changed and whether each change was allowed.</p>
@@ -259,7 +259,7 @@ npx @heyife/siftdata@0.14.0 clean /Users/you/sift-output --yes</pre>
 <p class="quiet">On the test files: one won customer has no comms record, and one is still on Trial in the CRM after 21 orders.</p>
 
 <h2 id="versions">What works where, and moving between versions</h2>
-<p>The tools work with any agent that speaks MCP, and the command line needs no agent. The hook, which checks a read, blocks a write, notes terms and lets you approve in the chat, works in Claude Code only.</p>
+<p>The tools work with any agent that speaks MCP, and the command line needs no agent. The hook, which checks a read, blocks a write, notes terms and lets you approve in the chat, works in Claude Code, and in Codex apart from approving in the chat.</p>
 <p>Sift is new and still changing. Version 0.13.0 removed every fix, and more may change before 1.0. Every install line pins a version, so nothing changes until you change it. A newer version that no longer knows a setting refuses the rules file and names the setting; it never skips one in silence. To move a rules file to 0.13.0 or later, take out value_maps, date_order, mappings and guardrails. The network is touched by npx downloading the package, and by the first connection to a Postgres or MySQL database, which downloads DuckDB's extension. Full detail and a whole rules file in <a href="/docs.md">docs.md</a>.</p>
 
 <h2 id="updates">Updates and feedback</h2>

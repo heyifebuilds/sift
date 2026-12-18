@@ -76,7 +76,16 @@ export type HookConfig = {
   tools: HookTool[];
 };
 
-export type HookEvent = { hook_event_name?: string; tool_name?: string; tool_input?: unknown; tool_response?: unknown; permission_mode?: string };
+export type HookEvent = { hook_event_name?: string; tool_name?: string; tool_input?: unknown; tool_response?: unknown; permission_mode?: string; turn_id?: unknown };
+
+/** The agent running the hook. Codex reads Claude Code's hook format, with
+ * one difference that matters here: it has no "ask". A PreToolUse "ask" is a
+ * failed hook run in Codex, and the call goes ahead. So under Codex, where
+ * Sift would ask, it refuses. */
+export type HookClient = "claude" | "codex";
+export const HOOK_CLIENTS: HookClient[] = ["claude", "codex"];
+/** Codex sends turn_id with every tool event; Claude Code doesn't. */
+export const clientOf = (event: HookEvent, named?: HookClient): HookClient => named ?? (event.turn_id !== undefined ? "codex" : "claude");
 
 export type HookOutcome = {
   /** What to print for Claude Code, as JSON. Nothing printed lets the call carry on. */
@@ -236,7 +245,7 @@ const stampOf = (now: number) => new Date(now).toISOString().replace(/[:.]/g, "-
 const safeName = (tool: string) => tool.replace(/[^A-Za-z0-9_-]/g, "_").slice(0, 120);
 
 /** Run the hook for one event. `base` is the folder paths in the hooks file are relative to. */
-export async function runHook(event: HookEvent, config: HookConfig, base: string, now: number = Date.now()): Promise<HookOutcome> {
+export async function runHook(event: HookEvent, config: HookConfig, base: string, now: number = Date.now(), client: HookClient = clientOf(event)): Promise<HookOutcome> {
   if (event.hook_event_name === "SessionStart") {
     const text = sessionBrief(config, base, now);
     return text ? { output: { hookSpecificOutput: { hookEventName: "SessionStart", additionalContext: text } } } : {};
@@ -244,7 +253,7 @@ export async function runHook(event: HookEvent, config: HookConfig, base: string
   const tool = typeof event.tool_name === "string" ? event.tool_name : "";
   // Approving a definition in the chat: put it to the person.
   if (event.hook_event_name === "PreToolUse" && /(?:^|__)sift_terms$/.test(tool) && plain(event.tool_input) && event.tool_input.approve !== undefined) {
-    return approvalGate(event, now);
+    return approvalGate(event, now, client);
   }
   const entry = config.tools.find((t) => new RegExp(`^(?:${t.match})$`).test(tool));
   if (!entry) return {};
@@ -297,11 +306,14 @@ export async function runHook(event: HookEvent, config: HookConfig, base: string
 }
 
 /** An approval is only the person's if Claude Code stops and asks them. */
-function approvalGate(event: HookEvent, now: number): HookOutcome {
+function approvalGate(event: HookEvent, now: number, client: HookClient): HookOutcome {
   const decide = (permissionDecision: "ask" | "deny", permissionDecisionReason: string): HookOutcome =>
     ({ ...(permissionDecision === "deny" ? { blocked: true } : {}), output: { hookSpecificOutput: { hookEventName: "PreToolUse", permissionDecision, permissionDecisionReason } } });
   try {
     const a = readApproveArgs((event.tool_input as Record<string, unknown>).approve);
+    if (client === "codex") {
+      return decide("deny", `Sift did not ask for this approval. Codex can't stop a call to ask the person, and only a person may approve a definition. They can approve in their own terminal: npx @heyife/siftdata approve ${a.proposals} --rules ${a.rules}. Do not run that for them.`);
+    }
     if (!ASKING_MODES.includes(event.permission_mode ?? "")) {
       return decide("deny", `Sift did not ask for this approval. Claude Code is in a mode that doesn't stop to ask the person (${event.permission_mode ?? "not stated"}), and only a person may approve a definition. They can approve in their own terminal: npx @heyife/siftdata approve ${a.proposals} --rules ${a.rules}. Do not run that for them.`);
     }
@@ -454,21 +466,29 @@ function logWrite(entry: HookTool, event: HookEvent, base: string, now: number, 
   } catch { /* the log never stops a call */ }
 }
 
+/** A call Sift could not check: Claude Code asks the person; Codex can't
+ * ask, so the call is refused rather than let through unchecked. */
+export function unchecked(reason: string, client: HookClient): Record<string, unknown> {
+  return client === "codex"
+    ? { hookSpecificOutput: { hookEventName: "PreToolUse", permissionDecision: "deny", permissionDecisionReason: `${reason} Codex can't ask the person, so Sift refused it. Fix the hooks file, or run the call with the person's agreement once Sift is out of the way.` } }
+    : { hookSpecificOutput: { hookEventName: "PreToolUse", permissionDecision: "ask", permissionDecisionReason: reason } };
+}
+
 /** `siftdata hook`: read one event, print the outcome. Always exits 0, so a
  * fault in Sift never breaks the agent's call; a configured write is the one
  * case that fails shut, and it does so by printing a block, not by crashing. */
-export async function hookCommand(configPath: string, stdin: string, out: { write: (s: string) => unknown }, err: { write: (s: string) => unknown }): Promise<number> {
+export async function hookCommand(configPath: string, stdin: string, out: { write: (s: string) => unknown }, err: { write: (s: string) => unknown }, named?: HookClient): Promise<number> {
   let event: HookEvent = {};
   try {
     event = JSON.parse(stdin) as HookEvent;
     const path = resolve(configPath);
-    const outcome = await runHook(event, loadHookConfig(path), dirname(path));
+    const outcome = await runHook(event, loadHookConfig(path), dirname(path), Date.now(), clientOf(event, named));
     if (outcome.output) out.write(JSON.stringify(outcome.output));
   } catch (e) {
     const why = e instanceof Error ? e.message : String(e);
     err.write(`Sift hook: ${why}\n`);
     if (event.hook_event_name === "PreToolUse") {
-      out.write(JSON.stringify({ hookSpecificOutput: { hookEventName: "PreToolUse", permissionDecision: "ask", permissionDecisionReason: `Sift's hook could not run (${why}), so this call was not checked.` } }));
+      out.write(JSON.stringify(unchecked(`Sift's hook could not run (${why}), so this call was not checked.`, clientOf(event, named))));
     }
   }
   return 0;
