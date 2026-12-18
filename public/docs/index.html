@@ -109,7 +109,7 @@
   ]
 }</pre>
 <p class="quiet">match is a pattern for the tool's whole name. A connector's name has an ID in the middle, so match on the end. Saved results are real data on your disk: readable only by you, deleted after 24 hours. Keep .sift/ out of version control.</p>
-<p class="quiet">What it can't do. It works in Claude Code and Codex (in Codex, approve definitions in your terminal); the chat apps have no hooks. A row rule is checked on a write only when the change sets every field the rule reads. It checks that a change is allowed, not that it is right. And it is a check, not a lock: an agent that can edit the hooks file can turn it off, so keep it in version control. A write Sift can't read is blocked, never waved through.</p>
+<p class="quiet">What it can't do. It works in Claude Code, and from 0.15.0 in Codex (where you approve definitions in your terminal); the chat apps have no hooks. A row rule is checked on a write only when the change sets every field the rule reads. It checks that a change is allowed, not that it is right. And it is a check, not a lock: an agent that can edit the hooks file can turn it off, so keep it in version control. A write Sift can't read is blocked, never waved through.</p>
 
 <h2 id="change">Review a change</h2>
 <p>CI checks a change, not the whole codebase. sift_review_change does the same for records: give it the records as they were before some work and as they are after, matched by record ID, and it says what changed and whether each change was allowed.</p>
@@ -226,9 +226,13 @@
 <div class="row"><span class="k code">crm.sift-sample-&lt;id&gt;.csv</span><span class="v quiet">A sample's trace</span></div>
 <div class="row"><span class="k code">.sift/captures/</span><span class="v quiet">Tool results the hook saved, deleted after 24 hours</span></div>
 <div class="row"><span class="k code">.sift/ledger.jsonl</span><span class="v quiet">The ledger: figures and fingerprints, never a value from a cell</span></div>
+<div class="row"><span class="k code">.sift/terms.json</span><span class="v quiet">The terms seen in your agent's queries, when the hooks file names it</span></div>
+<div class="row"><span class="k code">.sift/approvals/</span><span class="v quiet">Beside the rules file: a ten-minute ticket for each approval asked about in the chat</span></div>
+<div class="row"><span class="k code">GLOSSARY.md</span><span class="v quiet">The glossary page, beside the rules file, written on each approval</span></div>
+<div class="row"><span class="k code">History, query and write logs</span><span class="v quiet">When you name them: one line per check, query or write. Counts, fingerprints, field names and IDs, never a value</span></div>
 </div>
 <p class="quiet">The ready, held and sample files and the hook's saved results hold real values from your data. Treat them like the data.</p>
-<p><strong>Rewritten, and only these.</strong> The rules file and the proposals file when you approve a definition; GLOSSARY.md beside the rules file on each approval (one Sift did not write is left alone); the terms file as terms are seen; and, when you run init, Sift's own entry in .mcp.json, its block in CLAUDE.md, its hook in .claude/settings.json and a starter sift.hooks.json if there is none, keeping everything else in them.</p>
+<p><strong>Rewritten, and only these.</strong> The rules file (yours) when you approve a definition; the proposals file when a term is proposed or approved; GLOSSARY.md beside the rules file on each approval (one Sift did not write is left alone); the terms file as terms are seen; and, when you run init, Sift's own entry in .mcp.json, its block in CLAUDE.md, its hook in .claude/settings.json and a starter sift.hooks.json if there is none, keeping everything else in them.</p>
 <p><strong>One folder.</strong> Set SIFT_OUTPUT_DIR in the config's env, or pass outputDir to one call, to keep every job's files in one place.</p>
 <p><strong>Settings locked.</strong> Set SIFT_STRICT=1 and Sift refuses allowPersonalFields and outputDir on any call, so an agent can't loosen a safeguard. SIFT_RULES_FILE pins one rules file: every call uses it, and a call that names another is refused.</p>
 <p><strong>Big files.</strong> Preparing an import loads the whole CSV into memory, so it refuses files over 250MB rather than run the machine out of memory. Profile and count still read them. If the machine has the memory, raise the limit with SIFT_MAX_FIX_MB (for example "SIFT_MAX_FIX_MB": "600").</p>
@@ -259,7 +263,7 @@ npx @heyife/siftdata@0.14.0 clean /Users/you/sift-output --yes</pre>
 <p class="quiet">On the test files: one won customer has no comms record, and one is still on Trial in the CRM after 21 orders.</p>
 
 <h2 id="versions">What works where, and moving between versions</h2>
-<p>The tools work with any agent that speaks MCP, and the command line needs no agent. The hook, which checks a read, blocks a write, notes terms and lets you approve in the chat, works in Claude Code, and in Codex apart from approving in the chat.</p>
+<p>The tools work with any agent that speaks MCP, and the command line needs no agent. The hook, which checks a read, blocks a write, notes terms and lets you approve in the chat, works in Claude Code, and from 0.15.0 in Codex apart from approving in the chat.</p>
 <p>Sift is new and still changing. Version 0.13.0 removed every fix, and more may change before 1.0. Every install line pins a version, so nothing changes until you change it. A newer version that no longer knows a setting refuses the rules file and names the setting; it never skips one in silence. To move a rules file to 0.13.0 or later, take out value_maps, date_order, mappings and guardrails. The network is touched by npx downloading the package, and by the first connection to a Postgres or MySQL database, which downloads DuckDB's extension. Full detail and a whole rules file in <a href="/docs.md">docs.md</a>.</p>
 
 <h2 id="updates">Updates and feedback</h2>

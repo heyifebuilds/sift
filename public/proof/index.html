@@ -53,7 +53,7 @@
 <ul class="plain">
 <li>Never changes, deletes or writes over your data. When a check fails, the fix happens where the data lives, and Sift checks again.</li>
 <li>What it makes, such as the ready and held files before an import, is always a new file, never written over one. <a href="/docs/#files">One command clears them</a> when the job is done.</li>
-<li>Rewrites only its own set-up files: the rules file, proposals file and GLOSSARY.md when you approve, and its own entries when you run init. <a href="/docs/#files">The full list</a>.</li>
+<li>Rewrites one file of yours, the rules file, and only when you approve a definition. Otherwise only its own files: the proposals file, GLOSSARY.md, its terms file, and its own entries when you run init. <a href="/docs/#files">The full list</a>.</li>
 <li>Fails a reviewed change that touched a field you mark hands-off. In Claude Code, the hook blocks a write that touches one before it is sent.</li>
 <li>Reads databases read-only, and a live one stays off until you turn it on.</li>
 <li>The hook is a check, not a lock. An agent that can edit the hooks file or the settings can turn it off, so keep both in version control.</li>

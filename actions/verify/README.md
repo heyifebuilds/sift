@@ -1,5 +1,7 @@
 # Sift verify for GitHub Actions
 
+Needs @heyife/siftdata 0.15.0 or later.
+
 Fail a pull request when a figure in a report doesn't match what Sift
 recorded, or wasn't counted with its approved definition.
 

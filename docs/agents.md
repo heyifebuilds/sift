@@ -230,7 +230,7 @@ What to know:
 
 ### In Codex
 
-Codex runs hooks in the same format, so the same `sift.hooks.json` works.
+From 0.15.0. Codex runs hooks in the same format, so the same `sift.hooks.json` works.
 `init --hooks` writes Claude Code's settings only; for Codex, add Sift to
 `.codex/hooks.json` in the project yourself, with `--client codex`:
 
@@ -891,7 +891,7 @@ write if that matters to you.
 
 ### On every pull request: a GitHub Action
 
-Commit the reports, the ledger and the rules file, and a GitHub Action can
+From 0.15.0. Commit the reports, the ledger and the rules file, and a GitHub Action can
 run the same check on every pull request, failing it when a figure doesn't
 match what Sift recorded or wasn't counted with its approved definition:
 
@@ -967,13 +967,16 @@ The files it does rewrite are its own set-up files, listed below the table.
 | `.sift/ledger.jsonl` | The ledger, in the project folder, when `init` turned it on |
 | `.sift/captures/` | Tool results the hook saved, deleted after 24 hours |
 | `.sift/terms.json` | The terms seen in your agent's queries, when the hooks file names it |
-| `.sift/approvals/` | A ten-minute ticket for each approval you were asked about in the chat |
+| `.sift/approvals/` | Beside the rules file: a ten-minute ticket for each approval you were asked about in the chat |
 | `GLOSSARY.md` | The glossary page, beside the rules file, written on each approval |
-| A history file | One line per `sift_check` run, when you name one |
+| A history file | One line per `sift_check` run, or per check of a result the hook saved, when you name one |
+| A query log | One line per query, from the hook's `query_log`: time, tool, fingerprint, definition. Never the query's text |
+| A write log | One line per write, from the hook's `write.log`: counts, field names and record IDs, never a value |
 
-Rewritten, and only these: the rules file and the proposals file when you
-approve a definition; `GLOSSARY.md` beside the rules file on each approval
-(one Sift did not write is left alone); the terms file as terms are seen; and,
+Rewritten, and only these: the rules file (yours) when you approve a definition; the proposals file
+when a term is proposed or approved; `GLOSSARY.md` beside the rules file on
+each approval (one Sift did not write is left alone); the terms file as terms
+are seen; and,
 when you run `init`, Sift's own entry in `.mcp.json`, its block in
 `CLAUDE.md`, its hook in `.claude/settings.json` and a starter
 `sift.hooks.json` if there is none, keeping everything else in them.

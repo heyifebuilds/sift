@@ -32,8 +32,9 @@ Please give a reasonable time to fix it before you make it public.
   What Sift makes (a ready and a held file before an import, a sample, a
   saved result) are new files, next to the input or in `SIFT_OUTPUT_DIR`,
   never over a file and never through a symbolic link. The files Sift does
-  rewrite are its own set-up files: the rules and proposals files and
-  `GLOSSARY.md` when you approve, its terms file, and, when you run `init`,
+  rewrite are the rules file (yours) when you approve a definition, and its
+  own files: the proposals file when a term is proposed or approved,
+  `GLOSSARY.md` on approval, its terms file, and, when you run `init`,
   its own entry in `.mcp.json`, its block in `CLAUDE.md` and its hook in
   `.claude/settings.json`, keeping everything else in them. The ledger,
   history and log files are only added to.

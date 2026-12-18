@@ -35,7 +35,7 @@
 <main class="wrap">
 <p class="crumb mono"><a href="/guides/#hook">Guides</a> · The hook</p>
 <h1>Set up Sift&#x27;s hook in Claude Code</h1>
-<div class="byline mono"><span>Command line: siftdata init --hooks</span><span>Claude Code only</span></div>
+<div class="byline mono"><span>Command line: siftdata init --hooks</span><span>Claude Code (Codex: see the docs)</span></div>
 <p class="lead">Claude Code can run a command around every tool call and hand it the call&#x27;s exact input and result. Sift uses that to check what your agent reads and to stop a write that breaks your rules. Setup is one command and one short file.</p>
 <h2>The command</h2>
 <p>Run it in the project folder. Name your rules file if you have one.</p>
@@ -92,7 +92,7 @@
 
 <h2>What to know</h2>
 <ul class="plain">
-<li><strong>Claude Code and Codex.</strong> The chat apps have no hooks. There, give Sift a file. For Codex, see <a href="/docs/#hook">the docs</a>.</li>
+<li><strong>Claude Code, and from 0.15.0 Codex.</strong> The chat apps have no hooks. There, give Sift a file. For Codex, see <a href="/docs/#hook">the docs</a>.</li>
 <li><strong>It is a check, not a lock.</strong> An agent that can edit the hooks file or the settings can turn it off. Keep both in version control so a change shows.</li>
 </ul>
 

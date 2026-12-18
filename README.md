@@ -17,7 +17,7 @@ rules and definitions a person approved.
   place, each figure carries a result ID, and `sift_verify` checks a report's
   numbers against what Sift recorded.
 
-Sift is a local MCP server with ten tools and a Claude Code hook. It checks
+Sift is a local MCP server with ten tools and a hook for Claude Code (and, from 0.15.0, Codex). It checks
 and never changes your data. It connects to nothing: no CRM, no warehouse, no
 credentials.
 
@@ -106,9 +106,10 @@ Exit code 0 pass, 1 a limit failed, 2 could not run.
 ## What Sift never does
 
 - Never changes, fixes or deletes your data. It reads, checks and reports.
-- Never writes over a file of yours. What it makes are new files. It rewrites
-  only its own set-up files: the rules and proposals files and `GLOSSARY.md`
-  when you approve, and its own entries when you run `init`.
+- Never writes over a file of yours, except the rules file when you approve a
+  definition. What it makes are new files. Otherwise it rewrites only its own
+  files: the proposals file, `GLOSSARY.md`, its terms file, and its own
+  entries when you run `init`.
 - Never connects to your CRM or warehouse, and holds no credentials for one.
 - Never passes a check it could not run: a write it can't read is blocked.
 

@@ -305,7 +305,7 @@ export async function runCli(argv: string[], out: Out = process.stdout, err: Out
   if (command === "verify") {
     try {
       const { positional, flags } = parseArgs(rest);
-      if (positional.length !== 1) throw new Error("verify needs one report: siftdata verify <report> [--ledger <file>] [--as-of <YYYY-MM-DD>]");
+      if (positional.length !== 1) throw new Error("verify needs one report: siftdata verify <report> [--ledger <file>] [--as-of <YYYY-MM-DD>] [--rules <rules.json>] [--no-data] [--require-figures]");
       const ledger = typeof flags.ledger === "string" ? flags.ledger : (process.env.SIFT_LEDGER ?? "").trim();
       if (!ledger) throw new Error("verify needs the ledger: pass --ledger <file>, or set SIFT_LEDGER.");
       const asOf = flags["as-of"];

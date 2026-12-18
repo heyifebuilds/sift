@@ -81,4 +81,17 @@ describe("the Sift verify action", () => {
     expect(yml).toMatch(/actions\/setup-node@[0-9a-f]{40}/);
     expect(yml).not.toMatch(/run:.*\$\{\{ inputs\./);
   });
+  it("every page names one action tag, and it is not older than the package", () => {
+    const version = JSON.parse(readFileSync(join(root, "packages/siftdata/package.json"), "utf8")).version as string;
+    const n = (v: string) => v.split(".").reduce((a, x) => a * 1000 + Number(x), 0);
+    const tags = new Set<string>();
+    for (const f of ["actions/verify/README.md", "examples/github/verify-reports.yml", "public/docs.md", "docs/agents.md"]) {
+      for (const m of readFileSync(join(root, f), "utf8").matchAll(/sift\/actions\/verify@v(\d+\.\d+\.\d+)/g)) tags.add(m[1]);
+    }
+    expect(tags.size).toBe(1);
+    // The action needs verify's CI options, new in 0.15.0. At a release, the
+    // tag must name that release or a later one: update it by hand.
+    const [tag] = [...tags];
+    expect(n(tag)).toBeGreaterThanOrEqual(Math.max(n(version), n("0.15.0")));
+  });
 });
