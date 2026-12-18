@@ -17,7 +17,7 @@ rules and definitions a person approved.
   place, each figure carries a result ID, and `sift_verify` checks a report's
   numbers against what Sift recorded.
 
-Sift is a local MCP server with nine tools and a Claude Code hook. It checks
+Sift is a local MCP server with ten tools and a Claude Code hook. It checks
 and never changes your data. It connects to nothing: no CRM, no warehouse, no
 credentials.
 
@@ -74,8 +74,9 @@ agent's name, a random ID per run; never anything from your files). See
 | `sift_verify` | For each figure in a report: whether it matches what Sift recorded, and whether the file, a definition or the day has changed since | No |
 <!-- /docs.md:tools -->
 
-Most work uses profile, count, match, check and review change. A normal
-install lists nine tools. `sift_verify` is listed once you turn on the ledger.
+Most work uses profile, count, match, check and review change. `sift_verify`
+is listed only when the ledger is on. `siftdata init` turns it on, so a set-up
+from init lists all ten; with `--no-ledger` the list stops at nine.
 
 **Your own definitions.** Your definitions are already written down, in a
 glossary, saved dashboard questions and scripts. Your agent collects them,

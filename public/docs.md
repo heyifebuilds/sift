@@ -97,10 +97,11 @@ rest are in [test-data/ANSWERS.md](https://github.com/heyifebuilds/sift/blob/mai
 Every tool takes file paths or a database table, never rows. Results are
 counts, flagged row IDs and file paths. No tool changes your data.
 
-Most work uses profile, count, match, check and review change. A normal
-install lists nine tools. `sift_verify` checks a report against the ledger,
-so it is listed only when the ledger is
-on (see Checking a report).
+Most work uses profile, count, match, check and review change. Sift has ten
+tools. `sift_verify` checks a report against the ledger, so it is listed only
+when the ledger is on (see Checking a report). `siftdata init` turns the
+ledger on, so a set-up from init lists all ten; with `--no-ledger`, or an MCP
+entry added by hand without `SIFT_LEDGER`, the list stops at nine.
 
 ## When to use Sift, and when not
 

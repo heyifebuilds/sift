@@ -85,7 +85,7 @@
 <div class="row"><span class="k code">sift_verify</span><span class="v quiet">For each figure in a report: whether it matches what Sift recorded, and whether the file, a definition or the day has changed since</span></div>
 </div>
 <p class="quiet">No tool changes your data. Every tool takes file paths or a database table, never rows, and gives back counts, row IDs and file paths. A match check counts rows and customers, says how keys were compared, and warns when a customer is on several rows of the other file. topValues on sift_profile lists a column's common values, never a one-row value, and never a personal field unless allowed.</p>
-<p class="quiet">Most work uses profile, count, match, check and review change. A normal install lists nine tools. sift_verify checks a report against the ledger, so it is listed only when the ledger is on (SIFT_LEDGER).</p>
+<p class="quiet">Most work uses profile, count, match, check and review change. Sift has ten tools. sift_verify checks a report against the ledger, so it is listed only when the ledger is on (SIFT_LEDGER). siftdata init turns the ledger on, so a set-up from init lists all ten; with --no-ledger the list stops at nine.</p>
 
 <h2 id="hook">The hook: Sift alongside your agent</h2>
 <p>In Claude Code, Sift can tag along with the agent's own tool calls. Claude Code runs a hook around every call and hands it the call's exact input and result. Sift uses that for the tools you list in sift.hooks.json, and no others.</p>
