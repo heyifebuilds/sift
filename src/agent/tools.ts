@@ -231,7 +231,7 @@ export const TOOLS: ToolDef[] = [
             required: ["field", "allowed"],
           },
         },
-        where: { type: "object", description: "Optional. Count the rows that meet this condition. Fields are plain column names; see the tool description for the grammar. When the rules file has a definition for the term, ask for it by name, {\"definition\": \"active\"}, and don't write your own version." },
+        where: { type: "object", description: "Optional. Count the rows that meet this condition. Fields are plain column names; the grammar is in sift_match's description. When the rules file has a definition for the term, ask for it by name, {\"definition\": \"active\"}, and don't write your own version." },
         proposals: { type: "string", description: "Absolute path to a proposals file, to try a definition nobody has approved yet: where {\"proposed\": \"name\"}. The result is marked unapproved." },
         sum: { type: "string", description: "Optional. A column to add up over the rows where selects (every row without where)." },
         asOf: asOfProp,
@@ -281,7 +281,7 @@ export const TOOLS: ToolDef[] = [
     description:
       "Join two files (any mix of CSV, Excel, JSON, Parquet) or database tables on one field each: distinct keys matched, left only and right only, the match rate (matched / left keys), and blank and repeated keys. " +
       "checks count rows on either side that meet a condition across the join, e.g. CRM status is Paying but the product file has no order in 90 days. " +
-      "Condition grammar, shared by every Sift tool: {\"field\":\"left.<col>\"|\"right.<col>\",\"op\":...,\"value\":...}; op eq, neq, in, not_in (value a list), blank, not_blank, gt, gte, lt, lte, within_days N (0 to N days before asOf), older_than_days N (more than N days before), due_within_days N (0 to N days after asOf: due soon, not yet past). Combine with {\"all\":[...]}, {\"any\":[...]}, {\"not\":{...}}; {\"matched\":true|false} tests for a partner row. " +
+      "Condition grammar, shared by every Sift tool (sift_count, sift_check row_rules and expected use plain column names, no left./right.): {\"field\":\"left.<col>\"|\"right.<col>\",\"op\":...,\"value\":...}; op eq, neq, in, not_in (value a list), blank, not_blank, gt, gte, lt, lte, within_days N (0 to N days before asOf), older_than_days N (more than N days before), due_within_days N (0 to N days after asOf: due soon, not yet past). Combine with {\"all\":[...]}, {\"any\":[...]}, {\"not\":{...}}; {\"matched\":true|false} tests for a partner row. " +
       "{\"days_between\":[\"right.signup_date\",\"right.first_order_date\"],\"op\":\"lte\",\"value\":30} compares two dates in one row, first to second (op eq, gt, gte, lt or lte; false when either is blank or unreadable), e.g. activation within 30 days. " +
       "A condition on the other file's field is false for a row with no match; when a key repeats there, it holds if any matching row meets it. " +
       "In a check, \"sum\":\"right.total_value\" adds up a column over the rows counted (total, average, values added, values skipped as blank or not numbers, never counted as 0), e.g. revenue at stake; \"days\":[\"right.signup_date\",\"right.first_order_date\"] gives the median, average, shortest and longest gap in days, with rows measured, skipped and negative, e.g. time to activation. Both on the side counted; for one file, pass it as left and right. " +
@@ -376,7 +376,7 @@ export const TOOLS: ToolDef[] = [
       "Before importing a list into a sending tool or CRM, find the rows that should not go in: blank key, a key Sift flags (an unusable email), a repeat of an earlier row's key, and rows already in other files or tables. " +
       "Give each file to check against a label, which becomes the reason: the sending tool's export (\"already in the sending tool\"), the CRM with a where such as {\"field\":\"right.status\",\"op\":\"eq\",\"value\":\"Cancelled\"}, an unsubscribe list. In where, right.<column> is that file and left.<column> the list (sift_match's grammar). " +
       "Keys are compared trimmed and lowercased by default. Returns rows per reason, ready and held counts, and held row IDs, never values. " +
-      "write true (CSV lists only) writes two new files beside the list: ready (rows to import, each unchanged) and held (the rest, with a sift_reason column), every row in one of them. The list itself is never changed. " +
+      "write true (CSV lists only) writes two new files beside the list: ready (rows to import, each unchanged) and held (the rest, with a sift_reason column), every row in exactly one of them. The list itself is never changed. " +
       WHY_SIFT,
     inputSchema: {
       type: "object",
@@ -466,7 +466,7 @@ export const TOOLS: ToolDef[] = [
       "Pick a repeatable sample of customers and follow each one through every file or table you name, e.g. 20 new and 10 won customers through the CRM, product, comms and orders, to check nothing is dropped at a handover. " +
       "Each group names its file, ID column, size and an optional where on its own rows (fields as left.<column>, sift_match's grammar; dates need asOf or the rules file's as_of). " +
       "The sample is ranked by the SHA-256 of seed and ID, so the same seed gives the same customers: record it in the audit. At most 100 customers. " +
-      "For each customer and file: found or missing, the row count, and up to five distinct values for each field you list, in file order. These are values from single records, so personal fields (email, phone, names, addresses) are refused unless allowPersonalFields is true and the person agreed. " +
+      "For each customer and file: found or missing, the row count, and up to five distinct values for each field you list, in file order (repeats shown once, so not the first five rows). These are values from single records, so personal fields (email, phone, names, addresses) are refused unless allowPersonalFields is true and the person agreed. " +
       "write true saves the trace as a CSV beside the first group's file, as audit evidence. " +
       WHY_SIFT,
     inputSchema: {

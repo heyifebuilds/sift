@@ -6,6 +6,7 @@ import { afterAll, describe, expect, it } from "vitest";
 import { existsSync, mkdirSync, mkdtempSync, readdirSync, readFileSync, rmSync, utimesSync, writeFileSync } from "node:fs";
 import { tmpdir } from "node:os";
 import { join } from "node:path";
+import { fileURLToPath } from "node:url";
 import { readStdin, runCli } from "./cli";
 import { PassThrough } from "node:stream";
 import { checkHookConfig, hookCommand, resultData, runHook, type HookConfig } from "./hook";
@@ -303,6 +304,32 @@ describe("the hook under Codex", () => {
     let err = "";
     await runCli(["hook", "--config", "x.json", "--client", "cursor"], { write: () => {} }, { write: (s: string) => { err += s; } }, undefined, "{}");
     expect(err).toMatch(/--client is claude or codex/);
+  });
+  it("Codex is known by turn_id alone, and an explicit --client claude can't make it fail open", async () => {
+    const dir = mkdtempSync(join(tmpdir(), "sift-codex-"));
+    const cfg = join(dir, "sift.hooks.json");
+    writeFileSync(cfg, "{ not json");
+    const event = JSON.stringify({ hook_event_name: "PreToolUse", tool_name: "mcp__crm__update_records", tool_input: {}, turn_id: "t1" });
+    for (const args of [[], ["--client", "claude"]]) {
+      let text = "";
+      await runCli(["hook", "--config", cfg, ...args], { write: (s: string) => { text += s; } }, { write: () => {} }, undefined, event);
+      expect(JSON.parse(text).hookSpecificOutput.permissionDecision).toBe("deny");
+    }
+  });
+  it("under Codex, input Sift can't read is refused, not passed", async () => {
+    let text = "";
+    await runCli(["hook", "--config", "x.json", "--client", "codex"], { write: (s: string) => { text += s; } }, { write: () => {} }, undefined, "not json");
+    expect(JSON.parse(text).hookSpecificOutput.permissionDecision).toBe("deny");
+  });
+  it("the docs' .codex/hooks.json runs every event with --client codex", () => {
+    const docs = readFileSync(fileURLToPath(new URL("../../public/docs.md", import.meta.url)), "utf8");
+    const block = docs.slice(docs.indexOf("### In Codex")).match(/```json\n([\s\S]*?)```/)![1];
+    const hooks = JSON.parse(block).hooks;
+    expect(Object.keys(hooks)).toEqual(["SessionStart", "PreToolUse", "PostToolUse"]);
+    for (const groups of Object.values(hooks) as any[]) for (const g of groups) for (const h of g.hooks) {
+      expect(h.type).toBe("command");
+      expect(h.command).toMatch(/@heyife\/siftdata@[\d.]+ hook --config \S+ --client codex$/);
+    }
   });
 });
 

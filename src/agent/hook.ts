@@ -85,7 +85,10 @@ export type HookEvent = { hook_event_name?: string; tool_name?: string; tool_inp
 export type HookClient = "claude" | "codex";
 export const HOOK_CLIENTS: HookClient[] = ["claude", "codex"];
 /** Codex sends turn_id with every tool event; Claude Code doesn't. */
-export const clientOf = (event: HookEvent, named?: HookClient): HookClient => named ?? (event.turn_id !== undefined ? "codex" : "claude");
+export const clientOf = (event: HookEvent, named?: HookClient): HookClient =>
+  // Either sign of Codex wins: treating Codex as Claude Code would let an
+  // "ask" through, while the reverse only refuses a chat approval.
+  named === "codex" || event.turn_id !== undefined ? "codex" : "claude";
 
 export type HookOutcome = {
   /** What to print for Claude Code, as JSON. Nothing printed lets the call carry on. */
@@ -470,7 +473,7 @@ function logWrite(entry: HookTool, event: HookEvent, base: string, now: number, 
  * ask, so the call is refused rather than let through unchecked. */
 export function unchecked(reason: string, client: HookClient): Record<string, unknown> {
   return client === "codex"
-    ? { hookSpecificOutput: { hookEventName: "PreToolUse", permissionDecision: "deny", permissionDecisionReason: `${reason} Codex can't ask the person, so Sift refused it. Fix the hooks file, or run the call with the person's agreement once Sift is out of the way.` } }
+    ? { hookSpecificOutput: { hookEventName: "PreToolUse", permissionDecision: "deny", permissionDecisionReason: `${reason} Codex can't ask the person, so Sift refused it. Tell the person why. Don't edit the hooks file or work around Sift yourself.` } }
     : { hookSpecificOutput: { hookEventName: "PreToolUse", permissionDecision: "ask", permissionDecisionReason: reason } };
 }
 
@@ -487,7 +490,9 @@ export async function hookCommand(configPath: string, stdin: string, out: { writ
   } catch (e) {
     const why = e instanceof Error ? e.message : String(e);
     err.write(`Sift hook: ${why}\n`);
-    if (event.hook_event_name === "PreToolUse") {
+    // Unreadable input has no event name. Claude Code would ask about nothing,
+    // so stay quiet there; under Codex, refuse rather than pass a call unread.
+    if (event.hook_event_name === "PreToolUse" || (event.hook_event_name === undefined && named === "codex")) {
       out.write(JSON.stringify(unchecked(`Sift's hook could not run (${why}), so this call was not checked.`, clientOf(event, named))));
     }
   }
