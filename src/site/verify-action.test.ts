@@ -73,6 +73,18 @@ describe("the Sift verify action", () => {
     expect(r.code).toBe(2);
     expect(spawnSync("ls", [w.dir], { encoding: "utf8" }).stdout).not.toMatch(/pwned/);
   });
+  it("a report name can't start a workflow command of its own", () => {
+    const w = workspace();
+    writeFileSync(join(w.dir, "reports", "a\n::warning::injected.md"), "x");
+    const r = w.run({ SIFT_REPORTS: "reports/a*" });
+    expect(r.stdout.split("\n").some((l) => l.startsWith("::warning::"))).toBe(false);
+    expect(r.stdout).toMatch(/%0A::warning::injected/);
+  });
+  it("output with no result line, as when npx can't fetch Sift, is could not run", () => {
+    const w = workspace();
+    const r = w.run({ SIFT_REPORTS: "reports/good.md", SIFT_CMD: "false" });
+    expect(r.code).toBe(2);
+  });
   it("action.yml passes every input to the script, and pins setup-node by commit", () => {
     const yml = readFileSync(join(ACTION, "action.yml"), "utf8");
     const inputs = [...yml.split("outputs:")[0].matchAll(/^  ([a-z-]+):\n/gm)].map((m) => m[1]);

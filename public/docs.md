@@ -889,14 +889,15 @@ write if that matters to you.
 
 ### On every pull request: a GitHub Action
 
-From 0.15.0. Commit the reports, the ledger and the rules file, and a GitHub Action can
-run the same check on every pull request, failing it when a figure doesn't
-match what Sift recorded or wasn't counted with its approved definition:
+From 0.15.0. Commit the reports, the ledger and the rules file, and a GitHub
+Action can run the same check on the reports each pull request adds or
+changes, failing it when a figure doesn't match the ledger or wasn't counted
+with its approved definition:
 
 ```yaml
 - uses: heyifebuilds/sift/actions/verify@v0.15.0
   with:
-    reports: reports/**/*.md
+    reports: reports/q4-board.md
     ledger: sift/ledger.jsonl
     rules: rules.json
 ```
@@ -906,10 +907,11 @@ counted, so the action runs verify with two options you can also use
 yourself: `--rules` checks each result's definitions against the rules file
 in the checkout, and `--no-data` doesn't call a figure stale because its data
 file is missing (one that is there and changed still is).
-`--require-figures` fails a report with no tagged figure. The ledger holds
-figures, file paths and fingerprints, never a value from a cell; check you are
-happy for the paths to be in the repository. The inputs and a full workflow
-are in
+`--require-figures` fails a report with no tagged figure. Keep the ledger
+where it can be committed (`init --ledger sift/ledger.jsonl`), not in
+`.sift/`. The check trusts the ledger in the commit: protect it and the rules
+file with CODEOWNERS and read ledger changes in review. The inputs, the
+limits and a full workflow are in
 [actions/verify](https://github.com/heyifebuilds/sift/tree/main/actions/verify).
 
 ## Tracing a sample of customers

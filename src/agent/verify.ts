@@ -161,7 +161,9 @@ function staleness(e: LedgerEntry, rulesNow: Map<string, Rules | null>, reportDa
   if (e.asOf && reportDay !== undefined && e.asOf.day !== reportDay) {
     out.push(`This was counted as of ${e.asOf.day}, and the report is for ${reportDay}.`);
   }
-  if (e.rules && (e.definitions.length || fromRules)) {
+  // With --rules, every result's definitions are held to that file, even a
+  // ledger line that names no rules file of its own.
+  if ((e.rules || o.rulesFile) && (e.definitions.length || fromRules)) {
     const path = rulesPathFor(e, o);
     if (!rulesNow.has(path)) {
       let rules: Rules | null = null;
@@ -193,7 +195,17 @@ export function verifyClaims(ledger: string, claims: Claim[], options: VerifyOpt
     throw new Error(`asOf must be an ISO date like 2026-11-01, got ${String(reportDay).slice(0, 40)}.`);
   }
   if (claims.length > MAX_CLAIMS) throw new Error(`That is ${claims.length} figures. Sift checks up to ${MAX_CLAIMS} at a time.`);
-  const entries = new Map(readLedger(ledger).map((e) => [e.id, e]));
+  const all = readLedger(ledger);
+  const entries = new Map(all.map((e) => [e.id, e]));
+  // An ID follows from the call, the files and the figures, so one ID with
+  // two sets of figures means the ledger was edited. Neither is trusted.
+  const seenFigures = new Map<string, string>();
+  const conflicted = new Set<string>();
+  for (const e of all) {
+    const f = JSON.stringify(e.figures);
+    if (seenFigures.has(e.id) && seenFigures.get(e.id) !== f) conflicted.add(e.id);
+    seenFigures.set(e.id, f);
+  }
   const rulesNow = new Map<string, Rules | null>();
   const staleBy = new Map<string, string[]>();
   const changedBy = new Map<string, boolean>();
@@ -203,6 +215,7 @@ export function verifyClaims(ledger: string, claims: Claim[], options: VerifyOpt
     const base = { value, resultId, ...(typeof c?.line === "number" ? { line: c.line } : {}) };
     const e = entries.get(resultId);
     if (!e) return { ...base, status: "unknown_result", why: "The ledger has no result with this ID." };
+    if (conflicted.has(e.id)) return { ...base, status: "unknown_result", why: "The ledger has this ID more than once with different figures, so it has been edited. Neither line is trusted." };
     const p = parseFigure(c.value);
     if (!p) return { ...base, status: "unreadable", why: "Sift can't read this as a number." };
     if (!staleBy.has(e.id)) staleBy.set(e.id, staleness(e, rulesNow, reportDay, options));

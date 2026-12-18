@@ -129,6 +129,19 @@ describe("verify in CI: the data is elsewhere and the rules file is in the check
     expect(r.code).toBe(1);
     expect(r.text).toMatch(/The definition "paying" has changed since this result/);
   });
+  it("a line added to the ledger by hand doesn't pass: a term is checked, and an ID can't be overwritten", async () => {
+    const c = await counted();
+    // A forged result naming the approved term, with no rules file of its own.
+    appendFileSync(c.ledger, JSON.stringify({ kind: "sift-result", id: "r_deadbeef00", at: "2026-12-01T00:00:00Z", tool: "sift_count", version: "0.15.0", inputs: [], sources: [], definitions: [{ name: "paying", id: "whatever" }], figures: { "where.count": 999 } }) + "\n");
+    // A second line for a real ID, with other figures.
+    const real = readLedger(c.ledger).find((e) => e.id === c.held.resultId)!;
+    appendFileSync(c.ledger, JSON.stringify({ ...real, figures: { "where.count": 999 } }) + "\n");
+    writeFileSync(c.report, `Forged: 999 [sift:r_deadbeef00 term=paying]\nOverwritten: 999 [sift:${c.held.resultId}]\n`);
+    const r = await run(["verify", c.report, "--ledger", c.ledger, "--rules", c.rules, "--no-data"]);
+    expect(r.code).toBe(1);
+    expect(r.text).toMatch(/The definition "paying" has changed since this result/);
+    expect(r.text).toMatch(/more than once with different figures/);
+  });
   it("--require-figures fails a report with nothing tagged; without it, nothing to check passes", async () => {
     const c = await counted();
     writeFileSync(c.report, "Paying accounts: 534\n");
