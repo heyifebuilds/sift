@@ -139,6 +139,7 @@
 <div class="row"><span class="k">Exit code</span><span class="v quiet">0 when every tagged figure matches and nothing is stale, 1 otherwise, 2 when Sift could not run.</span></div>
 </div>
 <p class="quiet">It checks only figures that carry an ID. Numbers with no tag are counted, not checked, so a report with no tags has nothing to check and exits 0. It can't tell whether the sentence around a figure is right. For an agent a report must be a .md, .txt or .html file, up to 2 MB. The ledger is a plain file: it catches a mistake or a made-up figure, not someone set on forging it.</p>
+<p><strong>On every pull request.</strong> From 0.15.0, a GitHub Action runs the same check on the reports a pull request adds or changes, and fails it when a figure doesn't match the ledger or wasn't counted with its approved definition. Commit the reports, the ledger and the rules file. Inputs, limits and a full workflow are in <a href="https://github.com/heyifebuilds/sift/tree/main/actions/verify">actions/verify</a>.</p>
 
 <h2 id="when">When to use it, and when not</h2>
 <p>Use it for a file over a few hundred rows, a count you will quote to someone, and any check on a change to customer data. You don't need it for:</p>
@@ -264,7 +265,7 @@ npx @heyife/siftdata@0.15.0 clean /Users/you/sift-output --yes</pre>
 
 <h2 id="versions">What works where, and moving between versions</h2>
 <p>The tools work with any agent that speaks MCP, and the command line needs no agent. The hook, which checks a read, blocks a write, notes terms and lets you approve in the chat, works in Claude Code, and from 0.15.0 in Codex apart from approving in the chat.</p>
-<p>Sift is new and still changing. Version 0.13.0 removed every fix, and more may change before 1.0. Every install line pins a version, so nothing changes until you change it. A newer version that no longer knows a setting refuses the rules file and names the setting; it never skips one in silence. To move a rules file to 0.13.0 or later, take out value_maps, date_order, mappings and guardrails. The network is touched by npx downloading the package, and by the first connection to a Postgres or MySQL database, which downloads DuckDB's extension. Full detail and a whole rules file in <a href="/docs.md">docs.md</a>.</p>
+<p>From 0.15.0, the tool names, your files and the counts hold until 1.0. Any break of them is a new minor version that says what to do (<a href="https://github.com/heyifebuilds/sift/blob/main/CHANGELOG.md#stable-from-0150">the full promise</a>). Every install line pins a version, so nothing changes until you change it. A newer version that no longer knows a setting refuses the rules file and names the setting; it never skips one in silence. To move a rules file to 0.13.0 or later, take out value_maps, date_order, mappings and guardrails. The network is touched by npx downloading the package, and by the first connection to a Postgres or MySQL database, which downloads DuckDB's extension. Full detail and a whole rules file in <a href="/docs.md">docs.md</a>.</p>
 
 <h2 id="updates">Updates and feedback</h2>
 <p>Sift doesn't ask who you are, so I only hear how it's used if you tell me.</p>
