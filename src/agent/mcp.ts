@@ -1,7 +1,7 @@
 import { ping, setClient } from "./telemetry";
 import { capFileText } from "./shown";
 import { applyLocks } from "./locks";
-import { TOOLS, visibleTools } from "./tools";
+import { TOOLS, listedSchema, visibleTools } from "./tools";
 import { record } from "./ledger";
 import { PROMPTS, getPrompt } from "./prompts";
 
@@ -66,7 +66,7 @@ export function handleMessage(msg: Message): Json | null | Promise<Json> {
     case "tools/list":
       return ok(msg.id, {
         tools: visibleTools().map(({ name, title, description, inputSchema, annotations }) => ({
-          name, title, description, inputSchema, annotations,
+          name, title, description, inputSchema: listedSchema(inputSchema), annotations,
         })),
       });
     case "prompts/list":
