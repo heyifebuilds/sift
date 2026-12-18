@@ -38,7 +38,7 @@
 <section class="stage">
 <div class="wrap hero">
 <div class="hero-l">
-<div class="byline mono"><a href="https://github.com/heyifebuilds/sift/blob/main/LICENSE">Free and open source (MIT)</a><span>Runs on your machine</span><span>No AI inside</span></div>
+<div class="byline mono"><a href="https://github.com/heyifebuilds/sift/blob/main/LICENSE">Free and open source (MIT)</a><span>Runs on your machine</span><span>No AI inside</span><a href="https://github.com/heyifebuilds/sift/blob/main/CHANGELOG.md#stable-from-0150">Stable until 1.0</a></div>
 <h1>CI for <span class="chr">agent data</span></h1>
 <p class="lead">Your agent reads and writes real data through its tools. Sift checks that work against your team's rules, the way tests check code.</p>
 <div class="actions">
@@ -87,10 +87,10 @@
 
 <section class="sec" id="jobs"><div class="wrap">
 <div class="sh" data-rv><span class="mono idx">What it does</span><h2>Three checks on your agent's work</h2>
-<p>Sift checks and never changes your data. No AI inside: the same input gives the same answer. The read and write checks run in Claude Code, through its hook. The rest works with any agent that speaks MCP, or from the command line.</p></div>
+<p>Sift checks and never changes your data. No AI inside: the same input gives the same answer. The read and write checks run in Claude Code and Codex, through their hooks. The rest works with any agent that speaks MCP, or from the command line.</p></div>
 <div class="rows3" data-rv>
 <a class="rw" href="/check-what-your-agent-reads/"><span class="rw-h"><span class="h">Checks what it reads</span><svg viewBox="0 0 16 16" aria-hidden="true"><path d="M3 8h10M9 4l4 4-4 4"/></svg></span><span class="v">Sift sees the exact result of each query. No export, nothing retyped.</span></a>
-<a class="rw" href="/stop-an-agent-write-that-breaks-your-rules/"><span class="rw-h"><span class="h">Gates what it writes</span><svg viewBox="0 0 16 16" aria-hidden="true"><path d="M3 8h10M9 4l4 4-4 4"/></svg></span><span class="v">In Claude Code, a change that breaks your rules is stopped before it is sent. It is a check, not a lock.</span></a>
+<a class="rw" href="/stop-an-agent-write-that-breaks-your-rules/"><span class="rw-h"><span class="h">Gates what it writes</span><svg viewBox="0 0 16 16" aria-hidden="true"><path d="M3 8h10M9 4l4 4-4 4"/></svg></span><span class="v">In Claude Code and Codex, a change that breaks your rules is stopped before it is sent. It is a check, not a lock.</span></a>
 <a class="rw" href="/docs/#verify"><span class="rw-h"><span class="h">Traces what it reports</span><svg viewBox="0 0 16 16" aria-hidden="true"><path d="M3 8h10M9 4l4 4-4 4"/></svg></span><span class="v">Every figure Sift counted leads back to its source and its definition. A number from somewhere else is counted as untraced.</span></a>
 </div>
 </div></section>
@@ -102,7 +102,7 @@
 <li><a href="/set-up-sift-hook-in-claude-code/"><span class="mono">01</span><span class="h">Add Sift to a project</span><span class="v">One command adds the hook to Claude Code. It does nothing until you list a tool.</span></a></li>
 <li><a href="/write-a-rules-file-for-your-crm/"><span class="mono">02</span><span class="h">Approve your rules</span><span class="v">The agent proposes what "paying" means. You see the count on your real data, then say yes or no yourself, in the chat or in your own terminal.</span></a></li>
 <li><a href="/docs/#hook"><span class="mono">03</span><span class="h">List the tools to watch</span><span class="v">Name the read tools to check and the write tools to gate. Sift leaves every other tool alone.</span></a></li>
-<li><a href="/docs/#verify"><span class="mono">04</span><span class="h">Check before it ships</span><span class="v">Each figure that carries a Sift result ID is checked against what Sift recorded. A changed number fails.</span></a></li>
+<li><a href="/docs/#verify"><span class="mono">04</span><span class="h">Check before it ships</span><span class="v">Each figure that carries a Sift result ID is checked against what Sift recorded. A changed number fails, on your machine or in a pull request.</span></a></li>
 </ol>
 </div></section>
 
@@ -199,8 +199,8 @@
 <div class="sh" data-rv><span class="mono idx">For agents</span><h2 id="ai-h">How agents use Sift</h2></div>
 <div class="sec-b ai" data-rv>
 <p>Sift is a local MCP server with ten tools for the files a business runs on (CSV, Excel, JSON, Parquet) and read-only database tables: profile, count, match, prepare an import, check against limits, sample and trace records, review a change, hold an agent to your definitions, build a glossary from the terms your queries use, and check a report's figures against the ledger. It checks and never changes your data. sift_verify is listed when the ledger is on, which siftdata init does by default. The same checks run from the command line, with pass or fail exit codes.</p>
-<p>It is built for data over a few hundred rows, counts that will be quoted, and changes that have to be checked. In Claude Code, a hook runs it beside the agent's own tool calls: it checks a read tool's exact result and blocks a write that breaks the rules. Definitions in the rules file are called by name, so "paying" means what a person approved, not what the agent guessed. Agents can propose rules; a person approves them.</p>
-<p>With the ledger on, each result carries a resultId. A report tags each figure with its resultId, and sift_verify checks those figures against the record before the report goes out. Plain-text docs: <a href="/llms.txt">/llms.txt</a> and <a href="/docs.md">/docs.md</a>.</p>
+<p>It is built for data over a few hundred rows, counts that will be quoted, and changes that have to be checked. In Claude Code and Codex, a hook runs it beside the agent's own tool calls: it checks a read tool's exact result and blocks a write that breaks the rules. Definitions in the rules file are called by name, so "paying" means what a person approved, not what the agent guessed. Agents can propose rules; a person approves them.</p>
+<p>With the ledger on, each result carries a resultId. A report tags each figure with its resultId, and sift_verify checks those figures against the record before the report goes out. In CI, the GitHub Action heyifebuilds/sift/actions/verify runs the same check on the reports a pull request adds or changes. Plain-text docs: <a href="/llms.txt">/llms.txt</a> and <a href="/docs.md">/docs.md</a>.</p>
 </div>
 </div>
 </section>

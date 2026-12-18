@@ -1081,9 +1081,10 @@ file names match, so your files and any folders inside are left alone.
 | The command line (`check`, `review`, `approve`, `verify`, `glossary`) | Any terminal, n8n, cron or CI. No agent needed |
 | The hook: checking a read, blocking a write, noting terms, approving in the chat | Claude Code. Codex too, except approving in the chat. The chat apps have no hooks |
 
-Sift is new and still changing. The first release was on 28 November 2026.
-Version 0.13.0 removed every fix, and more may change before 1.0. What that
-means for you:
+From 0.15.0, the tool names, your files and the counts hold until 1.0. Any
+break of them is a new minor version that says what to do
+([the full promise](https://github.com/heyifebuilds/sift/blob/main/CHANGELOG.md#stable-from-0150)).
+What that means for you:
 
 - **Nothing changes until you change it.** Every install line pins a
   version. A pinned version keeps working as it did.
