@@ -65,6 +65,7 @@ this version, the names, your files and the counts hold until 1.0: see
   docs and the Terms now agree on what Sift writes, including the rules file
   and `GLOSSARY.md` on approval; the uptime check tests the pages the site
   has since 0.13.0.
+- 768 tests, and 64 probes of the built server.
 
 ## 0.14.0, 10 Dec 2026
 
