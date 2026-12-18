@@ -1,0 +1,62 @@
+# Sift verify as a GitHub Action: check that every tagged figure in a report
+# matches what Sift recorded in the ledger, and that a figure tagged with one
+# of the team's terms came from that term's approved definition. Fails the
+# job when one doesn't. See actions/verify/README.md.
+name: Sift verify
+description: Fail a pull request when a figure in a report doesn't match what Sift recorded, or its approved definition.
+author: heyife
+branding:
+  icon: check-circle
+  color: green
+
+inputs:
+  reports:
+    description: The report files to check (.md, .txt or .html), one per line. Globs are expanded.
+    required: true
+  ledger:
+    description: The Sift ledger file, committed with the reports (e.g. .sift/ledger.jsonl).
+    required: true
+  rules:
+    description: The rules file that holds the approved definitions, as it is in this checkout. Each tagged term is checked against it.
+    required: false
+    default: ""
+  as-of:
+    description: The day the reports are for, YYYY-MM-DD. A figure that tested dates against another day fails as stale.
+    required: false
+    default: ""
+  data-here:
+    description: "true when the data files Sift counted are in this checkout at the paths Sift recorded. Default false: a missing data file is not a failure; one that is here and changed is."
+    required: false
+    default: "false"
+  require-figures:
+    description: Fail a report that has no tagged figure at all.
+    required: false
+    default: "true"
+  version:
+    description: The @heyife/siftdata version to run. Default the version this action ships with.
+    required: false
+    default: ""
+
+outputs:
+  result:
+    description: pass or fail
+    value: ${{ steps.verify.outputs.result }}
+
+runs:
+  using: composite
+  steps:
+    - uses: actions/setup-node@249970729cb0ef3589644e2896645e5dc5ba9c38 # v6.5.0
+      with:
+        node-version: 22
+    - id: verify
+      shell: bash
+      env:
+        SIFT_REPORTS: ${{ inputs.reports }}
+        SIFT_LEDGER_FILE: ${{ inputs.ledger }}
+        SIFT_RULES: ${{ inputs.rules }}
+        SIFT_AS_OF: ${{ inputs.as-of }}
+        SIFT_DATA_HERE: ${{ inputs.data-here }}
+        SIFT_REQUIRE_FIGURES: ${{ inputs.require-figures }}
+        SIFT_VERSION: ${{ inputs.version }}
+        SIFT_ACTION_PATH: ${{ github.action_path }}
+      run: bash "$SIFT_ACTION_PATH/verify.sh"

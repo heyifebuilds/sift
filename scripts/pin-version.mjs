@@ -20,6 +20,7 @@ const guides = readdirSync(root("public"), { withFileTypes: true })
 export const PINNED_FILES = [
   "README.md", "public/docs.md", "public/docs/index.html",
   "public/llms.txt", "packages/siftdata/README.md", "src/agent/tools.ts",
+  "actions/verify/README.md", "examples/github/verify-reports.yml",
   ...guides.filter((f) => f !== "public/docs/index.html"),
 ];
 
@@ -31,6 +32,8 @@ const rules = [
   // Guide prose: The <code>@x.y.z</code> pins the version
   [new RegExp(`(<code>@)${V}(</code>)`, "g"), `$1${version}$2`],
   [new RegExp(`Latest release: ${V}`, "g"), `Latest release: ${version}`],
+  // The GitHub Action, pinned to the release tag that ships this version.
+  [new RegExp(`(sift/actions/verify@v)${V}`, "g"), `$1${version}`],
   [new RegExp(`>Release ${V}<`, "g"), `>Release ${version}<`],
   // Prose: "The config pins a version (`@x.y.z`)"
   [new RegExp(`(pins a version \\(\`?@)${V}`, "g"), `$1${version}`],

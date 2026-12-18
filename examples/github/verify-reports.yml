@@ -1,0 +1,37 @@
+# Example: check the figures in your reports on every pull request.
+# Copy to .github/workflows/verify-reports.yml in your own repository.
+#
+# What it needs in the repository:
+#   reports/*.md        reports whose figures carry Sift result IDs, e.g.
+#                       534 [sift:r_3f9a2c81d0 term=paying]
+#   sift/ledger.jsonl   the ledger the agent's Sift wrote those results to
+#   rules.json          the rules file with the team's approved definitions
+#
+# The job fails when a tagged figure is not the number Sift recorded, when a
+# figure tagged with a term was not counted with that term's approved
+# definition, or when that definition has changed in rules.json since.
+name: Verify report figures
+
+on:
+  pull_request:
+    paths:
+      - "reports/**"
+      - "sift/ledger.jsonl"
+      - "rules.json"
+
+permissions:
+  contents: read
+
+jobs:
+  verify:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@d23441a48e516b6c34aea4fa41551a30e30af803 # v6.1.0
+      # Pin to a release tag or, better, its commit.
+      - uses: heyifebuilds/sift/actions/verify@v0.15.0
+        with:
+          reports: |
+            reports/**/*.md
+          ledger: sift/ledger.jsonl
+          rules: rules.json
+          # as-of: 2026-12-01   # hold every figure to the day the reports are for

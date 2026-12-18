@@ -865,6 +865,31 @@ file on your machine: it catches a mistake or a made-up figure, not someone
 who edits the ledger itself. Keep it somewhere your agent's file tools can't
 write if that matters to you.
 
+### On every pull request: a GitHub Action
+
+Commit the reports, the ledger and the rules file, and a GitHub Action can
+run the same check on every pull request, failing it when a figure doesn't
+match what Sift recorded or wasn't counted with its approved definition:
+
+```yaml
+- uses: heyifebuilds/sift/actions/verify@v0.15.0
+  with:
+    reports: reports/**/*.md
+    ledger: sift/ledger.jsonl
+    rules: rules.json
+```
+
+The data isn't in CI, and the ledger records paths on the machine that
+counted, so the action runs verify with two options you can also use
+yourself: `--rules` checks each result's definitions against the rules file
+in the checkout, and `--no-data` doesn't call a figure stale because its data
+file is missing (one that is there and changed still is).
+`--require-figures` fails a report with no tagged figure. The ledger holds
+figures, file paths and fingerprints, never a value from a cell; check you are
+happy for the paths to be in the repository. The inputs and a full workflow
+are in
+[actions/verify](https://github.com/heyifebuilds/sift/tree/main/actions/verify).
+
 ## Tracing a sample of customers
 
 An audit follows a handful of real customers through every tool, end to end:

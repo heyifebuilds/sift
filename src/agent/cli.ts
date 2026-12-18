@@ -33,7 +33,7 @@ const USAGE = `Sift ${SERVER_INFO.version}: deterministic checks for customer da
   siftdata review <proposals.json> --rules <rules.json> [--data <file>] [--as-of <date>]
   siftdata approve <proposals.json> --rules <rules.json> [--data <file>] [--as-of <date>]
   siftdata glossary --rules <rules.json> [--terms <terms.json>]
-  siftdata verify <report> [--ledger <file>] [--as-of <YYYY-MM-DD>]
+  siftdata verify <report> [--ledger <file>] [--as-of <YYYY-MM-DD>] [--rules <rules.json>] [--no-data] [--require-figures]
 
 Options:
   --history <file>   Append this run to a JSON Lines file and say what moved since the last run
@@ -55,7 +55,10 @@ into. glossary writes GLOSSARY.md beside the rules file: the approved
 definitions, the terms seen in use, and what needs a decision. approve writes
 it too. verify checks the figures in a report against the ledger of results
 Sift gave. With --as-of, a figure that tested dates against another day is
-stale.
+stale. In CI, --rules names the rules file in this checkout (the ledger
+records the path on the machine that counted), --no-data says the data files
+are not here, so a missing one is not stale, and --require-figures fails a
+report with no figure tagged.
 
 Exit code: 0 pass, 1 a limit failed or a figure did not match, 2 could not run.
 Run with no arguments to start the MCP server for an agent.
@@ -70,7 +73,7 @@ function parseArgs(argv: string[]): { positional: string[]; flags: Record<string
     const a = argv[i];
     if (a.startsWith("--")) {
       const name = a.slice(2);
-      if (["json", "yes", "strict", "no-ledger", "hooks"].includes(name)) flags[name] = true;
+      if (["json", "yes", "strict", "no-ledger", "hooks", "no-data", "require-figures"].includes(name)) flags[name] = true;
       else {
         const v = argv[i + 1];
         if (v === undefined || v.startsWith("--")) throw new Error(`--${name} needs a value.`);
@@ -304,7 +307,15 @@ export async function runCli(argv: string[], out: Out = process.stdout, err: Out
       const ledger = typeof flags.ledger === "string" ? flags.ledger : (process.env.SIFT_LEDGER ?? "").trim();
       if (!ledger) throw new Error("verify needs the ledger: pass --ledger <file>, or set SIFT_LEDGER.");
       const asOf = flags["as-of"];
-      const r = verifyReport(resolve(ledger), resolve(positional[0]), true, typeof asOf === "string" ? { asOf } : {});
+      const r = verifyReport(resolve(ledger), resolve(positional[0]), true, {
+        ...(typeof asOf === "string" ? { asOf } : {}),
+        ...(typeof flags.rules === "string" ? { rulesFile: resolve(flags.rules) } : {}),
+        ...(flags["no-data"] ? { noData: true } : {}),
+      });
+      if (flags["require-figures"] && r.checked === 0) {
+        r.status = "fail";
+        r.summary = "Fail: no figure in the report carries a Sift result ID, and --require-figures was given.";
+      }
       out.write(flags.json ? JSON.stringify(r, null, 2) + "\n" : renderVerify(r));
       return r.status === "pass" ? 0 : 1;
     } catch (e) {
