@@ -219,7 +219,7 @@
 <p class="quiet">hands_off lists the fields nobody may change: the hook blocks a write that touches one, and sift_review_change fails a change that touched one. A setting Sift doesn't know is refused when the file loads, so a check you asked for can't be skipped without a word.</p>
 
 <h2 id="files">Files Sift writes</h2>
-<p>Never to your data, and never over a file. Its own new files go next to the input, or in the output folder you set.</p>
+<p>Never to your data. What it makes from your data are new files, next to the input or in the output folder you set, never written over one.</p>
 <div class="panel">
 <div class="row"><span class="k code">list.sift-ready-&lt;id&gt;.csv</span><span class="v quiet">Rows to import</span></div>
 <div class="row"><span class="k code">list.sift-held-&lt;id&gt;.csv</span><span class="v quiet">Rows held back, with the reason</span></div>
@@ -228,6 +228,7 @@
 <div class="row"><span class="k code">.sift/ledger.jsonl</span><span class="v quiet">The ledger: figures and fingerprints, never a value from a cell</span></div>
 </div>
 <p class="quiet">The ready, held and sample files and the hook's saved results hold real values from your data. Treat them like the data.</p>
+<p><strong>Rewritten, and only these.</strong> The rules file and the proposals file when you approve a definition; GLOSSARY.md beside the rules file on each approval (one Sift did not write is left alone); the terms file as terms are seen; and, when you run init, Sift's own entry in .mcp.json, its block in CLAUDE.md, its hook in .claude/settings.json and a starter sift.hooks.json if there is none, keeping everything else in them.</p>
 <p><strong>One folder.</strong> Set SIFT_OUTPUT_DIR in the config's env, or pass outputDir to one call, to keep every job's files in one place.</p>
 <p><strong>Settings locked.</strong> Set SIFT_STRICT=1 and Sift refuses allowPersonalFields and outputDir on any call, so an agent can't loosen a safeguard. SIFT_RULES_FILE pins one rules file: every call uses it, and a call that names another is refused.</p>
 <p><strong>Big files.</strong> Preparing an import loads the whole CSV into memory, so it refuses files over 250MB rather than run the machine out of memory. Profile and count still read them. If the machine has the memory, raise the limit with SIFT_MAX_FIX_MB (for example "SIFT_MAX_FIX_MB": "600").</p>

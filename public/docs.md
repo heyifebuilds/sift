@@ -906,8 +906,9 @@ the next 30 days, worth 840.00.
 
 ## Files Sift writes
 
-Sift never writes to your data. What it writes are its own new files, next to
-the input or in the output folder you set:
+Sift never writes to your data. What it makes from your data are new files,
+next to the input or in the output folder you set, never written over one.
+The files it does rewrite are its own set-up files, listed below the table.
 
 | File | What it is |
 | --- | --- |
@@ -920,6 +921,13 @@ the input or in the output folder you set:
 | `.sift/approvals/` | A ten-minute ticket for each approval you were asked about in the chat |
 | `GLOSSARY.md` | The glossary page, beside the rules file, written on each approval |
 | A history file | One line per `sift_check` run, when you name one |
+
+Rewritten, and only these: the rules file and the proposals file when you
+approve a definition; `GLOSSARY.md` beside the rules file on each approval
+(one Sift did not write is left alone); the terms file as terms are seen; and,
+when you run `init`, Sift's own entry in `.mcp.json`, its block in
+`CLAUDE.md`, its hook in `.claude/settings.json` and a starter
+`sift.hooks.json` if there is none, keeping everything else in them.
 
 The ready, held and sample files and the hook's saved results hold real
 values from your data. Treat them like the data. The terms file holds the
