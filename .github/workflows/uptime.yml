@@ -1,4 +1,4 @@
-# Every 15 minutes, check siftdata.app is up and serving the real app
+# Every 15 minutes, check siftdata.app is up and serving its pages
 # (scripts/uptime.mjs). When it is down, open one issue labelled site-down
 # that mentions the repo owner, so GitHub emails them. When it is back up, close
 # that issue with a note. A failed run also shows in the Actions tab.
