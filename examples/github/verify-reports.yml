@@ -1,0 +1,69 @@
+# Example: check the figures in the reports a pull request adds or changes.
+# Copy to .github/workflows/verify-reports.yml in your own repository.
+#
+# What it needs in the repository:
+#   reports/*.md        reports whose figures carry Sift result IDs, e.g.
+#                       534 [sift:r_3f9a2c81d0 term=paying]
+#   sift/ledger.jsonl   the ledger Sift wrote those results to (set it up with
+#                       npx @heyife/siftdata init --ledger sift/ledger.jsonl)
+#   rules.json          the rules file with the team's approved definitions
+#
+# The job fails when a tagged figure is not the number in the ledger, when a
+# figure tagged with a term was not counted with that term's approved
+# definition, or when that definition has changed in rules.json since.
+#
+# Only changed reports are checked: a report from last month is true of last
+# month's rules file, and would go stale the day a definition is added.
+name: Verify report figures
+
+on:
+  pull_request:
+    paths:
+      - "reports/**"
+      - "sift/ledger.jsonl"
+      - "rules.json"
+# With a paths filter, don't make this check required: a pull request that
+# touches none of these paths never runs it, and a required check would wait.
+
+permissions:
+  contents: read
+
+jobs:
+  verify:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@d23441a48e516b6c34aea4fa41551a30e30af803 # v6.1.0
+        with:
+          fetch-depth: 0
+      # The ledger is only ever added to. A pull request that changes or
+      # removes an earlier line is refused, so a recorded figure can't be
+      # rewritten to fit a report.
+      - name: The ledger is only added to
+        env:
+          BASE: origin/${{ github.base_ref }}
+        run: |
+          if git cat-file -e "$BASE:sift/ledger.jsonl" 2>/dev/null; then
+            git show "$BASE:sift/ledger.jsonl" > base-ledger.jsonl
+            size=$(wc -c < base-ledger.jsonl)
+            if ! cmp -s -n "$size" base-ledger.jsonl sift/ledger.jsonl; then
+              echo "::error file=sift/ledger.jsonl::This pull request changes earlier lines of the ledger. Sift only ever adds to it."
+              exit 1
+            fi
+          fi
+      - name: Reports this pull request adds or changes
+        id: changed
+        env:
+          BASE: origin/${{ github.base_ref }}
+        run: |
+          {
+            echo "reports<<SIFT_EOF"
+            git diff --name-only --diff-filter=AM "$BASE...HEAD" -- 'reports/*.md' 'reports/**/*.md'
+            echo "SIFT_EOF"
+          } >> "$GITHUB_OUTPUT"
+      # Pin to a release tag or, better, its commit.
+      - if: steps.changed.outputs.reports != ''
+        uses: heyifebuilds/sift/actions/verify@v0.15.0
+        with:
+          reports: ${{ steps.changed.outputs.reports }}
+          ledger: sift/ledger.jsonl
+          rules: rules.json

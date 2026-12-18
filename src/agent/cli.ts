@@ -4,7 +4,7 @@ import { cleanFolder, renderClean } from "./clean";
 import type { Source } from "./duck";
 import { clean } from "./describe";
 import { writeGlossary } from "./glossary";
-import { hookCommand } from "./hook";
+import { hookCommand, unchecked, HOOK_CLIENTS, type HookClient } from "./hook";
 import { loadRules } from "./rules";
 import { SERVER_INFO } from "./mcp";
 import { approveProposals } from "./proposals";
@@ -29,11 +29,11 @@ const USAGE = `Sift ${SERVER_INFO.version}: deterministic checks for customer da
   siftdata check --source '<json>' --rules <rules.json> [options]
   siftdata clean <folder> [--older-than <days>] [--yes]
   siftdata init [folder] [--rules <rules.json>] [--strict] [--hooks] [--ledger <file> | --no-ledger]
-  siftdata hook --config <sift.hooks.json>
+  siftdata hook --config <sift.hooks.json> [--client claude|codex]
   siftdata review <proposals.json> --rules <rules.json> [--data <file>] [--as-of <date>]
   siftdata approve <proposals.json> --rules <rules.json> [--data <file>] [--as-of <date>]
   siftdata glossary --rules <rules.json> [--terms <terms.json>]
-  siftdata verify <report> [--ledger <file>] [--as-of <YYYY-MM-DD>]
+  siftdata verify <report> [--ledger <file>] [--as-of <YYYY-MM-DD>] [--rules <rules.json>] [--no-data] [--require-figures]
 
 Options:
   --history <file>   Append this run to a JSON Lines file and say what moved since the last run
@@ -55,7 +55,10 @@ into. glossary writes GLOSSARY.md beside the rules file: the approved
 definitions, the terms seen in use, and what needs a decision. approve writes
 it too. verify checks the figures in a report against the ledger of results
 Sift gave. With --as-of, a figure that tested dates against another day is
-stale.
+stale. In CI, --rules names the rules file in this checkout (the ledger
+records the path on the machine that counted), --no-data says the data files
+are not here, so a missing one is not stale, and --require-figures fails a
+report with no figure tagged.
 
 Exit code: 0 pass, 1 a limit failed or a figure did not match, 2 could not run.
 Run with no arguments to start the MCP server for an agent.
@@ -70,7 +73,7 @@ function parseArgs(argv: string[]): { positional: string[]; flags: Record<string
     const a = argv[i];
     if (a.startsWith("--")) {
       const name = a.slice(2);
-      if (["json", "yes", "strict", "no-ledger", "hooks"].includes(name)) flags[name] = true;
+      if (["json", "yes", "strict", "no-ledger", "hooks", "no-data", "require-figures"].includes(name)) flags[name] = true;
       else {
         const v = argv[i + 1];
         if (v === undefined || v.startsWith("--")) throw new Error(`--${name} needs a value.`);
@@ -191,17 +194,19 @@ export async function runCli(argv: string[], out: Out = process.stdout, err: Out
   if (command === "hook") {
     try {
       const { flags } = parseArgs(rest);
-      if (typeof flags.config !== "string") throw new Error("hook needs the hooks file: siftdata hook --config <sift.hooks.json>");
+      if (typeof flags.config !== "string") throw new Error("hook needs the hooks file: siftdata hook --config <sift.hooks.json> [--client claude|codex]");
+      const named = flags.client;
+      if (named !== undefined && !HOOK_CLIENTS.includes(named as HookClient)) throw new Error(`--client is claude or codex, not ${String(named)}.`);
       let input = stdinText;
       if (input === undefined) {
         try { input = await readStdin(); } catch (e) {
           // Without the event Sift can't tell what is being called, so it can't
-          // pass it: ask the person, as for a broken hooks file.
-          out.write(JSON.stringify({ hookSpecificOutput: { hookEventName: "PreToolUse", permissionDecision: "ask", permissionDecisionReason: `Sift's hook could not read the call (${e instanceof Error ? e.message : String(e)}), so it was not checked.` } }));
+          // pass it: ask the person (refuse under Codex), as for a broken hooks file.
+          out.write(JSON.stringify(unchecked(`Sift's hook could not read the call (${e instanceof Error ? e.message : String(e)}), so it was not checked.`, (named as HookClient | undefined) ?? "claude")));
           return 0;
         }
       }
-      return await hookCommand(flags.config, input, out, err);
+      return await hookCommand(flags.config, input, out, err, named as HookClient | undefined);
     } catch (e) {
       // A hook that exits non-zero would get in the agent's way, so say why and step aside.
       err.write(`Sift hook: ${e instanceof Error ? e.message : String(e)}\n`);
@@ -300,11 +305,19 @@ export async function runCli(argv: string[], out: Out = process.stdout, err: Out
   if (command === "verify") {
     try {
       const { positional, flags } = parseArgs(rest);
-      if (positional.length !== 1) throw new Error("verify needs one report: siftdata verify <report> [--ledger <file>] [--as-of <YYYY-MM-DD>]");
+      if (positional.length !== 1) throw new Error("verify needs one report: siftdata verify <report> [--ledger <file>] [--as-of <YYYY-MM-DD>] [--rules <rules.json>] [--no-data] [--require-figures]");
       const ledger = typeof flags.ledger === "string" ? flags.ledger : (process.env.SIFT_LEDGER ?? "").trim();
       if (!ledger) throw new Error("verify needs the ledger: pass --ledger <file>, or set SIFT_LEDGER.");
       const asOf = flags["as-of"];
-      const r = verifyReport(resolve(ledger), resolve(positional[0]), true, typeof asOf === "string" ? { asOf } : {});
+      const r = verifyReport(resolve(ledger), resolve(positional[0]), true, {
+        ...(typeof asOf === "string" ? { asOf } : {}),
+        ...(typeof flags.rules === "string" ? { rulesFile: resolve(flags.rules) } : {}),
+        ...(flags["no-data"] ? { noData: true } : {}),
+      });
+      if (flags["require-figures"] && r.checked === 0) {
+        r.status = "fail";
+        r.summary = "Fail: no figure in the report carries a Sift result ID, and --require-figures was given.";
+      }
       out.write(flags.json ? JSON.stringify(r, null, 2) + "\n" : renderVerify(r));
       return r.status === "pass" ? 0 : 1;
     } catch (e) {

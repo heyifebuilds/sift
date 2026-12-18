@@ -29,11 +29,15 @@ Please give a reasonable time to fix it before you make it public.
   Fields Sift recognises as personal, by column name (email, phone, names),
   are left out unless they are allowed.
 - **Sift never changes your data.** No tool edits, fixes or deletes a row.
-  What Sift writes are its own new files (a ready and a held file before an
-  import, a sample), next to the input or in `SIFT_OUTPUT_DIR`, never over a
-  file and never through a symbolic link. The files Sift does rewrite are its
-  own: the rules and proposals files when you approve, and the ledger and
-  history files, which it adds lines to.
+  What Sift makes (a ready and a held file before an import, a sample, a
+  saved result) are new files, next to the input or in `SIFT_OUTPUT_DIR`,
+  never over a file and never through a symbolic link. The files Sift does
+  rewrite are the rules file (yours) when you approve a definition, and its
+  own files: the proposals file when a term is proposed or approved,
+  `GLOSSARY.md` on approval, its terms file, and, when you run `init`,
+  its own entry in `.mcp.json`, its block in `CLAUDE.md` and its hook in
+  `.claude/settings.json`, keeping everything else in them. The ledger,
+  history and log files are only added to.
 - **The hook touches only the tools you list.** It never calls a tool itself,
   holds no credentials and makes no network call. A result it saves is
   readable only by you and deleted after 24 hours (`keep_hours`). A write it

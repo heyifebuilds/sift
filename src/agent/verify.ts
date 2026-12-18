@@ -121,22 +121,35 @@ function states(p: Parsed, recorded: number): { hit: boolean; rounded: boolean }
   return { hit: Math.abs(roundTo(shown, p.decimals) - p.n) < 1e-9, rounded: true };
 }
 
+/** What a check may be told: the day the report is for. From the command
+ * line, for CI, also where the rules file is now and that the data is not
+ * on this machine. */
+export type VerifyOptions = {
+  asOf?: string;
+  /** The rules file to hold each result's definitions to, in place of the
+   * path the ledger recorded (which is on the machine that counted). */
+  rulesFile?: string;
+  /** The data files are not on this machine, as in CI: a missing input is
+   * not a reason to call a result stale. One that is here and changed is. */
+  noData?: boolean;
+};
+
+/** The rules file a result is held to now. */
+const rulesPathFor = (e: LedgerEntry, o: VerifyOptions): string => o.rulesFile ?? e.rules!.path;
+
 /** Has the rules file changed at all since the result? Its settings decide
  * what counts as blank, not allowed or a duplicate. */
-function rulesChanged(e: LedgerEntry): boolean {
+function rulesChanged(e: LedgerEntry, o: VerifyOptions): boolean {
   if (!e.rules) return false;
-  const now = fingerprint(e.rules.path);
+  const now = fingerprint(rulesPathFor(e, o));
   return !now || now.sha256 !== e.rules.sha256;
 }
 
-/** What a check may be told: the day the report is for. */
-export type VerifyOptions = { asOf?: string };
-
-function staleness(e: LedgerEntry, rulesNow: Map<string, Rules | null>, reportDay: string | undefined): string[] {
+function staleness(e: LedgerEntry, rulesNow: Map<string, Rules | null>, reportDay: string | undefined, o: VerifyOptions): string[] {
   const out: string[] = [];
   for (const i of e.inputs) {
     const now = fingerprint(i.path);
-    if (!now) out.push(`${i.path} is no longer there.`);
+    if (!now) { if (!o.noData) out.push(`${i.path} is no longer there.`); }
     else if (i.sha256 ? now.sha256 !== i.sha256 : now.size !== i.size || now.modified !== i.modified) {
       out.push(`${i.path} has changed since this result.`);
     }
@@ -148,14 +161,17 @@ function staleness(e: LedgerEntry, rulesNow: Map<string, Rules | null>, reportDa
   if (e.asOf && reportDay !== undefined && e.asOf.day !== reportDay) {
     out.push(`This was counted as of ${e.asOf.day}, and the report is for ${reportDay}.`);
   }
-  if (e.rules && (e.definitions.length || fromRules)) {
-    if (!rulesNow.has(e.rules.path)) {
+  // With --rules, every result's definitions are held to that file, even a
+  // ledger line that names no rules file of its own.
+  if ((e.rules || o.rulesFile) && (e.definitions.length || fromRules)) {
+    const path = rulesPathFor(e, o);
+    if (!rulesNow.has(path)) {
       let rules: Rules | null = null;
-      try { rules = loadRules(e.rules.path); } catch { rules = null; }
-      rulesNow.set(e.rules.path, rules);
+      try { rules = loadRules(path); } catch { rules = null; }
+      rulesNow.set(path, rules);
     }
-    const rules = rulesNow.get(e.rules.path);
-    if (!rules) out.push(`The rules file ${e.rules.path} can't be read now.`);
+    const rules = rulesNow.get(path);
+    if (!rules) out.push(`The rules file ${path} can't be read now.`);
     else {
       if (fromRules && reportDay === undefined && rules.as_of !== e.asOf!.day) {
         out.push(`This was counted as of ${e.asOf!.day}. ${rules.as_of ? `The rules file now says "today" is ${rules.as_of}.` : `The rules file no longer says which day is "today".`}`);
@@ -179,7 +195,17 @@ export function verifyClaims(ledger: string, claims: Claim[], options: VerifyOpt
     throw new Error(`asOf must be an ISO date like 2026-11-01, got ${String(reportDay).slice(0, 40)}.`);
   }
   if (claims.length > MAX_CLAIMS) throw new Error(`That is ${claims.length} figures. Sift checks up to ${MAX_CLAIMS} at a time.`);
-  const entries = new Map(readLedger(ledger).map((e) => [e.id, e]));
+  const all = readLedger(ledger);
+  const entries = new Map(all.map((e) => [e.id, e]));
+  // An ID follows from the call, the files and the figures, so one ID with
+  // two sets of figures means the ledger was edited. Neither is trusted.
+  const seenFigures = new Map<string, string>();
+  const conflicted = new Set<string>();
+  for (const e of all) {
+    const f = JSON.stringify(e.figures);
+    if (seenFigures.has(e.id) && seenFigures.get(e.id) !== f) conflicted.add(e.id);
+    seenFigures.set(e.id, f);
+  }
   const rulesNow = new Map<string, Rules | null>();
   const staleBy = new Map<string, string[]>();
   const changedBy = new Map<string, boolean>();
@@ -189,16 +215,17 @@ export function verifyClaims(ledger: string, claims: Claim[], options: VerifyOpt
     const base = { value, resultId, ...(typeof c?.line === "number" ? { line: c.line } : {}) };
     const e = entries.get(resultId);
     if (!e) return { ...base, status: "unknown_result", why: "The ledger has no result with this ID." };
+    if (conflicted.has(e.id)) return { ...base, status: "unknown_result", why: "The ledger has this ID more than once with different figures, so it has been edited. Neither line is trusted." };
     const p = parseFigure(c.value);
     if (!p) return { ...base, status: "unreadable", why: "Sift can't read this as a number." };
-    if (!staleBy.has(e.id)) staleBy.set(e.id, staleness(e, rulesNow, reportDay));
-    if (!changedBy.has(e.id)) changedBy.set(e.id, rulesChanged(e));
+    if (!staleBy.has(e.id)) staleBy.set(e.id, staleness(e, rulesNow, reportDay, options));
+    if (!changedBy.has(e.id)) changedBy.set(e.id, rulesChanged(e, options));
     /** A figure that is not a plain count by a condition depends on the
      * rules file's settings, so any change to that file may have moved it. */
     const staleFor = (figure: string): { stale?: string[] } => {
       const stale = [...staleBy.get(e.id)!];
-      if (changedBy.get(e.id) && !figure.startsWith("where.") && !stale.some((s) => s.includes(e.rules!.path))) {
-        stale.push(`The rules file ${e.rules!.path} has changed since this result.`);
+      if (changedBy.get(e.id) && !figure.startsWith("where.") && !stale.some((s) => s.includes(rulesPathFor(e, options)))) {
+        stale.push(`The rules file ${rulesPathFor(e, options)} has changed since this result.`);
       }
       return stale.length ? { stale } : {};
     };

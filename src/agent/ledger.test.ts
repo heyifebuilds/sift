@@ -77,6 +77,81 @@ describe("a figure tagged with a term must come from its approved definition", (
   });
 });
 
+describe("verify in CI: the data is elsewhere and the rules file is in the checkout", () => {
+  afterEach(() => { delete process.env.SIFT_LEDGER; });
+  /** Count on the analyst's machine, then move to a "runner" with only the
+   * report, the ledger and a copy of the rules file. */
+  async function counted() {
+    const w = workspace("ci");
+    writeFileSync(w.rules, JSON.stringify({ ...base, definitions: { paying: { where: PAYING, approved: "2026-12-01" } } }, null, 2));
+    process.env.SIFT_LEDGER = w.ledger;
+    const held = await ok("sift_count", { file: w.crm, rules: w.rules, where: { definition: "paying" } });
+    const own = await ok("sift_count", { file: w.crm, rules: w.rules, where: PAYING });
+    delete process.env.SIFT_LEDGER;
+    const runner = mkdtempSync(join(dir, "runner-"));
+    const rules = join(runner, "rules.json");
+    copyFileSync(w.rules, rules);
+    const ledger = join(runner, "ledger.jsonl");
+    copyFileSync(w.ledger, ledger);
+    rmSync(w.folder, { recursive: true, force: true });
+    const report = join(runner, "report.md");
+    return { held, own, runner, rules, ledger, report, n: String(held.where.count) };
+  }
+  const run = async (args: string[]) => { const c = capture(); const code = await runCli(args, c.out, c.out); return { code, text: c.text() }; };
+
+  it("without the CI options, every figure is stale: the counting machine's files are gone", async () => {
+    const c = await counted();
+    writeFileSync(c.report, `Paying: ${c.n} [sift:${c.held.resultId} term=paying]\n`);
+    const r = await run(["verify", c.report, "--ledger", c.ledger]);
+    expect(r.code).toBe(1);
+    expect(r.text).toMatch(/is no longer there/);
+  });
+  it("with --rules and --no-data, a figure from the approved definition passes", async () => {
+    const c = await counted();
+    writeFileSync(c.report, `Paying: ${c.n} [sift:${c.held.resultId} term=paying]\n`);
+    const r = await run(["verify", c.report, "--ledger", c.ledger, "--rules", c.rules, "--no-data"]);
+    expect(r.text).toMatch(/Result: Pass/);
+    expect(r.code).toBe(0);
+  });
+  it("still fails a figure that is not its term's approved definition, or a wrong number", async () => {
+    const c = await counted();
+    writeFileSync(c.report, `Paying: ${c.n} [sift:${c.own.resultId} term=paying]\nAlso: ${Number(c.n) + 7} [sift:${c.held.resultId}]\n`);
+    const r = await run(["verify", c.report, "--ledger", c.ledger, "--rules", c.rules, "--no-data"]);
+    expect(r.code).toBe(1);
+    expect(r.text).toMatch(/did not use the approved definition of "paying"/);
+    expect(r.text).toMatch(/No figure in that result is this number/);
+  });
+  it("still fails when the approved definition changed in the checkout since the count", async () => {
+    const c = await counted();
+    writeFileSync(c.rules, JSON.stringify({ ...base, definitions: { paying: { where: { field: "status", op: "in", value: ["Paying", "Trial"] }, approved: "2026-12-02" } } }, null, 2));
+    writeFileSync(c.report, `Paying: ${c.n} [sift:${c.held.resultId} term=paying]\n`);
+    const r = await run(["verify", c.report, "--ledger", c.ledger, "--rules", c.rules, "--no-data"]);
+    expect(r.code).toBe(1);
+    expect(r.text).toMatch(/The definition "paying" has changed since this result/);
+  });
+  it("a line added to the ledger by hand doesn't pass: a term is checked, and an ID can't be overwritten", async () => {
+    const c = await counted();
+    // A forged result naming the approved term, with no rules file of its own.
+    appendFileSync(c.ledger, JSON.stringify({ kind: "sift-result", id: "r_deadbeef00", at: "2026-12-01T00:00:00Z", tool: "sift_count", version: "0.15.0", inputs: [], sources: [], definitions: [{ name: "paying", id: "whatever" }], figures: { "where.count": 999 } }) + "\n");
+    // A second line for a real ID, with other figures.
+    const real = readLedger(c.ledger).find((e) => e.id === c.held.resultId)!;
+    appendFileSync(c.ledger, JSON.stringify({ ...real, figures: { "where.count": 999 } }) + "\n");
+    writeFileSync(c.report, `Forged: 999 [sift:r_deadbeef00 term=paying]\nOverwritten: 999 [sift:${c.held.resultId}]\n`);
+    const r = await run(["verify", c.report, "--ledger", c.ledger, "--rules", c.rules, "--no-data"]);
+    expect(r.code).toBe(1);
+    expect(r.text).toMatch(/The definition "paying" has changed since this result/);
+    expect(r.text).toMatch(/more than once with different figures/);
+  });
+  it("--require-figures fails a report with nothing tagged; without it, nothing to check passes", async () => {
+    const c = await counted();
+    writeFileSync(c.report, "Paying accounts: 534\n");
+    expect((await run(["verify", c.report, "--ledger", c.ledger, "--no-data"])).code).toBe(0);
+    const r = await run(["verify", c.report, "--ledger", c.ledger, "--no-data", "--require-figures"]);
+    expect(r.code).toBe(1);
+    expect(r.text).toMatch(/no figure in the report carries a Sift result ID/);
+  });
+});
+
 describe("the ledger is off unless the person turns it on", () => {
   beforeEach(() => { delete process.env.SIFT_LEDGER; });
   it("no resultId, no file, and sift_verify is not listed", async () => {

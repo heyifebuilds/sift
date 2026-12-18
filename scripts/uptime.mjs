@@ -1,10 +1,12 @@
-// Is siftdata.app up and serving the real app? Run by .github/workflows/uptime.yml
+// Is siftdata.app up and serving the site? Run by .github/workflows/uptime.yml
 // every 15 minutes, and by hand: `node scripts/uptime.mjs`.
 //
-// Checks the home page, the app page, the app's own script, the security
-// header (including what Large File Mode needs), and the www redirect. Tries
-// three times, 30 seconds apart, so one slow request isn't an outage.
-// Prints one line per problem and exits 1 if the site is still broken.
+// Since 0.13.0 the site is static docs and guides: no browser app, no Large
+// File Mode. So this checks the pages that exist (home, docs, guides, proof,
+// terms), the security header on them, the shared script they load, that the
+// old /app address still redirects home, and the www redirect. Tries three
+// times, 30 seconds apart, so one slow request isn't an outage. Prints one
+// line per problem and exits 1 if the site is still broken.
 
 import { pathToFileURL } from "node:url";
 
@@ -12,46 +14,65 @@ const SITE = process.env.SIFT_SITE ?? "https://siftdata.app";
 const TRIES = Number(process.env.UPTIME_TRIES ?? 3);
 const WAIT_MS = Number(process.env.UPTIME_WAIT_MS ?? 30_000);
 
-async function get(url, init = {}) {
-  const ctrl = new AbortController();
-  const t = setTimeout(() => ctrl.abort(), 20_000);
-  try {
-    return await fetch(url, { ...init, signal: ctrl.signal, headers: { "user-agent": "sift-uptime-check" } });
-  } finally {
-    clearTimeout(t);
-  }
+// Each page must answer 200 and still say something only that page says, so
+// a host serving the home page for every path does not pass.
+export const PAGES = [
+  { path: "/", name: "home page", mark: /Sift/ },
+  { path: "/docs/", name: "docs page", mark: /siftdata/ },
+  { path: "/guides/", name: "guides page", mark: /[Gg]uides/ },
+  { path: "/proof/", name: "proof page", mark: /[Pp]roof/ },
+  { path: "/terms/", name: "terms page", mark: /[Tt]erms/ },
+];
+
+function getter(fetchImpl) {
+  return async (url, init = {}) => {
+    const ctrl = new AbortController();
+    const t = setTimeout(() => ctrl.abort(), 20_000);
+    try {
+      return await fetchImpl(url, { ...init, signal: ctrl.signal, headers: { "user-agent": "sift-uptime-check" } });
+    } finally {
+      clearTimeout(t);
+    }
+  };
 }
 
-export async function check(site = SITE) {
+export async function check(site = SITE, fetchImpl = fetch) {
+  const get = getter(fetchImpl);
   const problems = [];
   const fail = (m) => problems.push(m);
-  try {
-    const home = await get(`${site}/`);
-    const html = await home.text();
-    if (home.status !== 200) fail(`home page returned ${home.status}`);
-    else if (!/Sift/.test(html)) fail("home page loaded but doesn't mention Sift");
-  } catch (e) {
-    fail(`home page did not answer (${e.name})`);
+  for (const page of PAGES) {
+    try {
+      const res = await get(`${site}${page.path}`);
+      const html = await res.text();
+      if (res.status !== 200) {
+        fail(`${page.name} returned ${res.status}`);
+        continue;
+      }
+      if (!page.mark.test(html)) fail(`${page.name} loaded but is not the ${page.name}`);
+      if (page.path === "/") {
+        const csp = res.headers.get("content-security-policy") ?? "";
+        if (!csp) fail("home page has no Content-Security-Policy header");
+        else if (!csp.includes("frame-ancestors 'none'")) fail("security header lost frame-ancestors 'none'");
+        if (!/<script[^>]+src="\/site\.js"/.test(html)) fail("home page no longer loads /site.js");
+      }
+    } catch (e) {
+      fail(`${page.name} did not answer (${e.name})`);
+    }
   }
   try {
-    const app = await get(`${site}/app/`);
-    const html = await app.text();
-    if (app.status !== 200) fail(`app page returned ${app.status}`);
-    const csp = app.headers.get("content-security-policy") ?? "";
-    if (!csp) fail("app page has no Content-Security-Policy header");
-    else {
-      if (!csp.includes("'wasm-unsafe-eval'")) fail("security header blocks WebAssembly, so Large File Mode can't start");
-      if (!csp.includes("frame-ancestors 'none'")) fail("security header lost frame-ancestors 'none'");
-    }
-    const src = /<script[^>]+type="module"[^>]+src="([^"]+)"/.exec(html)?.[1];
-    if (!src) fail("app page has no app script");
-    else {
-      const js = await get(new URL(src, `${site}/app/`).href);
-      if (js.status !== 200) fail(`app script ${src} returned ${js.status}`);
-      else if (!/javascript/.test(js.headers.get("content-type") ?? "")) fail(`app script ${src} is not served as JavaScript`);
-    }
+    const js = await get(`${site}/site.js`);
+    if (js.status !== 200) fail(`/site.js returned ${js.status}`);
+    else if (!/javascript/.test(js.headers.get("content-type") ?? "")) fail("/site.js is not served as JavaScript");
   } catch (e) {
-    fail(`app page did not answer (${e.name})`);
+    fail(`/site.js did not answer (${e.name})`);
+  }
+  try {
+    // The browser app was removed in 0.13.0; old links must land on the home page.
+    const app = await get(`${site}/app/`, { redirect: "manual" });
+    const to = app.headers.get("location") ?? "";
+    if (![301, 308].includes(app.status) || !(to === "/" || to === `${site}/`)) fail(`/app/ did not redirect home (got ${app.status})`);
+  } catch (e) {
+    fail(`/app/ did not answer (${e.name})`);
   }
   try {
     const www = await get(site.replace("://", "://www.") + "/", { redirect: "manual" });

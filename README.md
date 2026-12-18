@@ -17,7 +17,7 @@ rules and definitions a person approved.
   place, each figure carries a result ID, and `sift_verify` checks a report's
   numbers against what Sift recorded.
 
-Sift is a local MCP server with nine tools and a Claude Code hook. It checks
+Sift is a local MCP server with ten tools and a hook for Claude Code (and, from 0.15.0, Codex). It checks
 and never changes your data. It connects to nothing: no CRM, no warehouse, no
 credentials.
 
@@ -36,7 +36,7 @@ Desktop's config:
 ```json
 {
   "mcpServers": {
-    "sift": { "command": "npx", "args": ["-y", "@heyife/siftdata@0.14.0"] }
+    "sift": { "command": "npx", "args": ["-y", "@heyife/siftdata@0.15.0"] }
   }
 }
 ```
@@ -74,8 +74,9 @@ agent's name, a random ID per run; never anything from your files). See
 | `sift_verify` | For each figure in a report: whether it matches what Sift recorded, and whether the file, a definition or the day has changed since | No |
 <!-- /docs.md:tools -->
 
-Most work uses profile, count, match, check and review change. A normal
-install lists nine tools. `sift_verify` is listed once you turn on the ledger.
+Most work uses profile, count, match, check and review change. `sift_verify`
+is listed only when the ledger is on. `siftdata init` turns it on, so a set-up
+from init lists all ten; with `--no-ledger` the list stops at nine.
 
 **Your own definitions.** Your definitions are already written down, in a
 glossary, saved dashboard questions and scripts. Your agent collects them,
@@ -86,7 +87,7 @@ approve them, in your terminal. With the ledger on, every number carries a resul
 report's figures against what Sift recorded.
 [How it works](docs/agents.md#your-own-definitions).
 
-Set a project up in one step: `npx @heyife/siftdata@0.14.0 init --hooks`.
+Set a project up in one step: `npx @heyife/siftdata@0.15.0 init --hooks`.
 The hook needs Claude Code; the tools work in any MCP client.
 [How the hook works](docs/agents.md#sift-alongside-your-agent-the-hook).
 
@@ -97,7 +98,7 @@ numbers. Live database connections are off until you turn them on. Details: [doc
 The same checks run without an agent, for n8n, cron or CI:
 
 ```bash
-npx @heyife/siftdata@0.14.0 check list.csv --rules rules.contacts.json --history runs.jsonl
+npx @heyife/siftdata@0.15.0 check list.csv --rules rules.contacts.json --history runs.jsonl
 ```
 
 Exit code 0 pass, 1 a limit failed, 2 could not run.
@@ -105,7 +106,10 @@ Exit code 0 pass, 1 a limit failed, 2 could not run.
 ## What Sift never does
 
 - Never changes, fixes or deletes your data. It reads, checks and reports.
-- Never writes over a file. What it writes are its own new files.
+- Never writes over a file of yours, except the rules file when you approve a
+  definition. What it makes are new files. Otherwise it rewrites only its own
+  files: the proposals file, `GLOSSARY.md`, its terms file, and its own
+  entries when you run `init`.
 - Never connects to your CRM or warehouse, and holds no credentials for one.
 - Never passes a check it could not run: a write it can't read is blocked.
 

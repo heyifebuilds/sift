@@ -1,7 +1,7 @@
 import { ping, setClient } from "./telemetry";
 import { capFileText } from "./shown";
 import { applyLocks } from "./locks";
-import { TOOLS, visibleTools } from "./tools";
+import { TOOLS, listedSchema, visibleTools } from "./tools";
 import { record } from "./ledger";
 import { PROMPTS, getPrompt } from "./prompts";
 
@@ -11,7 +11,7 @@ import { PROMPTS, getPrompt } from "./prompts";
 // a live database source (SIFT_ALLOW_DATABASES=1) or the usage ping
 // (SIFT_TELEMETRY=1, see telemetry.ts; off by default).
 
-export const SERVER_INFO = { name: "sift", title: "Sift", version: "0.14.0" };
+export const SERVER_INFO = { name: "sift", title: "Sift", version: "0.15.0" };
 const SUPPORTED_VERSIONS = ["2025-06-18", "2025-03-26", "2024-11-05"];
 
 const INSTRUCTIONS =
@@ -66,7 +66,7 @@ export function handleMessage(msg: Message): Json | null | Promise<Json> {
     case "tools/list":
       return ok(msg.id, {
         tools: visibleTools().map(({ name, title, description, inputSchema, annotations }) => ({
-          name, title, description, inputSchema, annotations,
+          name, title, description, inputSchema: listedSchema(inputSchema), annotations,
         })),
       });
     case "prompts/list":

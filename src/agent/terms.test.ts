@@ -194,6 +194,27 @@ describe("sift_terms", () => {
     await expect(run("sift_terms", { approve: ask })).rejects.toThrow();
   });
 
+  it("under Codex, which can't ask, an approval is refused and no ticket is made", async () => {
+    const w = await seenTwice();
+    const keep = (await run("sift_terms", { terms: w.terms })).terms[0].versions[0].id;
+    await run("sift_terms", { terms: w.terms, propose: { name: "activated_stores", id: keep, proposals: w.proposals, rules: w.rules } });
+    const ask = { rules: w.rules, proposals: w.proposals, items: ["definition:activated_stores"] };
+    const before = readFileSync(w.rules, "utf8");
+    // Named on the command line, or known by Codex's own turn_id field, in a mode that would ask in Claude Code.
+    for (const [event, client] of [
+      [{ hook_event_name: "PreToolUse", tool_name: "mcp__sift__sift_terms", tool_input: { approve: ask }, permission_mode: "default" }, "codex"],
+      [{ hook_event_name: "PreToolUse", tool_name: "mcp__sift__sift_terms", tool_input: { approve: ask }, permission_mode: "default", turn_id: "t1" }, undefined],
+    ] as const) {
+      const o = await runHook(event, { tools: [] }, w.dir, Date.now(), client);
+      const d = o.output!.hookSpecificOutput as Record<string, string>;
+      expect(d.permissionDecision).toBe("deny");
+      expect(d.permissionDecisionReason).toMatch(/Codex can't stop a call to ask the person[\s\S]*siftdata approve/);
+    }
+    expect(existsSync(join(w.dir, ".sift", "approvals"))).toBe(false);
+    await expect(run("sift_terms", { approve: ask })).rejects.toThrow();
+    expect(readFileSync(w.rules, "utf8")).toBe(before);
+  });
+
   it("a yes does not carry over to a proposals file changed since it was shown", async () => {
     const w = await seenTwice();
     const list = await run("sift_terms", { terms: w.terms });

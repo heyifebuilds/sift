@@ -9,6 +9,10 @@ import { fileURLToPath } from "node:url";
 // @ts-expect-error: a plain .mjs script with no type declarations
 import { generate } from "../../scripts/gen-docs.mjs";
 import { CLI_COMMANDS } from "./cli";
+import { mkdtempSync } from "node:fs";
+import { tmpdir } from "node:os";
+import { join } from "node:path";
+import { init } from "./setup";
 import { OFF_BY_DEFAULT, TOOLS } from "./tools";
 
 const root = (p: string) => fileURLToPath(new URL(`../../${p}`, import.meta.url));
@@ -65,13 +69,22 @@ describe("every page agrees with the code", () => {
         for (const m of text.matchAll(/\b([a-z]+|\d+) (?:MCP )?tools\b/gi)) {
           const n = /^\d+$/.test(m[1]) ? Number(m[1]) : WORDS.indexOf(m[1].toLowerCase());
           if (n === -1) continue; // "the tools", "more tools": not a count
-          // The count a normal install lists: sift_verify is off until
-          // the person turns the ledger on.
-          expect(n, `"${m[0]}"`).toBe(TOOL_NAMES.length - OFF_BY_DEFAULT.length);
+          // The count a set-up from siftdata init lists: init turns the
+          // ledger on, so sift_verify is listed too. A page that gives the
+          // count without the ledger says so in other words, not "N tools".
+          expect(n, `"${m[0]}"`).toBe(TOOL_NAMES.length);
         }
       });
     });
   }
+});
+
+describe("the tool count the docs give", () => {
+  it("is what a set-up from siftdata init lists: init turns the ledger on", () => {
+    const r = init({ folder: mkdtempSync(join(tmpdir(), "sift-count-")), version: "0.0.0" });
+    expect(r.env.SIFT_LEDGER).toBeTruthy();
+    expect(OFF_BY_DEFAULT).toEqual(["sift_verify"]);
+  });
 });
 
 describe("settings in the code", () => {

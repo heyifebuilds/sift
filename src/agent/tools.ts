@@ -44,7 +44,7 @@ const WHY_SIFT =
 
 const fileProp = (what: string) => ({
   type: "string",
-  description: `Path to ${what}: CSV, TSV, Excel (.xlsx), JSON, JSON Lines or Parquet. Use an absolute path.`,
+  description: `Absolute path to ${what}: CSV, TSV, Excel (.xlsx), JSON, JSON Lines or Parquet.`,
 });
 // Kept short on purpose: this block is repeated in every tool that reads a
 // table, so each extra word is paid for many times in every session.
@@ -61,28 +61,42 @@ const sourceProp = {
   },
   required: ["type"],
 };
-/** The full shape is spelled out once, on sift_profile. */
+/** The full shape is spelled out once, on sift_profile. The server still
+ * checks every call against these properties; the tool list sends only the
+ * description (see listedSchema), since the list is paid for every session. */
 const sourceRef = {
   type: "object",
-  description: "Instead of file: a read-only database source, shaped as in sift_profile's source.",
+  description: "Instead of file: a read-only database, as in sift_profile's source.",
   properties: {
     type: { type: "string", enum: ["duckdb", "postgres", "mysql"] },
     path: { type: "string" }, connection: { type: "string" }, table: { type: "string" }, query: { type: "string" },
   },
   required: ["type"],
 };
+/** An input schema as the tool list sends it: each database source after
+ * sift_profile's is cut to its description. Calls are checked against the
+ * full schema. */
+export function listedSchema(schema: unknown): unknown {
+  if (schema === sourceRef) return { type: "object", description: sourceRef.description };
+  if (Array.isArray(schema)) return schema.map(listedSchema);
+  if (schema && typeof schema === "object") return Object.fromEntries(Object.entries(schema).map(([k, v]) => [k, listedSchema(v)]));
+  return schema;
+}
+
 const engineProp = {
   type: "string",
   enum: ["auto", "memory", "duckdb"],
-  description: "auto (default): duckdb for databases and files over 100 MB, memory otherwise. Same checks either way.",
+  description: "auto (default): duckdb for databases and files over 100 MB, else memory. Same checks.",
 };
+
+const asOfProp = { type: "string", description: "\"Today\" for date conditions, YYYY-MM-DD. Default: the rules file's as_of." };
 
 const pickEngine = (args: Record<string, unknown>, inputs: Input[]) => choose(args.engine, inputs);
 const duck = () => import("./duck");
 const tagged = <T extends object>(r: T): T & { engine: Engine } => ({ engine: "memory", ...r });
 const rulesProp = {
   type: "string",
-  description: "Optional. Absolute path to a Sift rules JSON file: key fields, allowed values, formats, hands-off fields, definitions, row rules, as_of.",
+  description: "Optional. Absolute path to a Sift rules file (key fields, allowed values, formats, hands_off, definitions, row rules, as_of).",
 };
 
 
@@ -126,7 +140,7 @@ function joined<T>(where: unknown, rules: Rules, path: string): { where: T; basi
 
 const outputDirProp = {
   type: "string",
-  description: "Absolute folder for the files this job writes. Default: SIFT_OUTPUT_DIR, else next to the input.",
+  description: "Absolute folder for this job's files. Default: SIFT_OUTPUT_DIR, else beside the input.",
 };
 /** An optional path that must be absolute, so files never land somewhere unexpected. */
 function optAbs(args: Record<string, unknown>, key: string): string | undefined {
@@ -151,8 +165,8 @@ export const TOOLS: ToolDef[] = [
     name: "sift_profile",
     title: "Sift: profile a file or table",
     description:
-      "Profile a file (CSV, Excel, JSON, Parquet) or a database table: rows, columns, blank cells per column, blank-like tokens, stray spaces, and, with a rules file, how many values in each formatted column are not in standard form (split into fixable and flag-only). Read-only. " +
-      "To learn what a field holds (stage names, sources, statuses), pass topValues (1 to 20) and optionally columns: for each column it gives the number of distinct values and the most common ones, with row counts. Only values on two or more rows are shown, so no single record's value leaves the file, and personal fields (email, phone, names, addresses) show counts only unless allowPersonalFields is true and the person agreed. " +
+      "Profile a file (CSV, Excel, JSON, Parquet) or database table: rows, columns, blanks per column, blank-like tokens, stray spaces and, with a rules file, values not in standard form per formatted column (fixable and flag-only). " +
+      "To learn what a field holds, topValues (1 to 20), optionally with columns, gives each column's number of distinct values and the most common ones with row counts. Only values on two or more rows are shown; personal fields (email, phone, names, addresses) show counts only unless allowPersonalFields is true and the person agreed. Read-only. " +
       WHY_SIFT,
     inputSchema: {
       type: "object",
@@ -186,12 +200,10 @@ export const TOOLS: ToolDef[] = [
     name: "sift_count",
     title: "Sift: count duplicates, missing and invalid values",
     description:
-      "Count duplicate rows on chosen fields (both exactly and after trim/lowercase), blank values in key fields, and values outside an allowed list. A duplicate is a row whose value already appeared on an earlier row; nothing is removed. Defaults come from the rules file. " +
-      "Optional where counts the rows that meet a condition, with the share of all rows: the same grammar as sift_match but with plain column names, e.g. {\"all\":[{\"field\":\"status\",\"op\":\"eq\",\"value\":\"Paying\"},{\"field\":\"last_activity_date\",\"op\":\"older_than_days\",\"value\":90}]}. " +
-      "Ops: eq, neq, in, not_in, blank, not_blank, gt, gte, lt, lte, within_days, older_than_days, due_within_days (0 to N days after asOf, e.g. renewals due soon); days_between compares two date columns in the row; combine with all, any, not. " +
-      "Optional sum adds up one column over those rows (every row without where) and returns the total, the average, and how many values were added or skipped as blank or not numbers (never counted as 0). " +
-      "With where, listKeys (1 to 100) also lists which rows: their IDs from keyField or the rules file's row_id_field. " +
-      "Date checks use asOf or the rules file's as_of, never today's clock. Read-only. " +
+      "Count duplicate rows on chosen fields (exact and after trim/lowercase; a duplicate repeats an earlier row's value, and nothing is removed), blanks in key fields, and values off an allowed list. Defaults come from the rules file. " +
+      "where counts the rows meeting a condition, with their share: sift_match's grammar with plain column names, e.g. {\"all\":[{\"field\":\"status\",\"op\":\"eq\",\"value\":\"Paying\"},{\"field\":\"last_activity_date\",\"op\":\"older_than_days\",\"value\":90}]}. " +
+      "sum adds up one column over those rows (all rows without where): total, average, and how many values were added or skipped as blank or not numbers (never counted as 0). With where, listKeys (1 to 100) lists the rows' IDs from keyField or the rules file's row_id_field. " +
+      "Dates use asOf or the rules file's as_of, never today's clock. Read-only. " +
       WHY_SIFT,
     inputSchema: {
       type: "object",
@@ -219,10 +231,10 @@ export const TOOLS: ToolDef[] = [
             required: ["field", "allowed"],
           },
         },
-        where: { type: "object", description: "Optional. Count the rows that meet this condition. Fields are plain column names; see the tool description for the grammar. When the rules file has a definition for the term, ask for it by name, {\"definition\": \"active\"}, and don't write your own version." },
+        where: { type: "object", description: "Optional. Count the rows that meet this condition. Fields are plain column names; the grammar is in sift_match's description. When the rules file has a definition for the term, ask for it by name, {\"definition\": \"active\"}, and don't write your own version." },
         proposals: { type: "string", description: "Absolute path to a proposals file, to try a definition nobody has approved yet: where {\"proposed\": \"name\"}. The result is marked unapproved." },
         sum: { type: "string", description: "Optional. A column to add up over the rows where selects (every row without where)." },
-        asOf: { type: "string", description: "\"Today\" for date conditions, YYYY-MM-DD. Defaults to the rules file's as_of." },
+        asOf: asOfProp,
         listKeys: { type: "integer", minimum: 1, maximum: 100, description: "Optional, 1 to 100. Also list that many of the IDs of the rows where counted (needs where), in sorted order, with how many there are in all. IDs that look personal (emails, phones, names) are withheld unless allowPersonalFields is true." },
         allowPersonalFields: { type: "boolean", description: "With listKeys: list IDs that look personal too. Only when the person agreed." },
         keyField: { type: "string", description: "With listKeys: the column whose IDs to list. Defaults to the rules file's row_id_field." },
@@ -267,16 +279,13 @@ export const TOOLS: ToolDef[] = [
     name: "sift_match",
     title: "Sift: match two files",
     description:
-      "Join two files (any mix of CSV, Excel, JSON and Parquet) or database tables on one field each and report distinct keys matched, left only, right only and the match rate (matched / left keys), plus blank and repeated keys. " +
-      "Optional checks count rows on either side that meet conditions across the join, e.g. CRM status is Paying but the product file has no order in 90 days. " +
-      "Condition grammar (plain JSON): {\"field\":\"left.<col>\"|\"right.<col>\",\"op\":...,\"value\":...} with op one of eq, neq, in, not_in (value is a list), blank, not_blank, gt, gte, lt, lte (numbers), within_days, older_than_days (days before asOf), due_within_days (days after asOf); " +
-      "combine with {\"all\":[...]}, {\"any\":[...]}, {\"not\":{...}}; test for a partner row with {\"matched\":true|false}. " +
-      "Compare two dates in the same file's row with {\"days_between\":[\"right.signup_date\",\"right.first_order_date\"],\"op\":\"lte\",\"value\":30} (days from the first to the second; op eq, gt, gte, lt or lte; false when either date is blank or unreadable), e.g. activation within 30 days of sign-up. " +
-      "A condition on the other file's field is false when the row has no match. When a key repeats on the other side, a condition on that file holds if any of its matching rows meets it. within_days N means 0 to N days before asOf; older_than_days N means more than N days; due_within_days N means 0 to N days after asOf (due soon, not yet past). " +
-      "A check can also add up one column over the rows it counts: \"sum\":\"right.total_value\" returns the total, the average, how many values were added and how many were skipped as blank or not numbers (never counted as 0). The column must be on the side being counted. Use it for revenue at stake, such as the value of accounts that stalled; for one file, pass it as both left and right. " +
-      "A check can also summarise the gap between two dates over the rows it counts: \"days\":[\"right.signup_date\",\"right.first_order_date\"] returns the median, average, shortest and longest gap in days, how many rows were measured, skipped (a date blank or unreadable) and negative (second date first). Both on the side being counted. Use it for time to activation. " +
-      "To act on the counts, listKeys (1 to 100) also lists which keys: left only, right only, and the customers each check counted. " +
-      "Date checks use asOf or the rules file's as_of, never today's clock. Read-only. " +
+      "Join two files (any mix of CSV, Excel, JSON, Parquet) or database tables on one field each: distinct keys matched, left only and right only, the match rate (matched / left keys), and blank and repeated keys. " +
+      "checks count rows on either side that meet a condition across the join, e.g. CRM status is Paying but the product file has no order in 90 days. " +
+      "Condition grammar, shared by every Sift tool (sift_count, sift_check row_rules and expected use plain column names, no left./right.): {\"field\":\"left.<col>\"|\"right.<col>\",\"op\":...,\"value\":...}; op eq, neq, in, not_in (value a list), blank, not_blank, gt, gte, lt, lte, within_days N (0 to N days before asOf), older_than_days N (more than N days before), due_within_days N (0 to N days after asOf: due soon, not yet past). Combine with {\"all\":[...]}, {\"any\":[...]}, {\"not\":{...}}; {\"matched\":true|false} tests for a partner row. " +
+      "{\"days_between\":[\"right.signup_date\",\"right.first_order_date\"],\"op\":\"lte\",\"value\":30} compares two dates in one row, first to second (op eq, gt, gte, lt or lte; false when either is blank or unreadable), e.g. activation within 30 days. " +
+      "A condition on the other file's field is false for a row with no match; when a key repeats there, it holds if any matching row meets it. " +
+      "In a check, \"sum\":\"right.total_value\" adds up a column over the rows counted (total, average, values added, values skipped as blank or not numbers, never counted as 0), e.g. revenue at stake; \"days\":[\"right.signup_date\",\"right.first_order_date\"] gives the median, average, shortest and longest gap in days, with rows measured, skipped and negative, e.g. time to activation. Both on the side counted; for one file, pass it as left and right. " +
+      "listKeys (1 to 100) lists the keys behind the counts: left only, right only, and each check's customers. Dates use asOf or the rules file's as_of, never today's clock. Read-only. " +
       WHY_SIFT,
     inputSchema: {
       type: "object",
@@ -293,7 +302,7 @@ export const TOOLS: ToolDef[] = [
         },
         rules: rulesProp,
         engine: engineProp,
-        asOf: { type: "string", description: "\"Today\" for date conditions, YYYY-MM-DD. Defaults to the rules file's as_of." },
+        asOf: asOfProp,
         normaliseKeys: { type: "array", items: { type: "string", enum: ["trim", "lowercase"] }, description: "Applied to both keys before comparing. Default exact." },
         listKeys: { type: "integer", minimum: 1, maximum: 100, description: "Optional, 1 to 100. Also list that many of the keys behind the counts: left only, right only, and each check's customers (keys as compared, so trimmed or lowercased when normaliseKeys says), in sorted order, with how many there are in all. IDs that look personal (emails, phones, names) are withheld unless allowPersonalFields is true." },
         allowPersonalFields: { type: "boolean", description: "With listKeys: list IDs that look personal too. Only when the person agreed." },
@@ -364,10 +373,10 @@ export const TOOLS: ToolDef[] = [
     name: "sift_prepare_import",
     title: "Sift: hold rows back before an import",
     description:
-      "Before importing a list into a sending tool or CRM, find the rows that should not go in: blank key, a key Sift would flag (an email that is not usable), the same key as an earlier row, and rows already in other files or tables. " +
-      "Pass each thing to check against with a label, which becomes the reason: the sending tool's export (\"already in the sending tool\"), the CRM with a where condition such as {\"field\":\"right.status\",\"op\":\"eq\",\"value\":\"Cancelled\"}, an unsubscribe list. In where, right.<column> is that file and left.<column> is the list; the grammar is sift_match's. " +
-      "Keys are compared trimmed and lowercased by default. Returns rows per reason, ready and held counts, and held row IDs (never values). " +
-      "With write true (CSV lists only), writes two new files next to the list: ready (rows to import, each exactly as it was) and held (the rest, with a sift_reason column). Together they hold every row once; the list itself is never changed. " +
+      "Before importing a list into a sending tool or CRM, find the rows that should not go in: blank key, a key Sift flags (an unusable email), a repeat of an earlier row's key, and rows already in other files or tables. " +
+      "Give each file to check against a label, which becomes the reason: the sending tool's export (\"already in the sending tool\"), the CRM with a where such as {\"field\":\"right.status\",\"op\":\"eq\",\"value\":\"Cancelled\"}, an unsubscribe list. In where, right.<column> is that file and left.<column> the list (sift_match's grammar). " +
+      "Keys are compared trimmed and lowercased by default. Returns rows per reason, ready and held counts, and held row IDs, never values. " +
+      "write true (CSV lists only) writes two new files beside the list: ready (rows to import, each unchanged) and held (the rest, with a sift_reason column), every row in exactly one of them. The list itself is never changed. " +
       WHY_SIFT,
     inputSchema: {
       type: "object",
@@ -394,7 +403,7 @@ export const TOOLS: ToolDef[] = [
         },
         rules: rulesProp,
         normaliseKeys: { type: "array", items: { type: "string", enum: ["trim", "lowercase"] }, description: "Default trim and lowercase." },
-        asOf: { type: "string", description: "\"Today\" for date conditions, YYYY-MM-DD. Defaults to the rules file's as_of." },
+        asOf: asOfProp,
         write: { type: "boolean", description: "Write the ready and held files. Default false: counts only." },
         outputDir: outputDirProp,
       },
@@ -427,10 +436,9 @@ export const TOOLS: ToolDef[] = [
     name: "sift_check",
     title: "Sift: pass or fail against the rules file's limits",
     description:
-      "Check a file or table against the limits in the rules file (largest share of rows allowed for duplicates, blank fields, values off the allowed list, values not in standard form) and say pass or fail, with the count and share for each limit. " +
-      "It also counts the rows breaking each of the rules file's row_rules: the team's own rules, each a name and a must condition in the sift_count where grammar (fields as plain column names), e.g. {\"name\": \"won deals have a close date\", \"must\": {\"any\": [{\"field\": \"stage\", \"op\": \"neq\", \"value\": \"Won\"}, {\"field\": \"close_date\", \"op\": \"not_blank\"}]}}. A rule allows no breaks unless limits.row_rules gives it a share. When a person states a rule about their data, write it here once rather than judging rows yourself. " +
-      "With a history file, appends this run and reports what moved since the last run of the same source, so data quality can be watched over time. " +
-      "Use it before an import (check the ready file) and on a schedule against the source. The same check runs without an agent: npx @heyife/siftdata@0.14.0 check <file> --rules <rules.json>, exit code 1 on a fail. " +
+      "Check a file or table against the rules file's limits (largest share of rows allowed for duplicates, blanks, values off the allowed list, values not in standard form): pass or fail, with the count and share for each. " +
+      "It also counts the rows breaking each of the rules file's row_rules, the team's own rules: a name and a must condition in sift_count's where grammar, e.g. {\"name\":\"won deals have a close date\",\"must\":{\"any\":[{\"field\":\"stage\",\"op\":\"neq\",\"value\":\"Won\"},{\"field\":\"close_date\",\"op\":\"not_blank\"}]}}. A rule allows no breaks unless limits.row_rules gives it a share. When a person states a rule about their data, write it here once rather than judging rows yourself. " +
+      "With history, appends this run and says what moved since the last run of the same source. Use it before an import (on the ready file) and on a schedule. Without an agent: npx @heyife/siftdata@0.15.0 check <file> --rules <rules.json>, exit code 1 on a fail. " +
       WHY_SIFT,
     inputSchema: {
       type: "object",
@@ -455,17 +463,17 @@ export const TOOLS: ToolDef[] = [
     name: "sift_sample",
     title: "Sift: sample customers and trace them through every file",
     description:
-      "Pick a repeatable sample of customers and follow each one through every file or table you name, e.g. 20 new and 10 won customers through the CRM, the product, comms and orders, to check nothing is dropped at a handover and every touch is on the record. " +
-      "Each group names its file, the ID column, a size and an optional where condition on its own rows (fields as left.<column>, the sift_match grammar; dates need asOf or the rules file's as_of). " +
-      "The sample is ranked by the SHA-256 of seed and ID, so the same seed always gives the same customers; record the seed in the audit. At most 100 customers in all. " +
-      "For each customer and file it returns found or missing, the row count, and up to five distinct values for each field you list, in file order (repeats shown once, so they are not the first five rows). With a fix dry run's showValues, this is one of two places Sift returns values from single records, so it refuses personal fields (email, phone, names, addresses) unless allowPersonalFields is true and the person agreed. " +
-      "With write true, saves the trace as a CSV next to the first group's file, as audit evidence. " +
+      "Pick a repeatable sample of customers and follow each one through every file or table you name, e.g. 20 new and 10 won customers through the CRM, product, comms and orders, to check nothing is dropped at a handover. " +
+      "Each group names its file, ID column, size and an optional where on its own rows (fields as left.<column>, sift_match's grammar; dates need asOf or the rules file's as_of). " +
+      "The sample is ranked by the SHA-256 of seed and ID, so the same seed gives the same customers: record it in the audit. At most 100 customers. " +
+      "For each customer and file: found or missing, the row count, and up to five distinct values for each field you list, in file order (repeats shown once, so not the first five rows). These are values from single records, so personal fields (email, phone, names, addresses) are refused unless allowPersonalFields is true and the person agreed. " +
+      "write true saves the trace as a CSV beside the first group's file, as audit evidence. " +
       WHY_SIFT,
     inputSchema: {
       type: "object",
       properties: {
         seed: { type: "string", description: "Any text. Default sift. The same seed gives the same sample." },
-        asOf: { type: "string", description: "\"Today\" for date conditions, YYYY-MM-DD. Defaults to the rules file's as_of." },
+        asOf: asOfProp,
         groups: {
           type: "array",
           items: {
@@ -530,10 +538,10 @@ export const TOOLS: ToolDef[] = [
     name: "sift_review_change",
     title: "Sift: review a change to records, before against after",
     description:
-      "After any work that changed records (an import, an agent's updates through a connector, a sync), check the change itself: give the records as they were before and as they are after, matched by record ID. " +
-      "Reports rows added, removed and changed; which fields changed on how many rows; and fails when a hands_off field changed, or a record met a row rule before and breaks it now. " +
-      "With expected (the fields and rows the work was meant to change), it also fails on anything changed that nobody asked for. " +
-      "It needs a \"before\": save the records before the work starts. It says a change was allowed and expected, not that each new value is right. Counts, field names and record IDs only, never a cell value. Read-only. " +
+      "After work that changed records (an import, an agent's updates through a connector, a sync), check the change: give the records as they were before and as they are after, matched by record ID. " +
+      "Reports rows added, removed and changed and which fields changed on how many rows, and fails when a hands_off field changed or a record that met a row rule before breaks it now. " +
+      "With expected (the fields and rows the work was meant to change), it also fails on anything else that changed. " +
+      "Save the records before the work starts. It says a change was allowed and expected, not that each new value is right. Counts, field names and record IDs only, never a cell value. Read-only. " +
       WHY_SIFT,
     inputSchema: {
       type: "object",
@@ -554,7 +562,7 @@ export const TOOLS: ToolDef[] = [
           },
           additionalProperties: false,
         },
-        asOf: { type: "string", description: "\"Today\" for date conditions, YYYY-MM-DD. Defaults to the rules file's as_of." },
+        asOf: asOfProp,
         allowPersonalFields: { type: "boolean", description: "List record IDs even when they look personal. Only when the person agreed." },
       },
       required: ["before", "after"],
@@ -573,13 +581,13 @@ export const TOOLS: ToolDef[] = [
     name: "sift_definitions",
     title: "Sift: the team's approved definitions",
     description:
-      "What the team's own terms mean (\"active\", \"paying\", \"churned\"), as a person approved them. Call it before you count or report anything that uses one of the team's terms, and use the approved version: never your own. " +
-      "With rules alone: every definition, its meaning, where it came from, when it was approved, and the exact approved query when it has one. Run that query word for word with your own tool. " +
-      "With query: whether a query you ran or mean to run is an approved one. Sift compares the text, with comments, spacing and capitals set aside; it can't read what a query means, so another query is \"not approved\", never \"wrong\". " +
-      "With file and versions: when sources disagree about a term, count each version on the same file and see how many rows each pair disagrees on, so the person can pick one. " +
-      "With term: look one term up by name, for a long list. " +
-      "With sources: the wording of each source as you read it now, compared with what was approved, to catch a source that changed. Pass terms (Sift's terms file) too and Sift keeps what it found, so the next session is told. " +
-      "With results and key: two saved results for one term, such as two files Sift's hook saved. How many records are in both, how many in only one, and what the records in each gap have in common, so the person can see which version they meant. " +
+      "What the team's own terms mean (\"active\", \"paying\", \"churned\"), as a person approved them. Call it before you count or report anything that uses one, and use the approved version, never your own. " +
+      "With rules alone: every definition, its meaning, source, when it was approved, and the exact approved query if it has one; run that query word for word with your own tool. " +
+      "With query: whether a query is an approved one. Sift compares the text, setting aside comments, spacing and capitals; it can't read what a query means, so another query is \"not approved\", never \"wrong\". " +
+      "With file and versions: when sources disagree about a term, count each version on the same file and how many rows each pair disagrees on, so the person can pick one. " +
+      "With term: look one term up by name. " +
+      "With sources: each source's wording as you read it now, against what was approved, to catch a source that changed; pass terms (Sift's terms file) too and the next session is told. " +
+      "With results and key: two saved results for one term, such as two files the hook saved: how many records are in both, in only one, and what each gap's records have in common. " +
       "Sift connects to nothing here: you read the sources and run the queries. It changes no data. " +
       WHY_SIFT,
     inputSchema: {
@@ -659,11 +667,11 @@ export const TOOLS: ToolDef[] = [
     name: "sift_terms",
     title: "Sift: terms seen in use, and approving them",
     description:
-      "The team's glossary builds up from real work. Sift's hook notes each calculation a query names (count(*) AS activated_accounts) and says when one name is computed two ways. This tool is how you act on that. " +
+      "The glossary builds from real work: Sift's hook notes each calculation a query names (count(*) AS activated_accounts) and says when one name is computed two ways. This tool acts on that. " +
       "With terms alone: every term seen, how it was computed, how often and where, and which have two versions nobody has settled. " +
-      "With settle: record the person's answer about a term. keep (a version's id) when they say which version is meant, rename when a version is really another term, ignore when it is not one of their terms. Only record what the person said. " +
-      "With propose: put a seen term into the proposals file as a definition, ready for the person to approve. " +
-      "With approve: ask the person to approve proposals. Sift's hook makes Claude Code show them the exact definitions with allow and deny; only their allow writes the rules file. Show them each count first. If it is refused, tell them the terminal command it gives. Never work around a refusal. " +
+      "With settle: record the person's answer about a term: keep (a version's id) for the version they mean, rename when a version is really another term, ignore when it is not one of their terms. Only record what the person said. " +
+      "With propose: put a seen term into the proposals file, ready for the person to approve. " +
+      "With approve: ask the person to approve proposals. Sift's hook makes Claude Code show the exact definitions with allow and deny; only their allow writes the rules file. Show them each count first. If it is refused, tell them the terminal command it gives. Never work around a refusal. " +
       "It changes Sift's own files and, on approval, the rules file. Never your data. " +
       WHY_SIFT,
     inputSchema: {
@@ -752,10 +760,8 @@ export const TOOLS: ToolDef[] = [
     title: "Sift: check a report's figures against what Sift recorded",
     description:
       "Before a report, dashboard or message with numbers goes out, check each figure against the ledger of results Sift gave. " +
-      "Every Sift result carries a resultId when the ledger is on. Put it after the figure in the report, like 1,010 [sift:r_3f9a2c81d0], or name the figure with 64 [sift:r_3f9a2c81d0#checks.active stale.count]; in HTML use <span data-sift=\"r_3f9a2c81d0\">1,010</span>. " +
-      "When the figure is for one of the team's terms, say so: 1,010 [sift:r_3f9a2c81d0 term=paying]. It then fails unless that result used the approved definition of the term. " +
-      "Pass report (the file) or claims (a list). Each figure comes back as a match, a mismatch with what Sift recorded, or an unknown result, and says when the file, a definition or the day it was counted against has changed since. A rounded figure matches (44.5% for 0.4451, 1.2k for 1,204). " +
-      "With a report, each figure comes back by its line, not its text, and Sift also counts the numbers that carry no result. A report is a .md, .txt or .html file up to 2 MB; a data file is refused. Fix the report to match Sift; never the other way round. Read-only.",
+      "Each Sift result carries a resultId. Tag the figure with it: 1,010 [sift:r_3f9a2c81d0], or name which figure, 64 [sift:r_3f9a2c81d0#checks.active stale.count]; in HTML, <span data-sift=\"r_3f9a2c81d0\">1,010</span>. For one of the team's terms, add it: 1,010 [sift:r_3f9a2c81d0 term=paying], and the figure fails unless that result used the approved definition. " +
+      "Pass report (a .md, .txt or .html file up to 2 MB; a data file is refused) or claims. Each figure is a match, a mismatch with what Sift recorded, or an unknown result, and is marked when the file, a definition or the day it was counted against has changed since. A rounded figure matches (44.5% for 0.4451, 1.2k for 1,204). A report's figures come back by line, with a count of the numbers that carry no result. Fix the report to match Sift, never the other way round. Read-only.",
     inputSchema: {
       type: "object",
       properties: {

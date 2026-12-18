@@ -16,6 +16,56 @@ published to npm; what they changed shipped in the next version. 0.12.2 was
 never tagged or published: its fixes were removed in 0.13.0. Every install
 line pins a version, so nothing changes for you until you change it.
 
+## Stable from 0.15.0
+
+Sift went from first commit to 0.14.0 in 13 days, 28 Nov to 10 Dec 2026, and
+0.13.0 removed whole parts of it: the fixing tools and the browser app. That
+was the product being found in real use, and it is why the history above is
+long. From 0.15.0, these hold until 1.0, and any break of them is a new minor
+version with a line under **Changed** or **Removed** saying what to do:
+
+- **The names stay.** The ten tools, the command line's commands, and the
+  exit codes (0 pass, 1 a check failed, 2 could not run).
+- **Your files keep working.** A rules file, hooks file or ledger that works
+  in one version works in the next. A setting is removed only with a minor
+  version, and is refused with a message naming it, never ignored.
+- **Counts don't move quietly.** A change that could give a different count
+  on the same file is listed, with the reason, and the answer-key tests
+  change with it.
+- **Nothing changes until you change the pin.** Every install line pins a
+  version.
+
+1.0 comes when these have held through real use with no break for a run of
+releases. There is no date on it.
+
+## 0.15.0, 18 Dec 2026
+
+**Check reports in CI, run under Codex, and a promise of stability.** From
+this version, the names, your files and the counts hold until 1.0: see
+[Stable from 0.15.0](https://github.com/heyifebuilds/sift/blob/main/CHANGELOG.md#stable-from-0150).
+
+- **New: a GitHub Action, `actions/verify`.** It runs `siftdata verify` on
+  the reports in a pull request and fails it when a tagged figure is not the
+  number Sift recorded, or was not counted with its term's approved
+  definition. See [actions/verify](actions/verify/README.md).
+- **New on `verify`, for CI:** `--rules` checks each result's definitions
+  against the rules file in this checkout, `--no-data` does not call a figure
+  stale because its data file is missing (one that is there and changed still
+  is), and `--require-figures` fails a report with no figure tagged.
+- **New: the hook runs under Codex** with `--client codex`. Codex can't stop
+  to ask, so approving a definition is done in a terminal there, and a call
+  Sift could not check is refused.
+- **The tool list is about 11% smaller**, and so cheaper in every session:
+  shorter descriptions, and a database source's full shape sent once.
+- **Changed: a hooks file whose `history` and `query_log` name the same file
+  is refused.** They hold different things, and a check stopped adding to a
+  history file once the query log had written to it. The docs' examples gave
+  both the same file; they now use `.sift/checks.jsonl` for `history`.
+- **Docs:** the tool count is ten (`init` turns the ledger on); Proof, the
+  docs and the Terms now agree on what Sift writes, including the rules file
+  and `GLOSSARY.md` on approval; the uptime check tests the pages the site
+  has since 0.13.0.
+
 ## 0.14.0, 10 Dec 2026
 
 **A glossary that builds as you work.** You no longer have to write your

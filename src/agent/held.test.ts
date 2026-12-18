@@ -272,6 +272,8 @@ describe("the hook holds the agent to them", () => {
     expect(() => checkHookConfig({ tools: [{ match: "a", query: "sql", query_log: "q.jsonl" }] })).toThrow(/needs definitions/);
     expect(() => checkHookConfig({ definitions: "rules.json", tools: [{ match: "a", query_log: "q.jsonl" }] })).toThrow(/query_log goes with query/);
     expect(() => checkHookConfig({ definitions: "", tools: [] })).toThrow(/definitions must be the path/);
+    expect(() => checkHookConfig({ definitions: "rules.json", tools: [{ match: "a", check_result_with: "r.json", history: "q.jsonl", query: "sql", query_log: "q.jsonl" }] })).toThrow(/history and query_log are different files/);
+    expect(() => checkHookConfig({ definitions: "rules.json", tools: [{ match: "a", check_result_with: "r.json", history: "c.jsonl", query: "sql", query_log: "q.jsonl" }] })).not.toThrow();
   });
 
   it("init --hooks adds the session-start hook once, and points the hooks file at the rules", () => {

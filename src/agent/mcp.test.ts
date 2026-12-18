@@ -22,8 +22,19 @@ describe("MCP handshake", () => {
   it("the tool list stays small: every session pays for it", () => {
     const list = handleMessage({ jsonrpc: "2.0", id: 1, method: "tools/list" }) as any;
     const chars = list.result.tools.reduce((n: number, t: any) => n + t.description.length + JSON.stringify(t.inputSchema).length, 0);
-    // About 9,500 tokens. Was 48,700 characters before the repeated blocks were cut.
-    expect(chars).toBeLessThan(40_000);
+    // 0.14.0 sent 31,700 characters here (33,800 with the ledger on, about
+    // 9,500 tokens). Shorter descriptions and one full database source shape
+    // brought it to about 28,000. Was 48,700 before the repeated blocks were cut.
+    expect(chars).toBeLessThan(28_500);
+  });
+
+  it("the tool list spells out a database source once, and calls are still checked against the full shape", () => {
+    const list = handleMessage({ jsonrpc: "2.0", id: 1, method: "tools/list" }) as any;
+    const text = JSON.stringify(list.result.tools);
+    expect(text.match(/"connection"/g)).toHaveLength(1);
+    const reply = handleMessage({ jsonrpc: "2.0", id: 2, method: "tools/call", params: { name: "sift_count", arguments: { source: { type: "duckdb", path: "/x.duckdb", tabel: "crm" } } } }) as any;
+    expect(reply.result.isError).toBe(true);
+    expect(reply.result.content[0].text).toMatch(/tabel \(did you mean table\?\)/);
   });
 
   it("every tool description tells the agent when to pick Sift", () => {
