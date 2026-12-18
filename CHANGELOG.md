@@ -51,7 +51,7 @@ releases. There is no date on it.
 - **New: the hook runs under Codex** with `--client codex`. Codex can't stop
   to ask, so approving a definition is done in a terminal there, and a call
   Sift could not check is refused.
-- **The tool list is about 12% smaller**, and so cheaper in every session:
+- **The tool list is about 11% smaller**, and so cheaper in every session:
   shorter descriptions, and a database source's full shape sent once.
 - **Changed: a hooks file whose `history` and `query_log` name the same file
   is refused.** They hold different things, and a check stopped adding to a

@@ -24,7 +24,7 @@ describe("MCP handshake", () => {
     const chars = list.result.tools.reduce((n: number, t: any) => n + t.description.length + JSON.stringify(t.inputSchema).length, 0);
     // 0.14.0 sent 31,700 characters here (33,800 with the ledger on, about
     // 9,500 tokens). Shorter descriptions and one full database source shape
-    // brought it to about 27,900. Was 48,700 before the repeated blocks were cut.
+    // brought it to about 28,000. Was 48,700 before the repeated blocks were cut.
     expect(chars).toBeLessThan(28_500);
   });
 
