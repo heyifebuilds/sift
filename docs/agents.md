@@ -187,7 +187,7 @@ does nothing.
   "capture_dir": ".sift/captures",
   "keep_hours": 24,
   "tools": [
-    { "match": "mcp__.*__execute_sql", "check_result_with": "rules.json", "history": ".sift/queries.jsonl" },
+    { "match": "mcp__.*__execute_sql", "check_result_with": "rules.json", "history": ".sift/checks.jsonl" },
     { "match": "mcp__crm__update_records",
       "write": { "rules": "rules.json", "records": "records", "fields": "fields", "id": "id",
                  "max_records": 50, "log": ".sift/writes.jsonl" } }
@@ -198,6 +198,11 @@ does nothing.
 `match` is a pattern for the tool's whole name, as Claude Code shows it. A
 connector's name has an ID in the middle, so match on the end:
 `mcp__.*__execute_sql`.
+
+For a read, `check_result_with` checks each result against a rules file, and
+`history` adds that check's counts to a file, so the next check says what
+moved. `history` is not the query log: `query_log` (under definitions, below)
+records one line per query, and the two need different files.
 
 For a write, say where the change sits in the tool's input: `records` is the
 list of records being changed (leave it out when the input is one record),

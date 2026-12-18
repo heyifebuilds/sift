@@ -30,7 +30,8 @@ export type HookTool = {
   match: string;
   /** After a read: check the saved result against this rules file. */
   check_result_with?: string;
-  /** After a read: append each check to this history file. */
+  /** After a read: append each check's counts to this file, so the next check
+   * says what moved. Goes with check_result_with. Not the query log. */
   history?: string;
   /** Where the query's text sits in the call's input, e.g. "query" or "sql".
    * With it, each call is judged against the approved definitions. */
@@ -118,6 +119,7 @@ export function checkHookConfig(parsed: unknown, where = "The hooks file"): Hook
     if (t.title !== undefined && (typeof t.title !== "string" || t.title.trim() === "")) throw new Error(`${at}.title must name where a title sits in the call's input, e.g. "name".`);
     if (t.title !== undefined && t.query === undefined) throw new Error(`${at}.title goes with query.`);
     if (t.query_log !== undefined && t.query === undefined) throw new Error(`${at}.query_log goes with query.`);
+    if (t.history !== undefined && t.history === t.query_log) throw new Error(`${at}: history and query_log are different files. history holds the counts from each check of a result; query_log holds one line per query. Give each its own path, e.g. ".sift/checks.jsonl" and ".sift/queries.jsonl".`);
     if (t.query_log !== undefined && parsed.definitions === undefined) throw new Error(`${at}.query_log records which approved definition each query is for, so the hooks file needs definitions: the path of the rules file that holds them.`);
     if (t.write === undefined) return;
     if (!plain(t.write)) throw new Error(`${at}.write must be an object, e.g. {"rules": "rules.json", "records": "records", "fields": "fields"}.`);
