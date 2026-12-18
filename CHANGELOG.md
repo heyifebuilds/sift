@@ -16,7 +16,7 @@ published to npm; what they changed shipped in the next version. 0.12.2 was
 never tagged or published: its fixes were removed in 0.13.0. Every install
 line pins a version, so nothing changes for you until you change it.
 
-## Stable from here (draft, for 0.15.0)
+## Stable from 0.15.0
 
 Sift went from first commit to 0.14.0 in 13 days, 28 Nov to 10 Dec 2026, and
 0.13.0 removed whole parts of it: the fixing tools and the browser app. That
@@ -38,7 +38,11 @@ version with a line under **Changed** or **Removed** saying what to do:
 1.0 comes when these have held through real use with no break for a run of
 releases. There is no date on it.
 
-## Unreleased
+## 0.15.0, 18 Dec 2026
+
+**Check reports in CI, run under Codex, and a promise of stability.** From
+this version, the names, your files and the counts hold until 1.0: see
+[Stable from 0.15.0](https://github.com/heyifebuilds/sift/blob/main/CHANGELOG.md#stable-from-0150).
 
 - **New: a GitHub Action, `actions/verify`.** It runs `siftdata verify` on
   the reports in a pull request and fails it when a tagged figure is not the
