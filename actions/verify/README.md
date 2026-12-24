@@ -36,7 +36,7 @@ Its network use is setting up Node and fetching Sift from npm.
    pull request that rewrites earlier lines of the ledger.
 
 ```yaml
-- uses: heyifebuilds/sift/actions/verify@v0.15.0
+- uses: heyifebuilds/sift/actions/verify@v0.16.0
   with:
     reports: reports/q4-board.md
     ledger: sift/ledger.jsonl

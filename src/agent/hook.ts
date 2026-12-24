@@ -5,7 +5,7 @@ import type { Condition } from "./conditions";
 import { approvalPrompt, ASKING_MODES, issueTicket, readApproveArgs } from "./approval";
 import { approvedQuery, queryId } from "./definitions";
 import { dueForRecheck, listDefinitions, type SourceNotes } from "./held";
-import { notice, openConflicts, readTerms, withTerms } from "./seen";
+import { notice, openConflicts, readTerms, termKey, withTerms } from "./seen";
 import { loadRules } from "./rules";
 import type { Rules } from "./types";
 
@@ -70,6 +70,9 @@ export type HookConfig = {
   /** Sift's record of terms seen in use. With it, the hook notes each named
    * calculation in a query and says when a name is computed two ways. */
   terms?: string;
+  /** With terms: the only names to follow, besides the approved ones. Left
+   * out, every name a query gives a calculation is followed. */
+  watch?: string[];
   /** A definition whose source was last read this many days ago is due a
    * re-check. Default 90. */
   recheck_days?: number;
@@ -98,7 +101,7 @@ export type HookOutcome = {
   cleared?: number;
 };
 
-const TOP_KEYS = ["capture_dir", "keep_hours", "definitions", "terms", "recheck_days", "tools"];
+const TOP_KEYS = ["capture_dir", "keep_hours", "definitions", "terms", "watch", "recheck_days", "tools"];
 const TOOL_KEYS = ["match", "check_result_with", "history", "query", "title", "query_log", "write"];
 const WRITE_KEYS = ["rules", "records", "fields", "id", "max_records", "log"];
 const plain = (v: unknown): v is Record<string, unknown> => typeof v === "object" && v !== null && !Array.isArray(v);
@@ -116,6 +119,10 @@ export function checkHookConfig(parsed: unknown, where = "The hooks file"): Hook
   if (parsed.keep_hours !== undefined && (typeof parsed.keep_hours !== "number" || !(parsed.keep_hours >= 0))) throw new Error(`${where}: keep_hours must be a number of hours, 0 or more.`);
   if (parsed.definitions !== undefined && (typeof parsed.definitions !== "string" || parsed.definitions.trim() === "")) throw new Error(`${where}: definitions must be the path of the rules file that holds them.`);
   if (parsed.terms !== undefined && (typeof parsed.terms !== "string" || parsed.terms.trim() === "")) throw new Error(`${where}: terms must be the path of the file Sift keeps seen terms in, e.g. ".sift/terms.json".`);
+  if (parsed.watch !== undefined) {
+    if (!Array.isArray(parsed.watch) || parsed.watch.some((w) => typeof w !== "string" || termKey(w) === "")) throw new Error(`${where}: watch must be a list of the names to follow, e.g. ["orders", "first_order"].`);
+    if (parsed.terms === undefined) throw new Error(`${where}: watch says which names Sift keeps in the terms file, so it goes with terms, e.g. ".sift/terms.json".`);
+  }
   if (parsed.recheck_days !== undefined && (!Number.isInteger(parsed.recheck_days) || (parsed.recheck_days as number) < 1)) throw new Error(`${where}: recheck_days must be a whole number of days, 1 or more.`);
   if (!Array.isArray(parsed.tools)) throw new Error(`${where} needs tools, a list with one entry per tool to watch, e.g. [{"match": "mcp__.*__execute_sql"}].`);
   parsed.tools.forEach((t, i) => {
@@ -177,9 +184,22 @@ function namedRows(d: unknown): unknown {
   return (rows as unknown[][]).map((r) => Object.fromEntries(names.map((n, i) => [n, r[i] ?? null])));
 }
 
+/** Some connectors put the rows in a text field, with a warning about
+ * untrusted data around them: {"result": "... [{...}] ..."}. When that field
+ * is all there is and it holds rows, the rows are the data. */
+function rowsInText(d: unknown): unknown {
+  if (!plain(d) || Object.keys(d).length !== 1 || typeof d.result !== "string") return d;
+  const inner = namedRows(jsonIn(d.result));
+  return Array.isArray(inner) && inner.every(plain) ? inner : d;
+}
+
 /** The data in a tool's result: structured content, else JSON in its text,
  * else the text. Undefined when the result holds neither. */
 export function resultData(r: unknown): unknown {
+  return rowsInText(resultDataAsGiven(r));
+}
+
+function resultDataAsGiven(r: unknown): unknown {
   if (plain(r) && r.structuredContent !== undefined) return namedRows(r.structuredContent);
   const parts = Array.isArray(r) ? r : plain(r) && Array.isArray(r.content) ? r.content : null;
   const text = parts
@@ -244,6 +264,15 @@ function checkLines(r: CheckResult): string {
   return [r.summary, ...broken, ...notes].join("\n");
 }
 
+/** " (412 rows, 6 columns)", so the agent knows the size without reading it. */
+function sizeOf(data: unknown): string {
+  const rows = Array.isArray(data) ? data : plain(data) && Array.isArray(data.rows) ? data.rows : undefined;
+  if (!rows) return "";
+  const n = (x: number, one: string) => `${x.toLocaleString("en-GB")} ${one}${x === 1 ? "" : "s"}`;
+  const columns = new Set(rows.flatMap((r) => (plain(r) ? Object.keys(r) : [])));
+  return ` (${n(rows.length, "row")}${columns.size ? `, ${n(columns.size, "column")}` : ""})`;
+}
+
 const stampOf = (now: number) => new Date(now).toISOString().replace(/[:.]/g, "-");
 const safeName = (tool: string) => tool.replace(/[^A-Za-z0-9_-]/g, "_").slice(0, 120);
 
@@ -273,7 +302,7 @@ export async function runHook(event: HookEvent, config: HookConfig, base: string
     const file = saveNew(dir, `${safeName(tool)}-${stampOf(now)}`, isText ? "txt" : "json", isText ? data : JSON.stringify(data));
     let note = isText
       ? `Sift saved this tool's result to ${file}, but it is text, not a table, so Sift can't check it.`
-      : `Sift saved this tool's exact result to ${file}. To count or check it, give Sift that file. Don't retype the rows.`;
+      : `Sift saved this tool's exact result to ${file}${sizeOf(data)}. To count or check it, give Sift that file. Don't retype the rows.`;
     if (!isText && entry.check_result_with) {
       try {
         const rules = loadRules(resolve(base, entry.check_result_with));
@@ -329,14 +358,15 @@ function approvalGate(event: HookEvent, now: number, client: HookClient): HookOu
 }
 
 /** What the agent is told when a session starts. It is kept short: the
- * approved terms by name when there are a few, a count when there are many,
+ * approved terms by name (the first 40 when there are very many),
  * and anything waiting on the person. Names only, never data. Nothing at all
  * unless the hooks file turns definitions or terms on. */
+const NAMES = 40;
 export function sessionBrief(config: HookConfig, base: string, now: number = Date.now()): string {
   if (!config.definitions && !config.terms) return "";
   const lines: string[] = [];
+  let rules: Rules | undefined;
   if (config.definitions) {
-    let rules: Rules;
     try { rules = loadRules(resolve(base, config.definitions)); } catch (e) {
       return `Sift could not read the team's definitions (${e instanceof Error ? e.message : String(e)}). Tell the person before reporting a figure that uses one of the team's terms.`;
     }
@@ -344,9 +374,8 @@ export function sessionBrief(config: HookConfig, base: string, now: number = Dat
     if (approved.length === 0) {
       lines.push("This team keeps its definitions in Sift and has approved none yet. If you report a figure for a business term, say the definition is your own, and offer once to set it up as an approved one.");
     } else {
-      lines.push(approved.length <= 12
-        ? `Approved terms, held by Sift: ${approved.map((d) => d.name).join(", ")}. Before you report a figure for one, call sift_definitions for the approved version and use it, never your own.`
-        : `This team has ${approved.length} approved terms, held by Sift. Before you report a figure for a business term, look it up with sift_definitions (term) and use the approved version, never your own.`);
+      const more = approved.length - NAMES;
+      lines.push(`Approved terms, held by Sift: ${approved.slice(0, NAMES).map((d) => d.name).join(", ")}${more > 0 ? ` and ${more} more` : ""}. Before you report a figure for one, call sift_definitions${approved.length > 12 ? " with term" : ""} for the approved version and use it, never your own.`);
       const due = dueForRecheck(rules, now, config.recheck_days ?? 90, sourceNotes(config, base));
       if (due.changed.length) lines.push(`Needs re-approval, because the source no longer says what was approved: ${due.changed.join(", ")}. Say so if you report a figure for one.`);
       if (due.old.length) lines.push(`Due a re-check (not looked at in ${config.recheck_days ?? 90} days or more): ${due.old.slice(0, 12).join(", ")}${due.old.length > 12 ? ` and ${due.old.length - 12} more` : ""}. When one comes up, re-read its source or ask the person if it still holds, then tell Sift (sift_definitions with sources).`);
@@ -354,12 +383,15 @@ export function sessionBrief(config: HookConfig, base: string, now: number = Dat
   }
   if (config.terms) {
     try {
-      const open = openConflicts(readTerms(resolve(base, config.terms)));
+      const store = readTerms(resolve(base, config.terms));
+      const open = openConflicts({ ...store, watch: watched(config) }, rules);
       if (open.length) lines.push(`Computed two ways and not settled: ${open.slice(0, 12).join(", ")}. If one comes up, ask the person which is meant (sift_terms shows both).`);
     } catch { /* a broken terms file is reported when a query is judged */ }
   }
   return lines.join("\n");
 }
+
+const watched = (config: HookConfig) => config.watch?.map(termKey);
 
 function sourceNotes(config: HookConfig, base: string): SourceNotes {
   if (!config.terms) return {};
@@ -387,6 +419,7 @@ function judge(entry: HookTool, event: HookEvent, config: HookConfig, base: stri
   try {
     const seen = config.terms
       ? withTerms(resolve(base, config.terms), (store) => {
+          store.watch = watched(config);
           const n = notice(store, text, ctx);
           for (const name of [...(exact ? [exact.name] : []), ...n.approvedAs]) (store.runs ??= {})[name] = { at: new Date(now).toISOString(), ...(rows !== undefined ? { rows } : {}) };
           return n;

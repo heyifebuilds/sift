@@ -131,7 +131,8 @@ describe("sift_terms", () => {
     const list = await run("sift_terms", { terms: w.terms });
     const keep = list.terms[0].versions[0].id;
     await run("sift_terms", { terms: w.terms, settle: { name: "activated_stores", keep } });
-    const after = await run("sift_terms", { terms: w.terms });
+    expect((await run("sift_terms", { terms: w.terms })).terms).toEqual([]);
+    const after = await run("sift_terms", { terms: w.terms, name: "activated_stores" });
     expect(after.terms[0].status).toBe("settled");
     expect(sessionBrief(config(), w.dir, day("2026-12-04"))).not.toMatch(/Computed two ways/);
     const again = said(await runHook(ran(TWO), config(), w.dir, day("2026-12-05")));

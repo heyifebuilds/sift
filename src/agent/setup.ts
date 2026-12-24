@@ -1,5 +1,5 @@
-import { existsSync, lstatSync, mkdirSync, readFileSync, writeFileSync } from "node:fs";
-import { dirname, join, resolve } from "node:path";
+import { existsSync, lstatSync, mkdirSync, readFileSync, statSync, writeFileSync } from "node:fs";
+import { dirname, join, relative, resolve, sep } from "node:path";
 
 // `siftdata init`: add Sift to a project in one step. It writes two files in
 // the folder: the Sift entry in .mcp.json, and a short block in CLAUDE.md
@@ -34,6 +34,8 @@ export type InitResult = {
     hooksFile: string;
     hooksFileStatus: "created" | "unchanged";
   };
+  /** With --hooks, in a git repository: .gitignore, and what is in git already and should not be. */
+  ignore?: { file: string; status: "created" | "updated" | "unchanged"; tracked: string[]; /** The index is in a form Sift doesn't read (version 4), so it can't say. */ unread?: true };
   next: string[];
 };
 
@@ -103,6 +105,62 @@ const STARTER_HOOKS = {
   keep_hours: 24,
   tools: [],
 };
+
+/** What the hook writes that has no place in version control: saved results
+ * (real data), the log of terms (it changes with every query), and approval
+ * tickets. The ledger is left out on purpose: checking a report in CI needs it. */
+const IGNORE = [".sift/captures/", ".sift/terms.json", ".sift/terms.json.*", ".sift/approvals/"];
+
+/** The .git a folder belongs to, and the folder it sits in. */
+function gitOf(folder: string): { root: string; index: string } | undefined {
+  for (let dir = folder; ; dir = dirname(dir)) {
+    const p = join(dir, ".git");
+    if (existsSync(p)) {
+      if (statSync(p).isDirectory()) return { root: dir, index: join(p, "index") };
+      // A worktree: .git is a file that says where its index is.
+      const to = /^gitdir: (.+)$/m.exec(readFileSync(p, "utf8"))?.[1];
+      return { root: dir, index: to ? join(resolve(dir, to.trim()), "index") : "" };
+    }
+    if (dirname(dir) === dir) return undefined;
+  }
+}
+
+/** Is a path in git's index? An entry is its length, the path, then a zero
+ * byte, so app/.sift/terms.json is not mistaken for .sift/terms.json. A path
+ * ending in / asks for any file under it. */
+function inIndex(index: Buffer, path: string): boolean {
+  for (let i = index.indexOf(path); i !== -1; i = index.indexOf(path, i + 1)) {
+    const end = index.indexOf(0, i);
+    // An entry with extended flags has two more bytes between its length and its path.
+    const length = (at: number) => at >= 0 && (index.readUInt16BE(at) & 0xfff) === end - i;
+    if (end === -1 || !(length(i - 2) || (length(i - 4) && (index.readUInt16BE(i - 4) & 0x4000)))) continue;
+    if (path.endsWith("/") || end - i === Buffer.byteLength(path)) return true;
+  }
+  return false;
+}
+
+/** Keep Sift's working files out of git, and name any already in it. Sift
+ * runs no git command: it reads the paths in git's own index. */
+function ignoreWorkingFiles(folder: string): InitResult["ignore"] {
+  const git = gitOf(folder);
+  if (!git) return undefined;
+  const file = join(folder, ".gitignore");
+  let link = false;
+  try { link = lstatSync(file).isSymbolicLink(); } catch { link = false; }
+  if (link) return undefined;
+  const had = existsSync(file);
+  const text = had ? readFileSync(file, "utf8") : "";
+  const lines = text.split(/\r?\n/).map((l) => l.trim().replace(/^\//, ""));
+  const whole = [".sift", ".sift/", ".sift/*", ".sift/**"].some((l) => lines.includes(l));
+  const add = whole ? [] : IGNORE.filter((l) => !lines.includes(l));
+  if (add.length) writeFileSync(file, `${text}${text === "" || text.endsWith("\n") ? "" : "\n"}${text === "" ? "" : "\n"}# Sift: saved results, the log of terms, approval tickets\n${add.join("\n")}\n`);
+  const under = relative(git.root, folder).split(sep).filter(Boolean).join("/");
+  const index = git.index && existsSync(git.index) ? readFileSync(git.index) : Buffer.alloc(0);
+  const tracked = [".sift/captures/", ".sift/terms.json"].filter((p) => inIndex(index, `${under ? `${under}/` : ""}${p}`));
+  // Version 4 shortens each path against the one before it.
+  const unread = index.length > 8 && index.readUInt32BE(4) > 3;
+  return { ...(unread ? { unread } : {}), file, status: !add.length ? "unchanged" : had ? "updated" : "created", tracked };
+}
 
 export function init(o: InitOptions): InitResult {
   const folder = resolve(o.folder);
@@ -196,14 +254,20 @@ export function init(o: InitOptions): InitResult {
     };
   }
 
+  const ignore = hooks ? ignoreWorkingFiles(folder) : undefined;
   const steps = ["Restart your agent in this folder so it picks Sift up."];
   if (hooks) {
     steps.push(`List the tools to watch in ${hooks.hooksFile}. For a tool that reads: {"match": "mcp__.*__execute_sql", "check_result_with": "rules.json"}. Until a tool is listed, the hook does nothing.`);
-    steps.push("Add .sift/ to .gitignore. Saved results are real data; they are deleted after 24 hours.");
+    if (!ignore) steps.push(`Keep these out of version control: ${IGNORE.join(", ")}. Saved results are real data; they are deleted after 24 hours.`);
+    for (const p of ignore?.tracked ?? []) {
+      steps.push(`${p} is in git already, so ignoring it is not enough. Take it out, and keep the file on disk: git rm -r --cached ${p}${p.endsWith("/") ? " (saved results are real data, and stay in the history)" : ""}`);
+    }
+    if (ignore?.unread) steps.push("Sift can't read this repository's git index (version 4). Check for yourself that this prints nothing: git ls-files .sift/captures .sift/terms.json");
+    steps.push("If sift.answers.json appears, commit it: it holds what you decided about your terms.");
   }
   if (!o.rules) steps.push("Ask it to onboard your data with Sift. It proposes your rules and definitions; you approve them with: siftdata approve <proposals> --rules <rules.json> --data <file>");
   if (!o.rules) steps.push("Then run init again with --rules <rules.json> --strict, so no call can swap or loosen your rules.");
-  return { mcpFile, mcp, instructionsFile, instructions, env: mergedEnv, ...(kept.length ? { kept } : {}), ...(hooks ? { hooks } : {}), next: steps };
+  return { mcpFile, mcp, instructionsFile, instructions, env: mergedEnv, ...(kept.length ? { kept } : {}), ...(hooks ? { hooks } : {}), ...(ignore ? { ignore } : {}), next: steps };
 }
 
 export function renderInit(r: InitResult): string {
@@ -212,6 +276,7 @@ export function renderInit(r: InitResult): string {
     `${r.instructionsFile}: ${r.instructions}`,
   ];
   for (const [k, v] of Object.entries(r.env)) lines.push(`  ${k}=${v}`);
+  if (r.ignore) lines.push(`${r.ignore.file}: ${r.ignore.status}`);
   if (r.hooks) lines.push(`${r.hooks.settingsFile}: ${r.hooks.settings}`, `${r.hooks.hooksFile}: ${r.hooks.hooksFileStatus}`);
   if (r.kept?.length) lines.push(`Sift's entry already had these, and they were kept: ${r.kept.join(", ")}. If you did not add them, take them out of ${r.mcpFile}.`);
   lines.push("", "Next:");

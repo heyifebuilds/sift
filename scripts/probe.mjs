@@ -210,6 +210,7 @@ ok("a name computed another way is raised at once", /activated_stores/.test(r.co
 ok("the terms file is private", (statSync(join(G, ".sift/terms.json")).mode & 0o777) === 0o600);
 const TERMS = join(G, ".sift/terms.json");
 const seen = await call("sift_terms", { terms: TERMS });
+ok("the hook gives the saved result's size", /exact result to .* \(\d+ rows?, \d+ columns?\)/.test(r.context), r.context);
 ok("sift_terms lists the two versions", !seen.err && /"two versions"/.test(seen.t), seen.t);
 const keep = /"id":"([0-9a-f]+)"/.exec(seen.t)?.[1];
 const prop = await call("sift_terms", { terms: TERMS, propose: { name: "activated_stores", id: keep, proposals: join(G, "sift.proposals.json"), rules: join(G, "rules.json") } });

@@ -1,6 +1,9 @@
 import { resolve } from "node:path";
+import { readFileSync } from "node:fs";
+import { reviewChange, type ChangeResult, type Expected } from "./change";
 import { checkSource, type CheckResult } from "./check";
 import { cleanFolder, renderClean } from "./clean";
+import { draftRules } from "./draft";
 import type { Source } from "./duck";
 import { clean } from "./describe";
 import { writeGlossary } from "./glossary";
@@ -21,12 +24,14 @@ import { verifyReport, type VerifyResult } from "./verify";
 // Exit code 0 when every limit passes, 1 when one fails, 2 when Sift could not
 // run. A pipeline can stop an import on a non-zero exit.
 
-export const CLI_COMMANDS = ["check", "clean", "init", "hook", "review", "approve", "glossary", "verify", "help", "--help", "-h", "version", "--version"];
+export const CLI_COMMANDS = ["check", "change", "draft", "clean", "init", "hook", "review", "approve", "glossary", "verify", "help", "--help", "-h", "version", "--version"];
 
 const USAGE = `Sift ${SERVER_INFO.version}: deterministic checks for customer data.
 
   siftdata check <file> --rules <rules.json> [options]
   siftdata check --source '<json>' --rules <rules.json> [options]
+  siftdata change <before> <after> [--expect <expected.json>] [--rules <rules.json>] [--key <column>] [--as-of <date>]
+  siftdata draft <file> --proposals <proposals.json> [--rules <rules.json>] [--values <column,column>]
   siftdata clean <folder> [--older-than <days>] [--yes]
   siftdata init [folder] [--rules <rules.json>] [--strict] [--hooks] [--ledger <file> | --no-ledger]
   siftdata hook --config <sift.hooks.json> [--client claude|codex]
@@ -39,6 +44,16 @@ Options:
   --history <file>   Append this run to a JSON Lines file and say what moved since the last run
   --engine <name>    auto (default), memory or duckdb
   --json             Print the full result as JSON
+
+change checks what some work did to records: the file before it, the file
+after it, and what it was meant to change. --expect is a JSON file such as
+{"fields": ["phone"], "max_rows": 50}; anything else that changed fails. Keep
+one beside each script that writes, and run change after it.
+
+draft reads a file and proposes row rules that are true of it today (columns
+never blank, columns with a few known values), for you to approve or refuse.
+Values are written only for columns such as status or type. --values names
+others whose values are safe to write down.
 
 clean lists the files Sift wrote in that folder (ready and held files,
 samples) and deletes them only with
@@ -119,6 +134,15 @@ function renderVerify(r: VerifyResult): string {
   return lines.join("\n") + "\n";
 }
 
+function renderChange(r: ChangeResult): string {
+  const lines = [`Sift change: ${r.before} to ${r.after}, by ${r.key}`];
+  for (const f of r.fields) lines.push(`      ${f.field}: ${f.rows} row${f.rows === 1 ? "" : "s"} (${f.blankToValue} filled in, ${f.valueToBlank} blanked, ${f.valueToValue} replaced)`);
+  for (const p of r.problems) lines.push(`FAIL  ${p.what}${p.records.ids.length ? ` Records: ${p.records.ids.slice(0, 10).map(clean).join(", ")}${p.records.count > 10 ? ", ..." : ""}` : ""}`);
+  for (const w of r.warnings) lines.push(`Note: ${w}`);
+  lines.push(`Result: ${r.summary}`);
+  return lines.join("\n") + "\n";
+}
+
 /** What approve needs from the terminal. Tests pass their own. */
 export type Terminal = { interactive: boolean; ask: (question: string) => Promise<string>; close?: () => void };
 
@@ -188,6 +212,42 @@ export async function runCli(argv: string[], out: Out = process.stdout, err: Out
       return 0;
     } catch (e) {
       err.write(`Sift could not clean: ${e instanceof Error ? e.message : String(e)}\n`);
+      return 2;
+    }
+  }
+  if (command === "change") {
+    try {
+      const { positional, flags } = parseArgs(rest);
+      if (positional.length !== 2) throw new Error("change needs two files: siftdata change <before> <after> [--expect <expected.json>] [--rules <rules.json>] [--key <column>]");
+      let expected: Expected | undefined;
+      if (typeof flags.expect === "string") {
+        const path = resolve(flags.expect);
+        let text: string;
+        try { text = readFileSync(path, "utf8"); } catch { throw new Error(`Could not read the --expect file at ${path}.`); }
+        try { expected = JSON.parse(text) as Expected; } catch { throw new Error(`The --expect file at ${path} is not valid JSON.`); }
+        if (typeof expected !== "object" || expected === null || Array.isArray(expected)) throw new Error(`The --expect file at ${path} must hold a JSON object, e.g. {"fields": ["phone"], "max_rows": 50}.`);
+      }
+      const r = await reviewChange({
+        before: resolve(positional[0]), after: resolve(positional[1]), expected,
+        ...(typeof flags.key === "string" ? { key: flags.key } : {}),
+        asOf: isoDate(flags["as-of"], "--as-of"),
+      }, typeof flags.rules === "string" ? loadRules(resolve(flags.rules)) : {});
+      out.write(flags.json ? JSON.stringify(r, null, 2) + "\n" : renderChange(r));
+      return r.status === "pass" ? 0 : 1;
+    } catch (e) {
+      err.write(`Sift could not check the change: ${e instanceof Error ? e.message : String(e)}\n`);
+      return 2;
+    }
+  }
+  if (command === "draft") {
+    try {
+      const { positional, flags } = parseArgs(rest);
+      if (positional.length !== 1 || typeof flags.proposals !== "string") throw new Error("draft needs a file and where to put the proposals: siftdata draft <file> --proposals <proposals.json> [--rules <rules.json>]");
+      const r = await draftRules(resolve(positional[0]), resolve(flags.proposals), typeof flags.rules === "string" ? resolve(flags.rules) : undefined, typeof flags.values === "string" ? flags.values.split(",").map((c) => c.trim()).filter(Boolean) : []);
+      out.write(flags.json ? JSON.stringify(r, null, 2) + "\n" : `${[`Drafted ${r.drafted.length} rule${r.drafted.length === 1 ? "" : "s"} from ${r.rows} rows of ${r.file}`, ...r.drafted.map((d) => `      ${clean(d)}`), ...(r.already.length ? [`Already there: ${r.already.map(clean).join(", ")}`] : []), ...(r.notDrafted.length ? [`Values not written, in case they are personal: ${r.notDrafted.map(clean).join(", ")}. If they are safe to write down, name them: --values ${clean(r.notDrafted[0])}`] : []), r.next].join("\n")}\n`);
+      return 0;
+    } catch (e) {
+      err.write(`Sift could not draft rules: ${e instanceof Error ? e.message : String(e)}\n`);
       return 2;
     }
   }

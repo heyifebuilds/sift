@@ -62,7 +62,7 @@ jobs:
           } >> "$GITHUB_OUTPUT"
       # Pin to a release tag or, better, its commit.
       - if: steps.changed.outputs.reports != ''
-        uses: heyifebuilds/sift/actions/verify@v0.15.0
+        uses: heyifebuilds/sift/actions/verify@v0.16.0
         with:
           reports: ${{ steps.changed.outputs.reports }}
           ledger: sift/ledger.jsonl

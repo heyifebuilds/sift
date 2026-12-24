@@ -15,7 +15,8 @@ const ctx = (n = 0, extra: object = {}) => ({ tool: "mcp__wh__execute_sql", now:
 
 const A = "select date_trunc('month', created_at) as month, count(distinct account_id) as activated_accounts from accounts where first_order_at is not null group by 1";
 const A_BY_REGION = "SELECT region, COUNT(DISTINCT account_id) AS activated_accounts\nFROM accounts\nWHERE first_order_at IS NOT NULL -- activated\nGROUP BY region ORDER BY 2 DESC LIMIT 10";
-const B = "select count(distinct account_id) as activated_accounts from accounts where first_order_at is not null and status = 'paying'";
+const B = "select count(distinct account_id) as activated_accounts from accounts where status = 'paying'";
+const A_PAYING = "select count(distinct a.account_id) as activated_accounts from accounts a where a.status = 'paying' and a.first_order_at is not null";
 
 describe("reading the names out of a query", () => {
   it("finds a named calculation and skips renames and throwaway names", () => {
@@ -92,6 +93,14 @@ describe("noticing", () => {
     // It asks once: the same second version again is quiet.
     expect(notice(s, B, ctx(6)).notes).toEqual([]);
   });
+  it("says nothing about a cut of a name in use, whatever the alias or order", () => {
+    const s = store();
+    notice(s, "select count(distinct account_id) as activated_accounts from accounts where first_order_at is not null", ctx());
+    notice(s, A, ctx(1));
+    expect(notice(s, A_PAYING, ctx(2)).notes).toEqual([]);
+    expect(openConflicts(s)).toEqual([]);
+    expect(s.terms.activated_accounts.versions).toHaveLength(1);
+  });
   it("stays quiet about a name used once and then another way", () => {
     const s = store();
     notice(s, A, ctx());
@@ -160,8 +169,14 @@ describe("approved definitions", () => {
     expect(n.notes[0]).toContain("not the way the approved definition");
   });
   it("says a query is not an approved file condition", () => {
-    const n = notice(store(), "select count(*) as paying from accounts where plan = 'pro'", ctx(0, { rules }));
+    const s = store();
+    const n = notice(s, "select count(*) as paying from accounts where plan = 'pro'", ctx(0, { rules }));
     expect(n.notes[0]).toContain("a condition on a file");
+    expect(n.notes[0]).toContain("can't check");
+    expect(n.notes[0]).not.toMatch(/this is not it|another name/);
+    // Once a day, not on every query.
+    expect(notice(s, "select count(*) as paying from accounts where plan = 'pro'", ctx(0.1, { rules })).notes).toEqual([]);
+    expect(notice(s, "select count(*) as paying from accounts where plan = 'pro'", ctx(1, { rules })).notes).toHaveLength(1);
   });
   it("says nothing when the caller has matched the exact approved query", () => {
     expect(notice(store(), A, ctx(0, { rules, exactFor: "activated accounts" })).notes).toEqual([]);

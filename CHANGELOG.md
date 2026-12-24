@@ -38,6 +38,51 @@ version with a line under **Changed** or **Removed** saying what to do:
 1.0 comes when these have held through real use with no break for a run of
 releases. There is no date on it.
 
+## 0.16.0, 24 Dec 2026
+
+**Speaks up only when it matters.** Two weeks of real use showed the term log
+filling with column aliases, warnings nobody could act on, and nothing ever
+settled. This version cuts the noise and closes what a rule can close.
+
+- **Changed: a filter added is a cut, not a new meaning.** "orders" for one
+  city is still "orders". Sift no longer asks about it, and for an approved
+  term it names the filter in one line. Table aliases and the order of
+  filters no longer count either. A filter dropped or changed is still
+  raised. If a filter you add does change what a term means, Sift won't ask:
+  approve a query for the term to be told.
+- **Fixed: a correct query was called wrong.** For an approved definition with
+  no query, Sift told the agent "this is not it" whatever it ran. It now says
+  it can't check, at most once a day per term, and offers the query it has
+  seen most as the approved one. Proposing it keeps the rest of the
+  definition.
+- **Fixed: different queries called the same.** Two queries that differed only
+  in a `WITH` query used inside a filter, a `QUALIFY` or named `WINDOW`, or a
+  column worked out from another by name, were taken as one calculation. So
+  was a step inside the approved query. They are now told apart, and a filter
+  put on afterwards, by the query around the figure, is named as a cut.
+- **New: `watch` in the hooks file**, the names to follow besides your
+  approved ones. Everything else stays in the file and out of sight.
+- **New: settled by rule.** The version that matches an approved query is
+  settled with no question, and undone if the approved query changes. Your
+  own answers are never changed.
+- **Changed: `sift_terms` answers with what needs you**, five terms at most.
+  `name` gives one term in full, `all` every name in a line. Before, it
+  returned everything.
+- **Changed: your answers have their own file**, `sift.answers.json`. Commit
+  it. The log, `.sift/terms.json`, changes with every query: keep it out of
+  git. Answers already in the log move over on the next query.
+- **`init --hooks` writes the `.gitignore` lines**, in a git repository, and
+  says when the log or saved results are in git already.
+- **Session start names your approved terms**, up to forty. Over twelve it
+  only gave a count.
+- **A saved result comes with its row and column count**, and rows that a
+  connector wraps in text are saved as a table.
+- **New command: `change`.** Before and after around a script that writes,
+  with no agent: exit code 1 if anything changed that was not meant to.
+- **New command: `draft`.** Row rules that are true of a file today, for you
+  to approve or refuse.
+- 848 tests, and 65 probes of the built server.
+
 ## 0.15.0, 18 Dec 2026
 
 **Check reports in CI, run under Codex, and a promise of stability.** From

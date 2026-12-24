@@ -9,7 +9,7 @@ the change where the data lives, and Sift checks again.
 
 Built and tested with Claude Code. Other MCP clients should work.
 
-Latest release: 0.15.0. MIT licence. What changed in each version:
+Latest release: 0.16.0. MIT licence. What changed in each version:
 [CHANGELOG.md](https://github.com/heyifebuilds/sift/blob/main/CHANGELOG.md).
 
 Sift is new. The first release was on 28 November 2026 and one person
@@ -27,7 +27,7 @@ Sift runs on your machine and makes no AI calls. It makes no network calls
 either, unless you turn on a live database connection (see What Sift reads)
 or the usage ping (see What leaves your machine).
 
-The config below pins a version (`@0.15.0`), so Sift only changes when you
+The config below pins a version (`@0.16.0`), so Sift only changes when you
 change that number. Read the [changelog](https://github.com/heyifebuilds/sift/blob/main/CHANGELOG.md) first, then edit it. Leave the
 version off and npx fetches the newest release on any start.
 
@@ -41,7 +41,7 @@ session and approve `sift`:
   "mcpServers": {
     "sift": {
       "command": "npx",
-      "args": ["-y", "@heyife/siftdata@0.15.0"]
+      "args": ["-y", "@heyife/siftdata@0.16.0"]
     }
   }
 }
@@ -53,7 +53,7 @@ inside `mcpServers`, then restart Claude.
 **In one step.** Or let Sift write it. In the project folder:
 
 ```bash
-npx @heyife/siftdata@0.15.0 init
+npx @heyife/siftdata@0.16.0 init
 ```
 
 It adds the `sift` entry above to `.mcp.json`, turns on the ledger (see
@@ -174,7 +174,7 @@ result. Sift uses that in two ways, for the tools you list and no others:
 Set it up once in the project:
 
 ```bash
-npx @heyife/siftdata@0.15.0 init --hooks
+npx @heyife/siftdata@0.16.0 init --hooks
 ```
 
 That adds Sift's hook to `.claude/settings.json`, keeping every other setting,
@@ -214,7 +214,8 @@ What to know:
 - **Claude Code and Codex.** The chat apps have no hooks. There, give Sift a file. For Codex, see below.
 - **Saved results are real data on your disk.** They sit in `capture_dir`,
   readable only by you, and are deleted after `keep_hours` (24 by default).
-  Keep `.sift/` out of version control.
+  Keep them out of version control: `init --hooks` adds them to `.gitignore`
+  in a git repository, and says so if any are in git already.
 - **A row rule is checked on a write only when the change sets every field
   the rule reads.** A rule about a field the call doesn't touch can't be
   judged from the call.
@@ -235,9 +236,9 @@ From 0.15.0. Codex runs hooks in the same format, so the same `sift.hooks.json` 
 ```json
 {
   "hooks": {
-    "SessionStart": [{ "hooks": [{ "type": "command", "command": "npx -y @heyife/siftdata@0.15.0 hook --config /abs/project/sift.hooks.json --client codex" }] }],
-    "PreToolUse": [{ "matcher": "mcp__.*", "hooks": [{ "type": "command", "command": "npx -y @heyife/siftdata@0.15.0 hook --config /abs/project/sift.hooks.json --client codex" }] }],
-    "PostToolUse": [{ "matcher": "mcp__.*", "hooks": [{ "type": "command", "command": "npx -y @heyife/siftdata@0.15.0 hook --config /abs/project/sift.hooks.json --client codex" }] }]
+    "SessionStart": [{ "hooks": [{ "type": "command", "command": "npx -y @heyife/siftdata@0.16.0 hook --config /abs/project/sift.hooks.json --client codex" }] }],
+    "PreToolUse": [{ "matcher": "mcp__.*", "hooks": [{ "type": "command", "command": "npx -y @heyife/siftdata@0.16.0 hook --config /abs/project/sift.hooks.json --client codex" }] }],
+    "PostToolUse": [{ "matcher": "mcp__.*", "hooks": [{ "type": "command", "command": "npx -y @heyife/siftdata@0.16.0 hook --config /abs/project/sift.hooks.json --client codex" }] }]
   }
 }
 ```
@@ -318,7 +319,7 @@ and set `SIFT_ALLOW_DATABASES` in Sift's entry in your MCP config:
   "mcpServers": {
     "sift": {
       "command": "npx",
-      "args": ["-y", "@heyife/siftdata@0.15.0"],
+      "args": ["-y", "@heyife/siftdata@0.16.0"],
       "env": {
         "SIFT_ALLOW_DATABASES": "1",
         "CRM_DB": "postgres://readonly_user:password@host:5432/crm"
@@ -432,6 +433,26 @@ What to know:
 - It reads both files into memory, so it suits exports, not a whole
   warehouse table.
 
+### Around a script that writes
+
+The same review runs as a plain command, so a script that updates records can
+prove what it did with no agent involved. Keep what it is meant to change in
+a file beside it:
+
+```json
+{ "fields": ["phone", "stage"], "max_rows": 50 }
+```
+
+Save the records, run the script, save them again, and check:
+
+```bash
+npx @heyife/siftdata@0.16.0 change before.csv after.csv --key id --expect writer.expect.json --rules rules.json
+```
+
+Exit code 0 when nothing else changed, 1 when something did, 2 when Sift could
+not run. The file takes the same keys as `expected` above. Saving the records
+is yours to do: Sift connects to nothing.
+
 ## Checks that can fail, and over time
 
 The rules file can set limits, each the largest share of rows allowed:
@@ -512,8 +533,22 @@ command line or a schedule.
 The same check runs without an agent, for n8n, cron or CI:
 
 ```bash
-npx @heyife/siftdata@0.15.0 check prospects.csv --rules rules.contacts.json --history runs.jsonl
+npx @heyife/siftdata@0.16.0 check prospects.csv --rules rules.contacts.json --history runs.jsonl
 ```
+
+To start from a file rather than a blank page, draft the rules that are true
+of it today, then approve the ones that must always hold:
+
+```bash
+npx @heyife/siftdata@0.16.0 draft prospects.csv --proposals sift.proposals.json --rules rules.contacts.json
+```
+
+It proposes a rule for each column that is never blank, and for each column
+with a few known values. Values are written only for columns named like a
+label (status, stage, type, plan, country); for any other, Sift says it left
+them out, and `--values owner,team` adds the ones you say are safe. Emails and
+phone numbers are never written. Use one rules file per kind of file: a rule on a column the file
+lacks stops its check.
 
 Exit code 0 when every limit passes, 1 when one fails, 2 when Sift could not
 run, so a pipeline can stop an import on a fail. Point it at a warehouse table
@@ -521,7 +556,7 @@ with `--source` and run it on a schedule to watch the source, not just one
 export:
 
 ```bash
-npx @heyife/siftdata@0.15.0 check --source '{"type":"duckdb","path":"/abs/warehouse.duckdb","table":"contacts"}' --rules rules.contacts.json --history runs.jsonl
+npx @heyife/siftdata@0.16.0 check --source '{"type":"duckdb","path":"/abs/warehouse.duckdb","table":"contacts"}' --rules rules.contacts.json --history runs.jsonl
 ```
 
 ## Your own definitions
@@ -620,14 +655,16 @@ With the hook set up and `definitions` in the hooks file naming your rules
 file:
 
 - **At the start of a session** the agent is told, in one line, the approved
-  terms by name, and to look up the approved version before it reports a
-  figure for one. With more than twelve it is told how many, not their
-  names. Anything waiting on you is added: a term due a re-check, a source
+  terms by name (the first forty, if there are more), and to look up the
+  approved version before it reports a figure for one. Anything waiting on you is added: a term due a re-check, a source
   that changed, a term computed two ways.
 - **When the agent runs a query** through a tool you listed with `query`, Sift
   says so when it is the approved query for a definition, and says so when
-  the query gives an approved name to a different calculation. On a query
-  that has nothing to do with a term, it says nothing.
+  the query gives an approved name to a different calculation. The approved
+  query with a filter added, such as one city, is called a cut and the filter
+  is named. A definition with no query can't be checked this way: the agent
+  is told that at most once a day per term, and never that its query is
+  wrong. On a query that has nothing to do with a term, it says nothing.
 - **With `query_log`**, each query adds one line: the time, the tool, the
   query's fingerprint and the definition it matched, if any. Never the
   query's text.
@@ -660,7 +697,8 @@ With a long list, the agent looks one term up: `sift_definitions` with
 What this can't do:
 
 - **Sift can't read what a query means.** It compares how a named figure is
-  calculated, as written: the expression, the tables and the conditions. Two
+  calculated, as written: the expression, the tables and the conditions. The
+  order of the conditions and the names given to tables don't matter. Other
   queries that mean the same thing but are written differently look
   different to it, and it can't say whether their results are the same.
 - **It only sees a name the query gives.** `count(*) AS activated_accounts`
@@ -681,6 +719,7 @@ and Sift builds it from the work:
 {
   "definitions": "rules.json",
   "terms": ".sift/terms.json",
+  "watch": ["orders", "first_order"],
   "tools": [
     { "match": "mcp__.*__execute_sql", "query": "sql", "title": "name" }
   ]
@@ -690,6 +729,11 @@ and Sift builds it from the work:
 Each time the agent runs a query through a listed tool, Sift notes every
 calculation the query names: `count(*) AS activated_accounts` is the term
 "activated_accounts", computed that way, over those tables and conditions.
+`watch` is optional, and worth setting: with it, Sift follows only those
+names and your approved ones. Left out, it follows every name a query gives
+a calculation, column aliases included. Names already in the file stay there
+and are not shown.
+
 `title` is optional: where a dashboard's or saved question's title sits in
 the tool's input, so the term is noted with where it was used. Then:
 
@@ -698,9 +742,16 @@ the tool's input, so the term is noted with where it was used. Then:
   like a term you rely on, and to offer to make it an approved definition.
 - **Given a name already in use, computed another way**, the agent is told
   at once and told to ask you which is meant. A different date in the same
-  calculation is not a new version.
+  calculation is not a new version, and nor is the same calculation with a
+  filter added: that is a cut of the term, kept with it. A filter dropped or
+  changed is a new version. So if a filter you add really does change what
+  the term means, such as leaving out test accounts, Sift won't ask: say so,
+  or approve a query for the term.
+- **Once you approve a query for a term**, the version that matches it is
+  settled, and the others are no longer waiting on you.
 
-The agent acts on that with `sift_terms`: it lists what was seen, records
+The agent acts on that with `sift_terms`: it lists what needs you, the most
+used first (`name` gives one term in full, `all` every name), records
 your answer (this version is the one, that one is really another term, this
 is not a term at all), and puts a seen term into the proposals file.
 
@@ -729,8 +780,13 @@ A `GLOSSARY.md` Sift did not write is left alone.
 What to know:
 
 - **The terms file holds the text of your queries**, so a seen term can be
-  proposed word for word. It stays on your disk, readable only by you. Keep
-  `.sift/` out of version control.
+  proposed word for word. It stays on your disk, readable only by you, and
+  changes as you work, so keep it out of version control. `init --hooks`
+  adds it to `.gitignore`.
+- **What you decide is kept apart**, in `sift.answers.json` in the project
+  folder: the versions you kept, with their query, and the names you said are
+  not terms. It changes only when you decide something. Commit it, and a new
+  copy of the project knows your answers.
 - **Sift connects to nothing.** Your agent runs the queries with its own
   tools. Sift reads the query text and the result the hook saved.
 - **Chat approval is a speed bump, not a lock**, like the terminal one. An
@@ -764,7 +820,7 @@ refused until you approve it.
 Read the proposals in plain English, each with its count on your file:
 
 ```bash
-npx @heyife/siftdata@0.15.0 review sift.proposals.json --rules rules.json --data crm.csv
+npx @heyife/siftdata@0.16.0 review sift.proposals.json --rules rules.json --data crm.csv
 ```
 
 ```
@@ -779,7 +835,7 @@ Sift review: 4 proposals for rules.json, counted on crm.csv
 Then approve them:
 
 ```bash
-npx @heyife/siftdata@0.15.0 approve sift.proposals.json --rules rules.json --data crm.csv
+npx @heyife/siftdata@0.16.0 approve sift.proposals.json --rules rules.json --data crm.csv
 ```
 
 It shows each one the same way and asks yes or no. What you accept moves into
@@ -841,7 +897,7 @@ Before the report goes out, the agent calls `sift_verify` with the report, or
 you run it yourself, or in CI:
 
 ```bash
-npx @heyife/siftdata@0.15.0 verify report.md --ledger /Users/you/sift/ledger.jsonl
+npx @heyife/siftdata@0.16.0 verify report.md --ledger /Users/you/sift/ledger.jsonl
 ```
 
 ```
@@ -895,7 +951,7 @@ changes, failing it when a figure doesn't match the ledger or wasn't counted
 with its approved definition:
 
 ```yaml
-- uses: heyifebuilds/sift/actions/verify@v0.15.0
+- uses: heyifebuilds/sift/actions/verify@v0.16.0
   with:
     reports: reports/q4-board.md
     ledger: sift/ledger.jsonl
@@ -967,6 +1023,7 @@ The files it does rewrite are its own set-up files, listed below the table.
 | `.sift/ledger.jsonl` | The ledger, in the project folder, when `init` turned it on |
 | `.sift/captures/` | Tool results the hook saved, deleted after 24 hours |
 | `.sift/terms.json` | The terms seen in your agent's queries, when the hooks file names it |
+| `sift.answers.json` | What you decided about your terms, in the project folder. Commit it |
 | `.sift/approvals/` | Beside the rules file: a ten-minute ticket for each approval you were asked about in the chat |
 | `GLOSSARY.md` | The glossary page, beside the rules file, written on each approval |
 | A history file | One line per `sift_check` run, or per check of a result the hook saved, when you name one |
@@ -976,9 +1033,9 @@ The files it does rewrite are its own set-up files, listed below the table.
 Rewritten, and only these: the rules file (yours) when you approve a definition; the proposals file
 when a term is proposed or approved; `GLOSSARY.md` beside the rules file on
 each approval (one Sift did not write is left alone); the terms file as terms
-are seen; and,
+are seen, and the answers file as you settle them; and,
 when you run `init`, Sift's own entry in `.mcp.json`, its block in
-`CLAUDE.md`, its hook in `.claude/settings.json` and a starter
+`CLAUDE.md`, with `--hooks` its lines in `.gitignore`, its hook in `.claude/settings.json` and a starter
 `sift.hooks.json` if there is none, keeping everything else in them.
 
 The ready, held and sample files and the hook's saved results hold real
@@ -993,7 +1050,7 @@ To keep every job's files in one folder, set `SIFT_OUTPUT_DIR` in the config's
 ```json
 "sift": {
   "command": "npx",
-  "args": ["-y", "@heyife/siftdata@0.15.0"],
+  "args": ["-y", "@heyife/siftdata@0.16.0"],
   "env": { "SIFT_OUTPUT_DIR": "/Users/you/sift-output" }
 }
 ```
@@ -1015,8 +1072,8 @@ them. If the machine has the memory, raise the limit with `SIFT_MAX_FIX_MB`
 When a job is finished, clear the folder:
 
 ```bash
-npx @heyife/siftdata@0.15.0 clean /Users/you/sift-output
-npx @heyife/siftdata@0.15.0 clean /Users/you/sift-output --yes
+npx @heyife/siftdata@0.16.0 clean /Users/you/sift-output
+npx @heyife/siftdata@0.16.0 clean /Users/you/sift-output --yes
 ```
 
 The first lists the files Sift wrote. `--yes` deletes them. Only Sift's own

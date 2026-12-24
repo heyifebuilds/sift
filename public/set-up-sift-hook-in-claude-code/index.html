@@ -40,7 +40,7 @@
 <h2>The command</h2>
 <p>Run it in the project folder. Name your rules file if you have one.</p>
 <div class="code-head"><button type="button" class="ghost small" data-copy="cmd">Copy command</button></div>
-<pre class="code" id="cmd">npx @heyife/siftdata@0.15.0 init --hooks --rules rules.json</pre>
+<pre class="code" id="cmd">npx @heyife/siftdata@0.16.0 init --hooks --rules rules.json</pre>
 <p class="quiet">It needs Node 18 or newer. The version is pinned, so the hook only changes when you change it.</p>
 
 <h2>What it changes</h2>
@@ -82,7 +82,7 @@
 <h2>Then</h2>
 <ul class="plain">
 <li>Restart Claude Code in the folder so it picks the hook up.</li>
-<li>Add <code>.sift/</code> to <code>.gitignore</code>. Saved results are real data. They are deleted after 24 hours.</li>
+<li>Keep <code>.sift/captures/</code> and <code>.sift/terms.json</code> out of git. In a git repository, <code>init --hooks</code> adds them to <code>.gitignore</code>. Saved results are real data. They are deleted after 24 hours.</li>
 <li>Keep <code>sift.hooks.json</code> and <code>.claude/settings.json</code> in version control, so a change to either shows.</li>
 <li>Try one read. The agent should say Sift saved the result and whether the check passed.</li>
 </ul>
