@@ -34,9 +34,9 @@ Please give a reasonable time to fix it before you make it public.
   never over a file and never through a symbolic link. The files Sift does
   rewrite are the rules file (yours) when you approve a definition, and its
   own files: the proposals file when a term is proposed or approved,
-  `GLOSSARY.md` on approval, its terms file, and, when you run `init`,
-  its own entry in `.mcp.json`, its block in `CLAUDE.md` and its hook in
-  `.claude/settings.json`, keeping everything else in them. The ledger,
+  `GLOSSARY.md` on approval, its terms and answers files, and, when you run
+  `init`, its own entry in `.mcp.json`, its block in `CLAUDE.md`, its lines in
+  `.gitignore` and its hook in `.claude/settings.json`, keeping everything else in them. The ledger,
   history and log files are only added to.
 - **The hook touches only the tools you list.** It never calls a tool itself,
   holds no credentials and makes no network call. A result it saves is
@@ -71,7 +71,7 @@ Please give a reasonable time to fix it before you make it public.
 
 - Ready, held and sample files, and the results the hook saves, contain real
   values from your data. Treat them like the data. Keep them in one folder
-  (`SIFT_OUTPUT_DIR`), keep `.sift/` out of version control, and clear the
+  (`SIFT_OUTPUT_DIR`), keep `.sift/captures/` and `.sift/terms.json` out of version control, and clear the
   folder when a job is done (`siftdata clean <folder> --yes`).
 - Sift never sends rows to your agent, but the agent's own file tools can open
   an export. In Claude Code, deny `Read` on your exports folder.

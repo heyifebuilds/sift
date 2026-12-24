@@ -21,7 +21,7 @@ export function renderGlossary(rules: Rules, rulesFile: string, today: string, s
   const lines = listDefinitions(rules);
   const approved = lines.filter((d) => !d.unapproved);
   const due = dueForRecheck(rules, Date.parse(`${today}T00:00:00Z`), recheckDays, store);
-  const seen = store ? listTerms(store).filter((t) => t.status !== "not a term") : [];
+  const seen = store ? listTerms(store, rules).filter((t) => t.status !== "not a term" && t.status !== "approved") : [];
   const out: string[] = [GLOSSARY_MARK, "", "# Glossary", ""];
   out.push(`${approved.length} approved term${approved.length === 1 ? "" : "s"}, from \`${basename(rulesFile)}\`. Written ${today}.`, "");
 
@@ -31,6 +31,7 @@ export function renderGlossary(rules: Rules, rulesFile: string, today: string, s
     waiting.push(`- **${t.name}** has been computed ${t.versions.length} ways and nobody has said which is meant:`);
     for (const v of t.versions) waiting.push(`  - \`${oneLine(v.calc)}\`${v.over ? ` over \`${oneLine(v.over).slice(0, 200)}\`` : ""} (${v.uses} use${v.uses === 1 ? "" : "s"}, last ${v.last})`);
   }
+  for (const t of seen.filter((x) => x.status === "needs a query")) waiting.push(`- **${t.name}** is approved with no query, so Sift can't check your agent's queries against it. It has been computed ${t.versions.length} way${t.versions.length === 1 ? "" : "s"}.`);
   for (const d of lines.filter((x) => x.unapproved)) waiting.push(`- **${d.name}** is in the rules file with no approval date.`);
   for (const n of due.old) waiting.push(`- **${n}** is due a re-check: nobody has looked at it in ${recheckDays} days or more.`);
   if (waiting.length) out.push("## Needs a decision", "", ...waiting, "");
@@ -51,7 +52,7 @@ export function renderGlossary(rules: Rules, rulesFile: string, today: string, s
     out.push("");
   }
 
-  const inUse = seen.filter((t) => t.status !== "two versions");
+  const inUse = seen.filter((t) => t.status !== "two versions" && t.status !== "needs a query");
   if (inUse.length) {
     out.push("## Seen in use, not approved", "", "Names your agent's queries have given a calculation. Nobody has approved these.", "");
     for (const t of inUse.sort((a, b) => a.name.localeCompare(b.name))) {

@@ -16,7 +16,7 @@ import { checkSources, compareResults, compareVersions, judgeQuery, listDefiniti
 import { approveProposals, checkProposals, type Proposals } from "./proposals";
 import { readApproveArgs, redeemTicket } from "./approval";
 import { writeGlossary } from "./glossary";
-import { asProposal, listTerms, readTerms, settle, termKey, withTerms, type Settle } from "./seen";
+import { asProposal, readTerms, settle, termKey, termsReport, withTerms, type Settle } from "./seen";
 import { existsSync, readFileSync, renameSync, writeFileSync } from "node:fs";
 import { pinnedRules } from "./locks";
 import { verifyClaims, verifyReport, type Claim } from "./verify";
@@ -438,7 +438,7 @@ export const TOOLS: ToolDef[] = [
     description:
       "Check a file or table against the rules file's limits (largest share of rows allowed for duplicates, blanks, values off the allowed list, values not in standard form): pass or fail, with the count and share for each. " +
       "It also counts the rows breaking each of the rules file's row_rules, the team's own rules: a name and a must condition in sift_count's where grammar, e.g. {\"name\":\"won deals have a close date\",\"must\":{\"any\":[{\"field\":\"stage\",\"op\":\"neq\",\"value\":\"Won\"},{\"field\":\"close_date\",\"op\":\"not_blank\"}]}}. A rule allows no breaks unless limits.row_rules gives it a share. When a person states a rule about their data, write it here once rather than judging rows yourself. " +
-      "With history, appends this run and says what moved since the last run of the same source. Use it before an import (on the ready file) and on a schedule. Without an agent: npx @heyife/siftdata@0.15.0 check <file> --rules <rules.json>, exit code 1 on a fail. " +
+      "With history, appends this run and says what moved since the last run of the same source. Use it before an import (on the ready file) and on a schedule. Without an agent: npx @heyife/siftdata@0.16.0 check <file> --rules <rules.json>, exit code 1 on a fail. " +
       WHY_SIFT,
     inputSchema: {
       type: "object",
@@ -668,7 +668,7 @@ export const TOOLS: ToolDef[] = [
     title: "Sift: terms seen in use, and approving them",
     description:
       "The glossary builds from real work: Sift's hook notes each calculation a query names (count(*) AS activated_accounts) and says when one name is computed two ways. This tool acts on that. " +
-      "With terms alone: every term seen, how it was computed, how often and where, and which have two versions nobody has settled. " +
+      "With terms alone: only what needs the person, the most used first: terms with two versions nobody has settled, and approved terms with no query. Pass rules so what the rules file answers is left out. With name: one term in full. With all: every name. " +
       "With settle: record the person's answer about a term: keep (a version's id) for the version they mean, rename when a version is really another term, ignore when it is not one of their terms. Only record what the person said. " +
       "With propose: put a seen term into the proposals file, ready for the person to approve. " +
       "With approve: ask the person to approve proposals. Sift's hook makes Claude Code show the exact definitions with allow and deny; only their allow writes the rules file. Show them each count first. If it is refused, tell them the terminal command it gives. Never work around a refusal. " +
@@ -678,6 +678,9 @@ export const TOOLS: ToolDef[] = [
       type: "object",
       properties: {
         terms: { type: "string", description: "Absolute path to Sift's terms file, as named in the hooks file (terms). Not needed with approve." },
+        rules: { type: "string", description: "Optional. Absolute path to the rules file. Not needed when Sift was set up with one." },
+        name: { type: "string", maxLength: 200, description: "One term, in full." },
+        all: { type: "boolean", description: "true: every term, one short line each." },
         settle: {
           type: "object",
           description: "The person's answer about one term.",
@@ -734,8 +737,9 @@ export const TOOLS: ToolDef[] = [
         if (typeof p.name !== "string" || typeof p.proposals !== "string" || !isAbsolute(p.proposals)) throw new Error("propose needs name and proposals, the absolute path of the proposals file.");
         if (p.rules !== undefined && (typeof p.rules !== "string" || !isAbsolute(p.rules))) throw new Error("propose.rules must be an absolute path.");
         if (typeof p.rules === "string") onlyPinned(p.rules);
-        const { name, definition } = asProposal(readTerms(termsFile), p.name, typeof p.id === "string" ? p.id : undefined);
-        const approved = p.rules && existsSync(p.rules as string) ? Object.keys(loadRules(p.rules as string).definitions ?? {}) : [];
+        const held = p.rules && existsSync(p.rules as string) ? loadRules(p.rules as string) : rulesFrom(args);
+        const { name, definition } = asProposal(readTerms(termsFile), p.name, typeof p.id === "string" ? p.id : undefined, held);
+        const approved = Object.keys(held.definitions ?? {});
         const before: Proposals = existsSync(p.proposals) ? checkProposals(JSON.parse(readFileSync(p.proposals, "utf8")), p.proposals, approved) : { kind: "sift-proposals" };
         const after = checkProposals({ ...before, definitions: { ...(before.definitions ?? {}), [name]: definition } }, p.proposals, approved);
         const tmp = `${p.proposals}.tmp-${process.pid}`;
@@ -743,16 +747,9 @@ export const TOOLS: ToolDef[] = [
         renameSync(tmp, p.proposals);
         return { proposed: `definition:${name}`, proposals: p.proposals, next: "Show the person what it means and a figure from it, then ask them to approve it: sift_terms with approve." };
       }
-      const terms = listTerms(readTerms(termsFile));
-      const open = terms.filter((t) => t.status === "two versions").map((t) => t.name);
-      return {
-        terms,
-        note: terms.length === 0
-          ? "No terms seen yet. They are noted as your queries name calculations, on the tools the hooks file gives a query for."
-          : open.length
-            ? `Two versions, not settled: ${open.join(", ")}. Ask the person which is meant, then record it with settle.`
-            : "None of these is approved. A term the person relies on can be proposed and approved.",
-      };
+      const name = str(args, "name", false);
+      if (name !== undefined && args.all === true) throw new Error("Pass name for one term, or all for every name, not both.");
+      return termsReport(readTerms(termsFile), rulesFrom(args), { name, all: args.all === true });
     },
   },
   {

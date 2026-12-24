@@ -206,14 +206,13 @@ describe("the hook holds the agent to them", () => {
     expect(text).not.toMatch(/drafted|select/);
   });
 
-  it("a long list is a count, not a list of names", () => {
+  it("a long list is still named, and looked up one term at a time", () => {
     const definitions: Record<string, unknown> = {};
     for (let i = 0; i < 13; i++) definitions[`term ${i}`] = { where: { field: "plan", op: "in", value: ["Pro"] }, approved: "2026-12-02" };
     const dir = project({ definitions } as Rules);
     const text = sessionBrief(config(), dir, Date.parse("2026-12-09T10:00:00Z"));
-    expect(text).toMatch(/13 approved terms/);
-    expect(text).toMatch(/sift_definitions \(term\)/);
-    expect(text).not.toMatch(/term 3/);
+    expect(text).toMatch(/term 0, .*term 12\. /);
+    expect(text).toMatch(/sift_definitions with term/);
   });
 
   it("says which approved terms are due a re-check, by age", () => {
@@ -245,7 +244,8 @@ describe("the hook holds the agent to them", () => {
   it("flags a query that computes an approved name another way", async () => {
     const dir = project();
     const o = await runHook(ran("select count(*) as activated from orders where total > 0"), config(), dir);
-    expect(context(o)).toMatch(/not the way the approved definition/);
+    // This approved query is a list with no named figure, so there is nothing to call wrong.
+    expect(context(o)).toMatch(/can't check this query.*gives no figure that name.*Run the approved query itself/);
   });
 
   it("logs each query by fingerprint and definition, never its text", async () => {

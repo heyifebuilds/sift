@@ -36,7 +36,7 @@ Desktop's config:
 ```json
 {
   "mcpServers": {
-    "sift": { "command": "npx", "args": ["-y", "@heyife/siftdata@0.15.0"] }
+    "sift": { "command": "npx", "args": ["-y", "@heyife/siftdata@0.16.0"] }
   }
 }
 ```
@@ -87,7 +87,7 @@ approve them, in your terminal. With the ledger on, every number carries a resul
 report's figures against what Sift recorded.
 [How it works](docs/agents.md#your-own-definitions).
 
-Set a project up in one step: `npx @heyife/siftdata@0.15.0 init --hooks`.
+Set a project up in one step: `npx @heyife/siftdata@0.16.0 init --hooks`.
 The hook needs Claude Code; the tools work in any MCP client.
 [How the hook works](docs/agents.md#sift-alongside-your-agent-the-hook).
 
@@ -98,7 +98,7 @@ numbers. Live database connections are off until you turn them on. Details: [doc
 The same checks run without an agent, for n8n, cron or CI:
 
 ```bash
-npx @heyife/siftdata@0.15.0 check list.csv --rules rules.contacts.json --history runs.jsonl
+npx @heyife/siftdata@0.16.0 check list.csv --rules rules.contacts.json --history runs.jsonl
 ```
 
 Exit code 0 pass, 1 a limit failed, 2 could not run.
@@ -108,7 +108,7 @@ Exit code 0 pass, 1 a limit failed, 2 could not run.
 - Never changes, fixes or deletes your data. It reads, checks and reports.
 - Never writes over a file of yours, except the rules file when you approve a
   definition. What it makes are new files. Otherwise it rewrites only its own
-  files: the proposals file, `GLOSSARY.md`, its terms file, and its own
+  files: the proposals file, `GLOSSARY.md`, its terms and answers files, and its own
   entries when you run `init`.
 - Never connects to your CRM or warehouse, and holds no credentials for one.
 - Never passes a check it could not run: a write it can't read is blocked.
