@@ -239,7 +239,11 @@
       "sent": true
     },
     "2026-12-29": {
-      "npm_downloads": 69
+      "npm_downloads": 69,
+      "sent": true
+    },
+    "2026-12-30": {
+      "npm_downloads": 16
     }
   },
   "snapshots": [
@@ -692,6 +696,21 @@
         "status": "ok",
         "latest": "0.16.0",
         "total_last_month": 4089
+      }
+    },
+    {
+      "taken_at": "2026-12-31T14:29:12.700Z",
+      "stars": 0,
+      "forks": 0,
+      "watchers": 0,
+      "open_issues": 0,
+      "traffic": "unavailable (HTTP 403): needs a token with Administration read",
+      "referrers": [],
+      "paths": [],
+      "npm": {
+        "status": "ok",
+        "latest": "0.16.0",
+        "total_last_month": 4007
       }
     }
   ]
